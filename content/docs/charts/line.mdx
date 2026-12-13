@@ -3,7 +3,11 @@ title: Line Chart
 description: A trend over time.
 ---
 
-<ChartPreview name="chart-line-default" />
+<Example name="line-chart-demo" dataOpen>
+
+<include lang="tsx">../../../components/examples/line-chart-demo.tsx</include>
+
+</Example>
 
 ## Installation
 
@@ -11,7 +15,7 @@ description: A trend over time.
 <Tab value="CLI">
 
 ```npm
-npx shadcn@latest add https://joulesspace.github.io/charts/r/chart-line-default.json
+npx shadcn@latest add https://joulesspace.github.io/charts/r/line-chart.json
 ```
 
 </Tab>
@@ -19,10 +23,10 @@ npx shadcn@latest add https://joulesspace.github.io/charts/r/chart-line-default.
 <Steps>
 <Step>
 
-Add the components the chart builds on. This also installs `recharts`.
+Add the `chart` component the chart builds on. This also installs `recharts`.
 
 ```npm
-npx shadcn@latest add chart card
+npx shadcn@latest add chart
 ```
 
 </Step>
@@ -30,7 +34,7 @@ npx shadcn@latest add chart card
 
 Copy the code into your project.
 
-<include lang="tsx" meta='title="components/chart-line-default.tsx"'>../../../registry/charts/chart-line-default.tsx</include>
+<include lang="tsx" meta='title="components/charts/line-chart.tsx"'>../../../components/charts/line-chart.tsx</include>
 
 </Step>
 <Step>
@@ -45,9 +49,72 @@ Update the import paths to match your project.
 ## Usage
 
 ```tsx
-import { ChartLineDefault } from "@/components/chart-line-default"
-
-export default function Page() {
-  return <ChartLineDefault />
-}
+import { LineChart } from "@/components/charts/line-chart"
 ```
+
+Give it your rows in `data` and describe the series in `config`. The chart fills the width of its parent; set a height with `className` when you need a fixed one.
+
+The `config` is the `ChartConfig` of the shadcn/ui chart component: one entry per series with a label and a color. See [Theming](/docs/theming).
+
+## Examples
+
+### Multiple series with dots
+
+Every key of the config becomes a line. `showDots` marks the data points.
+
+<Example name="line-chart-multiple">
+
+<include lang="tsx">../../../components/examples/line-chart-multiple.tsx</include>
+
+</Example>
+
+### Labels
+
+`showLabels` writes the value above every point.
+
+<Example name="line-chart-labels">
+
+<include lang="tsx">../../../components/examples/line-chart-labels.tsx</include>
+
+</Example>
+
+### Error bars
+
+`errors` names the field with the uncertainty of a series and draws a whisker on every point.
+
+<Example name="line-chart-error-bars">
+
+<include lang="tsx">../../../components/examples/line-chart-error-bars.tsx</include>
+
+</Example>
+
+### Error band
+
+`errorStyle="band"` draws the same uncertainty as a shaded band around the line.
+
+<Example name="line-chart-error-band">
+
+<include lang="tsx">../../../components/examples/line-chart-error-band.tsx</include>
+
+</Example>
+
+## Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `data` | `TData[]` |  | One object per position on the index axis. |
+| `config` | `ChartConfig` |  | Label and color per series key. |
+| `index` | `keyof TData` |  | The key of the category or time field. |
+| `series` | `(keyof TData)[]` | keys of `config` | The keys to draw. |
+| `curve` | `"linear" \| "monotone" \| "natural" \| "step"` | `"monotone"` | How points are connected. |
+| `showDots` | `boolean` | `false` | A dot on every data point. |
+| `showLabels` | `boolean` | `false` | Write the value above every point. |
+| `errors` | `Record<series, keyof TData>` |  | Per series, the field with its error: a number or a `[below, above]` pair. |
+| `errorStyle` | `"bars" \| "band"` | `"bars"` | Whiskers on every point or a shaded band around the line. |
+| `showGrid` | `boolean` | `true` | Grid lines. |
+| `showLegend` | `boolean` | `false` | The legend below the chart. |
+| `showIndexAxis` | `boolean` | `true` | The axis with the categories. |
+| `showValueAxis` | `boolean` | `false` | The axis with the values. |
+| `valueFormatter` | `(value: number) => string` |  | Formats values on the axis, in labels and in the tooltip. |
+| `indexFormatter` | `(value: string) => string` |  | Formats the ticks of the index axis. |
+| `className` | `string` |  | Classes for the chart container, for example a height. |

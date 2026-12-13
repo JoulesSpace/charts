@@ -3,7 +3,11 @@ title: Balkendiagramm
 description: Werte über Kategorien vergleichen.
 ---
 
-<ChartPreview name="chart-bar-default" />
+<Example name="bar-chart-demo" dataOpen>
+
+<include lang="tsx">../../../components/examples/bar-chart-demo.tsx</include>
+
+</Example>
 
 ## Installation
 
@@ -11,7 +15,7 @@ description: Werte über Kategorien vergleichen.
 <Tab value="CLI">
 
 ```npm
-npx shadcn@latest add https://joulesspace.github.io/charts/r/chart-bar-default.json
+npx shadcn@latest add https://joulesspace.github.io/charts/r/bar-chart.json
 ```
 
 </Tab>
@@ -19,10 +23,10 @@ npx shadcn@latest add https://joulesspace.github.io/charts/r/chart-bar-default.j
 <Steps>
 <Step>
 
-Füge die Komponenten hinzu, auf denen das Diagramm aufbaut. Das installiert auch `recharts`.
+Füge die Komponente `chart` hinzu, auf der das Diagramm aufbaut. Das installiert auch `recharts`.
 
 ```npm
-npx shadcn@latest add chart card
+npx shadcn@latest add chart
 ```
 
 </Step>
@@ -30,7 +34,7 @@ npx shadcn@latest add chart card
 
 Kopiere den Code in dein Projekt.
 
-<include lang="tsx" meta='title="components/chart-bar-default.tsx"'>../../../registry/charts/chart-bar-default.tsx</include>
+<include lang="tsx" meta='title="components/charts/bar-chart.tsx"'>../../../components/charts/bar-chart.tsx</include>
 
 </Step>
 <Step>
@@ -45,9 +49,72 @@ Passe die Importpfade an dein Projekt an.
 ## Verwendung
 
 ```tsx
-import { ChartBarDefault } from "@/components/chart-bar-default"
-
-export default function Page() {
-  return <ChartBarDefault />
-}
+import { BarChart } from "@/components/charts/bar-chart"
 ```
+
+Gib deine Zeilen in `data` an und beschreibe die Datenreihen in `config`. Das Diagramm füllt die Breite seines Elternelements; eine feste Höhe setzt du bei Bedarf mit `className`.
+
+Die `config` ist die `ChartConfig` der Chart-Komponente von shadcn/ui: ein Eintrag pro Datenreihe mit Beschriftung und Farbe. Siehe [Design](/docs/theming).
+
+## Beispiele
+
+### Mehrere Datenreihen
+
+Jeder Schlüssel der Config wird zu einer Gruppe von Balken.
+
+<Example name="bar-chart-multiple">
+
+<include lang="tsx">../../../components/examples/bar-chart-multiple.tsx</include>
+
+</Example>
+
+### Gestapelt
+
+`stacked` setzt die Datenreihen aufeinander.
+
+<Example name="bar-chart-stacked">
+
+<include lang="tsx">../../../components/examples/bar-chart-stacked.tsx</include>
+
+</Example>
+
+### Horizontal mit Beschriftung
+
+`orientation="horizontal"` gibt langen Kategorienamen Platz. `showLabels` schreibt den Wert neben jeden Balken.
+
+<Example name="bar-chart-horizontal">
+
+<include lang="tsx">../../../components/examples/bar-chart-horizontal.tsx</include>
+
+</Example>
+
+### Fehlerbalken
+
+`errors` nennt das Feld mit der Unsicherheit einer Datenreihe: eine Zahl für gleich viel nach oben und unten, oder ein Paar `[darunter, darüber]`.
+
+<Example name="bar-chart-errors">
+
+<include lang="tsx">../../../components/examples/bar-chart-errors.tsx</include>
+
+</Example>
+
+## Props
+
+| Prop | Typ | Standard | Beschreibung |
+| --- | --- | --- | --- |
+| `data` | `TData[]` |  | Ein Objekt pro Position auf der Index-Achse. |
+| `config` | `ChartConfig` |  | Beschriftung und Farbe pro Datenreihe. |
+| `index` | `keyof TData` |  | Der Schlüssel des Kategorie- oder Zeitfelds. |
+| `series` | `(keyof TData)[]` | keys of `config` | Die Schlüssel, die gezeichnet werden. |
+| `orientation` | `"vertical" \| "horizontal"` | `"vertical"` | Balken wachsen nach oben oder nach rechts. |
+| `stacked` | `boolean` | `false` | Die Datenreihen aufeinandersetzen. |
+| `showLabels` | `boolean` | `false` | Den Wert neben jeden Balken schreiben. |
+| `errors` | `Record<series, keyof TData>` |  | Pro Datenreihe das Feld mit ihrem Fehler: eine Zahl oder ein Paar `[darunter, darüber]`. |
+| `radius` | `number` | `6` | Eckenradius der Balken. |
+| `showGrid` | `boolean` | `true` | Gitterlinien. |
+| `showLegend` | `boolean` | `false` | Die Legende unter dem Diagramm. |
+| `showIndexAxis` | `boolean` | `true` | Die Achse mit den Kategorien. |
+| `showValueAxis` | `boolean` | `false` | Die Achse mit den Werten. |
+| `valueFormatter` | `(value: number) => string` |  | Formatiert Werte an der Achse, in Beschriftungen und im Tooltip. |
+| `indexFormatter` | `(value: string) => string` |  | Formatiert die Beschriftung der Index-Achse. |
+| `className` | `string` |  | Klassen für den Diagramm-Container, zum Beispiel eine Höhe. |

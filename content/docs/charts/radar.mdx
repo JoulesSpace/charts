@@ -3,7 +3,11 @@ title: Radar Chart
 description: Compare items across several dimensions.
 ---
 
-<ChartPreview name="chart-radar-default" />
+<Example name="radar-chart-demo" dataOpen>
+
+<include lang="tsx">../../../components/examples/radar-chart-demo.tsx</include>
+
+</Example>
 
 ## Installation
 
@@ -11,7 +15,7 @@ description: Compare items across several dimensions.
 <Tab value="CLI">
 
 ```npm
-npx shadcn@latest add https://joulesspace.github.io/charts/r/chart-radar-default.json
+npx shadcn@latest add https://joulesspace.github.io/charts/r/radar-chart.json
 ```
 
 </Tab>
@@ -19,10 +23,10 @@ npx shadcn@latest add https://joulesspace.github.io/charts/r/chart-radar-default
 <Steps>
 <Step>
 
-Add the components the chart builds on. This also installs `recharts`.
+Add the `chart` component the chart builds on. This also installs `recharts`.
 
 ```npm
-npx shadcn@latest add chart card
+npx shadcn@latest add chart
 ```
 
 </Step>
@@ -30,7 +34,7 @@ npx shadcn@latest add chart card
 
 Copy the code into your project.
 
-<include lang="tsx" meta='title="components/chart-radar-default.tsx"'>../../../registry/charts/chart-radar-default.tsx</include>
+<include lang="tsx" meta='title="components/charts/radar-chart.tsx"'>../../../components/charts/radar-chart.tsx</include>
 
 </Step>
 <Step>
@@ -45,9 +49,57 @@ Update the import paths to match your project.
 ## Usage
 
 ```tsx
-import { ChartRadarDefault } from "@/components/chart-radar-default"
-
-export default function Page() {
-  return <ChartRadarDefault />
-}
+import { RadarChart } from "@/components/charts/radar-chart"
 ```
+
+Give it your rows in `data` and describe the series in `config`. The chart fills the width of its parent; set a height with `className` when you need a fixed one.
+
+The `config` is the `ChartConfig` of the shadcn/ui chart component: one entry per series with a label and a color. See [Theming](/docs/theming).
+
+## Examples
+
+### Multiple series
+
+Every key of the config becomes a shape.
+
+<Example name="radar-chart-multiple">
+
+<include lang="tsx">../../../components/examples/radar-chart-multiple.tsx</include>
+
+</Example>
+
+### Circle grid with dots
+
+`grid="circle"` draws round grid lines, `showDots` marks the values.
+
+<Example name="radar-chart-circle">
+
+<include lang="tsx">../../../components/examples/radar-chart-circle.tsx</include>
+
+</Example>
+
+### Lines only
+
+`filled={false}` draws the outlines only, which keeps overlapping shapes readable.
+
+<Example name="radar-chart-lines">
+
+<include lang="tsx">../../../components/examples/radar-chart-lines.tsx</include>
+
+</Example>
+
+## Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `data` | `TData[]` |  | One object per axis of the radar. |
+| `config` | `ChartConfig` |  | Label and color per series key. |
+| `index` | `keyof TData` |  | The field that names the axes. |
+| `series` | `(keyof TData)[]` | keys of `config` | The keys to draw. |
+| `grid` | `"polygon" \| "circle" \| "none"` | `"polygon"` | The shape of the grid lines. |
+| `filled` | `boolean` | `true` | Fill the shapes; without it only outlines are drawn. |
+| `showDots` | `boolean` | `false` | A dot on every data point. |
+| `showLegend` | `boolean` | `false` | The legend below the chart. |
+| `valueFormatter` | `(value: number) => string` |  | Formats values in the tooltip. |
+| `indexFormatter` | `(value: string) => string` |  | Formats the axis names. |
+| `className` | `string` |  | Classes for the chart container, for example a height. |

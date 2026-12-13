@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { DataGridDemo } from '@/components/demos/data-grid-demo';
 import { AgentPrompt } from '@/components/agent-prompt';
 import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { charts } from '@/lib/charts';
 import { useL } from '@/lib/i18n';
 
@@ -35,16 +36,22 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-        {charts.map(({ name, title, href, component: Chart }) => (
-          <Link
-            key={name}
-            href={href}
-            aria-label={l(title)}
-            className="rounded-xl transition-opacity hover:opacity-80"
-          >
-            <Chart />
-          </Link>
+      <section className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+        {charts.map(({ name, title, description, href, demo: Demo }) => (
+          <Card key={name} className="relative transition-colors hover:border-foreground/25">
+            <CardHeader>
+              <CardTitle>
+                {/* the whole card is the link; the chart stays hoverable above it */}
+                <Link href={href} className="after:absolute after:inset-0">
+                  {l(title)}
+                </Link>
+              </CardTitle>
+              <CardDescription>{l(description)}</CardDescription>
+            </CardHeader>
+            <CardContent className="relative z-10 mt-auto *:data-[slot=chart]:aspect-[4/3] *:data-[slot=chart]:max-h-none">
+              <Demo />
+            </CardContent>
+          </Card>
         ))}
       </section>
 

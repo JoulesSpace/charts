@@ -2,20 +2,28 @@ import { charts } from '@/lib/charts';
 import { registryUrl, siteUrl } from './shared';
 
 /** A prompt users can paste into an AI coding agent to add charts to their project. */
-export const agentPrompt = `Add charts to this project with the charts registry (${siteUrl}).
+export const agentPrompt = `# Add charts to this project
 
-Setup
-- The project must use shadcn/ui. If there is no components.json, run: npx shadcn@latest init
-- Add a chart with: npx shadcn@latest add <url>
+Use the charts registry at ${siteUrl}.
 
-Available charts
-${charts.map((chart) => `- ${chart.type}: ${registryUrl(chart.name)}`).join('\n')}
+## Setup
 
-Rules
-- The chart is copied into the project as source code. Edit that file, do not wrap it.
-- Replace the sample data and the chartConfig with my data. Every series needs a key in chartConfig with a label and a color.
-- Colors come from the theme tokens var(--chart-1) to var(--chart-5). Never hard-code colors, so light and dark mode keep working.
-- Keep ChartContainer around the chart: it makes the chart responsive. Give it a min-h-* class when the parent has no height.
-- Pick the chart by the data: line or area for a trend over time, bar to compare categories, pie or radial for parts of a whole (up to 5 parts), radar to compare a few items across several dimensions.
+- The project must use shadcn/ui. If there is no \`components.json\`, run \`npx shadcn@latest init\`.
+- Add one chart with \`npx shadcn@latest add <url>\`.
+- Add every chart at once with \`npx shadcn@latest add ${registryUrl('all')}\`.
+
+## Available charts
+
+${charts.map((chart) => `- **${chart.component}**: ${registryUrl(chart.name)}`).join('\n')}
+
+## Rules
+
+- A chart is copied to \`components/charts/\` as source code. Import it from there and pass my data as props.
+- Every chart takes \`data\` (an array of objects) and \`config\` (label and color per series).
+- Area, bar, line, radar and composed also take \`index\`, the key of the category or time field. Pie and radial take \`nameKey\` and \`valueKey\`. Scatter takes \`x\` and \`y\`.
+- Colors come from the theme tokens \`var(--chart-1)\` to \`var(--chart-5)\`. **Never hard-code colors**, so light and dark mode keep working.
+- The chart fills the width of its parent. Give it a height with \`className\` (for example \`h-64\`) when the parent has none.
+- Pick the chart by the data: line or area for a trend over time, bar to compare categories, pie or radial for parts of a whole (up to 5 parts), radar to compare a few items across several dimensions, scatter for the relation between two numbers, composed to combine bars and lines.
+- The props of each chart are listed on its docs page.
 
 Docs for agents: ${siteUrl}/llms.txt`;

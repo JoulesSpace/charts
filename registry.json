@@ -4,123 +4,236 @@
   "homepage": "https://joulesspace.github.io/charts",
   "items": [
     {
-      "name": "chart-area-default",
-      "type": "registry:block",
+      "name": "area-chart",
+      "type": "registry:component",
       "title": "Area Chart",
-      "description": "A simple area chart.",
+      "description": "A trend over time, with the volume filled.",
+      "dependencies": [
+        "recharts"
+      ],
       "registryDependencies": [
-        "card",
         "chart"
       ],
       "files": [
         {
-          "path": "registry/charts/chart-area-default.tsx",
-          "type": "registry:component"
+          "path": "components/charts/area-chart.tsx",
+          "type": "registry:component",
+          "target": "components/charts/area-chart.tsx"
         }
       ],
       "categories": [
-        "charts",
-        "charts-area"
+        "charts"
       ]
     },
     {
-      "name": "chart-bar-default",
-      "type": "registry:block",
+      "name": "bar-chart",
+      "type": "registry:component",
       "title": "Bar Chart",
-      "description": "A bar chart.",
+      "description": "Compare values across categories.",
+      "dependencies": [
+        "recharts"
+      ],
       "registryDependencies": [
-        "card",
         "chart"
       ],
       "files": [
         {
-          "path": "registry/charts/chart-bar-default.tsx",
-          "type": "registry:component"
+          "path": "components/charts/bar-chart.tsx",
+          "type": "registry:component",
+          "target": "components/charts/bar-chart.tsx"
         }
       ],
       "categories": [
-        "charts",
-        "charts-bar"
+        "charts"
       ]
     },
     {
-      "name": "chart-line-default",
-      "type": "registry:block",
+      "name": "line-chart",
+      "type": "registry:component",
       "title": "Line Chart",
-      "description": "A line chart.",
+      "description": "A trend over time.",
+      "dependencies": [
+        "recharts"
+      ],
       "registryDependencies": [
-        "card",
         "chart"
       ],
       "files": [
         {
-          "path": "registry/charts/chart-line-default.tsx",
-          "type": "registry:component"
+          "path": "components/charts/line-chart.tsx",
+          "type": "registry:component",
+          "target": "components/charts/line-chart.tsx"
         }
       ],
       "categories": [
-        "charts",
-        "charts-line"
+        "charts"
       ]
     },
     {
-      "name": "chart-pie-simple",
-      "type": "registry:block",
+      "name": "pie-chart",
+      "type": "registry:component",
       "title": "Pie Chart",
-      "description": "A simple pie chart.",
+      "description": "Parts of a whole.",
+      "dependencies": [
+        "recharts"
+      ],
       "registryDependencies": [
-        "card",
         "chart"
       ],
       "files": [
         {
-          "path": "registry/charts/chart-pie-simple.tsx",
-          "type": "registry:component"
+          "path": "components/charts/pie-chart.tsx",
+          "type": "registry:component",
+          "target": "components/charts/pie-chart.tsx"
         }
       ],
       "categories": [
-        "charts",
-        "charts-pie"
+        "charts"
       ]
     },
     {
-      "name": "chart-radar-default",
-      "type": "registry:block",
+      "name": "radar-chart",
+      "type": "registry:component",
       "title": "Radar Chart",
-      "description": "A radar chart.",
+      "description": "Compare items across several dimensions.",
+      "dependencies": [
+        "recharts"
+      ],
       "registryDependencies": [
-        "card",
         "chart"
       ],
       "files": [
         {
-          "path": "registry/charts/chart-radar-default.tsx",
-          "type": "registry:component"
+          "path": "components/charts/radar-chart.tsx",
+          "type": "registry:component",
+          "target": "components/charts/radar-chart.tsx"
         }
       ],
       "categories": [
-        "charts",
-        "charts-radar"
+        "charts"
       ]
     },
     {
-      "name": "chart-radial-simple",
-      "type": "registry:block",
+      "name": "radial-chart",
+      "type": "registry:component",
       "title": "Radial Chart",
-      "description": "A radial chart.",
+      "description": "Values as rings, for progress and parts of a whole.",
+      "dependencies": [
+        "recharts"
+      ],
       "registryDependencies": [
-        "card",
         "chart"
       ],
       "files": [
         {
-          "path": "registry/charts/chart-radial-simple.tsx",
-          "type": "registry:component"
+          "path": "components/charts/radial-chart.tsx",
+          "type": "registry:component",
+          "target": "components/charts/radial-chart.tsx"
         }
       ],
       "categories": [
-        "charts",
-        "charts-radial"
+        "charts"
+      ]
+    },
+    {
+      "name": "composed-chart",
+      "type": "registry:component",
+      "title": "Composed Chart",
+      "description": "Bars, lines and areas in one chart.",
+      "dependencies": [
+        "recharts"
+      ],
+      "registryDependencies": [
+        "chart"
+      ],
+      "files": [
+        {
+          "path": "components/charts/composed-chart.tsx",
+          "type": "registry:component",
+          "target": "components/charts/composed-chart.tsx"
+        }
+      ],
+      "categories": [
+        "charts"
+      ]
+    },
+    {
+      "name": "scatter-chart",
+      "type": "registry:component",
+      "title": "Scatter Chart",
+      "description": "The relation between two numbers.",
+      "dependencies": [
+        "recharts"
+      ],
+      "registryDependencies": [
+        "chart"
+      ],
+      "files": [
+        {
+          "path": "components/charts/scatter-chart.tsx",
+          "type": "registry:component",
+          "target": "components/charts/scatter-chart.tsx"
+        }
+      ],
+      "categories": [
+        "charts"
+      ]
+    },
+    {
+      "name": "all",
+      "type": "registry:component",
+      "title": "All Charts",
+      "description": "Every chart of the registry in one install.",
+      "dependencies": [
+        "recharts"
+      ],
+      "registryDependencies": [
+        "chart"
+      ],
+      "files": [
+        {
+          "path": "components/charts/area-chart.tsx",
+          "type": "registry:component",
+          "target": "components/charts/area-chart.tsx"
+        },
+        {
+          "path": "components/charts/bar-chart.tsx",
+          "type": "registry:component",
+          "target": "components/charts/bar-chart.tsx"
+        },
+        {
+          "path": "components/charts/line-chart.tsx",
+          "type": "registry:component",
+          "target": "components/charts/line-chart.tsx"
+        },
+        {
+          "path": "components/charts/pie-chart.tsx",
+          "type": "registry:component",
+          "target": "components/charts/pie-chart.tsx"
+        },
+        {
+          "path": "components/charts/radar-chart.tsx",
+          "type": "registry:component",
+          "target": "components/charts/radar-chart.tsx"
+        },
+        {
+          "path": "components/charts/radial-chart.tsx",
+          "type": "registry:component",
+          "target": "components/charts/radial-chart.tsx"
+        },
+        {
+          "path": "components/charts/composed-chart.tsx",
+          "type": "registry:component",
+          "target": "components/charts/composed-chart.tsx"
+        },
+        {
+          "path": "components/charts/scatter-chart.tsx",
+          "type": "registry:component",
+          "target": "components/charts/scatter-chart.tsx"
+        }
+      ],
+      "categories": [
+        "charts"
       ]
     }
   ]

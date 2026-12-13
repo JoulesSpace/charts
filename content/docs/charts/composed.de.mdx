@@ -1,0 +1,107 @@
+---
+title: Kombiniertes Diagramm
+description: Balken, Linien und Flächen in einem Diagramm.
+---
+
+<Example name="composed-chart-demo" dataOpen>
+
+<include lang="tsx">../../../components/examples/composed-chart-demo.tsx</include>
+
+</Example>
+
+## Installation
+
+<Tabs items={['CLI', 'Manuell']}>
+<Tab value="CLI">
+
+```npm
+npx shadcn@latest add https://joulesspace.github.io/charts/r/composed-chart.json
+```
+
+</Tab>
+<Tab value="Manuell">
+<Steps>
+<Step>
+
+Füge die Komponente `chart` hinzu, auf der das Diagramm aufbaut. Das installiert auch `recharts`.
+
+```npm
+npx shadcn@latest add chart
+```
+
+</Step>
+<Step>
+
+Kopiere den Code in dein Projekt.
+
+<include lang="tsx" meta='title="components/charts/composed-chart.tsx"'>../../../components/charts/composed-chart.tsx</include>
+
+</Step>
+<Step>
+
+Passe die Importpfade an dein Projekt an.
+
+</Step>
+</Steps>
+</Tab>
+</Tabs>
+
+## Verwendung
+
+```tsx
+import { ComposedChart } from "@/components/charts/composed-chart"
+```
+
+Gib deine Zeilen in `data` an und beschreibe die Datenreihen in `config`. Das Diagramm füllt die Breite seines Elternelements; eine feste Höhe setzt du bei Bedarf mit `className`.
+
+Die `config` ist die `ChartConfig` der Chart-Komponente von shadcn/ui: ein Eintrag pro Datenreihe mit Beschriftung und Farbe. Siehe [Design](/docs/theming).
+
+## Beispiele
+
+### Zwei Achsen
+
+`axis: "right"` misst eine Datenreihe an einer zweiten Achse, für Werte mit anderer Einheit.
+
+<Example name="composed-chart-dual-axis">
+
+<include lang="tsx">../../../components/examples/composed-chart-dual-axis.tsx</include>
+
+</Example>
+
+### Gestapelte Balken mit Linie
+
+Datenreihen mit demselben `stack` werden aufeinandergesetzt.
+
+<Example name="composed-chart-stacked">
+
+<include lang="tsx">../../../components/examples/composed-chart-stacked.tsx</include>
+
+</Example>
+
+### Fläche mit Linie
+
+Eine Fläche für das Volumen und eine Linie für den Vergleich.
+
+<Example name="composed-chart-area">
+
+<include lang="tsx">../../../components/examples/composed-chart-area.tsx</include>
+
+</Example>
+
+## Props
+
+| Prop | Typ | Standard | Beschreibung |
+| --- | --- | --- | --- |
+| `data` | `TData[]` |  | Ein Objekt pro Position auf der Index-Achse. |
+| `config` | `ChartConfig` |  | Beschriftung und Farbe pro Datenreihe. |
+| `index` | `keyof TData` |  | Der Schlüssel des Kategorie- oder Zeitfelds. |
+| `series` | `{ key, type, axis?, stack? }[]` |  | Was gezeichnet wird, von hinten nach vorn. `type` ist `"bar"`, `"line"` oder `"area"`; `axis` ist `"left"` oder `"right"`; Datenreihen mit demselben `stack` werden gestapelt. |
+| `curve` | `"linear" \| "monotone" \| "natural" \| "step"` | `"monotone"` | Wie Punkte verbunden werden. |
+| `showGrid` | `boolean` | `true` | Gitterlinien. |
+| `showLegend` | `boolean` | `false` | Die Legende unter dem Diagramm. |
+| `showIndexAxis` | `boolean` | `true` | Die Achse mit den Kategorien. |
+| `showValueAxis` | `boolean` | `true` | Die Achsen mit den Werten. |
+| `valueFormatter` | `(value: number) => string` |  | Formatiert Werte der linken Achse. |
+| `rightValueFormatter` | `(value: number) => string` | `valueFormatter` | Formatiert Werte der rechten Achse. |
+| `indexFormatter` | `(value: string) => string` |  | Formatiert die Beschriftung der Index-Achse. |
+| `className` | `string` |  | Klassen für den Diagramm-Container, zum Beispiel eine Höhe. |

@@ -1,0 +1,107 @@
+---
+title: Composed Chart
+description: Bars, lines and areas in one chart.
+---
+
+<Example name="composed-chart-demo" dataOpen>
+
+<include lang="tsx">../../../components/examples/composed-chart-demo.tsx</include>
+
+</Example>
+
+## Installation
+
+<Tabs items={['CLI', 'Manual']}>
+<Tab value="CLI">
+
+```npm
+npx shadcn@latest add https://joulesspace.github.io/charts/r/composed-chart.json
+```
+
+</Tab>
+<Tab value="Manual">
+<Steps>
+<Step>
+
+Add the `chart` component the chart builds on. This also installs `recharts`.
+
+```npm
+npx shadcn@latest add chart
+```
+
+</Step>
+<Step>
+
+Copy the code into your project.
+
+<include lang="tsx" meta='title="components/charts/composed-chart.tsx"'>../../../components/charts/composed-chart.tsx</include>
+
+</Step>
+<Step>
+
+Update the import paths to match your project.
+
+</Step>
+</Steps>
+</Tab>
+</Tabs>
+
+## Usage
+
+```tsx
+import { ComposedChart } from "@/components/charts/composed-chart"
+```
+
+Give it your rows in `data` and describe the series in `config`. The chart fills the width of its parent; set a height with `className` when you need a fixed one.
+
+The `config` is the `ChartConfig` of the shadcn/ui chart component: one entry per series with a label and a color. See [Theming](/docs/theming).
+
+## Examples
+
+### Two axes
+
+`axis: "right"` measures a series on a second axis, for values with a different unit.
+
+<Example name="composed-chart-dual-axis">
+
+<include lang="tsx">../../../components/examples/composed-chart-dual-axis.tsx</include>
+
+</Example>
+
+### Stacked bars with a line
+
+Series with the same `stack` are put on top of each other.
+
+<Example name="composed-chart-stacked">
+
+<include lang="tsx">../../../components/examples/composed-chart-stacked.tsx</include>
+
+</Example>
+
+### Area with a line
+
+An area for the volume and a line for the comparison.
+
+<Example name="composed-chart-area">
+
+<include lang="tsx">../../../components/examples/composed-chart-area.tsx</include>
+
+</Example>
+
+## Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `data` | `TData[]` |  | One object per position on the index axis. |
+| `config` | `ChartConfig` |  | Label and color per series key. |
+| `index` | `keyof TData` |  | The key of the category or time field. |
+| `series` | `{ key, type, axis?, stack? }[]` |  | What to draw, from back to front. `type` is `"bar"`, `"line"` or `"area"`; `axis` is `"left"` or `"right"`; series with the same `stack` are stacked. |
+| `curve` | `"linear" \| "monotone" \| "natural" \| "step"` | `"monotone"` | How points are connected. |
+| `showGrid` | `boolean` | `true` | Grid lines. |
+| `showLegend` | `boolean` | `false` | The legend below the chart. |
+| `showIndexAxis` | `boolean` | `true` | The axis with the categories. |
+| `showValueAxis` | `boolean` | `true` | The axes with the values. |
+| `valueFormatter` | `(value: number) => string` |  | Formats values of the left axis. |
+| `rightValueFormatter` | `(value: number) => string` | `valueFormatter` | Formats values of the right axis. |
+| `indexFormatter` | `(value: string) => string` |  | Formats the ticks of the index axis. |
+| `className` | `string` |  | Classes for the chart container, for example a height. |

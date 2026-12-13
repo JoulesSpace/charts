@@ -1,9 +1,13 @@
 ---
 title: Radialdiagramm
-description: Anteile an einem Ganzen als Ringe.
+description: Werte als Ringe, für Fortschritt und Anteile an einem Ganzen.
 ---
 
-<ChartPreview name="chart-radial-simple" />
+<Example name="radial-chart-demo" dataOpen>
+
+<include lang="tsx">../../../components/examples/radial-chart-demo.tsx</include>
+
+</Example>
 
 ## Installation
 
@@ -11,7 +15,7 @@ description: Anteile an einem Ganzen als Ringe.
 <Tab value="CLI">
 
 ```npm
-npx shadcn@latest add https://joulesspace.github.io/charts/r/chart-radial-simple.json
+npx shadcn@latest add https://joulesspace.github.io/charts/r/radial-chart.json
 ```
 
 </Tab>
@@ -19,10 +23,10 @@ npx shadcn@latest add https://joulesspace.github.io/charts/r/chart-radial-simple
 <Steps>
 <Step>
 
-Füge die Komponenten hinzu, auf denen das Diagramm aufbaut. Das installiert auch `recharts`.
+Füge die Komponente `chart` hinzu, auf der das Diagramm aufbaut. Das installiert auch `recharts`.
 
 ```npm
-npx shadcn@latest add chart card
+npx shadcn@latest add chart
 ```
 
 </Step>
@@ -30,7 +34,7 @@ npx shadcn@latest add chart card
 
 Kopiere den Code in dein Projekt.
 
-<include lang="tsx" meta='title="components/chart-radial-simple.tsx"'>../../../registry/charts/chart-radial-simple.tsx</include>
+<include lang="tsx" meta='title="components/charts/radial-chart.tsx"'>../../../components/charts/radial-chart.tsx</include>
 
 </Step>
 <Step>
@@ -45,9 +49,58 @@ Passe die Importpfade an dein Projekt an.
 ## Verwendung
 
 ```tsx
-import { ChartRadialSimple } from "@/components/chart-radial-simple"
-
-export default function Page() {
-  return <ChartRadialSimple />
-}
+import { RadialChart } from "@/components/charts/radial-chart"
 ```
+
+Gib deine Zeilen in `data` an und beschreibe jeden Namen in `config`.
+
+Die `config` ist die `ChartConfig` der Chart-Komponente von shadcn/ui: ein Eintrag pro Datenreihe mit Beschriftung und Farbe. Siehe [Design](/docs/theming).
+
+## Beispiele
+
+### Text in der Mitte
+
+`centerValue` und `centerLabel` setzen die wichtigste Zahl in die Mitte.
+
+<Example name="radial-chart-center">
+
+<include lang="tsx">../../../components/examples/radial-chart-center.tsx</include>
+
+</Example>
+
+### Beschriftung
+
+`showLabels` schreibt den Namen auf jeden Ring.
+
+<Example name="radial-chart-labels">
+
+<include lang="tsx">../../../components/examples/radial-chart-labels.tsx</include>
+
+</Example>
+
+### Legende, ohne Spur
+
+`showLegend` benennt die Ringe; `showTrack={false}` entfernt den blassen vollen Ring hinter jedem Balken.
+
+<Example name="radial-chart-legend">
+
+<include lang="tsx">../../../components/examples/radial-chart-legend.tsx</include>
+
+</Example>
+
+## Props
+
+| Prop | Typ | Standard | Beschreibung |
+| --- | --- | --- | --- |
+| `data` | `TData[]` |  | Ein Objekt pro Ring. |
+| `config` | `ChartConfig` |  | Beschriftung und Farbe pro Ring: Die Schlüssel sind die Werte des Felds `nameKey`. |
+| `nameKey` | `keyof TData` |  | Das Feld mit dem Namen. |
+| `valueKey` | `keyof TData` |  | Das Feld mit dem Wert. |
+| `max` | `number` | largest value | Der Wert eines vollen Kreises. |
+| `centerValue` | `string` |  | Ein großer Text in der Mitte. |
+| `centerLabel` | `string` |  | Ein kleiner Text unter `centerValue`. |
+| `showTrack` | `boolean` | `true` | Der blasse volle Ring hinter jedem Balken. |
+| `showLabels` | `boolean` | `false` | Den Namen auf jeden Ring schreiben. |
+| `showLegend` | `boolean` | `false` | Die Legende unter dem Diagramm. |
+| `valueFormatter` | `(value: number) => string` |  | Formatiert Werte im Tooltip. |
+| `className` | `string` |  | Klassen für den Diagramm-Container, zum Beispiel eine Höhe. |

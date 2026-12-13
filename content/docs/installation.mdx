@@ -3,6 +3,23 @@ title: Installation
 description: Set up your project and add the first chart.
 ---
 
+## With your coding agent
+
+The fastest way: paste this prompt into your coding agent (Claude Code, Cursor, v0 and others). It sets up
+shadcn/ui when it is missing, adds the charts and knows how to use them.
+
+<AgentPrompt />
+
+## All charts at once
+
+One command adds every chart to `components/charts/`, together with `recharts` and the `chart` component:
+
+```npm
+npx shadcn@latest add https://joulesspace.github.io/charts/r/all.json
+```
+
+The steps below do the same by hand, one chart at a time.
+
 ## Set up shadcn/ui
 
 The charts build on shadcn/ui. In a project without it, run the init command first:
@@ -16,13 +33,13 @@ See the [shadcn/ui installation guide](https://ui.shadcn.com/docs/installation) 
 ## Add a chart
 
 Add a chart by its registry URL. The CLI copies the chart into your project and installs what it needs
-(`recharts`, and the `chart` and `card` components).
+(`recharts` and the `chart` component).
 
 <Tabs items={['CLI', 'Manual']}>
 <Tab value="CLI">
 
 ```npm
-npx shadcn@latest add https://joulesspace.github.io/charts/r/chart-area-default.json
+npx shadcn@latest add https://joulesspace.github.io/charts/r/area-chart.json
 ```
 
 </Tab>
@@ -30,10 +47,10 @@ npx shadcn@latest add https://joulesspace.github.io/charts/r/chart-area-default.
 <Steps>
 <Step>
 
-Add the components the chart builds on. This also installs `recharts`.
+Add the `chart` component the chart builds on. This also installs `recharts`.
 
 ```npm
-npx shadcn@latest add chart card
+npx shadcn@latest add chart
 ```
 
 </Step>
@@ -41,7 +58,7 @@ npx shadcn@latest add chart card
 
 Copy the code into your project.
 
-<include lang="tsx" meta='title="components/chart-area-default.tsx"'>../../registry/charts/chart-area-default.tsx</include>
+<include lang="tsx" meta='title="components/charts/area-chart.tsx"'>../../components/charts/area-chart.tsx</include>
 
 </Step>
 <Step>
@@ -56,14 +73,26 @@ Update the import paths to match your project.
 ## Use it
 
 ```tsx
-import { ChartAreaDefault } from "@/components/chart-area-default"
+import { AreaChart } from "@/components/charts/area-chart"
+import { type ChartConfig } from "@/components/ui/chart"
+
+const data = [
+  { month: "Jan", desktop: 186 },
+  { month: "Feb", desktop: 305 },
+  { month: "Mar", desktop: 237 },
+]
+
+const config = {
+  desktop: { label: "Desktop", color: "var(--chart-1)" },
+} satisfies ChartConfig
 
 export default function Page() {
-  return <ChartAreaDefault />
+  return <AreaChart data={data} config={config} index="month" />
 }
 ```
 
-Open the file and replace the sample data and the `chartConfig` with your own.
+Pass your rows as `data`, describe the series in `config` and name the category field with `index`. Every
+chart page lists its props and has examples to copy.
 
 ## Optional: a short name for the registry
 
@@ -80,5 +109,5 @@ Add the registry to your `components.json` once:
 Then add charts by name:
 
 ```npm
-npx shadcn@latest add @charts/chart-area-default
+npx shadcn@latest add @charts/area-chart
 ```

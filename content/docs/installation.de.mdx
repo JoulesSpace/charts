@@ -3,6 +3,24 @@ title: Installation
 description: Projekt einrichten und das erste Diagramm hinzufügen.
 ---
 
+## Mit deinem Coding-Agenten
+
+Der schnellste Weg: Füge diesen Prompt in deinen Coding-Agenten ein (Claude Code, Cursor, v0 und andere). Er
+richtet shadcn/ui ein, falls es fehlt, fügt die Diagramme hinzu und weiß, wie man sie verwendet. Der Prompt ist
+auf Englisch, damit jeder Agent ihn gleich gut versteht.
+
+<AgentPrompt />
+
+## Alle Diagramme auf einmal
+
+Ein Befehl fügt jedes Diagramm zu `components/charts/` hinzu, zusammen mit `recharts` und der Komponente `chart`:
+
+```npm
+npx shadcn@latest add https://joulesspace.github.io/charts/r/all.json
+```
+
+Die Schritte unten machen dasselbe von Hand, ein Diagramm nach dem anderen.
+
 ## shadcn/ui einrichten
 
 Die Diagramme bauen auf shadcn/ui auf. In einem Projekt ohne shadcn/ui führst du zuerst den Init-Befehl aus:
@@ -17,13 +35,13 @@ Framework.
 ## Ein Diagramm hinzufügen
 
 Füge ein Diagramm über seine Registry-URL hinzu. Die CLI kopiert das Diagramm in dein Projekt und installiert,
-was es braucht (`recharts` sowie die Komponenten `chart` und `card`).
+was es braucht (`recharts` und die Komponente `chart`).
 
 <Tabs items={['CLI', 'Manuell']}>
 <Tab value="CLI">
 
 ```npm
-npx shadcn@latest add https://joulesspace.github.io/charts/r/chart-area-default.json
+npx shadcn@latest add https://joulesspace.github.io/charts/r/area-chart.json
 ```
 
 </Tab>
@@ -31,10 +49,10 @@ npx shadcn@latest add https://joulesspace.github.io/charts/r/chart-area-default.
 <Steps>
 <Step>
 
-Füge die Komponenten hinzu, auf denen das Diagramm aufbaut. Das installiert auch `recharts`.
+Füge die Komponente `chart` hinzu, auf der das Diagramm aufbaut. Das installiert auch `recharts`.
 
 ```npm
-npx shadcn@latest add chart card
+npx shadcn@latest add chart
 ```
 
 </Step>
@@ -42,7 +60,7 @@ npx shadcn@latest add chart card
 
 Kopiere den Code in dein Projekt.
 
-<include lang="tsx" meta='title="components/chart-area-default.tsx"'>../../registry/charts/chart-area-default.tsx</include>
+<include lang="tsx" meta='title="components/charts/area-chart.tsx"'>../../components/charts/area-chart.tsx</include>
 
 </Step>
 <Step>
@@ -57,14 +75,26 @@ Passe die Importpfade an dein Projekt an.
 ## Verwenden
 
 ```tsx
-import { ChartAreaDefault } from "@/components/chart-area-default"
+import { AreaChart } from "@/components/charts/area-chart"
+import { type ChartConfig } from "@/components/ui/chart"
+
+const data = [
+  { month: "Jan", desktop: 186 },
+  { month: "Feb", desktop: 305 },
+  { month: "Mar", desktop: 237 },
+]
+
+const config = {
+  desktop: { label: "Desktop", color: "var(--chart-1)" },
+} satisfies ChartConfig
 
 export default function Page() {
-  return <ChartAreaDefault />
+  return <AreaChart data={data} config={config} index="month" />
 }
 ```
 
-Öffne die Datei und ersetze die Beispieldaten und die `chartConfig` durch deine eigenen.
+Gib deine Zeilen als `data` an, beschreibe die Datenreihen in `config` und nenne das Kategoriefeld mit `index`.
+Jede Diagramm-Seite listet ihre Props und hat Beispiele zum Kopieren.
 
 ## Optional: ein kurzer Name für die Registry
 
@@ -81,5 +111,5 @@ Trage die Registry einmal in deine `components.json` ein:
 Danach fügst du Diagramme über ihren Namen hinzu:
 
 ```npm
-npx shadcn@latest add @charts/chart-area-default
+npx shadcn@latest add @charts/area-chart
 ```

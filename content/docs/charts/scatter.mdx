@@ -1,0 +1,107 @@
+---
+title: Scatter Chart
+description: The relation between two numbers.
+---
+
+<Example name="scatter-chart-demo" dataOpen>
+
+<include lang="tsx">../../../components/examples/scatter-chart-demo.tsx</include>
+
+</Example>
+
+## Installation
+
+<Tabs items={['CLI', 'Manual']}>
+<Tab value="CLI">
+
+```npm
+npx shadcn@latest add https://joulesspace.github.io/charts/r/scatter-chart.json
+```
+
+</Tab>
+<Tab value="Manual">
+<Steps>
+<Step>
+
+Add the `chart` component the chart builds on. This also installs `recharts`.
+
+```npm
+npx shadcn@latest add chart
+```
+
+</Step>
+<Step>
+
+Copy the code into your project.
+
+<include lang="tsx" meta='title="components/charts/scatter-chart.tsx"'>../../../components/charts/scatter-chart.tsx</include>
+
+</Step>
+<Step>
+
+Update the import paths to match your project.
+
+</Step>
+</Steps>
+</Tab>
+</Tabs>
+
+## Usage
+
+```tsx
+import { ScatterChart } from "@/components/charts/scatter-chart"
+```
+
+Give it your rows in `data` and describe the series in `config`. The chart fills the width of its parent; set a height with `className` when you need a fixed one.
+
+The `config` is the `ChartConfig` of the shadcn/ui chart component: one entry per series with a label and a color. See [Theming](/docs/theming).
+
+## Examples
+
+### Groups
+
+`group` splits the points into colored groups. The config holds a label and a color per group.
+
+<Example name="scatter-chart-groups">
+
+<include lang="tsx">../../../components/examples/scatter-chart-groups.tsx</include>
+
+</Example>
+
+### Bubbles
+
+`size` sets the size of every point from a third number.
+
+<Example name="scatter-chart-bubble">
+
+<include lang="tsx">../../../components/examples/scatter-chart-bubble.tsx</include>
+
+</Example>
+
+### Error bars
+
+`xError` and `yError` name the fields with the uncertainty in each direction.
+
+<Example name="scatter-chart-errors">
+
+<include lang="tsx">../../../components/examples/scatter-chart-errors.tsx</include>
+
+</Example>
+
+## Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `data` | `TData[]` |  | One object per point. |
+| `config` | `ChartConfig` |  | Labels for the `x`, `y` and `size` keys, and label and color per group. Without `group` the points take the color of the `y` key. |
+| `x` | `keyof TData` |  | The number on the horizontal axis. |
+| `y` | `keyof TData` |  | The number on the vertical axis. |
+| `size` | `keyof TData` |  | Bubble chart: the number that sets the size of a point. |
+| `group` | `keyof TData` |  | The field that splits the points into colored groups. |
+| `xError` | `keyof TData` |  | The field with the error in x: a number or a `[below, above]` pair. |
+| `yError` | `keyof TData` |  | The field with the error in y. |
+| `showGrid` | `boolean` | `true` | Grid lines. |
+| `showLegend` | `boolean` | `false` | The legend below the chart. |
+| `xFormatter` | `(value: number) => string` |  | Formats values of the horizontal axis. |
+| `yFormatter` | `(value: number) => string` |  | Formats values of the vertical axis. |
+| `className` | `string` |  | Classes for the chart container, for example a height. |

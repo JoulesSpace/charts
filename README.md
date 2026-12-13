@@ -41,11 +41,13 @@ need it, and a data path that scales from a CSV in the browser to millions of ro
 
 ## Getting started
 
-The first version offers the basic chart types (area, bar, line, pie, radar, radial), built on Recharts and the
-shadcn/ui chart component. Add one with the shadcn CLI:
+The first version offers the basic chart types (area, bar, line, pie, radar, radial, composed, scatter), built on
+Recharts and the shadcn/ui chart component. Each is one component that takes your data and a config. Add one with the shadcn CLI:
 
 ```bash
-npx shadcn@latest add https://joulesspace.github.io/charts/r/chart-area-default.json
+npx shadcn@latest add https://joulesspace.github.io/charts/r/area-chart.json
+# or every chart at once
+npx shadcn@latest add https://joulesspace.github.io/charts/r/all.json
 ```
 
 Docs and live examples: https://joulesspace.github.io/charts
@@ -63,14 +65,16 @@ pnpm start           # serves the static build
 
 | Path | What |
 |---|---|
-| `registry/charts/` | the chart components users install |
+| `components/charts/` | the chart components users install |
+| `components/examples/` | one file per example shown in the docs, each copyable on its own |
 | `registry.json` | the registry index, built into `public/r/` by `shadcn build` |
-| `lib/charts.tsx` | list of charts shown on the site |
+| `lib/charts.tsx`, `lib/examples.tsx` | lists of the charts and examples shown on the site |
 | `content/docs/` | the documentation (MDX) |
 | `app/`, `components/` | the site (Next.js, Fumadocs, shadcn/ui) |
 
-To add a chart: add the component to `registry/charts/`, an item to `registry.json`, an entry to
-`lib/charts.tsx` and a page to `content/docs/charts/`.
+To add a chart: add the component to `components/charts/`, its examples to `components/examples/` and
+`lib/examples.tsx`, an item to `registry.json`, an entry to `lib/charts.tsx` and a page to
+`content/docs/charts/`.
 
 The site is deployed to GitHub Pages by `.github/workflows/deploy.yml` on every push to `main`.
 

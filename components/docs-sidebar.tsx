@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { NavIcon } from '@/components/nav-icon';
 import { useL } from '@/lib/i18n';
 import type { NavGroup } from '@/lib/nav';
 
@@ -22,8 +23,9 @@ export function DocsSidebar({ groups }: { groups: NavGroup[] }) {
                 key={item.url}
                 href={item.url}
                 data-active={pathname === item.url}
-                className="flex h-[30px] w-fit items-center rounded-md border border-transparent px-2 text-[0.8rem] font-medium hover:bg-accent data-[active=true]:border-accent data-[active=true]:bg-accent"
+                className="flex h-[30px] w-fit items-center gap-2 rounded-md border border-transparent px-2 text-[0.8rem] font-medium hover:bg-accent data-[active=true]:border-accent data-[active=true]:bg-accent"
               >
+                <NavIcon url={item.url} className="size-3.5 text-muted-foreground" />
                 {l(item.name)}
               </Link>
             ))}

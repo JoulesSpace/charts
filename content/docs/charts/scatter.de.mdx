@@ -1,0 +1,107 @@
+---
+title: Streudiagramm
+description: Der Zusammenhang zwischen zwei Zahlen.
+---
+
+<Example name="scatter-chart-demo" dataOpen>
+
+<include lang="tsx">../../../components/examples/scatter-chart-demo.tsx</include>
+
+</Example>
+
+## Installation
+
+<Tabs items={['CLI', 'Manuell']}>
+<Tab value="CLI">
+
+```npm
+npx shadcn@latest add https://joulesspace.github.io/charts/r/scatter-chart.json
+```
+
+</Tab>
+<Tab value="Manuell">
+<Steps>
+<Step>
+
+Füge die Komponente `chart` hinzu, auf der das Diagramm aufbaut. Das installiert auch `recharts`.
+
+```npm
+npx shadcn@latest add chart
+```
+
+</Step>
+<Step>
+
+Kopiere den Code in dein Projekt.
+
+<include lang="tsx" meta='title="components/charts/scatter-chart.tsx"'>../../../components/charts/scatter-chart.tsx</include>
+
+</Step>
+<Step>
+
+Passe die Importpfade an dein Projekt an.
+
+</Step>
+</Steps>
+</Tab>
+</Tabs>
+
+## Verwendung
+
+```tsx
+import { ScatterChart } from "@/components/charts/scatter-chart"
+```
+
+Gib deine Zeilen in `data` an und beschreibe die Datenreihen in `config`. Das Diagramm füllt die Breite seines Elternelements; eine feste Höhe setzt du bei Bedarf mit `className`.
+
+Die `config` ist die `ChartConfig` der Chart-Komponente von shadcn/ui: ein Eintrag pro Datenreihe mit Beschriftung und Farbe. Siehe [Design](/docs/theming).
+
+## Beispiele
+
+### Gruppen
+
+`group` teilt die Punkte in farbige Gruppen. Die Config enthält pro Gruppe eine Beschriftung und eine Farbe.
+
+<Example name="scatter-chart-groups">
+
+<include lang="tsx">../../../components/examples/scatter-chart-groups.tsx</include>
+
+</Example>
+
+### Blasen
+
+`size` bestimmt die Größe jedes Punkts aus einer dritten Zahl.
+
+<Example name="scatter-chart-bubble">
+
+<include lang="tsx">../../../components/examples/scatter-chart-bubble.tsx</include>
+
+</Example>
+
+### Fehlerbalken
+
+`xError` und `yError` nennen die Felder mit der Unsicherheit in jeder Richtung.
+
+<Example name="scatter-chart-errors">
+
+<include lang="tsx">../../../components/examples/scatter-chart-errors.tsx</include>
+
+</Example>
+
+## Props
+
+| Prop | Typ | Standard | Beschreibung |
+| --- | --- | --- | --- |
+| `data` | `TData[]` |  | Ein Objekt pro Punkt. |
+| `config` | `ChartConfig` |  | Beschriftungen für die Schlüssel `x`, `y` und `size` sowie Beschriftung und Farbe pro Gruppe. Ohne `group` nehmen die Punkte die Farbe des Schlüssels `y`. |
+| `x` | `keyof TData` |  | Die Zahl auf der waagerechten Achse. |
+| `y` | `keyof TData` |  | Die Zahl auf der senkrechten Achse. |
+| `size` | `keyof TData` |  | Blasendiagramm: die Zahl, die die Größe eines Punkts bestimmt. |
+| `group` | `keyof TData` |  | Das Feld, das die Punkte in farbige Gruppen teilt. |
+| `xError` | `keyof TData` |  | Das Feld mit dem Fehler in x: eine Zahl oder ein Paar `[darunter, darüber]`. |
+| `yError` | `keyof TData` |  | Das Feld mit dem Fehler in y. |
+| `showGrid` | `boolean` | `true` | Gitterlinien. |
+| `showLegend` | `boolean` | `false` | Die Legende unter dem Diagramm. |
+| `xFormatter` | `(value: number) => string` |  | Formatiert Werte der waagerechten Achse. |
+| `yFormatter` | `(value: number) => string` |  | Formatiert Werte der senkrechten Achse. |
+| `className` | `string` |  | Klassen für den Diagramm-Container, zum Beispiel eine Höhe. |

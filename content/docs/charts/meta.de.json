@@ -1,4 +1,14 @@
 {
   "title": "Diagramme",
-  "pages": ["index", "area", "bar", "line", "pie", "radar", "radial"]
+  "pages": [
+    "index",
+    "area",
+    "bar",
+    "line",
+    "pie",
+    "radar",
+    "radial",
+    "composed",
+    "scatter"
+  ]
 }

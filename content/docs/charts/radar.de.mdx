@@ -3,7 +3,11 @@ title: Netzdiagramm
 description: Elemente über mehrere Dimensionen vergleichen.
 ---
 
-<ChartPreview name="chart-radar-default" />
+<Example name="radar-chart-demo" dataOpen>
+
+<include lang="tsx">../../../components/examples/radar-chart-demo.tsx</include>
+
+</Example>
 
 ## Installation
 
@@ -11,7 +15,7 @@ description: Elemente über mehrere Dimensionen vergleichen.
 <Tab value="CLI">
 
 ```npm
-npx shadcn@latest add https://joulesspace.github.io/charts/r/chart-radar-default.json
+npx shadcn@latest add https://joulesspace.github.io/charts/r/radar-chart.json
 ```
 
 </Tab>
@@ -19,10 +23,10 @@ npx shadcn@latest add https://joulesspace.github.io/charts/r/chart-radar-default
 <Steps>
 <Step>
 
-Füge die Komponenten hinzu, auf denen das Diagramm aufbaut. Das installiert auch `recharts`.
+Füge die Komponente `chart` hinzu, auf der das Diagramm aufbaut. Das installiert auch `recharts`.
 
 ```npm
-npx shadcn@latest add chart card
+npx shadcn@latest add chart
 ```
 
 </Step>
@@ -30,7 +34,7 @@ npx shadcn@latest add chart card
 
 Kopiere den Code in dein Projekt.
 
-<include lang="tsx" meta='title="components/chart-radar-default.tsx"'>../../../registry/charts/chart-radar-default.tsx</include>
+<include lang="tsx" meta='title="components/charts/radar-chart.tsx"'>../../../components/charts/radar-chart.tsx</include>
 
 </Step>
 <Step>
@@ -45,9 +49,57 @@ Passe die Importpfade an dein Projekt an.
 ## Verwendung
 
 ```tsx
-import { ChartRadarDefault } from "@/components/chart-radar-default"
-
-export default function Page() {
-  return <ChartRadarDefault />
-}
+import { RadarChart } from "@/components/charts/radar-chart"
 ```
+
+Gib deine Zeilen in `data` an und beschreibe die Datenreihen in `config`. Das Diagramm füllt die Breite seines Elternelements; eine feste Höhe setzt du bei Bedarf mit `className`.
+
+Die `config` ist die `ChartConfig` der Chart-Komponente von shadcn/ui: ein Eintrag pro Datenreihe mit Beschriftung und Farbe. Siehe [Design](/docs/theming).
+
+## Beispiele
+
+### Mehrere Datenreihen
+
+Jeder Schlüssel der Config wird zu einer Form.
+
+<Example name="radar-chart-multiple">
+
+<include lang="tsx">../../../components/examples/radar-chart-multiple.tsx</include>
+
+</Example>
+
+### Kreisgitter mit Punkten
+
+`grid="circle"` zeichnet runde Gitterlinien, `showDots` markiert die Werte.
+
+<Example name="radar-chart-circle">
+
+<include lang="tsx">../../../components/examples/radar-chart-circle.tsx</include>
+
+</Example>
+
+### Nur Linien
+
+`filled={false}` zeichnet nur die Umrisse, so bleiben überlappende Formen lesbar.
+
+<Example name="radar-chart-lines">
+
+<include lang="tsx">../../../components/examples/radar-chart-lines.tsx</include>
+
+</Example>
+
+## Props
+
+| Prop | Typ | Standard | Beschreibung |
+| --- | --- | --- | --- |
+| `data` | `TData[]` |  | Ein Objekt pro Achse des Netzes. |
+| `config` | `ChartConfig` |  | Beschriftung und Farbe pro Datenreihe. |
+| `index` | `keyof TData` |  | Das Feld mit den Namen der Achsen. |
+| `series` | `(keyof TData)[]` | keys of `config` | Die Schlüssel, die gezeichnet werden. |
+| `grid` | `"polygon" \| "circle" \| "none"` | `"polygon"` | Die Form der Gitterlinien. |
+| `filled` | `boolean` | `true` | Die Formen füllen; sonst werden nur Umrisse gezeichnet. |
+| `showDots` | `boolean` | `false` | Ein Punkt an jedem Datenpunkt. |
+| `showLegend` | `boolean` | `false` | Die Legende unter dem Diagramm. |
+| `valueFormatter` | `(value: number) => string` |  | Formatiert Werte im Tooltip. |
+| `indexFormatter` | `(value: string) => string` |  | Formatiert die Achsennamen. |
+| `className` | `string` |  | Klassen für den Diagramm-Container, zum Beispiel eine Höhe. |

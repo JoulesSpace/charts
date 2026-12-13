@@ -3,7 +3,11 @@ title: Kreisdiagramm
 description: Anteile an einem Ganzen.
 ---
 
-<ChartPreview name="chart-pie-simple" />
+<Example name="pie-chart-demo" dataOpen>
+
+<include lang="tsx">../../../components/examples/pie-chart-demo.tsx</include>
+
+</Example>
 
 ## Installation
 
@@ -11,7 +15,7 @@ description: Anteile an einem Ganzen.
 <Tab value="CLI">
 
 ```npm
-npx shadcn@latest add https://joulesspace.github.io/charts/r/chart-pie-simple.json
+npx shadcn@latest add https://joulesspace.github.io/charts/r/pie-chart.json
 ```
 
 </Tab>
@@ -19,10 +23,10 @@ npx shadcn@latest add https://joulesspace.github.io/charts/r/chart-pie-simple.js
 <Steps>
 <Step>
 
-Füge die Komponenten hinzu, auf denen das Diagramm aufbaut. Das installiert auch `recharts`.
+Füge die Komponente `chart` hinzu, auf der das Diagramm aufbaut. Das installiert auch `recharts`.
 
 ```npm
-npx shadcn@latest add chart card
+npx shadcn@latest add chart
 ```
 
 </Step>
@@ -30,7 +34,7 @@ npx shadcn@latest add chart card
 
 Kopiere den Code in dein Projekt.
 
-<include lang="tsx" meta='title="components/chart-pie-simple.tsx"'>../../../registry/charts/chart-pie-simple.tsx</include>
+<include lang="tsx" meta='title="components/charts/pie-chart.tsx"'>../../../components/charts/pie-chart.tsx</include>
 
 </Step>
 <Step>
@@ -45,9 +49,56 @@ Passe die Importpfade an dein Projekt an.
 ## Verwendung
 
 ```tsx
-import { ChartPieSimple } from "@/components/chart-pie-simple"
-
-export default function Page() {
-  return <ChartPieSimple />
-}
+import { PieChart } from "@/components/charts/pie-chart"
 ```
+
+Gib deine Zeilen in `data` an und beschreibe jeden Namen in `config`.
+
+Die `config` ist die `ChartConfig` der Chart-Komponente von shadcn/ui: ein Eintrag pro Datenreihe mit Beschriftung und Farbe. Siehe [Design](/docs/theming).
+
+## Beispiele
+
+### Donut mit Summe
+
+`donut` schneidet die Mitte aus; `centerLabel` schreibt die Summe hinein.
+
+<Example name="pie-chart-donut">
+
+<include lang="tsx">../../../components/examples/pie-chart-donut.tsx</include>
+
+</Example>
+
+### Beschriftung
+
+`showLabels` schreibt den Wert neben jedes Segment.
+
+<Example name="pie-chart-labels">
+
+<include lang="tsx">../../../components/examples/pie-chart-labels.tsx</include>
+
+</Example>
+
+### Legende
+
+`showLegend` benennt die Segmente unter dem Diagramm.
+
+<Example name="pie-chart-legend">
+
+<include lang="tsx">../../../components/examples/pie-chart-legend.tsx</include>
+
+</Example>
+
+## Props
+
+| Prop | Typ | Standard | Beschreibung |
+| --- | --- | --- | --- |
+| `data` | `TData[]` |  | Ein Objekt pro Segment. |
+| `config` | `ChartConfig` |  | Beschriftung und Farbe pro Segment: Die Schlüssel sind die Werte des Felds `nameKey`. |
+| `nameKey` | `keyof TData` |  | Das Feld mit dem Namen. |
+| `valueKey` | `keyof TData` |  | Das Feld mit dem Wert. |
+| `donut` | `boolean` | `false` | Die Mitte ausschneiden. |
+| `centerLabel` | `string` |  | Im Donut: die Summe in die Mitte schreiben, mit diesem Text darunter. |
+| `showLabels` | `boolean` | `false` | Den Wert neben jedes Segment schreiben. |
+| `showLegend` | `boolean` | `false` | Die Legende unter dem Diagramm. |
+| `valueFormatter` | `(value: number) => string` |  | Formatiert Werte in Beschriftungen, in der Mitte und im Tooltip. |
+| `className` | `string` |  | Klassen für den Diagramm-Container, zum Beispiel eine Höhe. |

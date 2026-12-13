@@ -9,6 +9,7 @@ import {
   Bar,
   BarChart,
   Cell,
+  ComposedChart,
   Line,
   LineChart,
   Pie,
@@ -18,6 +19,10 @@ import {
   RadarChart,
   RadialBar,
   RadialBarChart,
+  Scatter,
+  ScatterChart,
+  XAxis,
+  YAxis,
 } from "recharts"
 
 import { ChartContainer, type ChartConfig } from "@/components/ui/chart"
@@ -43,7 +48,15 @@ const parts = [275, 200, 187, 173, 90].map((value, index) => ({
 
 const config = { value: { color: "var(--chart-1)" } } satisfies ChartConfig
 
-type MiniChartType = "area" | "bar" | "line" | "pie" | "radar" | "radial"
+type MiniChartType =
+  | "area"
+  | "bar"
+  | "line"
+  | "pie"
+  | "radar"
+  | "radial"
+  | "composed"
+  | "scatter"
 
 /** A bare chart without axes, labels or tooltip, for card previews. */
 function MiniChart({
@@ -104,6 +117,27 @@ function MiniChart({
             fillOpacity={0.6}
           />
         </RadarChart>
+      ) : type === "composed" ? (
+        <ComposedChart data={series} margin={margin}>
+          <Bar dataKey="value" fill="var(--color-value)" radius={4} />
+          <Line
+            dataKey={(row: { value: number }) => row.value * 0.7 + 60}
+            type="natural"
+            stroke="var(--chart-2)"
+            strokeWidth={2}
+            dot={false}
+          />
+        </ComposedChart>
+      ) : type === "scatter" ? (
+        <ScatterChart margin={margin}>
+          <XAxis type="number" dataKey="index" hide />
+          <YAxis type="number" dataKey="value" hide />
+          <Scatter data={series} fill="var(--color-value)" />
+          <Scatter
+            data={series.map((item) => ({ index: item.index + 0.5, value: 420 - item.value }))}
+            fill="var(--chart-2)"
+          />
+        </ScatterChart>
       ) : (
         <RadialBarChart data={parts} innerRadius="25%" outerRadius="100%">
           <RadialBar dataKey="value" background />
@@ -124,10 +158,10 @@ function InstallPreview() {
       <div className="space-y-1 px-3 py-2.5">
         <p className="truncate">
           <span className="text-muted-foreground">$</span> npx shadcn add
-          chart-bar
+          bar-chart
         </p>
         <p className="truncate text-muted-foreground">
-          <span className="text-chart-2">✔</span> chart-bar-default.tsx
+          <span className="text-chart-2">✔</span> charts/bar-chart.tsx
         </p>
       </div>
     </div>
@@ -293,6 +327,8 @@ const previews = {
   pie: <MiniChart type="pie" />,
   radar: <MiniChart type="radar" />,
   radial: <MiniChart type="radial" />,
+  composed: <MiniChart type="composed" />,
+  scatter: <MiniChart type="scatter" />,
 } satisfies Record<string, ReactNode>
 
 export function LinkCards({ children }: { children: ReactNode }) {

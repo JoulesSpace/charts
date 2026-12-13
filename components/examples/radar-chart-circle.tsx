@@ -1,0 +1,30 @@
+"use client"
+
+import { RadarChart } from "@/components/charts/radar-chart"
+import { type ChartConfig } from "@/components/ui/chart"
+
+export const sample = [
+  { skill: "Speed", anna: 82, ben: 64 },
+  { skill: "Quality", anna: 70, ben: 88 },
+  { skill: "Design", anna: 91, ben: 55 },
+  { skill: "Testing", anna: 58, ben: 79 },
+  { skill: "Docs", anna: 66, ben: 72 },
+  { skill: "Support", anna: 77, ben: 61 },
+]
+
+const config = {
+  anna: { label: "Anna", color: "var(--chart-1)" },
+} satisfies ChartConfig
+
+export function RadarChartCircle({ data = sample }: { data?: typeof sample }) {
+  return (
+    <RadarChart
+      data={data}
+      config={config}
+      index="skill"
+      grid="circle"
+      showDots
+      className="mx-auto aspect-square max-h-72 w-full"
+    />
+  )
+}

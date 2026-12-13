@@ -3,7 +3,11 @@ title: Pie Chart
 description: Parts of a whole.
 ---
 
-<ChartPreview name="chart-pie-simple" />
+<Example name="pie-chart-demo" dataOpen>
+
+<include lang="tsx">../../../components/examples/pie-chart-demo.tsx</include>
+
+</Example>
 
 ## Installation
 
@@ -11,7 +15,7 @@ description: Parts of a whole.
 <Tab value="CLI">
 
 ```npm
-npx shadcn@latest add https://joulesspace.github.io/charts/r/chart-pie-simple.json
+npx shadcn@latest add https://joulesspace.github.io/charts/r/pie-chart.json
 ```
 
 </Tab>
@@ -19,10 +23,10 @@ npx shadcn@latest add https://joulesspace.github.io/charts/r/chart-pie-simple.js
 <Steps>
 <Step>
 
-Add the components the chart builds on. This also installs `recharts`.
+Add the `chart` component the chart builds on. This also installs `recharts`.
 
 ```npm
-npx shadcn@latest add chart card
+npx shadcn@latest add chart
 ```
 
 </Step>
@@ -30,7 +34,7 @@ npx shadcn@latest add chart card
 
 Copy the code into your project.
 
-<include lang="tsx" meta='title="components/chart-pie-simple.tsx"'>../../../registry/charts/chart-pie-simple.tsx</include>
+<include lang="tsx" meta='title="components/charts/pie-chart.tsx"'>../../../components/charts/pie-chart.tsx</include>
 
 </Step>
 <Step>
@@ -45,9 +49,56 @@ Update the import paths to match your project.
 ## Usage
 
 ```tsx
-import { ChartPieSimple } from "@/components/chart-pie-simple"
-
-export default function Page() {
-  return <ChartPieSimple />
-}
+import { PieChart } from "@/components/charts/pie-chart"
 ```
+
+Give it your rows in `data` and describe every name in `config`.
+
+The `config` is the `ChartConfig` of the shadcn/ui chart component: one entry per series with a label and a color. See [Theming](/docs/theming).
+
+## Examples
+
+### Donut with total
+
+`donut` cuts out the middle; `centerLabel` writes the total into it.
+
+<Example name="pie-chart-donut">
+
+<include lang="tsx">../../../components/examples/pie-chart-donut.tsx</include>
+
+</Example>
+
+### Labels
+
+`showLabels` writes the value next to every slice.
+
+<Example name="pie-chart-labels">
+
+<include lang="tsx">../../../components/examples/pie-chart-labels.tsx</include>
+
+</Example>
+
+### Legend
+
+`showLegend` names the slices below the chart.
+
+<Example name="pie-chart-legend">
+
+<include lang="tsx">../../../components/examples/pie-chart-legend.tsx</include>
+
+</Example>
+
+## Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `data` | `TData[]` |  | One object per slice. |
+| `config` | `ChartConfig` |  | Label and color per slice: the keys are the values of the `nameKey` field. |
+| `nameKey` | `keyof TData` |  | The field that names the slice. |
+| `valueKey` | `keyof TData` |  | The field that holds the value. |
+| `donut` | `boolean` | `false` | Cut out the middle. |
+| `centerLabel` | `string` |  | In a donut: write the total in the middle, with this text below it. |
+| `showLabels` | `boolean` | `false` | Write the value next to every slice. |
+| `showLegend` | `boolean` | `false` | The legend below the chart. |
+| `valueFormatter` | `(value: number) => string` |  | Formats values in labels, in the middle and in the tooltip. |
+| `className` | `string` |  | Classes for the chart container, for example a height. |

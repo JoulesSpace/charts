@@ -3,7 +3,11 @@ title: Liniendiagramm
 description: Ein Verlauf über die Zeit.
 ---
 
-<ChartPreview name="chart-line-default" />
+<Example name="line-chart-demo" dataOpen>
+
+<include lang="tsx">../../../components/examples/line-chart-demo.tsx</include>
+
+</Example>
 
 ## Installation
 
@@ -11,7 +15,7 @@ description: Ein Verlauf über die Zeit.
 <Tab value="CLI">
 
 ```npm
-npx shadcn@latest add https://joulesspace.github.io/charts/r/chart-line-default.json
+npx shadcn@latest add https://joulesspace.github.io/charts/r/line-chart.json
 ```
 
 </Tab>
@@ -19,10 +23,10 @@ npx shadcn@latest add https://joulesspace.github.io/charts/r/chart-line-default.
 <Steps>
 <Step>
 
-Füge die Komponenten hinzu, auf denen das Diagramm aufbaut. Das installiert auch `recharts`.
+Füge die Komponente `chart` hinzu, auf der das Diagramm aufbaut. Das installiert auch `recharts`.
 
 ```npm
-npx shadcn@latest add chart card
+npx shadcn@latest add chart
 ```
 
 </Step>
@@ -30,7 +34,7 @@ npx shadcn@latest add chart card
 
 Kopiere den Code in dein Projekt.
 
-<include lang="tsx" meta='title="components/chart-line-default.tsx"'>../../../registry/charts/chart-line-default.tsx</include>
+<include lang="tsx" meta='title="components/charts/line-chart.tsx"'>../../../components/charts/line-chart.tsx</include>
 
 </Step>
 <Step>
@@ -45,9 +49,72 @@ Passe die Importpfade an dein Projekt an.
 ## Verwendung
 
 ```tsx
-import { ChartLineDefault } from "@/components/chart-line-default"
-
-export default function Page() {
-  return <ChartLineDefault />
-}
+import { LineChart } from "@/components/charts/line-chart"
 ```
+
+Gib deine Zeilen in `data` an und beschreibe die Datenreihen in `config`. Das Diagramm füllt die Breite seines Elternelements; eine feste Höhe setzt du bei Bedarf mit `className`.
+
+Die `config` ist die `ChartConfig` der Chart-Komponente von shadcn/ui: ein Eintrag pro Datenreihe mit Beschriftung und Farbe. Siehe [Design](/docs/theming).
+
+## Beispiele
+
+### Mehrere Datenreihen mit Punkten
+
+Jeder Schlüssel der Config wird zu einer Linie. `showDots` markiert die Datenpunkte.
+
+<Example name="line-chart-multiple">
+
+<include lang="tsx">../../../components/examples/line-chart-multiple.tsx</include>
+
+</Example>
+
+### Beschriftung
+
+`showLabels` schreibt den Wert über jeden Punkt.
+
+<Example name="line-chart-labels">
+
+<include lang="tsx">../../../components/examples/line-chart-labels.tsx</include>
+
+</Example>
+
+### Fehlerbalken
+
+`errors` nennt das Feld mit der Unsicherheit einer Datenreihe und zeichnet einen Fehlerbalken an jeden Punkt.
+
+<Example name="line-chart-error-bars">
+
+<include lang="tsx">../../../components/examples/line-chart-error-bars.tsx</include>
+
+</Example>
+
+### Fehlerband
+
+`errorStyle="band"` zeichnet dieselbe Unsicherheit als schattiertes Band um die Linie.
+
+<Example name="line-chart-error-band">
+
+<include lang="tsx">../../../components/examples/line-chart-error-band.tsx</include>
+
+</Example>
+
+## Props
+
+| Prop | Typ | Standard | Beschreibung |
+| --- | --- | --- | --- |
+| `data` | `TData[]` |  | Ein Objekt pro Position auf der Index-Achse. |
+| `config` | `ChartConfig` |  | Beschriftung und Farbe pro Datenreihe. |
+| `index` | `keyof TData` |  | Der Schlüssel des Kategorie- oder Zeitfelds. |
+| `series` | `(keyof TData)[]` | keys of `config` | Die Schlüssel, die gezeichnet werden. |
+| `curve` | `"linear" \| "monotone" \| "natural" \| "step"` | `"monotone"` | Wie Punkte verbunden werden. |
+| `showDots` | `boolean` | `false` | Ein Punkt an jedem Datenpunkt. |
+| `showLabels` | `boolean` | `false` | Den Wert über jeden Punkt schreiben. |
+| `errors` | `Record<series, keyof TData>` |  | Pro Datenreihe das Feld mit ihrem Fehler: eine Zahl oder ein Paar `[darunter, darüber]`. |
+| `errorStyle` | `"bars" \| "band"` | `"bars"` | Fehlerbalken an jedem Punkt oder ein schattiertes Band um die Linie. |
+| `showGrid` | `boolean` | `true` | Gitterlinien. |
+| `showLegend` | `boolean` | `false` | Die Legende unter dem Diagramm. |
+| `showIndexAxis` | `boolean` | `true` | Die Achse mit den Kategorien. |
+| `showValueAxis` | `boolean` | `false` | Die Achse mit den Werten. |
+| `valueFormatter` | `(value: number) => string` |  | Formatiert Werte an der Achse, in Beschriftungen und im Tooltip. |
+| `indexFormatter` | `(value: string) => string` |  | Formatiert die Beschriftung der Index-Achse. |
+| `className` | `string` |  | Klassen für den Diagramm-Container, zum Beispiel eine Höhe. |

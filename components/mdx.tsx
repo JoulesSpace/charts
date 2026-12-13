@@ -4,7 +4,7 @@ import { Tab as BaseTab, Tabs as BaseTabs } from 'fumadocs-ui/components/tabs';
 import type { MDXComponents } from 'mdx/types';
 import type { ComponentProps } from 'react';
 import { AgentPrompt } from '@/components/agent-prompt';
-import { ChartPreview } from '@/components/chart-preview';
+import { Example } from '@/components/example';
 import { DataGridDemo } from '@/components/demos/data-grid-demo';
 import { DataTableDemo } from '@/components/demos/data-table-demo';
 import { LiveGridDemo } from '@/components/demos/live-grid-demo';
@@ -30,7 +30,7 @@ export function getMDXComponents(components?: MDXComponents) {
   return {
     ...defaultMdxComponents,
     AgentPrompt,
-    ChartPreview,
+    Example,
     DataGridDemo,
     DataTableDemo,
     LiveGridDemo,

@@ -3,7 +3,11 @@ title: Flächendiagramm
 description: Ein Verlauf über die Zeit, mit gefüllter Fläche.
 ---
 
-<ChartPreview name="chart-area-default" />
+<Example name="area-chart-demo" dataOpen>
+
+<include lang="tsx">../../../components/examples/area-chart-demo.tsx</include>
+
+</Example>
 
 ## Installation
 
@@ -11,7 +15,7 @@ description: Ein Verlauf über die Zeit, mit gefüllter Fläche.
 <Tab value="CLI">
 
 ```npm
-npx shadcn@latest add https://joulesspace.github.io/charts/r/chart-area-default.json
+npx shadcn@latest add https://joulesspace.github.io/charts/r/area-chart.json
 ```
 
 </Tab>
@@ -19,10 +23,10 @@ npx shadcn@latest add https://joulesspace.github.io/charts/r/chart-area-default.
 <Steps>
 <Step>
 
-Füge die Komponenten hinzu, auf denen das Diagramm aufbaut. Das installiert auch `recharts`.
+Füge die Komponente `chart` hinzu, auf der das Diagramm aufbaut. Das installiert auch `recharts`.
 
 ```npm
-npx shadcn@latest add chart card
+npx shadcn@latest add chart
 ```
 
 </Step>
@@ -30,7 +34,7 @@ npx shadcn@latest add chart card
 
 Kopiere den Code in dein Projekt.
 
-<include lang="tsx" meta='title="components/chart-area-default.tsx"'>../../../registry/charts/chart-area-default.tsx</include>
+<include lang="tsx" meta='title="components/charts/area-chart.tsx"'>../../../components/charts/area-chart.tsx</include>
 
 </Step>
 <Step>
@@ -45,9 +49,71 @@ Passe die Importpfade an dein Projekt an.
 ## Verwendung
 
 ```tsx
-import { ChartAreaDefault } from "@/components/chart-area-default"
-
-export default function Page() {
-  return <ChartAreaDefault />
-}
+import { AreaChart } from "@/components/charts/area-chart"
 ```
+
+Gib deine Zeilen in `data` an und beschreibe die Datenreihen in `config`. Das Diagramm füllt die Breite seines Elternelements; eine feste Höhe setzt du bei Bedarf mit `className`.
+
+Die `config` ist die `ChartConfig` der Chart-Komponente von shadcn/ui: ein Eintrag pro Datenreihe mit Beschriftung und Farbe. Siehe [Design](/docs/theming).
+
+## Beispiele
+
+### Gestapelt
+
+`stack="stacked"` setzt die Datenreihen aufeinander, die obere Kante ist die Summe.
+
+<Example name="area-chart-stacked">
+
+<include lang="tsx">../../../components/examples/area-chart-stacked.tsx</include>
+
+</Example>
+
+### Prozent
+
+`stack="percent"` skaliert jede Position auf 100 % und zeigt den Anteil jeder Datenreihe.
+
+<Example name="area-chart-percent">
+
+<include lang="tsx">../../../components/examples/area-chart-percent.tsx</include>
+
+</Example>
+
+### Verlauf
+
+`gradient` lässt die Füllung nach unten auslaufen.
+
+<Example name="area-chart-gradient">
+
+<include lang="tsx">../../../components/examples/area-chart-gradient.tsx</include>
+
+</Example>
+
+### Stufen
+
+`curve="step"` passt zu Werten, die sich zu festen Zeitpunkten ändern, wie Preise oder Lagerbestände.
+
+<Example name="area-chart-step">
+
+<include lang="tsx">../../../components/examples/area-chart-step.tsx</include>
+
+</Example>
+
+## Props
+
+| Prop | Typ | Standard | Beschreibung |
+| --- | --- | --- | --- |
+| `data` | `TData[]` |  | Ein Objekt pro Position auf der Index-Achse. |
+| `config` | `ChartConfig` |  | Beschriftung und Farbe pro Datenreihe. |
+| `index` | `keyof TData` |  | Der Schlüssel des Kategorie- oder Zeitfelds. |
+| `series` | `(keyof TData)[]` | keys of `config` | Die Schlüssel, die gezeichnet werden. |
+| `stack` | `"none" \| "stacked" \| "percent"` | `"none"` | Datenreihen stapeln, oder stapeln und auf 100 % skalieren. |
+| `curve` | `"linear" \| "monotone" \| "natural" \| "step"` | `"monotone"` | Wie Punkte verbunden werden. |
+| `gradient` | `boolean` | `false` | Die Füllung nach unten auslaufen lassen. |
+| `showDots` | `boolean` | `false` | Ein Punkt an jedem Datenpunkt. |
+| `showGrid` | `boolean` | `true` | Gitterlinien. |
+| `showLegend` | `boolean` | `false` | Die Legende unter dem Diagramm. |
+| `showIndexAxis` | `boolean` | `true` | Die Achse mit den Kategorien. |
+| `showValueAxis` | `boolean` | `false` | Die Achse mit den Werten. |
+| `valueFormatter` | `(value: number) => string` |  | Formatiert Werte an der Achse, in Beschriftungen und im Tooltip. |
+| `indexFormatter` | `(value: string) => string` |  | Formatiert die Beschriftung der Index-Achse. |
+| `className` | `string` |  | Klassen für den Diagramm-Container, zum Beispiel eine Höhe. |
