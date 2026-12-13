@@ -43,6 +43,11 @@ The moment it just clicks: aha! That is what we are building for:
 - **Presets instead of settings:** research, business or marketing in one prop, not fifty options.
 - **One chart, many places:** the same chart in your product and on your website, playful in one, with error bars
   in the other.
+- **Responsive for real:** usually you make charts responsive outside the library, and wow, is that annoying.
+  Here the chart adapts its content, not just its size: on a big desktop a pie can show 20 segments (the rest become
+  "Others"); on a phone, where you tap with your thumb, it shows 5, or turns into a single percentage when the screen
+  gets really tiny. A Sankey with two hundred flows stops after three levels, and you drill into the rest with one
+  tap of a big chunky thumb.
 - **Your brand everywhere:** your theme tokens drive every chart, in light and dark.
 - **Errors that help:** messages that explain how to use the chart instead of "oops, something went wrong", and
   every user-facing message can be rewritten. We test the edge cases for you (and find the new ones together), so you
@@ -66,7 +71,9 @@ for big, big data, because go big or go home. And all of it should stay easy to 
   many formats, IDs, postal codes, coordinates, ordinal scales) and ranks fitting charts with a reason for each.
 - **Typed chart contracts.** Every chart declares its data channels and the data types each channel accepts, so
   invalid encodings fail with a message that says how to fix them.
-- **Responsive by design.** Labels, legends, ticks and layout adapt to the container width, not to the window.
+- **Responsive by design.** Labels, legends, ticks and layout adapt to the container width, not to the window, and
+  so does the content: fewer segments or levels on small screens (the rest grouped or one tap away), a simpler chart
+  type when space runs out, and touch targets sized for thumbs.
 - **Theming that does not hurt.** Uses your shadcn CSS variables by default (themes from shadcn theme editors
   work as is). Import palettes from Tailwind, design-token JSON (Figma variables) or plain colour lists, generate
   a full palette from one brand colour, with contrast and colour-vision checks. Dark and light mode switch
