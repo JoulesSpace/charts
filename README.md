@@ -29,8 +29,9 @@ you why.
 So you do not just get a chart library, you get one that comes with rules that are easy to follow: part chart
 library, part chart skill, for you and for your coding agent.
 
-We want both: marketing-grade looks out of the box, full control when you need it, and a data path that scales from
-a CSV in the browser to millions of rows prepared on a server.
+We want both: marketing-grade looks out of the box, full control when you need it, and a data path that fits the
+tiny data sets as well as the big chunks that come in millions: a CSV in the browser, or millions of rows prepared
+on a server.
 
 And then there are all the small things that turn a chart from merely beautiful into a story people understand at
 a glance. The moment it just clicks. That is what we are building for:
