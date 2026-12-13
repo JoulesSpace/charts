@@ -24,6 +24,8 @@ All notable changes to this project are documented here. The format loosely foll
 - Accessibility basics: every chart has an accessible name, a visible keyboard focus ring and tooltips reachable
   with the arrow keys (also on pie and scatter charts).
 - CI on pushes and pull requests: lint, type check, build and a registry check (`pnpm registry:check`).
+- CI installs every registry item with `shadcn add` into a fresh Next.js app, then type-checks and builds it
+  (`pnpm registry:install-check`).
 
 ### Changed
 - Default chart palette "Vivid" for the docs, checked for lightness, chroma, color-vision deficiency and contrast

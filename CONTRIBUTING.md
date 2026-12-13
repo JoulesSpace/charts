@@ -16,6 +16,8 @@ pnpm dev             # site on http://localhost:3000
 pnpm lint
 pnpm types:check
 pnpm build           # builds the registry (public/r) and the static site (out)
+pnpm registry:check  # every registry item ships or depends on what it imports
+pnpm registry:install-check  # slow: installs every item with the shadcn CLI into a fresh Next.js app and builds it
 ```
 
 ## Adding a chart

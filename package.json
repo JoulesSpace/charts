@@ -10,6 +10,7 @@
     "examples:generate": "node scripts/generate-examples.mjs",
     "registry:build": "shadcn build",
     "registry:check": "node scripts/check-registry.mjs",
+    "registry:install-check": "node scripts/check-install.mjs",
     "types:check": "node scripts/generate-examples.mjs && next typegen && tsc --noEmit",
     "lint": "eslint"
   },

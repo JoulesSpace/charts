@@ -28,3 +28,17 @@ jobs:
       - run: pnpm types:check
       - run: pnpm build
       - run: pnpm registry:check
+
+  # every registry item, installed with the shadcn CLI into a fresh Next.js app that must type-check and build
+  install:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm registry:build
+      - run: pnpm registry:install-check
