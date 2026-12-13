@@ -24,6 +24,25 @@ const chartConfig = {
 } satisfies ChartConfig
 ```
 
+## Standardpalette
+
+Diese Doku nutzt standardmäßig die Palette Vivid: Blau, Orange, Grün, Bernstein und Rosa, mit eigenen Stufen für
+das dunkle Design. Ein neues shadcn/ui-Projekt bringt andere Diagrammfarben mit; kopiere das CSS oben, um Vivid
+in deinem Projekt zu nutzen.
+
+Vivid wurde in beiden Designs mit einem Paletten-Validator geprüft:
+
+- alle Farben liegen im selben Helligkeitsband und sind kräftig genug, um als Farbe zu wirken;
+- benachbarte Farben bleiben bei den häufigen Farbsehschwächen (Protanopie, Deuteranopie, Tritanopie) und bei
+  normalem Farbsehen unterscheidbar;
+- im dunklen Design erreicht jede Farbe 3:1 Kontrast zum Hintergrund. Im hellen Design bleiben Grün, Bernstein
+  und Rosa unter 3:1, wie bei den meisten hellen Paletten; lass Tooltip, Legende oder Wertebeschriftungen an,
+  wenn ein Diagramm ohne sie lesbar sein muss.
+
+Die Farben sind für ihre Reihenfolge gedacht: `--chart-1` für die erste Datenreihe, `--chart-2` für die zweite
+und so weiter. Gib einer Datenreihe in jedem Diagramm denselben Token, damit sie auf einer Seite ihre Farbe
+behält.
+
 ## Eigenes Design erstellen
 
 Im [Theme-Editor von tweakcn](https://tweakcn.com/editor/theme) änderst du Farben, Schriften und Radius mit

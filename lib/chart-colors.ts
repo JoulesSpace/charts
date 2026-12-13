@@ -8,20 +8,8 @@ export type Mode = keyof ChartColors;
 
 /** The colors of the site's own theme. Keep in sync with `--chart-1` to `--chart-5` in `app/global.css`. */
 export const defaultChartColors: Required<ChartColors> = {
-  light: [
-    'oklch(0.646 0.222 41.116)',
-    'oklch(0.6 0.118 184.704)',
-    'oklch(0.398 0.07 227.392)',
-    'oklch(0.828 0.189 84.429)',
-    'oklch(0.769 0.188 70.08)',
-  ],
-  dark: [
-    'oklch(0.488 0.243 264.376)',
-    'oklch(0.696 0.17 162.48)',
-    'oklch(0.769 0.188 70.08)',
-    'oklch(0.627 0.265 303.9)',
-    'oklch(0.645 0.246 16.439)',
-  ],
+  light: ['#2a78d6', '#eb6834', '#1baf7a', '#eda100', '#e87ba4'],
+  dark: ['#3987e5', '#d95926', '#199e70', '#c98500', '#d55181'],
 };
 
 const storageKey = 'chart-colors';

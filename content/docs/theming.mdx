@@ -23,6 +23,23 @@ const chartConfig = {
 } satisfies ChartConfig
 ```
 
+## Default palette
+
+These docs use the palette Vivid by default: blue, orange, green, amber and pink, with its own steps for dark
+mode. A new shadcn/ui project ships other chart colors; copy the CSS above to use Vivid in yours.
+
+Vivid was checked with a palette validator in both modes:
+
+- every color sits in the same lightness band and is saturated enough to read as a color;
+- neighbouring colors stay apart for the common color-vision deficiencies (protanopia, deuteranopia,
+  tritanopia) and for full color vision;
+- in dark mode every color reaches 3:1 contrast against the background. In light mode green, amber and pink
+  stay below 3:1, as most bright palettes do, so keep the tooltip, legend or value labels on when a chart has to
+  be read without them.
+
+The colors are meant to be used in their order: `--chart-1` for the first series, `--chart-2` for the second,
+and so on. Give a series the same token in every chart, so it keeps its color across a page.
+
 ## Make your own theme
 
 The [tweakcn theme editor](https://tweakcn.com/editor/theme) lets you change colors, fonts and radius with a live

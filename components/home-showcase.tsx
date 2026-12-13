@@ -24,7 +24,8 @@ const shades = ['Emerald', 'Amber', 'Gray', 'Pink'];
 
 const palettes = [
   { name: 'Default', colors: defaultChartColors },
-  ...mixedPresets,
+  // the default is Vivid, so it is not shown twice
+  ...mixedPresets.filter((preset) => preset.name !== 'Vivid'),
   ...shades.flatMap((name) => shadePresets.filter((preset) => preset.name === name)),
 ];
 
