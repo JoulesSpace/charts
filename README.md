@@ -26,6 +26,9 @@ And most importantly: when should I use which chart? Why can't I just drop my da
 must be rules. There are, and this library knows them: it detects your data types, picks a fitting chart and tells
 you why.
 
+So you do not just get a chart library, you get one that comes with rules that are easy to follow: part chart
+library, part chart skill, for you and for your coding agent.
+
 We want both: marketing-grade looks out of the box, full control when you need it, and a data path that scales from
 a CSV in the browser to millions of rows prepared on a server.
 
