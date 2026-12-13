@@ -21,6 +21,23 @@ Most chart libraries make you choose: easy but rigid (dashboards, BI tools, basi
 hard to style and awkward on the web. We want both: marketing-grade looks out of the box, full control when you
 need it, and a data path that scales from a CSV in the browser to millions of rows prepared on a server.
 
+And then there are all the small things that turn a chart from merely beautiful into a story people understand at
+a glance. The moment it just clicks. That is what we are building for:
+
+- **Stories on scroll:** charts that change as the reader scrolls.
+- **Videos in a few clicks:** turn a chart and its changes into a short video.
+- **Agent-ready:** your coding agent knows which chart fits which data, and why.
+- **Data types made visible:** see how your data types shape the chart, which types exist and how they are detected.
+- **Presets instead of settings:** research, business or marketing in one prop, not fifty options.
+- **One chart, many places:** the same chart in your product and on your website, playful in one, with error bars
+  in the other.
+- **Your brand everywhere:** your theme tokens drive every chart, in light and dark.
+- **Errors that help:** messages that explain how to use the chart instead of "oops, something went wrong", and
+  every user-facing message can be rewritten.
+
+We love data, and even more when it is shown in meaningful charts. We have been passionate about chart libraries
+forever, and now we are finally building our own.
+
 ## What it will do
 
 - **Install like shadcn/ui.** Components are copied into your project through a registry and the shadcn CLI, so
@@ -40,6 +57,11 @@ need it, and a data path that scales from a CSV in the browser to millions of ro
   legends you can replace completely.
 - **Full stack.** Build the chart data on the server (TypeScript or Python) and send a compact, ready-to-render
   payload; zoom and filter fetch the right level of detail for the visible window.
+- **Style presets.** `preset="research" | "business" | "marketing" | ...` and a tone (serious to playful) set
+  typography, grid, density, number formats, annotations and motion in one go, on top of any palette; playful looks
+  such as hand-drawn and pixel come later.
+- **Helpful error catalogue.** Every problem has a code, a message for developers with a fix hint and a message for
+  your users; override any message per app and filter them per chart type.
 - **Scrollytelling and motion.** Step-driven stories with smooth transitions between chart states, and
   deterministic animation so any chart can be exported as a video.
 - **Works well with AI agents.** One strict, documented JSON spec with a schema, clear error messages, and
