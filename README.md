@@ -1,11 +1,16 @@
 # charts
 
+[![Deploy](https://github.com/JoulesSpace/charts/actions/workflows/deploy.yml/badge.svg)](https://github.com/JoulesSpace/charts/actions/workflows/deploy.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Docs](https://img.shields.io/badge/docs-joulesspace.github.io%2Fcharts-black.svg)](https://joulesspace.github.io/charts/)
+[![shadcn registry](https://img.shields.io/badge/shadcn-registry-black.svg)](https://joulesspace.github.io/charts/r/registry.json)
+
 Beautiful, responsive charts that you install into your own project, the way you install shadcn/ui components.
 Give it your data and it picks a fitting chart, explains why, and draws it in your brand, in light and dark mode,
 on every screen size.
 
-> Status: early work in progress. Not published yet; APIs will change. The working name may change before the
-> first release.
+> Status: early work in progress, built in public. APIs will change, and the working name may change before the
+> first release. Changes: [CHANGELOG.md](CHANGELOG.md).
 
 ## Why
 
@@ -80,7 +85,11 @@ The site is deployed to GitHub Pages by `.github/workflows/deploy.yml` on every 
 
 ## Contributing
 
-The project is not open for contributions yet. Once it is public, issues and pull requests are welcome.
+Built in public: issues and ideas are welcome, see [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Citing
+
+If you use this work, citation metadata is in [CITATION.cff](CITATION.cff) (GitHub shows it as "Cite this repository").
 
 ## Licence
 

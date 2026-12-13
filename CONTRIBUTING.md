@@ -1,0 +1,33 @@
+# Contributing
+
+Thanks for your interest. This project is built in public and is still early: APIs and names will change.
+Issues with ideas, bugs and chart wishes are very welcome; for larger pull requests please open an issue first.
+
+## Setup
+
+```bash
+pnpm install
+pnpm dev             # site on http://localhost:3000
+```
+
+## Before opening a pull request
+
+```bash
+pnpm lint
+pnpm types:check
+pnpm build           # builds the registry (public/r) and the static site (out)
+```
+
+## Adding a chart
+
+1. The component in `components/charts/` (takes `data` and `config`, uses the theme tokens, works in light and dark).
+2. Its examples in `components/examples/` and `lib/examples.tsx`.
+3. An item in `registry.json` and an entry in `lib/charts.tsx`.
+4. A docs page in `content/docs/charts/` (English `.mdx`, German `.de.mdx`).
+
+## Conventions
+
+- Commit messages follow [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `docs:` ...).
+- Only code under MIT-compatible licences; credit third-party code in [NOTICE.md](NOTICE.md).
+- Charts should be readable by default: axis titles and units, a zero baseline for bars, no 3D.
+- By contributing you agree that your contribution is released under the [MIT licence](LICENSE).

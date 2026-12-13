@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+title: "charts: responsive, shadcn-installable chart components with smart chart selection"
+message: "If you use this software, please cite it using these metadata."
+type: software
+authors:
+  - name: "Julia Yukovich"
+  - name: "Finn Glas"
+repository-code: "https://github.com/JoulesSpace/charts"
+url: "https://joulesspace.github.io/charts/"
+abstract: >
+  Open-source chart components for React that you install into your own project
+  the way you install shadcn/ui components, through a shadcn registry. Each chart
+  takes your data and a config, follows your theme tokens in light and dark mode,
+  and adapts to the screen size. Built in public; the goal is a library that picks
+  a fitting chart for your data, explains why, and exports charts as images and
+  short videos.
+keywords:
+  - data visualization
+  - charts
+  - React
+  - shadcn/ui
+  - Tailwind CSS
+  - Recharts
+  - TypeScript
+  - dashboards
+license: MIT
