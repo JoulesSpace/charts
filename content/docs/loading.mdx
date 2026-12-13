@@ -1,0 +1,55 @@
+---
+title: Loading
+description: A placeholder in the shape of the chart while the data loads.
+---
+
+Set `loading` while the data is on its way. The chart shows a placeholder in its own shape (bars for a bar
+chart, a line for a line chart, a ring for a donut) at the same size, with its title and source already in
+place, so nothing jumps when the data arrives.
+
+<Example name="bar-chart-loading" open>
+
+<include lang="tsx">../../components/examples/bar-chart-loading.tsx</include>
+
+</Example>
+
+## Every chart
+
+<LoadingDemo />
+
+## How it behaves
+
+- Same size: the placeholder takes the chart's `className`, so a fixed height or aspect ratio holds.
+- Colors come from the theme (`--muted-foreground`, `--background`), so it fits light and dark mode.
+- A soft shimmer runs over it; with reduced motion turned on in the system it stands still.
+- Screen readers hear "Loading chart": the placeholder has `role="status"` and `aria-busy`.
+
+A typical use with data from a request:
+
+```tsx
+const { data, isLoading } = useQuery({ queryKey: ["visitors"], queryFn: fetchVisitors })
+
+return <BarChart data={data ?? []} config={config} index="month" loading={isLoading} />
+```
+
+## Placeholder on its own
+
+`ChartSkeleton` also works without a chart, for example in a page-level loading state. `kind` picks the shape:
+`bar`, `bar-horizontal`, `line`, `area`, `composed`, `scatter`, `pie`, `donut`, `radial` or `radar`.
+
+```npm
+npx shadcn@latest add https://joulesspace.github.io/charts/r/chart-skeleton.json
+```
+
+```tsx
+import { ChartSkeleton } from "@/components/charts/chart-skeleton"
+
+<ChartSkeleton kind="line" legend className="h-64" />
+```
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `kind` | `ChartSkeletonKind` |  | The shape of the chart that will appear. |
+| `legend` | `boolean` | `false` | Leave room for a legend below the shape. |
+| `label` | `string` | `"Loading chart"` | Read out by screen readers. |
+| `className` | `string` |  | The size classes of the chart. |

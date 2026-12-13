@@ -1,0 +1,58 @@
+---
+title: Laden
+description: Ein Platzhalter in der Form des Diagramms, solange die Daten laden.
+---
+
+Setze `loading`, solange die Daten unterwegs sind. Das Diagramm zeigt einen Platzhalter in seiner eigenen Form
+(Balken beim Balkendiagramm, eine Linie beim Liniendiagramm, einen Ring beim Ringdiagramm) in derselben Größe,
+mit Titel und Quelle schon an ihrem Platz, damit nichts springt, wenn die Daten ankommen.
+
+<Example name="bar-chart-loading" open>
+
+<include lang="tsx">../../components/examples/bar-chart-loading.tsx</include>
+
+</Example>
+
+## Alle Diagramme
+
+<LoadingDemo />
+
+## Wie es sich verhält
+
+- Gleiche Größe: Der Platzhalter übernimmt den `className` des Diagramms, eine feste Höhe oder ein
+  Seitenverhältnis bleibt also erhalten.
+- Die Farben kommen aus dem Theme (`--muted-foreground`, `--background`) und passen zum hellen und dunklen
+  Design.
+- Ein sanfter Schimmer läuft darüber; ist im System „Bewegung reduzieren“ an, steht er still.
+- Screenreader hören „Loading chart“: Der Platzhalter hat `role="status"` und `aria-busy`.
+
+Ein typischer Einsatz mit Daten aus einer Anfrage:
+
+```tsx
+const { data, isLoading } = useQuery({ queryKey: ["visitors"], queryFn: fetchVisitors })
+
+return <BarChart data={data ?? []} config={config} index="month" loading={isLoading} />
+```
+
+## Platzhalter allein
+
+`ChartSkeleton` funktioniert auch ohne Diagramm, zum Beispiel in einem Ladezustand der ganzen Seite. `kind`
+wählt die Form: `bar`, `bar-horizontal`, `line`, `area`, `composed`, `scatter`, `pie`, `donut`, `radial` oder
+`radar`.
+
+```npm
+npx shadcn@latest add https://joulesspace.github.io/charts/r/chart-skeleton.json
+```
+
+```tsx
+import { ChartSkeleton } from "@/components/charts/chart-skeleton"
+
+<ChartSkeleton kind="line" legend className="h-64" />
+```
+
+| Prop | Typ | Standard | Beschreibung |
+| --- | --- | --- | --- |
+| `kind` | `ChartSkeletonKind` |  | Die Form des Diagramms, das erscheinen wird. |
+| `legend` | `boolean` | `false` | Platz für eine Legende unter der Form lassen. |
+| `label` | `string` | `"Loading chart"` | Wird von Screenreadern vorgelesen. |
+| `className` | `string` |  | Die Größenklassen des Diagramms. |

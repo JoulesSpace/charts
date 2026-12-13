@@ -1,0 +1,55 @@
+---
+title: Titles and sources
+description: Charts that keep their context, and what they do with awkward data.
+---
+
+A chart gets shared as a screenshot, without the page around it. Every chart takes the text that makes it
+readable on its own: a takeaway title, a subtitle, a note and a source.
+
+<Example name="bar-chart-titled" open>
+
+<include lang="tsx">../../components/examples/bar-chart-titled.tsx</include>
+
+</Example>
+
+## Text around the chart
+
+| Prop | Shown | Use it for |
+| --- | --- | --- |
+| `title` | above the chart, bold | The takeaway as a sentence: "Sign-ups doubled after the April launch", not "Sign-ups". |
+| `subtitle` | below the title | What is measured, the unit and the period. |
+| `note` | below the chart | A remark, for example how a value was calculated. |
+| `source` | below the chart, last | Where the data comes from. Write the whole line: "Source: Eurostat, 2026". |
+| `description` | not shown, read by screen readers | A sentence or two on what the chart shows. |
+
+All of them are optional. Without them the chart looks exactly as before; with them it is wrapped in a
+`<figure>` whose accessible name is the title.
+
+`title`, `subtitle`, `note` and `source` take any React node, so a link in the source works. A `title` that is a
+plain string also names the chart for screen readers; otherwise the chart is named after its type and series,
+for example "Bar chart: Desktop, Mobile".
+
+## Defaults that stay honest
+
+- Bars start at zero. Below zero a zero line is drawn, so negative bars read as negative.
+- Grid lines are light, there is no 3D, and the value axis is the only y-axis unless a composed chart asks for a
+  second one.
+- Long category names are cut with an ellipsis on the axis (after 12 characters, 16 for horizontal bars); the
+  tooltip shows them in full. Pass `indexFormatter` to decide yourself.
+
+## Awkward data
+
+Real data is empty, short or broken more often than a demo. Every chart handles these cases on its own:
+
+| Data | What the chart does |
+| --- | --- |
+| No rows, or no number at all | Shows "No data to show" in a dashed box of the same size. Change the text with `emptyMessage`. |
+| One row | Line and area charts draw a dot, since one point makes no line. |
+| All values equal | The scale still starts at zero, so equal bars look equal, not empty. |
+| Values below zero | Bars and areas go below a zero line. Pie and radial charts leave out slices and rings below zero (and zero-size slices), since a part of a whole cannot be negative. |
+| Missing values (`null`, `NaN`, `Infinity`) | Lines and areas leave a gap, bars leave the place empty, scatter charts skip the point. |
+| Long labels | Cut on the axis, full in the tooltip. |
+
+Try them here:
+
+<EdgeCasesDemo />

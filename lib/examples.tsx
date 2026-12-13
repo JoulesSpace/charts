@@ -9,6 +9,8 @@ import { BarChartDemo, sample as barChartDemo } from "@/components/examples/bar-
 import { BarChartStacked, sample as barChartStacked } from "@/components/examples/bar-chart-stacked"
 import { BarChartHorizontal, sample as barChartHorizontal } from "@/components/examples/bar-chart-horizontal"
 import { BarChartErrors, sample as barChartErrors } from "@/components/examples/bar-chart-errors"
+import { BarChartTitled, sample as barChartTitled } from "@/components/examples/bar-chart-titled"
+import { BarChartLoading, sample as barChartLoading } from "@/components/examples/bar-chart-loading"
 import { LineChartDemo, sample as lineChartDemo } from "@/components/examples/line-chart-demo"
 import { LineChartDots, sample as lineChartDots } from "@/components/examples/line-chart-dots"
 import { LineChartLabels, sample as lineChartLabels } from "@/components/examples/line-chart-labels"
@@ -62,6 +64,8 @@ export const examples: Record<string, ExampleEntry> = {
   "bar-chart-stacked": entry("bar", BarChartStacked, barChartStacked),
   "bar-chart-horizontal": entry("bar", BarChartHorizontal, barChartHorizontal),
   "bar-chart-errors": entry("bar", BarChartErrors, barChartErrors),
+  "bar-chart-titled": entry("bar", BarChartTitled, barChartTitled),
+  "bar-chart-loading": entry("bar", BarChartLoading, barChartLoading),
   "line-chart-demo": entry("line", LineChartDemo, lineChartDemo),
   "line-chart-dots": entry("line", LineChartDots, lineChartDots),
   "line-chart-labels": entry("line", LineChartLabels, lineChartLabels),

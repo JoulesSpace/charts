@@ -1,0 +1,56 @@
+---
+title: Titel und Quellen
+description: Diagramme, die ihren Kontext behalten, und was sie mit schwierigen Daten machen.
+---
+
+Ein Diagramm wird als Screenshot geteilt, ohne die Seite darum. Jedes Diagramm nimmt den Text, der es für sich
+lesbar macht: eine Kernaussage als Titel, einen Untertitel, eine Anmerkung und eine Quelle.
+
+<Example name="bar-chart-titled" open>
+
+<include lang="tsx">../../components/examples/bar-chart-titled.tsx</include>
+
+</Example>
+
+## Text um das Diagramm
+
+| Prop | Angezeigt | Wofür |
+| --- | --- | --- |
+| `title` | über dem Diagramm, fett | Die Kernaussage als Satz: „Anmeldungen verdoppelt seit dem Start im April“, nicht „Anmeldungen“. |
+| `subtitle` | unter dem Titel | Was gemessen wird, die Einheit und der Zeitraum. |
+| `note` | unter dem Diagramm | Eine Anmerkung, zum Beispiel wie ein Wert berechnet wurde. |
+| `source` | unter dem Diagramm, zuletzt | Woher die Daten kommen. Schreib die ganze Zeile: „Quelle: Eurostat, 2026“. |
+| `description` | nicht sichtbar, für Screenreader | Ein, zwei Sätze dazu, was das Diagramm zeigt. |
+
+Alle sind optional. Ohne sie sieht das Diagramm genauso aus wie vorher; mit ihnen steckt es in einer
+`<figure>`, deren zugänglicher Name der Titel ist.
+
+`title`, `subtitle`, `note` und `source` nehmen jeden React-Knoten, ein Link in der Quelle funktioniert also. Ein
+`title` als reiner Text benennt das Diagramm auch für Screenreader; sonst heißt das Diagramm nach seinem Typ und
+seinen Datenreihen, zum Beispiel „Bar chart: Desktop, Mobile“.
+
+## Ehrliche Standards
+
+- Balken beginnen bei null. Unter null wird eine Nulllinie gezogen, damit negative Balken als negativ erkennbar
+  sind.
+- Gitterlinien sind hell, es gibt kein 3D, und die Werteachse ist die einzige y-Achse, außer ein kombiniertes
+  Diagramm verlangt eine zweite.
+- Lange Kategorienamen werden an der Achse mit Auslassungszeichen gekürzt (nach 12 Zeichen, 16 bei horizontalen
+  Balken); der Tooltip zeigt sie ganz. Mit `indexFormatter` entscheidest du selbst.
+
+## Schwierige Daten
+
+Echte Daten sind öfter leer, kurz oder kaputt als eine Demo. Jedes Diagramm kommt selbst mit diesen Fällen klar:
+
+| Daten | Was das Diagramm macht |
+| --- | --- |
+| Keine Zeilen oder gar keine Zahl | Zeigt „No data to show“ in einem gestrichelten Rahmen derselben Größe. Den Text änderst du mit `emptyMessage`. |
+| Eine Zeile | Linien- und Flächendiagramme zeichnen einen Punkt, da ein Punkt keine Linie ergibt. |
+| Alle Werte gleich | Die Skala beginnt trotzdem bei null, gleiche Balken sehen also gleich aus, nicht leer. |
+| Werte unter null | Balken und Flächen gehen unter eine Nulllinie. Kreis- und Ringdiagramme lassen Stücke und Ringe unter null (und Stücke der Größe null) weg, da ein Teil eines Ganzen nicht negativ sein kann. |
+| Fehlende Werte (`null`, `NaN`, `Infinity`) | Linien und Flächen lassen eine Lücke, Balken lassen den Platz leer, Streudiagramme lassen den Punkt aus. |
+| Lange Beschriftungen | An der Achse gekürzt, im Tooltip ganz. |
+
+Probiere sie hier aus:
+
+<EdgeCasesDemo />
