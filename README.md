@@ -49,7 +49,7 @@ The moment it just clicks: aha! That is what we are building for:
   do not have to. Welcome to a chart library with user- and developer-facing error messages built in.
 
 We love data, and even more when it is shown in meaningful charts. We have been passionate about chart libraries
-forever, and now we are finally building our own.
+forever, and now we are finally building our own. Exciting times!
 
 ## What it will do
 
