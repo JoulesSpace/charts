@@ -1,7 +1,7 @@
 import type { ComponentType } from "react"
 
 import type { Translated } from "@/lib/i18n"
-import { examples } from "@/lib/examples"
+import { examples } from "@/lib/examples.generated"
 
 export type ChartEntry = {
   /** Name of the registry item. */

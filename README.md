@@ -126,14 +126,14 @@ pnpm start           # serves the static build
 | Path | What |
 |---|---|
 | `components/charts/` | the chart components users install |
-| `components/examples/` | one file per example shown in the docs, each copyable on its own |
+| `components/examples/` | one file per example shown in the docs, each copyable on its own; the file declares it |
 | `registry.json` | the registry index, built into `public/r/` by `shadcn build` |
-| `lib/charts.tsx`, `lib/examples.tsx` | lists of the charts and examples shown on the site |
+| `lib/charts.tsx` | the list of charts shown on the site (the list of examples is generated from the files) |
 | `content/docs/` | the documentation (MDX) |
 | `app/`, `components/` | the site (Next.js, Fumadocs, shadcn/ui) |
 
-To add a chart: add the component to `components/charts/`, its examples to `components/examples/` and
-`lib/examples.tsx`, an item to `registry.json`, an entry to `lib/charts.tsx` and a page to
+To add a chart: add the component to `components/charts/`, its examples to `components/examples/` (one file
+each, shown in a page with `<Example name="..." />`), an item to `registry.json`, an entry to `lib/charts.tsx` and a page to
 `content/docs/charts/`.
 
 The site is deployed to GitHub Pages by `.github/workflows/deploy.yml` on every push to `main`.

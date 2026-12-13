@@ -3,12 +3,14 @@
   "version": "0.0.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
-    "build": "pnpm registry:build && next build",
+    "postinstall": "node scripts/generate-examples.mjs",
+    "dev": "node scripts/generate-examples.mjs && next dev",
+    "build": "node scripts/generate-examples.mjs && pnpm registry:build && next build",
     "start": "serve out",
+    "examples:generate": "node scripts/generate-examples.mjs",
     "registry:build": "shadcn build",
     "registry:check": "node scripts/check-registry.mjs",
-    "types:check": "next typegen && tsc --noEmit",
+    "types:check": "node scripts/generate-examples.mjs && next typegen && tsc --noEmit",
     "lint": "eslint"
   },
   "dependencies": {

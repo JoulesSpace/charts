@@ -21,7 +21,9 @@ pnpm build           # builds the registry (public/r) and the static site (out)
 ## Adding a chart
 
 1. The component in `components/charts/` (takes `data` and `config`, uses the theme tokens, works in light and dark).
-2. Its examples in `components/examples/` and `lib/examples.tsx`.
+2. Its examples in `components/examples/`, one file each (`<chart>-chart-<name>.tsx`, exporting one component and
+   its `sample` rows). The file is the only place an example is declared; a docs page shows it with
+   `<Example name="bar-chart-stacked" />` (live chart and the code of the file).
 3. An item in `registry.json` and an entry in `lib/charts.tsx`.
 4. A docs page in `content/docs/charts/` (English `.mdx`, German `.de.mdx`).
 

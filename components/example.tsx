@@ -12,7 +12,8 @@ import type { ChartConfig } from '@/components/ui/chart';
 import { useDataGrid } from '@/hooks/use-data-grid';
 import type { DataGridFeatures } from '@/lib/data-grid-features';
 import { type Control, controls } from '@/lib/controls';
-import { type ExampleEntry, type ExampleRow, examples } from '@/lib/examples';
+import type { ExampleEntry, ExampleRow } from '@/lib/examples';
+import { examples } from '@/lib/examples.generated';
 import { useL } from '@/lib/i18n';
 
 type Tab = 'preview' | 'code';
@@ -460,7 +461,8 @@ export function Example({
   name: string;
   /** Show the props and the data from the start, and always: without the buttons that hide them. */
   open?: boolean;
-  children: ReactNode;
+  /** The code of the example; docs pages get it from the file by `name`. */
+  children?: ReactNode;
 }) {
   const l = useL();
   const example = examples[name];

@@ -30,3 +30,5 @@ All notable changes to this project are documented here. The format loosely foll
   in light and dark mode.
 - Chart registry items now also install `chart-frame.tsx` and `chart-skeleton.tsx`, and depend on `utils`.
 - Deploy workflow on the current major versions of its actions.
+- An example is declared once, by its file in `components/examples/`: the list of examples is generated
+  (`scripts/generate-examples.mjs`) and a docs page writes `<Example name="..." />` without an include.
