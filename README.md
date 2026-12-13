@@ -3,11 +3,14 @@
 [![Deploy](https://github.com/JoulesSpace/charts/actions/workflows/deploy.yml/badge.svg)](https://github.com/JoulesSpace/charts/actions/workflows/deploy.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Docs](https://img.shields.io/badge/docs-joulesspace.github.io%2Fcharts-black.svg)](https://joulesspace.github.io/charts/)
+[![Views](https://hits.sh/github.com/JoulesSpace/charts.svg?label=views)](https://hits.sh/github.com/JoulesSpace/charts/)
 [![shadcn registry](https://img.shields.io/badge/shadcn-registry-black.svg)](https://joulesspace.github.io/charts/r/registry.json)
 
 Beautiful, responsive charts that you install into your own project, the way you install shadcn/ui components.
 Give it your data and it picks a fitting chart, explains why, and draws it in your brand, in light and dark mode,
 on every screen size.
+
+<p align="center"><img src=".github/assets/home.gif" alt="The charts home page: switching example data and colour themes, then dark mode" width="720"></p>
 
 > Status: early work in progress, built in public. APIs will change, and the working name may change before the
 > first release. Changes: [CHANGELOG.md](CHANGELOG.md).
