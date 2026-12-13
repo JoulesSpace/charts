@@ -40,6 +40,11 @@ forever, and now we are finally building our own.
 
 ## What it will do
 
+When we look at how chart libraries work together with a backend: mostly not very well. So we optimise for the
+collaboration between backend, frontend and design first, then for modern work with agentic coding, and of course
+for big, big data, because go big or go home. And all of it should stay easy to use, without confusing our agents
+(or us). So this is what it will do, and where we are heading, at the speed of tokens per second.
+
 - **Install like shadcn/ui.** Components are copied into your project through a registry and the shadcn CLI, so
   you own the code and can change anything.
 - **Charts only.** Lines, areas, bars, scatter, distributions, heatmaps, maps, flows, hierarchies, timelines and
