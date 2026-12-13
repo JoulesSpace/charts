@@ -1,6 +1,10 @@
 'use client';
+import { useTheme } from 'fumadocs-ui/provider/base';
 import { RootProvider } from 'fumadocs-ui/provider/next';
+import { NuqsAdapter } from 'nuqs/adapters/next/app';
 import { type ReactNode, useEffect } from 'react';
+import { Toaster } from 'sonner';
+import { TooltipProvider } from '@/components/ui/tooltip';
 import {
   type Language,
   languageNames,
@@ -15,6 +19,13 @@ const locales = languages.map((locale) => ({ locale, name: languageNames[locale]
 
 function isShortcut(event: KeyboardEvent, key: string) {
   return event.ctrlKey && event.shiftKey && !event.altKey && event.key.toLowerCase() === key;
+}
+
+/** The toasts follow the theme of the site, not only the one of the system. */
+function Toasts() {
+  const { resolvedTheme } = useTheme();
+
+  return <Toaster theme={resolvedTheme === 'dark' ? 'dark' : 'light'} />;
 }
 
 export function Provider({ children }: { children: ReactNode }) {
@@ -48,7 +59,12 @@ export function Provider({ children }: { children: ReactNode }) {
         onLocaleChange: (value) => setLanguage(value as Language),
       }}
     >
-      {children}
+      {/* the data table keeps its sorting, filters and page in the URL */}
+      <NuqsAdapter>
+        <TooltipProvider>{children}</TooltipProvider>
+      </NuqsAdapter>
+      {/* messages of the data grid (copied, pasted, ...) */}
+      <Toasts />
     </RootProvider>
   );
 }

@@ -9,6 +9,12 @@ const eslintConfig = defineConfig([
     'build/**',
     'next-env.d.ts',
     '.source/**',
+    // the data grid from tablecn, kept as it ships (see NOTICE.md)
+    'components/data-grid/**',
+    'components/ui/faceted.tsx',
+    'components/ui/sortable.tsx',
+    'hooks/**',
+    'lib/data-grid-*.ts',
   ]),
 ]);
 

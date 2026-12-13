@@ -1,0 +1,40 @@
+---
+title: Recharts
+description: The library that draws the charts.
+---
+
+[Recharts](https://recharts.org) is a chart library for React. You build a chart from components: a
+`LineChart` with a `Line`, an `XAxis` and a `Tooltip` inside. It renders SVG.
+
+This is Recharts on its own, without anything from shadcn/ui:
+
+<RechartsDemo />
+
+```tsx
+import { Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts"
+
+<ResponsiveContainer width="100%" height={280}>
+  <LineChart data={data}>
+    <XAxis dataKey="month" />
+    <YAxis />
+    <Tooltip />
+    <Line dataKey="desktop" stroke="var(--chart-1)" />
+    <Line dataKey="mobile" stroke="var(--chart-2)" />
+  </LineChart>
+</ResponsiveContainer>
+```
+
+## What we use
+
+Every chart here is a Recharts chart. We do not wrap or hide it: the Recharts components are right there in the
+chart's file, so everything in the Recharts documentation applies.
+
+On top of it comes the `chart` component of [shadcn/ui](/docs/reference/shadcn), which adds the theme colors,
+the tooltip and the legend.
+
+## Links
+
+- [Guide](https://recharts.org/en-US/guide)
+- [API](https://recharts.org/en-US/api)
+- [Examples](https://recharts.org/en-US/examples)
+- [Source on GitHub](https://github.com/recharts/recharts) (MIT)

@@ -1,0 +1,28 @@
+---
+title: Tabellen
+description: Tabellen für die Zahlen hinter deinen Diagrammen, von schreibgeschützt bis voll bearbeitbar.
+---
+
+Die Tabellen kommen von [tablecn](https://tablecn.com), einem Open-Source-Projekt von Sadman Sakib. Wie die
+Diagramme installierst du sie mit der shadcn-CLI, der Code landet also in deinem Projekt. Wir liefern sie
+unverändert aus; siehe [tablecn](/docs/reference/tablecn) in der Referenz.
+
+Das **Data Grid** ist die Haupttabelle: eine vollwertige Tabelle, die wie eine Tabellenkalkulation funktioniert,
+bearbeitbar oder schreibgeschützt, und schnell mit vielen tausend Zeilen. Die **Data Table** ist die leichtere
+Wahl für eine einfache Liste mit Seiten.
+
+<LinkCards>
+  <LinkCard title="Data Grid" href="/docs/tables/data-grid" description="Bearbeitbar wie eine Tabellenkalkulation, oder gesperrt." preview="grid" />
+  <LinkCard title="Live-Daten" href="/docs/tables/live-data" description="Zellen, die sich mehrmals pro Sekunde ändern." preview="live" />
+  <LinkCard title="Data Table" href="/docs/tables/data-table" description="Schreibgeschützt: Zeilen sortieren, filtern und durchblättern." preview="table" />
+</LinkCards>
+
+## Welche wofür
+
+| | Data Grid | Data Table |
+| --- | --- | --- |
+| Gemacht für | Mit den Daten arbeiten | Zeilen zeigen und finden |
+| Bearbeiten | Ja, oder schreibgeschützt | Nein |
+| Zeilen | Virtualisiert, scrollt durch Tausende | Seitenweise |
+| Auswahl | Zellen und Bereiche, mit Kopieren und Einfügen | Zeilen |
+| Zustand | In deiner Komponente | In der URL |

@@ -7,9 +7,40 @@ description: Anteile an einem Ganzen als Ringe.
 
 ## Installation
 
-```bash
+<Tabs items={['CLI', 'Manuell']}>
+<Tab value="CLI">
+
+```npm
 npx shadcn@latest add https://joulesspace.github.io/charts/r/chart-radial-simple.json
 ```
+
+</Tab>
+<Tab value="Manuell">
+<Steps>
+<Step>
+
+Füge die Komponenten hinzu, auf denen das Diagramm aufbaut. Das installiert auch `recharts`.
+
+```npm
+npx shadcn@latest add chart card
+```
+
+</Step>
+<Step>
+
+Kopiere den Code in dein Projekt.
+
+<include lang="tsx" meta='title="components/chart-radial-simple.tsx"'>../../../registry/charts/chart-radial-simple.tsx</include>
+
+</Step>
+<Step>
+
+Passe die Importpfade an dein Projekt an.
+
+</Step>
+</Steps>
+</Tab>
+</Tabs>
 
 ## Verwendung
 
@@ -20,7 +51,3 @@ export default function Page() {
   return <ChartRadialSimple />
 }
 ```
-
-## Code
-
-<include lang="tsx" meta='title="chart-radial-simple.tsx"'>../../../registry/charts/chart-radial-simple.tsx</include>

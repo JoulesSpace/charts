@@ -1,0 +1,27 @@
+---
+title: Tables
+description: Tables for the numbers behind your charts, from read-only to fully editable.
+---
+
+The tables come from [tablecn](https://tablecn.com), an open source project by Sadman Sakib. Like the charts
+they are installed with the shadcn CLI, so the code lands in your project. We ship them unchanged; see
+[tablecn](/docs/reference/tablecn) in the reference.
+
+The **Data Grid** is the main one: a full table that works like a spreadsheet, editable or read-only, and fast
+with many thousands of rows. The **Data Table** is the lighter choice for a plain list with paging.
+
+<LinkCards>
+  <LinkCard title="Data Grid" href="/docs/tables/data-grid" description="Editable like a spreadsheet, or locked." preview="grid" />
+  <LinkCard title="Live Data" href="/docs/tables/live-data" description="Cells that update several times a second." preview="live" />
+  <LinkCard title="Data Table" href="/docs/tables/data-table" description="Read-only: sort, filter and page through rows." preview="table" />
+</LinkCards>
+
+## Which one
+
+| | Data Grid | Data Table |
+| --- | --- | --- |
+| Made for | Working on the data | Showing and finding rows |
+| Editing | Yes, or read-only | No |
+| Rows | Virtualized, scrolls through thousands | Paged |
+| Selection | Cells and ranges, with copy and paste | Rows |
+| State | In your component | In the URL |

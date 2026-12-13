@@ -8,6 +8,7 @@ export type NavGroup = { title: Translated; items: NavItem[] };
 export const mainNav: { title: Translated; url: string }[] = [
   { title: { en: 'Docs', de: 'Doku' }, url: '/docs' },
   { title: { en: 'Charts', de: 'Diagramme' }, url: '/docs/charts' },
+  { title: { en: 'Tables', de: 'Tabellen' }, url: '/docs/tables' },
 ];
 
 const firstGroup: Translated = { en: 'Get Started', de: 'Erste Schritte' };

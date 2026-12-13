@@ -7,7 +7,7 @@ description: Set up your project and add the first chart.
 
 The charts build on shadcn/ui. In a project without it, run the init command first:
 
-```bash
+```npm
 npx shadcn@latest init
 ```
 
@@ -18,9 +18,40 @@ See the [shadcn/ui installation guide](https://ui.shadcn.com/docs/installation) 
 Add a chart by its registry URL. The CLI copies the chart into your project and installs what it needs
 (`recharts`, and the `chart` and `card` components).
 
-```bash
+<Tabs items={['CLI', 'Manual']}>
+<Tab value="CLI">
+
+```npm
 npx shadcn@latest add https://joulesspace.github.io/charts/r/chart-area-default.json
 ```
+
+</Tab>
+<Tab value="Manual">
+<Steps>
+<Step>
+
+Add the components the chart builds on. This also installs `recharts`.
+
+```npm
+npx shadcn@latest add chart card
+```
+
+</Step>
+<Step>
+
+Copy the code into your project.
+
+<include lang="tsx" meta='title="components/chart-area-default.tsx"'>../../registry/charts/chart-area-default.tsx</include>
+
+</Step>
+<Step>
+
+Update the import paths to match your project.
+
+</Step>
+</Steps>
+</Tab>
+</Tabs>
 
 ## Use it
 
@@ -48,6 +79,6 @@ Add the registry to your `components.json` once:
 
 Then add charts by name:
 
-```bash
+```npm
 npx shadcn@latest add @charts/chart-area-default
 ```

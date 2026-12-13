@@ -1,13 +1,47 @@
 import defaultMdxComponents from 'fumadocs-ui/mdx';
+import { Step, Steps } from 'fumadocs-ui/components/steps';
+import { Tab as BaseTab, Tabs as BaseTabs } from 'fumadocs-ui/components/tabs';
 import type { MDXComponents } from 'mdx/types';
+import type { ComponentProps } from 'react';
 import { AgentPrompt } from '@/components/agent-prompt';
 import { ChartPreview } from '@/components/chart-preview';
+import { DataGridDemo } from '@/components/demos/data-grid-demo';
+import { DataTableDemo } from '@/components/demos/data-table-demo';
+import { LiveGridDemo } from '@/components/demos/live-grid-demo';
+import { RechartsDemo } from '@/components/demos/recharts-demo';
+import { ShadcnDemo } from '@/components/demos/shadcn-demo';
+import { LinkCard, LinkCards } from '@/components/link-card';
+
+/** Tabs without a frame around them, so content inside keeps the full width. */
+function Tabs(props: ComponentProps<typeof BaseTabs>) {
+  return (
+    <BaseTabs
+      {...props}
+      className="rounded-none border-none bg-transparent [&>[role=tablist]]:border-b [&>[role=tablist]]:px-0"
+    />
+  );
+}
+
+function Tab(props: ComponentProps<typeof BaseTab>) {
+  return <BaseTab {...props} className="rounded-none bg-transparent px-0 pb-0" />;
+}
 
 export function getMDXComponents(components?: MDXComponents) {
   return {
     ...defaultMdxComponents,
     AgentPrompt,
     ChartPreview,
+    DataGridDemo,
+    DataTableDemo,
+    LiveGridDemo,
+    RechartsDemo,
+    ShadcnDemo,
+    LinkCard,
+    LinkCards,
+    Step,
+    Steps,
+    Tab,
+    Tabs,
     ...components,
   } satisfies MDXComponents;
 }

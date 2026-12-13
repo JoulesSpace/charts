@@ -1,0 +1,111 @@
+---
+title: Data Table
+description: Eine schreibgeschützte Tabelle zum Sortieren, Filtern und Durchblättern von Zeilen.
+---
+
+<DataTableDemo />
+
+Die Data Table zeigt Zeilen und hilft, die richtigen zu finden. Klicke auf einen Spaltenkopf zum Sortieren, filtere
+über die Werkzeugleiste und blättere durch das Ergebnis. Bearbeiten lässt sich darin nichts.
+
+## Installation
+
+```npm
+npx shadcn@latest add @diceui/data-table
+```
+
+Das fügt die Tabelle, den Hook `useDataTable` und alles Nötige hinzu: `@tanstack/react-table`, `nuqs`, `zod` und
+ein paar shadcn/ui-Komponenten.
+
+Die Tabelle hält Sortierung, Filter und Seite mit [nuqs](https://nuqs.dev) in der URL, eine gefilterte Ansicht
+lässt sich so als Link teilen. Umschließe deine App einmal mit dem nuqs-Adapter deines Frameworks:
+
+```tsx title="app/layout.tsx"
+import { NuqsAdapter } from "nuqs/adapters/next/app"
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en">
+      <body>
+        <NuqsAdapter>{children}</NuqsAdapter>
+      </body>
+    </html>
+  )
+}
+```
+
+## Verwendung
+
+```tsx
+"use client"
+
+import { createColumnHelper } from "@tanstack/react-table"
+
+import { DataTable } from "@/components/data-table/data-table"
+import { DataTableColumnHeader } from "@/components/data-table/data-table-column-header"
+import { DataTableToolbar } from "@/components/data-table/data-table-toolbar"
+import { useDataTable } from "@/hooks/use-data-table"
+import { createDataTableConfig } from "@/lib/data-table-config"
+import type { DataTableFeatures } from "@/lib/data-table-features"
+
+type Product = { id: string; name: string; category: string; price: number }
+
+const config = createDataTableConfig({
+  columns: {
+    name: { variant: "text" },
+    category: { variant: "select" },
+    price: { variant: "number" },
+  },
+})
+
+const columnHelper = createColumnHelper<DataTableFeatures, Product>()
+
+const columns = columnHelper.columns([
+  columnHelper.accessor("name", {
+    header: ({ column }) => <DataTableColumnHeader column={column} />,
+    meta: { label: "Product", placeholder: "Search products..." },
+  }),
+  columnHelper.accessor("category", {
+    header: ({ column }) => <DataTableColumnHeader column={column} />,
+    meta: {
+      label: "Category",
+      options: [
+        { label: "Audio", value: "Audio" },
+        { label: "Displays", value: "Displays" },
+      ],
+    },
+  }),
+  columnHelper.accessor("price", {
+    header: ({ column }) => <DataTableColumnHeader column={column} />,
+    meta: { label: "Price", min: 0, max: 1000 },
+  }),
+])
+
+export function ProductTable({ products }: { products: Product[] }) {
+  const { table } = useDataTable({
+    config,
+    data: products,
+    columns,
+    getRowId: (row) => row.id,
+    mode: "client",
+  })
+
+  return (
+    <DataTable table={table}>
+      <DataTableToolbar table={table} />
+    </DataTable>
+  )
+}
+```
+
+Die `variant` einer Spalte in der Config bestimmt ihren Filter: `text` ergibt ein Suchfeld, `select` eine Liste
+der `options` der Spalte, `number` einen Bereich, `date` einen Kalender.
+
+## Client oder Server
+
+Mit `mode: "client"` werden die übergebenen Zeilen im Browser sortiert, gefiltert und in Seiten geteilt. Das
+passt bis zu einigen tausend Zeilen.
+
+Ohne diese Angabe erwartet die Tabelle, dass der Server diese Arbeit macht: den Zustand aus der URL lesen, deine
+Datenbank abfragen und die aktuelle Seite an Zeilen zusammen mit `pageCount` übergeben. Siehe die
+[Dokumentation von tablecn](https://diceui.com/docs/components/radix/data-table).

@@ -1,0 +1,111 @@
+---
+title: Data Table
+description: A read-only table to sort, filter and page through rows.
+---
+
+<DataTableDemo />
+
+The data table shows rows and helps people find the right ones. Click a column header to sort, use the toolbar
+to filter, and page through the result. Nothing in it can be edited.
+
+## Installation
+
+```npm
+npx shadcn@latest add @diceui/data-table
+```
+
+This adds the table, the `useDataTable` hook and what they need: `@tanstack/react-table`, `nuqs`, `zod` and a few
+shadcn/ui components.
+
+The table keeps sorting, filters and the page in the URL with [nuqs](https://nuqs.dev), so a filtered view can
+be shared as a link. Wrap your app in the nuqs adapter of your framework once:
+
+```tsx title="app/layout.tsx"
+import { NuqsAdapter } from "nuqs/adapters/next/app"
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en">
+      <body>
+        <NuqsAdapter>{children}</NuqsAdapter>
+      </body>
+    </html>
+  )
+}
+```
+
+## Usage
+
+```tsx
+"use client"
+
+import { createColumnHelper } from "@tanstack/react-table"
+
+import { DataTable } from "@/components/data-table/data-table"
+import { DataTableColumnHeader } from "@/components/data-table/data-table-column-header"
+import { DataTableToolbar } from "@/components/data-table/data-table-toolbar"
+import { useDataTable } from "@/hooks/use-data-table"
+import { createDataTableConfig } from "@/lib/data-table-config"
+import type { DataTableFeatures } from "@/lib/data-table-features"
+
+type Product = { id: string; name: string; category: string; price: number }
+
+const config = createDataTableConfig({
+  columns: {
+    name: { variant: "text" },
+    category: { variant: "select" },
+    price: { variant: "number" },
+  },
+})
+
+const columnHelper = createColumnHelper<DataTableFeatures, Product>()
+
+const columns = columnHelper.columns([
+  columnHelper.accessor("name", {
+    header: ({ column }) => <DataTableColumnHeader column={column} />,
+    meta: { label: "Product", placeholder: "Search products..." },
+  }),
+  columnHelper.accessor("category", {
+    header: ({ column }) => <DataTableColumnHeader column={column} />,
+    meta: {
+      label: "Category",
+      options: [
+        { label: "Audio", value: "Audio" },
+        { label: "Displays", value: "Displays" },
+      ],
+    },
+  }),
+  columnHelper.accessor("price", {
+    header: ({ column }) => <DataTableColumnHeader column={column} />,
+    meta: { label: "Price", min: 0, max: 1000 },
+  }),
+])
+
+export function ProductTable({ products }: { products: Product[] }) {
+  const { table } = useDataTable({
+    config,
+    data: products,
+    columns,
+    getRowId: (row) => row.id,
+    mode: "client",
+  })
+
+  return (
+    <DataTable table={table}>
+      <DataTableToolbar table={table} />
+    </DataTable>
+  )
+}
+```
+
+The `variant` of a column in the config decides its filter: `text` gives a search field, `select` a list of the
+column's `options`, `number` a range, `date` a calendar.
+
+## Client or server
+
+`mode: "client"` sorts, filters and pages the rows you pass in, in the browser. That fits up to a few thousand
+rows.
+
+Without it the table expects the server to do that work: read the state from the URL, query your database, and
+pass the current page of rows together with `pageCount`. See the
+[tablecn documentation](https://diceui.com/docs/components/radix/data-table).

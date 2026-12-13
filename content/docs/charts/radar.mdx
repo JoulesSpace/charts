@@ -7,9 +7,40 @@ description: Compare items across several dimensions.
 
 ## Installation
 
-```bash
+<Tabs items={['CLI', 'Manual']}>
+<Tab value="CLI">
+
+```npm
 npx shadcn@latest add https://joulesspace.github.io/charts/r/chart-radar-default.json
 ```
+
+</Tab>
+<Tab value="Manual">
+<Steps>
+<Step>
+
+Add the components the chart builds on. This also installs `recharts`.
+
+```npm
+npx shadcn@latest add chart card
+```
+
+</Step>
+<Step>
+
+Copy the code into your project.
+
+<include lang="tsx" meta='title="components/chart-radar-default.tsx"'>../../../registry/charts/chart-radar-default.tsx</include>
+
+</Step>
+<Step>
+
+Update the import paths to match your project.
+
+</Step>
+</Steps>
+</Tab>
+</Tabs>
 
 ## Usage
 
@@ -20,7 +51,3 @@ export default function Page() {
   return <ChartRadarDefault />
 }
 ```
-
-## Code
-
-<include lang="tsx" meta='title="chart-radar-default.tsx"'>../../../registry/charts/chart-radar-default.tsx</include>

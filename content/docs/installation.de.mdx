@@ -7,7 +7,7 @@ description: Projekt einrichten und das erste Diagramm hinzufügen.
 
 Die Diagramme bauen auf shadcn/ui auf. In einem Projekt ohne shadcn/ui führst du zuerst den Init-Befehl aus:
 
-```bash
+```npm
 npx shadcn@latest init
 ```
 
@@ -19,9 +19,40 @@ Framework.
 Füge ein Diagramm über seine Registry-URL hinzu. Die CLI kopiert das Diagramm in dein Projekt und installiert,
 was es braucht (`recharts` sowie die Komponenten `chart` und `card`).
 
-```bash
+<Tabs items={['CLI', 'Manuell']}>
+<Tab value="CLI">
+
+```npm
 npx shadcn@latest add https://joulesspace.github.io/charts/r/chart-area-default.json
 ```
+
+</Tab>
+<Tab value="Manuell">
+<Steps>
+<Step>
+
+Füge die Komponenten hinzu, auf denen das Diagramm aufbaut. Das installiert auch `recharts`.
+
+```npm
+npx shadcn@latest add chart card
+```
+
+</Step>
+<Step>
+
+Kopiere den Code in dein Projekt.
+
+<include lang="tsx" meta='title="components/chart-area-default.tsx"'>../../registry/charts/chart-area-default.tsx</include>
+
+</Step>
+<Step>
+
+Passe die Importpfade an dein Projekt an.
+
+</Step>
+</Steps>
+</Tab>
+</Tabs>
 
 ## Verwenden
 
@@ -49,6 +80,6 @@ Trage die Registry einmal in deine `components.json` ein:
 
 Danach fügst du Diagramme über ihren Namen hinzu:
 
-```bash
+```npm
 npx shadcn@latest add @charts/chart-area-default
 ```

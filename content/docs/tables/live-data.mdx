@@ -1,0 +1,59 @@
+---
+title: Live Data
+description: A read-only data grid whose cells update several times a second.
+---
+
+<LiveGridDemo />
+
+The data grid can show data that keeps changing: prices, sensor values, job states. This demo moves about a
+quarter of the rows four times a second. It is a small version of the
+[rapid demo of tablecn](https://tablecn.com/data-grid-rapid), which does the same with 20,000 rows.
+
+## Update only what changed
+
+`table.updateCells` patches single cells. The grid redraws those cells and leaves the rest alone, which is what
+keeps it smooth.
+
+```tsx
+const { table, ...dataGridProps } = useDataGrid({
+  data,
+  columns,
+  getRowId: (row) => row.symbol,
+  onDataChange: setData,
+  readOnly: true,
+})
+
+// whenever new values arrive
+table.updateCells(
+  [{ rowId: "ACME", values: { price: 184.2, change: 1.24 } }],
+  { batch: true }
+)
+```
+
+Setting a whole new `data` array works too and is fine for slow updates. For many updates a second, prefer
+`updateCells`.
+
+## Your own cells
+
+A column can render its cell itself. That is how the demo colors the change, flashes the price and draws the
+trend line.
+
+```tsx
+columnHelper.accessor("change", {
+  id: "change",
+  header: "Change",
+  cell: ({ getValue }) => (
+    <span className={getValue() < 0 ? "text-red-600" : "text-emerald-600"}>
+      {getValue().toFixed(2)}%
+    </span>
+  ),
+})
+```
+
+## Installation
+
+The same as the [Data Grid](/docs/tables/data-grid):
+
+```npm
+npx shadcn@latest add @diceui/data-grid
+```

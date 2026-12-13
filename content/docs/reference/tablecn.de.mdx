@@ -1,0 +1,30 @@
+---
+title: tablecn
+description: Das Projekt, aus dem unser Data Grid kommt.
+---
+
+[tablecn](https://tablecn.com) ist ein Open-Source-Projekt von Sadman Sakib mit zwei Tabellen-Komponenten für
+shadcn/ui: einer Data Table für serverseitige Daten und einem Data Grid, das wie eine Tabellenkalkulation
+funktioniert. Beide bauen auf [TanStack Table](https://tanstack.com/table) auf.
+
+<DataGridDemo height={300} />
+
+## Was wir nutzen
+
+Beide Komponenten, unverändert, im Abschnitt [Tabellen](/docs/tables):
+
+- [Data Table](/docs/tables/data-table): `data-table` mit dem Hook `useDataTable`
+- [Data Grid](/docs/tables/data-grid): `data-grid` mit dem Hook `useDataGrid`, auch für
+  [Live-Daten](/docs/tables/live-data)
+- Die Erweiterungen des Data Grids: Menüs für Filter, Sortierung, Ansicht und Zeilenhöhe, die Auswahl- und die
+  Aktionsspalte, der Dialog mit den Tastenkürzeln und das Skelett
+
+Du installierst sie mit der shadcn-CLI aus der tablecn-Registry und bekommst so immer deren aktuelle Version.
+
+## Links
+
+- [Data-Grid-Demo](https://tablecn.com/data-grid)
+- [Data-Table-Demo](https://tablecn.com)
+- [Rapid-Data-Grid-Demo](https://tablecn.com/data-grid-rapid)
+- [Dokumentation](https://diceui.com/docs/components/radix/data-grid)
+- [Quellcode auf GitHub](https://github.com/sadmann7/tablecn) (MIT)

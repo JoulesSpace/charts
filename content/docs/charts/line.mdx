@@ -7,9 +7,40 @@ description: A trend over time.
 
 ## Installation
 
-```bash
+<Tabs items={['CLI', 'Manual']}>
+<Tab value="CLI">
+
+```npm
 npx shadcn@latest add https://joulesspace.github.io/charts/r/chart-line-default.json
 ```
+
+</Tab>
+<Tab value="Manual">
+<Steps>
+<Step>
+
+Add the components the chart builds on. This also installs `recharts`.
+
+```npm
+npx shadcn@latest add chart card
+```
+
+</Step>
+<Step>
+
+Copy the code into your project.
+
+<include lang="tsx" meta='title="components/chart-line-default.tsx"'>../../../registry/charts/chart-line-default.tsx</include>
+
+</Step>
+<Step>
+
+Update the import paths to match your project.
+
+</Step>
+</Steps>
+</Tab>
+</Tabs>
 
 ## Usage
 
@@ -20,7 +51,3 @@ export default function Page() {
   return <ChartLineDefault />
 }
 ```
-
-## Code
-
-<include lang="tsx" meta='title="chart-line-default.tsx"'>../../../registry/charts/chart-line-default.tsx</include>

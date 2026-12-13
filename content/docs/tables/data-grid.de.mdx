@@ -1,0 +1,110 @@
+---
+title: Data Grid
+description: Eine Tabelle wie in einer Tabellenkalkulation, bearbeitbar oder schreibgeschützt.
+---
+
+<DataGridDemo />
+
+Das Data Grid funktioniert wie eine Tabellenkalkulation. Es rendert nur die sichtbaren Zeilen und bleibt so auch
+mit vielen tausend Zeilen schnell.
+
+## Bearbeitbar
+
+Standardmäßig lässt sich jede Zelle bearbeiten. Klicke in eine Zelle und tippe, oder drücke <kbd>Enter</kbd>.
+Markiere einen Bereich mit der Maus oder mit <kbd>Umschalt</kbd> und den Pfeiltasten, kopiere und füge aus einer
+Tabellenkalkulation ein, mache mit <kbd>Strg</kbd> <kbd>Z</kbd> rückgängig und suche mit <kbd>Strg</kbd>
+<kbd>F</kbd>.
+
+`onDataChange` gibt dir die Zeilen nach jeder Änderung.
+
+## Schreibgeschützt
+
+Mit `readOnly` behält das Grid Navigation, Auswahl, Kopieren und Suche, aber nichts lässt sich ändern.
+
+<DataGridDemo readOnly />
+
+```tsx
+const { table, ...dataGridProps } = useDataGrid({
+  data,
+  columns,
+  getRowId: (row) => row.id,
+  readOnly: true,
+})
+```
+
+## Installation
+
+```npm
+npx shadcn@latest add @diceui/data-grid
+```
+
+Das fügt das Grid, den Hook `useDataGrid` und alles Nötige hinzu: `@tanstack/react-table`,
+`@tanstack/react-virtual`, `sonner` und ein paar shadcn/ui-Komponenten.
+
+Das Grid meldet Aktionen wie Kopieren und Einfügen als Toasts. Füge den `Toaster` von
+[sonner](https://ui.shadcn.com/docs/components/sonner) einmal in dein Layout ein, um sie zu sehen.
+
+## Verwendung
+
+```tsx
+"use client"
+
+import * as React from "react"
+import { createColumnHelper } from "@tanstack/react-table"
+
+import { DataGrid } from "@/components/data-grid/data-grid"
+import { useDataGrid } from "@/hooks/use-data-grid"
+import type { DataGridFeatures } from "@/lib/data-grid-features"
+
+type Product = { id: string; name?: string; price?: number }
+
+const columnHelper = createColumnHelper<DataGridFeatures, Product>()
+
+const columns = columnHelper.columns([
+  columnHelper.accessor("name", {
+    id: "name",
+    header: "Product",
+    meta: { label: "Product", variant: "text" },
+  }),
+  columnHelper.accessor("price", {
+    id: "price",
+    header: "Price",
+    meta: { label: "Price", variant: "number", min: 0 },
+  }),
+])
+
+export function ProductGrid({ products }: { products: Product[] }) {
+  const [data, setData] = React.useState(products)
+
+  const { table, ...dataGridProps } = useDataGrid({
+    data,
+    columns,
+    getRowId: (row) => row.id,
+    onDataChange: setData,
+  })
+
+  return <DataGrid {...dataGridProps} table={table} height={420} />
+}
+```
+
+## Zelltypen
+
+Die `variant` in der `meta` einer Spalte bestimmt die Zelle und ihren Editor:
+
+| Variante | Zelle |
+| --- | --- |
+| `text` | Eine Zeile Text |
+| `long-text` | Text über mehrere Zeilen, bearbeitet in einem Popover |
+| `number` | Eine Zahl, mit `min`, `max`, `step` und `format` |
+| `select` | Eine der `options` |
+| `multi-select` | Mehrere der `options`, als Badges angezeigt |
+| `boolean` | Eine Checkbox oder ein Schalter |
+| `date` | Ein Datum mit Kalender |
+| `url` | Ein Link |
+| `file` | Hochgeladene Dateien |
+
+## Weitere Teile
+
+tablecn hat Erweiterungen für das Grid, die einzeln installiert werden: Menüs zum Filtern, Sortieren, Ein- und
+Ausblenden von Spalten und für die Zeilenhöhe, eine Spalte mit Zeilen-Checkboxen, eine Spalte mit Zeilenaktionen
+und ein Lade-Skelett. Siehe die [Dokumentation von tablecn](https://diceui.com/docs/components/radix/data-grid).

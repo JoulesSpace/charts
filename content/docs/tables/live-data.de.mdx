@@ -1,0 +1,59 @@
+---
+title: Live-Daten
+description: Ein schreibgeschütztes Data Grid, dessen Zellen sich mehrmals pro Sekunde ändern.
+---
+
+<LiveGridDemo />
+
+Das Data Grid kann Daten zeigen, die sich laufend ändern: Preise, Sensorwerte, Job-Zustände. Diese Demo bewegt
+viermal pro Sekunde etwa ein Viertel der Zeilen. Sie ist eine kleine Version der
+[Rapid-Demo von tablecn](https://tablecn.com/data-grid-rapid), die dasselbe mit 20.000 Zeilen macht.
+
+## Nur ändern, was sich geändert hat
+
+`table.updateCells` ändert einzelne Zellen. Das Grid zeichnet nur diese Zellen neu und lässt den Rest in Ruhe,
+dadurch bleibt es flüssig.
+
+```tsx
+const { table, ...dataGridProps } = useDataGrid({
+  data,
+  columns,
+  getRowId: (row) => row.symbol,
+  onDataChange: setData,
+  readOnly: true,
+})
+
+// whenever new values arrive
+table.updateCells(
+  [{ rowId: "ACME", values: { price: 184.2, change: 1.24 } }],
+  { batch: true }
+)
+```
+
+Ein ganz neues `data`-Array zu setzen geht auch und reicht für langsame Änderungen. Für viele Änderungen pro
+Sekunde nimm `updateCells`.
+
+## Eigene Zellen
+
+Eine Spalte kann ihre Zelle selbst rendern. So färbt die Demo die Änderung, lässt den Preis aufblinken und
+zeichnet die Trendlinie.
+
+```tsx
+columnHelper.accessor("change", {
+  id: "change",
+  header: "Change",
+  cell: ({ getValue }) => (
+    <span className={getValue() < 0 ? "text-red-600" : "text-emerald-600"}>
+      {getValue().toFixed(2)}%
+    </span>
+  ),
+})
+```
+
+## Installation
+
+Wie beim [Data Grid](/docs/tables/data-grid):
+
+```npm
+npx shadcn@latest add @diceui/data-grid
+```

@@ -1,0 +1,26 @@
+---
+title: shadcn/ui
+description: The components and the CLI everything here builds on.
+---
+
+[shadcn/ui](https://ui.shadcn.com) is a set of React components styled with Tailwind CSS. It is not a package:
+its CLI copies the source of a component into your project, and from then on the code is yours.
+
+<ShadcnDemo />
+
+## What we use
+
+- **The CLI and the registry format.** Our charts are registry items. `npx shadcn@latest add` copies them into
+  your project the same way it copies a button.
+- **The `chart` component.** `ChartContainer`, `ChartTooltip` and `ChartLegend` wrap Recharts and connect it to
+  your theme.
+- **The `card` component.** Every chart example sits in a card.
+- **The theme tokens.** Colors, radius and dark mode come from the CSS variables of your shadcn/ui theme. See
+  [Theming](/docs/theming).
+
+## Links
+
+- [Documentation](https://ui.shadcn.com/docs)
+- [Components](https://ui.shadcn.com/docs/components)
+- [Chart component](https://ui.shadcn.com/docs/components/chart)
+- [Source on GitHub](https://github.com/shadcn-ui/ui) (MIT)

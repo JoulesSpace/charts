@@ -7,9 +7,40 @@ description: Ein Verlauf über die Zeit, mit gefüllter Fläche.
 
 ## Installation
 
-```bash
+<Tabs items={['CLI', 'Manuell']}>
+<Tab value="CLI">
+
+```npm
 npx shadcn@latest add https://joulesspace.github.io/charts/r/chart-area-default.json
 ```
+
+</Tab>
+<Tab value="Manuell">
+<Steps>
+<Step>
+
+Füge die Komponenten hinzu, auf denen das Diagramm aufbaut. Das installiert auch `recharts`.
+
+```npm
+npx shadcn@latest add chart card
+```
+
+</Step>
+<Step>
+
+Kopiere den Code in dein Projekt.
+
+<include lang="tsx" meta='title="components/chart-area-default.tsx"'>../../../registry/charts/chart-area-default.tsx</include>
+
+</Step>
+<Step>
+
+Passe die Importpfade an dein Projekt an.
+
+</Step>
+</Steps>
+</Tab>
+</Tabs>
 
 ## Verwendung
 
@@ -20,7 +51,3 @@ export default function Page() {
   return <ChartAreaDefault />
 }
 ```
-
-## Code
-
-<include lang="tsx" meta='title="chart-area-default.tsx"'>../../../registry/charts/chart-area-default.tsx</include>

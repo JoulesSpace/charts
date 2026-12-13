@@ -1,3 +1,11 @@
 {
-  "pages": ["index", "installation", "theming", "ai", "charts"]
+  "pages": [
+    "index",
+    "installation",
+    "theming",
+    "ai",
+    "charts",
+    "tables",
+    "reference"
+  ]
 }

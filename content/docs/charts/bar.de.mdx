@@ -7,9 +7,40 @@ description: Werte über Kategorien vergleichen.
 
 ## Installation
 
-```bash
+<Tabs items={['CLI', 'Manuell']}>
+<Tab value="CLI">
+
+```npm
 npx shadcn@latest add https://joulesspace.github.io/charts/r/chart-bar-default.json
 ```
+
+</Tab>
+<Tab value="Manuell">
+<Steps>
+<Step>
+
+Füge die Komponenten hinzu, auf denen das Diagramm aufbaut. Das installiert auch `recharts`.
+
+```npm
+npx shadcn@latest add chart card
+```
+
+</Step>
+<Step>
+
+Kopiere den Code in dein Projekt.
+
+<include lang="tsx" meta='title="components/chart-bar-default.tsx"'>../../../registry/charts/chart-bar-default.tsx</include>
+
+</Step>
+<Step>
+
+Passe die Importpfade an dein Projekt an.
+
+</Step>
+</Steps>
+</Tab>
+</Tabs>
 
 ## Verwendung
 
@@ -20,7 +51,3 @@ export default function Page() {
   return <ChartBarDefault />
 }
 ```
-
-## Code
-
-<include lang="tsx" meta='title="chart-bar-default.tsx"'>../../../registry/charts/chart-bar-default.tsx</include>

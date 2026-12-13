@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { DataGridDemo } from '@/components/demos/data-grid-demo';
 import { AgentPrompt } from '@/components/agent-prompt';
 import { Button } from '@/components/ui/button';
 import { charts } from '@/lib/charts';
@@ -45,6 +46,26 @@ export default function HomePage() {
             <Chart />
           </Link>
         ))}
+      </section>
+
+      <section className="flex flex-col gap-4">
+        <div className="flex flex-wrap items-end justify-between gap-2">
+          <div className="flex flex-col gap-1">
+            <h2 className="text-2xl font-semibold tracking-tight">
+              {l({ en: 'Tables for the numbers', de: 'Tabellen für die Zahlen' })}
+            </h2>
+            <p className="text-muted-foreground">
+              {l({
+                en: 'Edit, filter and sort the data behind your charts like in a spreadsheet.',
+                de: 'Bearbeite, filtere und sortiere die Daten hinter deinen Diagrammen wie in einer Tabellenkalkulation.',
+              })}
+            </p>
+          </div>
+          <Button asChild size="sm" variant="outline">
+            <Link href="/docs/tables">{l({ en: 'Browse Tables', de: 'Tabellen ansehen' })}</Link>
+          </Button>
+        </div>
+        <DataGridDemo toolbar select actions height={380} />
       </section>
 
       <section className="mx-auto flex w-full max-w-3xl flex-col gap-4">
