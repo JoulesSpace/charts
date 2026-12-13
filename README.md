@@ -34,7 +34,7 @@ tiny data sets as well as the big chunks that come in millions: a CSV in the bro
 on a server.
 
 And then there are all the small things that turn a chart from merely beautiful into a story people understand.
-The moment it just clicks. That is what we are building for:
+The moment it just clicks: aha! That is what we are building for:
 
 - **Stories on scroll:** charts that change as the reader scrolls.
 - **Videos in a few clicks:** turn a chart and its changes into a short video.
