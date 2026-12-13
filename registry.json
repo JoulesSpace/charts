@@ -1,0 +1,127 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "charts",
+  "homepage": "https://joulesspace.github.io/charts",
+  "items": [
+    {
+      "name": "chart-area-default",
+      "type": "registry:block",
+      "title": "Area Chart",
+      "description": "A simple area chart.",
+      "registryDependencies": [
+        "card",
+        "chart"
+      ],
+      "files": [
+        {
+          "path": "registry/charts/chart-area-default.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "categories": [
+        "charts",
+        "charts-area"
+      ]
+    },
+    {
+      "name": "chart-bar-default",
+      "type": "registry:block",
+      "title": "Bar Chart",
+      "description": "A bar chart.",
+      "registryDependencies": [
+        "card",
+        "chart"
+      ],
+      "files": [
+        {
+          "path": "registry/charts/chart-bar-default.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "categories": [
+        "charts",
+        "charts-bar"
+      ]
+    },
+    {
+      "name": "chart-line-default",
+      "type": "registry:block",
+      "title": "Line Chart",
+      "description": "A line chart.",
+      "registryDependencies": [
+        "card",
+        "chart"
+      ],
+      "files": [
+        {
+          "path": "registry/charts/chart-line-default.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "categories": [
+        "charts",
+        "charts-line"
+      ]
+    },
+    {
+      "name": "chart-pie-simple",
+      "type": "registry:block",
+      "title": "Pie Chart",
+      "description": "A simple pie chart.",
+      "registryDependencies": [
+        "card",
+        "chart"
+      ],
+      "files": [
+        {
+          "path": "registry/charts/chart-pie-simple.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "categories": [
+        "charts",
+        "charts-pie"
+      ]
+    },
+    {
+      "name": "chart-radar-default",
+      "type": "registry:block",
+      "title": "Radar Chart",
+      "description": "A radar chart.",
+      "registryDependencies": [
+        "card",
+        "chart"
+      ],
+      "files": [
+        {
+          "path": "registry/charts/chart-radar-default.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "categories": [
+        "charts",
+        "charts-radar"
+      ]
+    },
+    {
+      "name": "chart-radial-simple",
+      "type": "registry:block",
+      "title": "Radial Chart",
+      "description": "A radial chart.",
+      "registryDependencies": [
+        "card",
+        "chart"
+      ],
+      "files": [
+        {
+          "path": "registry/charts/chart-radial-simple.tsx",
+          "type": "registry:component"
+        }
+      ],
+      "categories": [
+        "charts",
+        "charts-radial"
+      ]
+    }
+  ]
+}

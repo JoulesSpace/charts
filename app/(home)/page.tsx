@@ -1,0 +1,66 @@
+'use client';
+
+import Link from 'next/link';
+import { AgentPrompt } from '@/components/agent-prompt';
+import { Button } from '@/components/ui/button';
+import { charts } from '@/lib/charts';
+import { useL } from '@/lib/i18n';
+
+export default function HomePage() {
+  const l = useL();
+
+  return (
+    <div className="container-wrapper flex flex-1 flex-col gap-12 pb-16">
+      <section className="flex flex-col items-center gap-2 py-8 text-center md:py-16 lg:py-20 xl:gap-4">
+        <h1 className="max-w-3xl text-3xl font-semibold tracking-tight text-balance lg:leading-[1.1] xl:text-5xl xl:tracking-tighter">
+          {l({
+            en: 'Charts you own, built on shadcn/ui',
+            de: 'Diagramme, die dir gehören, gebaut auf shadcn/ui',
+          })}
+        </h1>
+        <p className="max-w-2xl text-base text-balance text-foreground sm:text-lg">
+          {l({
+            en: 'Beautiful, responsive charts you just drop into your project like shadcn/ui components.',
+            de: 'Schöne, responsive Diagramme, die du einfach wie shadcn/ui-Komponenten in dein Projekt legst.',
+          })}
+        </p>
+        <div className="flex w-full items-center justify-center gap-2 pt-2">
+          <Button asChild size="sm">
+            <Link href="/docs">{l({ en: 'Get Started', de: 'Loslegen' })}</Link>
+          </Button>
+          <Button asChild size="sm" variant="ghost">
+            <Link href="/docs/charts">{l({ en: 'Browse Charts', de: 'Diagramme ansehen' })}</Link>
+          </Button>
+        </div>
+      </section>
+
+      <section className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        {charts.map(({ name, title, href, component: Chart }) => (
+          <Link
+            key={name}
+            href={href}
+            aria-label={l(title)}
+            className="rounded-xl transition-opacity hover:opacity-80"
+          >
+            <Chart />
+          </Link>
+        ))}
+      </section>
+
+      <section className="mx-auto flex w-full max-w-3xl flex-col gap-4">
+        <div className="flex flex-col gap-1">
+          <h2 className="text-2xl font-semibold tracking-tight">
+            {l({ en: 'Use it with your AI agent', de: 'Mit deinem KI-Agenten nutzen' })}
+          </h2>
+          <p className="text-muted-foreground">
+            {l({
+              en: 'Paste this prompt into your coding agent and tell it which data to chart.',
+              de: 'Füge diesen Prompt in deinen Coding-Agenten ein und sag ihm, welche Daten er darstellen soll.',
+            })}
+          </p>
+        </div>
+        <AgentPrompt />
+      </section>
+    </div>
+  );
+}

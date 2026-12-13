@@ -1,0 +1,46 @@
+---
+title: Theming
+description: Colors and dark mode.
+---
+
+The charts use the shadcn/ui theme tokens. There is nothing to configure: change your theme and the charts
+follow.
+
+## Chart colors
+
+Series colors come from five tokens in your global CSS:
+
+```css
+:root {
+  --chart-1: oklch(0.646 0.222 41.116);
+  --chart-2: oklch(0.6 0.118 184.704);
+  --chart-3: oklch(0.398 0.07 227.392);
+  --chart-4: oklch(0.828 0.189 84.429);
+  --chart-5: oklch(0.769 0.188 70.08);
+}
+
+.dark {
+  --chart-1: oklch(0.488 0.243 264.376);
+  --chart-2: oklch(0.696 0.17 162.48);
+  --chart-3: oklch(0.769 0.188 70.08);
+  --chart-4: oklch(0.627 0.265 303.9);
+  --chart-5: oklch(0.645 0.246 16.439);
+}
+```
+
+A chart maps its series to these tokens in its `chartConfig`:
+
+```tsx
+const chartConfig = {
+  desktop: { label: "Desktop", color: "var(--chart-1)" },
+  mobile: { label: "Mobile", color: "var(--chart-2)" },
+} satisfies ChartConfig
+```
+
+Themes made with [shadcn/create](https://ui.shadcn.com/create) or [tweakcn](https://tweakcn.com) set these
+tokens, so they work out of the box.
+
+## Dark mode
+
+Dark mode follows the `.dark` class on a parent element, the same as every shadcn/ui component. See the
+[shadcn/ui dark mode guide](https://ui.shadcn.com/docs/dark-mode).

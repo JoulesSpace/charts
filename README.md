@@ -41,8 +41,38 @@ need it, and a data path that scales from a CSV in the browser to millions of ro
 
 ## Getting started
 
-Not available yet. The first release will document installation with the shadcn CLI and a small npm package for
-the core.
+The first version offers the basic chart types (area, bar, line, pie, radar, radial), built on Recharts and the
+shadcn/ui chart component. Add one with the shadcn CLI:
+
+```bash
+npx shadcn@latest add https://joulesspace.github.io/charts/r/chart-area-default.json
+```
+
+Docs and live examples: https://joulesspace.github.io/charts
+
+## Development
+
+The repository is the docs site and the component registry in one Next.js app, set up like shadcn/ui.
+
+```bash
+pnpm install
+pnpm dev             # site on http://localhost:3000
+pnpm build           # builds the registry (public/r) and the static site (out)
+pnpm start           # serves the static build
+```
+
+| Path | What |
+|---|---|
+| `registry/charts/` | the chart components users install |
+| `registry.json` | the registry index, built into `public/r/` by `shadcn build` |
+| `lib/charts.tsx` | list of charts shown on the site |
+| `content/docs/` | the documentation (MDX) |
+| `app/`, `components/` | the site (Next.js, Fumadocs, shadcn/ui) |
+
+To add a chart: add the component to `registry/charts/`, an item to `registry.json`, an entry to
+`lib/charts.tsx` and a page to `content/docs/charts/`.
+
+The site is deployed to GitHub Pages by `.github/workflows/deploy.yml` on every push to `main`.
 
 ## Contributing
 
@@ -50,4 +80,4 @@ The project is not open for contributions yet. Once it is public, issues and pul
 
 ## Licence
 
-MIT, see [LICENSE](LICENSE).
+MIT, see [LICENSE](LICENSE). Third-party code: [NOTICE.md](NOTICE.md).

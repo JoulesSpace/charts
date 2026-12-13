@@ -1,0 +1,54 @@
+---
+title: Installation
+description: Projekt einrichten und das erste Diagramm hinzufügen.
+---
+
+## shadcn/ui einrichten
+
+Die Diagramme bauen auf shadcn/ui auf. In einem Projekt ohne shadcn/ui führst du zuerst den Init-Befehl aus:
+
+```bash
+npx shadcn@latest init
+```
+
+Die [Installationsanleitung von shadcn/ui](https://ui.shadcn.com/docs/installation) zeigt die Schritte für dein
+Framework.
+
+## Ein Diagramm hinzufügen
+
+Füge ein Diagramm über seine Registry-URL hinzu. Die CLI kopiert das Diagramm in dein Projekt und installiert,
+was es braucht (`recharts` sowie die Komponenten `chart` und `card`).
+
+```bash
+npx shadcn@latest add https://joulesspace.github.io/charts/r/chart-area-default.json
+```
+
+## Verwenden
+
+```tsx
+import { ChartAreaDefault } from "@/components/chart-area-default"
+
+export default function Page() {
+  return <ChartAreaDefault />
+}
+```
+
+Öffne die Datei und ersetze die Beispieldaten und die `chartConfig` durch deine eigenen.
+
+## Optional: ein kurzer Name für die Registry
+
+Trage die Registry einmal in deine `components.json` ein:
+
+```json
+{
+  "registries": {
+    "@charts": "https://joulesspace.github.io/charts/r/{name}.json"
+  }
+}
+```
+
+Danach fügst du Diagramme über ihren Namen hinzu:
+
+```bash
+npx shadcn@latest add @charts/chart-area-default
+```
