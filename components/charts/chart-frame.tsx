@@ -37,9 +37,12 @@ type FrameProps = ChartFrameProps & {
   children: React.ReactNode
 }
 
+/** Nothing to subscribe to: the value only differs between the server render and the browser. */
+const noSubscription = () => () => {}
+
 /**
  * Wraps a chart in a figure with its title, subtitle, source and note, and swaps the chart for a placeholder
- * while loading or a message when there is no data. Without any of these it adds nothing visible.
+ * while loading (also during the first render on the server) or a message when there is no data. Without any of these it adds nothing visible.
  */
 export function ChartFrame({
   kind,
@@ -61,8 +64,17 @@ export function ChartFrame({
   const descriptionId = `${id}-description`
   const name = typeof title === "string" ? title : label
 
+  // On the server and until the page is interactive there is no drawn chart yet (it needs the size of its
+  // container, which only the browser knows). Show the placeholder for that moment too, instead of a gap.
+  const inBrowser = React.useSyncExternalStore(
+    noSubscription,
+    () => true,
+    () => false
+  )
+  const pending = loading || !inBrowser
+
   let body: React.ReactNode = children
-  if (loading) {
+  if (pending) {
     body = <ChartSkeleton kind={kind} legend={legend} className={className} />
   } else if (empty) {
     body = (
@@ -84,7 +96,7 @@ export function ChartFrame({
       aria-labelledby={title ? titleId : undefined}
       aria-label={title ? undefined : name}
       aria-describedby={description ? descriptionId : undefined}
-      aria-busy={loading || undefined}
+      aria-busy={pending || undefined}
       data-slot="chart-frame"
       className="flex w-full min-w-0 flex-col gap-3"
     >

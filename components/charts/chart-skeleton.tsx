@@ -173,10 +173,19 @@ const shapes: Record<ChartSkeletonKind, { round?: boolean; draw: () => React.Rea
   },
 }
 
+// The shimmer is a mask on the marks themselves: soft bands where they fade, moving across without a pause.
+// Nothing is painted over the placeholder, so it has no edge of its own and works on any surface (page, card,
+// colored panel). The mask is two periods wide and moves by one, which makes the loop seamless.
 const shimmerCss = `
-@keyframes chart-skeleton-shimmer { from { transform: translateX(-100%) } to { transform: translateX(100%) } }
-[data-slot="chart-skeleton-shimmer"] { animation: chart-skeleton-shimmer 1.6s ease-in-out infinite; }
-@media (prefers-reduced-motion: reduce) { [data-slot="chart-skeleton-shimmer"] { animation: none; display: none; } }
+@keyframes chart-skeleton-shimmer { from { mask-position: 100% 0; -webkit-mask-position: 100% 0 } to { mask-position: 0% 0; -webkit-mask-position: 0% 0 } }
+[data-slot="chart-skeleton"] {
+  -webkit-mask-image: linear-gradient(90deg, #000 0%, rgb(0 0 0 / 0.3) 25%, #000 50%, rgb(0 0 0 / 0.3) 75%, #000 100%);
+  mask-image: linear-gradient(90deg, #000 0%, rgb(0 0 0 / 0.3) 25%, #000 50%, rgb(0 0 0 / 0.3) 75%, #000 100%);
+  -webkit-mask-size: 200% 100%;
+  mask-size: 200% 100%;
+  animation: chart-skeleton-shimmer 1.4s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) { [data-slot="chart-skeleton"] { animation: none; -webkit-mask-image: none; mask-image: none; } }
 `
 
 /** A placeholder in the shape of the chart that is about to appear, with a soft shimmer while it waits. */
@@ -196,7 +205,7 @@ export function ChartSkeleton({
       data-slot="chart-skeleton"
       data-kind={kind}
       className={cn(
-        "relative flex aspect-video w-full flex-col gap-3 overflow-hidden text-muted-foreground",
+        "relative flex aspect-video w-full flex-col gap-3 text-muted-foreground",
         className
       )}
     >
@@ -209,11 +218,6 @@ export function ChartSkeleton({
           ))}
         </div>
       ) : null}
-      <div
-        data-slot="chart-skeleton-shimmer"
-        aria-hidden
-        className="pointer-events-none absolute inset-0 bg-linear-to-r from-transparent via-background/60 to-transparent"
-      />
     </div>
   )
 }

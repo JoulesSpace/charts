@@ -51,7 +51,8 @@ export default function HomePage() {
                 </CardTitle>
                 <CardDescription>{l(description)}</CardDescription>
               </CardHeader>
-              <CardContent className="relative z-10 mt-auto *:data-[slot=chart]:aspect-[4/3] *:data-[slot=chart]:max-h-none">
+              {/* chart and its loading placeholder get the same box, so nothing jumps when the chart takes over */}
+              <CardContent className="relative z-10 mt-auto **:data-[slot=chart]:aspect-[4/3] **:data-[slot=chart]:max-h-none **:data-[slot=chart-skeleton]:aspect-[4/3] **:data-[slot=chart-skeleton]:max-h-none">
                 {/* the chart's part of the data set in the middle of the strip; without one, the example's own sample */}
                   <Demo {...dataset.props?.[name.replace('-chart', '')]} />
               </CardContent>
