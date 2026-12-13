@@ -10,7 +10,7 @@ Beautiful, responsive charts that you install into your own project, the way you
 Give it your data and it picks a fitting chart, explains why, and draws it in your brand, in light and dark mode,
 on every screen size.
 
-<p align="center"><img src=".github/assets/home.gif" alt="The charts home page: switching the example data, then the colour theme, then dark mode" width="880"></p>
+<p align="center"><img src=".github/assets/home.gif" alt="The charts home page in a loop: example data and colour theme change, dark mode and back" width="880"></p>
 
 > Status: early work in progress, built in public. APIs will change, and the working name may change before the
 > first release. Changes: [CHANGELOG.md](CHANGELOG.md).
