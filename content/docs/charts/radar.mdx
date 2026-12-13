@@ -32,9 +32,13 @@ npx shadcn@latest add chart
 </Step>
 <Step>
 
-Copy the code into your project.
+Copy the chart and the two shared files it uses into your project: `chart-frame.tsx` (title, source, empty data) and `chart-skeleton.tsx` (loading state).
 
 <include lang="tsx" meta='title="components/charts/radar-chart.tsx"'>../../../components/charts/radar-chart.tsx</include>
+
+<include lang="tsx" meta='title="components/charts/chart-frame.tsx"'>../../../components/charts/chart-frame.tsx</include>
+
+<include lang="tsx" meta='title="components/charts/chart-skeleton.tsx"'>../../../components/charts/chart-skeleton.tsx</include>
 
 </Step>
 <Step>
@@ -93,5 +97,6 @@ The `config` is the `ChartConfig` of the shadcn/ui chart component: one entry pe
 | `fillOpacity` | `number` | `0.4` | Opacity of the fill, from 0 to 1. |
 | `showLegend` | `boolean` | `false` | The legend below the chart. |
 | `valueFormatter` | `(value: number) => string` |  | Formats values in the tooltip. |
-| `indexFormatter` | `(value: string) => string` |  | Formats the axis names. |
+| `indexFormatter` | `(value: string) => string` |  | Formats the axis names. Long labels are cut by default. |
+| `title`, `subtitle`, `source`, `note`, `description`, `loading`, `emptyMessage` | |  | Title, subtitle, source, note, text alternative, loading state and the text for empty data. See [Titles and sources](/docs/chart-text) and [Loading](/docs/loading). |
 | `className` | `string` |  | Classes for the chart container, for example a height. |

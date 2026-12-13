@@ -32,9 +32,13 @@ npx shadcn@latest add chart
 </Step>
 <Step>
 
-Copy the code into your project.
+Copy the chart and the two shared files it uses into your project: `chart-frame.tsx` (title, source, empty data) and `chart-skeleton.tsx` (loading state).
 
 <include lang="tsx" meta='title="components/charts/pie-chart.tsx"'>../../../components/charts/pie-chart.tsx</include>
+
+<include lang="tsx" meta='title="components/charts/chart-frame.tsx"'>../../../components/charts/chart-frame.tsx</include>
+
+<include lang="tsx" meta='title="components/charts/chart-skeleton.tsx"'>../../../components/charts/chart-skeleton.tsx</include>
 
 </Step>
 <Step>
@@ -101,4 +105,5 @@ The `config` is the `ChartConfig` of the shadcn/ui chart component: one entry pe
 | `showLabels` | `boolean` | `false` | Write the value next to every slice. |
 | `showLegend` | `boolean` | `false` | The legend below the chart. |
 | `valueFormatter` | `(value: number) => string` |  | Formats values in labels, in the middle and in the tooltip. |
+| `title`, `subtitle`, `source`, `note`, `description`, `loading`, `emptyMessage` | |  | Title, subtitle, source, note, text alternative, loading state and the text for empty data. See [Titles and sources](/docs/chart-text) and [Loading](/docs/loading). |
 | `className` | `string` |  | Classes for the chart container, for example a height. |

@@ -32,9 +32,13 @@ npx shadcn@latest add chart
 </Step>
 <Step>
 
-Kopiere den Code in dein Projekt.
+Kopiere das Diagramm und die zwei gemeinsamen Dateien, die es nutzt, in dein Projekt: `chart-frame.tsx` (Titel, Quelle, leere Daten) und `chart-skeleton.tsx` (Ladezustand).
 
 <include lang="tsx" meta='title="components/charts/composed-chart.tsx"'>../../../components/charts/composed-chart.tsx</include>
+
+<include lang="tsx" meta='title="components/charts/chart-frame.tsx"'>../../../components/charts/chart-frame.tsx</include>
+
+<include lang="tsx" meta='title="components/charts/chart-skeleton.tsx"'>../../../components/charts/chart-skeleton.tsx</include>
 
 </Step>
 <Step>
@@ -104,5 +108,6 @@ Eine Fläche für das Volumen und eine Linie für den Vergleich.
 | `showValueAxis` | `boolean` | `true` | Die Achsen mit den Werten. |
 | `valueFormatter` | `(value: number) => string` |  | Formatiert Werte der linken Achse. |
 | `rightValueFormatter` | `(value: number) => string` | `valueFormatter` | Formatiert Werte der rechten Achse. |
-| `indexFormatter` | `(value: string) => string` |  | Formatiert die Beschriftung der Index-Achse. |
+| `indexFormatter` | `(value: string) => string` |  | Formatiert die Beschriftung der Index-Achse. Lange Beschriftungen werden standardmäßig gekürzt. |
+| `title`, `subtitle`, `source`, `note`, `description`, `loading`, `emptyMessage` | |  | Titel, Untertitel, Quelle, Anmerkung, Textalternative, Ladezustand und Text bei leeren Daten. Siehe [Titel und Quellen](/docs/chart-text) und [Laden](/docs/loading). |
 | `className` | `string` |  | Klassen für den Diagramm-Container, zum Beispiel eine Höhe. |

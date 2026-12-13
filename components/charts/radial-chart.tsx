@@ -18,6 +18,13 @@ import {
   ChartTooltipContent,
   type ChartConfig,
 } from "@/components/ui/chart"
+import {
+  ChartFrame,
+  chartFocusRing,
+  chartLabel,
+  hasValues,
+  type ChartFrameProps,
+} from "@/components/charts/chart-frame"
 
 type Key<TData> = Extract<keyof TData, string>
 
@@ -44,7 +51,7 @@ export type RadialChartProps<TData extends object> = {
   /** Formats values in the tooltip. */
   valueFormatter?: (value: number) => string
   className?: string
-}
+} & ChartFrameProps
 
 /** The color of a name: from the config, else one of the five chart tokens by position. */
 function colorOf(config: ChartConfig, name: string, position: number) {
@@ -67,92 +74,114 @@ export function RadialChart<TData extends object>({
   showLegend = false,
   valueFormatter = (value) => value.toLocaleString(),
   className,
+  ...frame
 }: RadialChartProps<TData>) {
-  // every ring takes the color of its name from the config
+  // every ring takes the color of its name from the config; a ring needs a value of zero or more
   const rings = React.useMemo(
     () =>
-      data.map((row, position) => ({
-        ...row,
-        fill: colorOf(config, String(row[nameKey]), position),
-      })),
-    [data, config, nameKey]
+      (Array.isArray(data) ? data : [])
+        .map((row, position) => ({
+          ...row,
+          fill: colorOf(config, String(row[nameKey]), position),
+        }))
+        .filter((row) => {
+          const value = (row as Record<string, unknown>)[valueKey]
+          return typeof value === "number" && Number.isFinite(value) && value >= 0
+        }),
+    [data, config, nameKey, valueKey]
+  )
+  const label = chartLabel(
+    "Radial chart",
+    rings.map((row) => config[String(row[nameKey])]?.label ?? String(row[nameKey]))
   )
   const hasCenter = centerValue !== undefined || centerLabel !== undefined
 
   return (
-    <ChartContainer config={config} className={className}>
-      <RadialBarChart
-        data={rings}
-        innerRadius={hasCenter ? "45%" : "25%"}
-        outerRadius="100%"
-        startAngle={90}
-        endAngle={-270}
-      >
-        <ChartTooltip
-          cursor={false}
-          content={
-            <ChartTooltipContent
-              hideLabel
-              nameKey={nameKey}
-              formatter={(value, _name, item) => {
-                const name = String(item.payload?.[nameKey])
+    <ChartFrame
+      kind="radial"
+      label={label}
+      empty={!hasValues(rings, [valueKey])}
+      legend={showLegend}
+      className={className}
+      {...frame}
+    >
+      <ChartContainer config={config} className={`${chartFocusRing} ${className ?? ""}`}>
+        <RadialBarChart
+          accessibilityLayer
+          title={typeof frame.title === "string" ? frame.title : label}
+          desc={frame.description}
+          data={rings}
+          innerRadius={hasCenter ? "45%" : "25%"}
+          outerRadius="100%"
+          startAngle={90}
+          endAngle={-270}
+        >
+          <ChartTooltip
+            cursor={false}
+            content={
+              <ChartTooltipContent
+                hideLabel
+                nameKey={nameKey}
+                formatter={(value, _name, item) => {
+                  const name = String(item.payload?.[nameKey])
 
-                return (
-                  <>
-                    <span
-                      className="size-2.5 shrink-0 rounded-[2px]"
-                      style={{ background: item.payload?.fill }}
-                    />
-                    <span className="text-muted-foreground">
-                      {config[name]?.label ?? name}
-                    </span>
-                    <span className="ml-auto pl-4 font-mono font-medium tabular-nums">
-                      {valueFormatter(Number(value))}
-                    </span>
-                  </>
-                )
-              }}
-            />
-          }
-        />
-        {max !== undefined ? (
-          <PolarAngleAxis type="number" domain={[0, max]} tick={false} />
-        ) : null}
-        <RadialBar dataKey={valueKey} background={showTrack} cornerRadius={8}>
-          {showLabels ? (
-            <LabelList
-              dataKey={nameKey}
-              position="insideStart"
-              className="fill-white capitalize mix-blend-luminosity"
-              fontSize={11}
-            />
+                  return (
+                    <>
+                      <span
+                        className="size-2.5 shrink-0 rounded-[2px]"
+                        style={{ background: item.payload?.fill }}
+                      />
+                      <span className="text-muted-foreground">
+                        {config[name]?.label ?? name}
+                      </span>
+                      <span className="ml-auto pl-4 font-mono font-medium tabular-nums">
+                        {valueFormatter(Number(value))}
+                      </span>
+                    </>
+                  )
+                }}
+              />
+            }
+          />
+          {max !== undefined ? (
+            <PolarAngleAxis type="number" domain={[0, max]} tick={false} />
           ) : null}
-        </RadialBar>
-        {hasCenter ? (
-          <PolarRadiusAxis tick={false} tickLine={false} axisLine={false}>
-            <Label
-              content={({ viewBox }) => {
-                if (!viewBox || !("cx" in viewBox)) return null
-                const { cx, cy } = viewBox
+          <RadialBar dataKey={valueKey} background={showTrack} cornerRadius={8}>
+            {showLabels ? (
+              <LabelList
+                dataKey={nameKey}
+                position="insideStart"
+                className="fill-white capitalize mix-blend-luminosity"
+                fontSize={11}
+              />
+            ) : null}
+          </RadialBar>
+          {hasCenter ? (
+            <PolarRadiusAxis tick={false} tickLine={false} axisLine={false}>
+              <Label
+                content={({ viewBox }) => {
+                  if (!viewBox || !("cx" in viewBox)) return null
+                  const { cx, cy } = viewBox
 
-                return (
-                  <text x={cx} y={cy} textAnchor="middle" dominantBaseline="middle">
-                    <tspan x={cx} y={(cy ?? 0) - 6} className="fill-foreground text-2xl font-semibold">
-                      {centerValue}
-                    </tspan>
-                    <tspan x={cx} y={(cy ?? 0) + 16} className="fill-muted-foreground">
-                      {centerLabel}
-                    </tspan>
-                  </text>
-                )
-              }}
-            />
-          </PolarRadiusAxis>
-        ) : null}
-        {showLegend ? (
-          <ChartLegend itemSorter={null} content={<ChartLegendContent nameKey={nameKey} />} />
-        ) : null}
-      </RadialBarChart>
-    </ChartContainer>
+                  return (
+                    <text x={cx} y={cy} textAnchor="middle" dominantBaseline="middle">
+                      <tspan x={cx} y={(cy ?? 0) - 6} className="fill-foreground text-2xl font-semibold">
+                        {centerValue}
+                      </tspan>
+                      <tspan x={cx} y={(cy ?? 0) + 16} className="fill-muted-foreground">
+                        {centerLabel}
+                      </tspan>
+                    </text>
+                  )
+                }}
+              />
+            </PolarRadiusAxis>
+          ) : null}
+          {showLegend ? (
+            <ChartLegend itemSorter={null} content={<ChartLegendContent nameKey={nameKey} />} />
+          ) : null}
+        </RadialBarChart>
+      </ChartContainer>
+    </ChartFrame>
   )
 }

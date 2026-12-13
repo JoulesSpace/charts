@@ -20,7 +20,10 @@ const packageName = (specifier) =>
 for (const item of registry.items) {
   const targets = new Set(item.files.map((file) => file.target ?? file.path))
   const dependencies = new Set((item.dependencies ?? []).map((name) => name.replace(/@[^@/]*$/, "")))
-  const shadcn = new Set((item.registryDependencies ?? []).map((name) => `components/ui/${name}`))
+  // shadcn puts `utils` into lib/, every other component into components/ui/
+  const shadcn = new Set(
+    (item.registryDependencies ?? []).map((name) => (name === "utils" ? "lib/utils" : `components/ui/${name}`))
+  )
 
   for (const file of item.files) {
     if (!existsSync(file.path)) {

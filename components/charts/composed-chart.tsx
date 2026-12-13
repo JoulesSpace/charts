@@ -8,6 +8,7 @@ import {
   CartesianGrid,
   ComposedChart as RechartsComposedChart,
   Line,
+  ReferenceLine,
   XAxis,
   YAxis,
 } from "recharts"
@@ -20,6 +21,16 @@ import {
   ChartTooltipContent,
   type ChartConfig,
 } from "@/components/ui/chart"
+import {
+  ChartFrame,
+  chartFocusRing,
+  chartLabel,
+  cleanRows,
+  hasNegatives,
+  hasValues,
+  shorten,
+  type ChartFrameProps,
+} from "@/components/charts/chart-frame"
 
 type Key<TData> = Extract<keyof TData, string>
 
@@ -54,7 +65,7 @@ export type ComposedChartProps<TData extends object> = {
   rightValueFormatter?: (value: number) => string
   indexFormatter?: (value: string) => string
   className?: string
-}
+} & ChartFrameProps
 
 export function ComposedChart<TData extends object>({
   data,
@@ -71,7 +82,12 @@ export function ComposedChart<TData extends object>({
   rightValueFormatter = valueFormatter,
   indexFormatter,
   className,
+  ...frame
 }: ComposedChartProps<TData>) {
+  const keys = React.useMemo(() => series.map((item) => item.key), [series])
+  const rows = React.useMemo(() => cleanRows(data, keys), [data, keys])
+  const label = chartLabel("Composed chart", keys.map((key) => config[key]?.label ?? key))
+  const leftKeys = series.filter((item) => item.axis !== "right").map((item) => item.key)
   const hasRightAxis = series.some((item) => item.axis === "right")
   const format = (key: string) =>
     series.find((item) => item.key === key)?.axis === "right"
@@ -79,82 +95,96 @@ export function ComposedChart<TData extends object>({
       : valueFormatter
 
   return (
-    <ChartContainer config={config} className={className}>
-      <RechartsComposedChart
-        accessibilityLayer
-        data={data}
-        margin={{ top: 8, right: 12, left: 12 }}
-      >
-        {showGrid ? <CartesianGrid vertical={false} /> : null}
-        <XAxis
-          dataKey={index}
-          hide={!showIndexAxis}
-          tickLine={false}
-          axisLine={false}
-          tickMargin={8}
-          tickFormatter={indexFormatter}
-        />
-        <YAxis
-          yAxisId="left"
-          hide={!showValueAxis}
-          tickLine={false}
-          axisLine={false}
-          tickMargin={8}
-          width={48}
-          tickFormatter={valueFormatter}
-        />
-        {hasRightAxis ? (
+    <ChartFrame
+      kind="composed"
+      label={label}
+      empty={!hasValues(rows, keys)}
+      legend={showLegend}
+      className={className}
+      {...frame}
+    >
+      <ChartContainer config={config} className={`${chartFocusRing} ${className ?? ""}`}>
+        <RechartsComposedChart
+          accessibilityLayer
+          title={typeof frame.title === "string" ? frame.title : label}
+          desc={frame.description}
+          data={rows}
+          margin={{ top: 8, right: 12, left: 12 }}
+        >
+          {showGrid ? <CartesianGrid vertical={false} /> : null}
+          <XAxis
+            dataKey={index}
+            hide={!showIndexAxis}
+            tickLine={false}
+            axisLine={false}
+            tickMargin={8}
+            tickFormatter={indexFormatter ?? ((value: string) => shorten(value, 12))}
+          />
           <YAxis
-            yAxisId="right"
-            orientation="right"
+            yAxisId="left"
             hide={!showValueAxis}
             tickLine={false}
             axisLine={false}
             tickMargin={8}
             width={48}
-            tickFormatter={rightValueFormatter}
+            tickFormatter={valueFormatter}
           />
-        ) : null}
-        <ChartTooltip
-          content={
-            <ChartTooltipContent
-              formatter={(value, name, item) => (
-                <>
-                  <span
-                    className="size-2.5 shrink-0 rounded-[2px]"
-                    style={{ background: item.color }}
-                  />
-                  <span className="text-muted-foreground">
-                    {config[String(name)]?.label ?? String(name)}
-                  </span>
-                  <span className="ml-auto pl-4 font-mono font-medium tabular-nums">
-                    {format(String(name))?.(Number(value)) ??
-                      Number(value).toLocaleString()}
-                  </span>
-                </>
-              )}
+          {hasRightAxis ? (
+            <YAxis
+              yAxisId="right"
+              orientation="right"
+              hide={!showValueAxis}
+              tickLine={false}
+              axisLine={false}
+              tickMargin={8}
+              width={48}
+              tickFormatter={rightValueFormatter}
             />
-          }
-        />
-        {showLegend ? <ChartLegend itemSorter={null} content={<ChartLegendContent />} /> : null}
-        {series.map(({ key, type, axis = "left", stack }) => {
-          const color = `var(--color-${key})`
+          ) : null}
+          {hasNegatives(rows, leftKeys) ? (
+            <ReferenceLine yAxisId="left" y={0} stroke="var(--muted-foreground)" strokeOpacity={0.6} />
+          ) : null}
+          <ChartTooltip
+            content={
+              <ChartTooltipContent
+                formatter={(value, name, item) => (
+                  <>
+                    <span
+                      className="size-2.5 shrink-0 rounded-[2px]"
+                      style={{ background: item.color }}
+                    />
+                    <span className="text-muted-foreground">
+                      {config[String(name)]?.label ?? String(name)}
+                    </span>
+                    <span className="ml-auto pl-4 font-mono font-medium tabular-nums">
+                      {format(String(name))?.(Number(value)) ??
+                        Number(value).toLocaleString()}
+                    </span>
+                  </>
+                )}
+              />
+            }
+          />
+          {showLegend ? <ChartLegend itemSorter={null} content={<ChartLegendContent />} /> : null}
+          {series.map(({ key, type, axis = "left", stack }) => {
+            const color = `var(--color-${key})`
 
-          if (type === "bar") {
+            if (type === "bar") {
+              return (
+                <Bar key={key} dataKey={key} yAxisId={axis} stackId={stack} fill={color} radius={stack ? 0 : 6} />
+              )
+            }
+            if (type === "area") {
+              return (
+                <Area key={key} dataKey={key} yAxisId={axis} stackId={stack} type={curve} stroke={color} strokeWidth={strokeWidth} fill={color} fillOpacity={0.3} />
+              )
+            }
             return (
-              <Bar key={key} dataKey={key} yAxisId={axis} stackId={stack} fill={color} radius={stack ? 0 : 6} />
+              <Line key={key} dataKey={key} yAxisId={axis} type={curve} stroke={color} strokeWidth={strokeWidth} dot={rows.length === 1 ? { r: 3, fill: color } : false} />
             )
-          }
-          if (type === "area") {
-            return (
-              <Area key={key} dataKey={key} yAxisId={axis} stackId={stack} type={curve} stroke={color} strokeWidth={strokeWidth} fill={color} fillOpacity={0.3} />
-            )
-          }
-          return (
-            <Line key={key} dataKey={key} yAxisId={axis} type={curve} stroke={color} strokeWidth={strokeWidth} dot={false} />
-          )
-        })}
-      </RechartsComposedChart>
-    </ChartContainer>
+          })}
+        </RechartsComposedChart>
+      </ChartContainer>
+    </ChartFrame>
   )
 }

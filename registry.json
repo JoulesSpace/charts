@@ -12,13 +12,24 @@
         "recharts"
       ],
       "registryDependencies": [
-        "chart"
+        "chart",
+        "utils"
       ],
       "files": [
         {
           "path": "components/charts/area-chart.tsx",
           "type": "registry:component",
           "target": "components/charts/area-chart.tsx"
+        },
+        {
+          "path": "components/charts/chart-frame.tsx",
+          "type": "registry:component",
+          "target": "components/charts/chart-frame.tsx"
+        },
+        {
+          "path": "components/charts/chart-skeleton.tsx",
+          "type": "registry:component",
+          "target": "components/charts/chart-skeleton.tsx"
         }
       ],
       "categories": [
@@ -34,13 +45,24 @@
         "recharts"
       ],
       "registryDependencies": [
-        "chart"
+        "chart",
+        "utils"
       ],
       "files": [
         {
           "path": "components/charts/bar-chart.tsx",
           "type": "registry:component",
           "target": "components/charts/bar-chart.tsx"
+        },
+        {
+          "path": "components/charts/chart-frame.tsx",
+          "type": "registry:component",
+          "target": "components/charts/chart-frame.tsx"
+        },
+        {
+          "path": "components/charts/chart-skeleton.tsx",
+          "type": "registry:component",
+          "target": "components/charts/chart-skeleton.tsx"
         }
       ],
       "categories": [
@@ -56,13 +78,24 @@
         "recharts"
       ],
       "registryDependencies": [
-        "chart"
+        "chart",
+        "utils"
       ],
       "files": [
         {
           "path": "components/charts/line-chart.tsx",
           "type": "registry:component",
           "target": "components/charts/line-chart.tsx"
+        },
+        {
+          "path": "components/charts/chart-frame.tsx",
+          "type": "registry:component",
+          "target": "components/charts/chart-frame.tsx"
+        },
+        {
+          "path": "components/charts/chart-skeleton.tsx",
+          "type": "registry:component",
+          "target": "components/charts/chart-skeleton.tsx"
         }
       ],
       "categories": [
@@ -78,13 +111,24 @@
         "recharts"
       ],
       "registryDependencies": [
-        "chart"
+        "chart",
+        "utils"
       ],
       "files": [
         {
           "path": "components/charts/pie-chart.tsx",
           "type": "registry:component",
           "target": "components/charts/pie-chart.tsx"
+        },
+        {
+          "path": "components/charts/chart-frame.tsx",
+          "type": "registry:component",
+          "target": "components/charts/chart-frame.tsx"
+        },
+        {
+          "path": "components/charts/chart-skeleton.tsx",
+          "type": "registry:component",
+          "target": "components/charts/chart-skeleton.tsx"
         }
       ],
       "categories": [
@@ -100,13 +144,24 @@
         "recharts"
       ],
       "registryDependencies": [
-        "chart"
+        "chart",
+        "utils"
       ],
       "files": [
         {
           "path": "components/charts/radar-chart.tsx",
           "type": "registry:component",
           "target": "components/charts/radar-chart.tsx"
+        },
+        {
+          "path": "components/charts/chart-frame.tsx",
+          "type": "registry:component",
+          "target": "components/charts/chart-frame.tsx"
+        },
+        {
+          "path": "components/charts/chart-skeleton.tsx",
+          "type": "registry:component",
+          "target": "components/charts/chart-skeleton.tsx"
         }
       ],
       "categories": [
@@ -122,13 +177,24 @@
         "recharts"
       ],
       "registryDependencies": [
-        "chart"
+        "chart",
+        "utils"
       ],
       "files": [
         {
           "path": "components/charts/radial-chart.tsx",
           "type": "registry:component",
           "target": "components/charts/radial-chart.tsx"
+        },
+        {
+          "path": "components/charts/chart-frame.tsx",
+          "type": "registry:component",
+          "target": "components/charts/chart-frame.tsx"
+        },
+        {
+          "path": "components/charts/chart-skeleton.tsx",
+          "type": "registry:component",
+          "target": "components/charts/chart-skeleton.tsx"
         }
       ],
       "categories": [
@@ -144,13 +210,24 @@
         "recharts"
       ],
       "registryDependencies": [
-        "chart"
+        "chart",
+        "utils"
       ],
       "files": [
         {
           "path": "components/charts/composed-chart.tsx",
           "type": "registry:component",
           "target": "components/charts/composed-chart.tsx"
+        },
+        {
+          "path": "components/charts/chart-frame.tsx",
+          "type": "registry:component",
+          "target": "components/charts/chart-frame.tsx"
+        },
+        {
+          "path": "components/charts/chart-skeleton.tsx",
+          "type": "registry:component",
+          "target": "components/charts/chart-skeleton.tsx"
         }
       ],
       "categories": [
@@ -166,13 +243,43 @@
         "recharts"
       ],
       "registryDependencies": [
-        "chart"
+        "chart",
+        "utils"
       ],
       "files": [
         {
           "path": "components/charts/scatter-chart.tsx",
           "type": "registry:component",
           "target": "components/charts/scatter-chart.tsx"
+        },
+        {
+          "path": "components/charts/chart-frame.tsx",
+          "type": "registry:component",
+          "target": "components/charts/chart-frame.tsx"
+        },
+        {
+          "path": "components/charts/chart-skeleton.tsx",
+          "type": "registry:component",
+          "target": "components/charts/chart-skeleton.tsx"
+        }
+      ],
+      "categories": [
+        "charts"
+      ]
+    },
+    {
+      "name": "chart-skeleton",
+      "type": "registry:component",
+      "title": "Chart Skeleton",
+      "description": "A loading placeholder in the shape of the chart that is about to appear.",
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "components/charts/chart-skeleton.tsx",
+          "type": "registry:component",
+          "target": "components/charts/chart-skeleton.tsx"
         }
       ],
       "categories": [
@@ -188,7 +295,8 @@
         "recharts"
       ],
       "registryDependencies": [
-        "chart"
+        "chart",
+        "utils"
       ],
       "files": [
         {
@@ -230,6 +338,16 @@
           "path": "components/charts/scatter-chart.tsx",
           "type": "registry:component",
           "target": "components/charts/scatter-chart.tsx"
+        },
+        {
+          "path": "components/charts/chart-frame.tsx",
+          "type": "registry:component",
+          "target": "components/charts/chart-frame.tsx"
+        },
+        {
+          "path": "components/charts/chart-skeleton.tsx",
+          "type": "registry:component",
+          "target": "components/charts/chart-skeleton.tsx"
         }
       ],
       "categories": [

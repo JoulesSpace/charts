@@ -17,6 +17,15 @@ import {
   ChartTooltipContent,
   type ChartConfig,
 } from "@/components/ui/chart"
+import {
+  ChartFrame,
+  chartFocusRing,
+  chartLabel,
+  cleanRows,
+  hasValues,
+  shorten,
+  type ChartFrameProps,
+} from "@/components/charts/chart-frame"
 
 type Key<TData> = Extract<keyof TData, string>
 
@@ -44,7 +53,7 @@ export type RadarChartProps<TData extends object> = {
   /** Formats the axis names. */
   indexFormatter?: (value: string) => string
   className?: string
-}
+} & ChartFrameProps
 
 /** One tooltip row with a formatted value, in the look of the default row. */
 function tooltipRow(
@@ -87,36 +96,59 @@ export function RadarChart<TData extends object>({
   valueFormatter,
   indexFormatter,
   className,
+  ...frame
 }: RadarChartProps<TData>) {
+  const rows = React.useMemo(() => cleanRows(data, series), [data, series])
+  const label = chartLabel("Radar chart", series.map((key) => config[key]?.label ?? key))
+
   return (
-    <ChartContainer config={config} className={className}>
-      <RechartsRadarChart data={data}>
-        <ChartTooltip
-          cursor={false}
-          content={
-            <ChartTooltipContent
-              indicator="line"
-              formatter={
-                valueFormatter ? tooltipRow(config, valueFormatter) : undefined
-              }
-            />
-          }
-        />
-        <PolarAngleAxis dataKey={index} tickFormatter={indexFormatter} />
-        {grid === "none" ? null : <PolarGrid gridType={grid} />}
-        {series.map((key) => (
-          <Radar
-            key={key}
-            dataKey={key}
-            stroke={`var(--color-${key})`}
-            strokeWidth={strokeWidth}
-            fill={`var(--color-${key})`}
-            fillOpacity={filled ? fillOpacity : 0}
-            dot={showDots ? { r: 3, fillOpacity: 1 } : false}
+    <ChartFrame
+      kind="radar"
+      label={label}
+      empty={!hasValues(rows, series)}
+      legend={showLegend}
+      className={className}
+      {...frame}
+    >
+      <ChartContainer config={config} className={`${chartFocusRing} ${className ?? ""}`}>
+        <RechartsRadarChart
+          accessibilityLayer
+          title={typeof frame.title === "string" ? frame.title : label}
+          desc={frame.description}
+          data={rows}
+          // room at the sides, so the names of the left and right axes are not cut off
+          margin={{ top: 8, right: 24, bottom: 8, left: 24 }}
+        >
+          <ChartTooltip
+            cursor={false}
+            content={
+              <ChartTooltipContent
+                indicator="line"
+                formatter={
+                  valueFormatter ? tooltipRow(config, valueFormatter) : undefined
+                }
+              />
+            }
           />
-        ))}
-        {showLegend ? <ChartLegend itemSorter={null} content={<ChartLegendContent />} /> : null}
-      </RechartsRadarChart>
-    </ChartContainer>
+          <PolarAngleAxis
+            dataKey={index}
+            tickFormatter={indexFormatter ?? ((value: string) => shorten(value, 10))}
+          />
+          {grid === "none" ? null : <PolarGrid gridType={grid} />}
+          {series.map((key) => (
+            <Radar
+              key={key}
+              dataKey={key}
+              stroke={`var(--color-${key})`}
+              strokeWidth={strokeWidth}
+              fill={`var(--color-${key})`}
+              fillOpacity={filled ? fillOpacity : 0}
+              dot={showDots ? { r: 3, fillOpacity: 1 } : false}
+            />
+          ))}
+          {showLegend ? <ChartLegend itemSorter={null} content={<ChartLegendContent />} /> : null}
+        </RechartsRadarChart>
+      </ChartContainer>
+    </ChartFrame>
   )
 }

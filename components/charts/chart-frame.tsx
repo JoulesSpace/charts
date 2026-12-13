@@ -1,0 +1,192 @@
+"use client"
+
+import * as React from "react"
+
+import { ChartSkeleton, type ChartSkeletonKind } from "@/components/charts/chart-skeleton"
+import { cn } from "@/lib/utils"
+
+/** Text around a chart and its states, shared by every chart. */
+export type ChartFrameProps = {
+  /** The takeaway, as a sentence: "Mobile overtook desktop in April". Also names the chart for screen readers. */
+  title?: React.ReactNode
+  /** What is measured and where: "Visitors per month, 2026". */
+  subtitle?: React.ReactNode
+  /** Where the data comes from: "Source: Eurostat". Stays on screenshots. */
+  source?: React.ReactNode
+  /** A remark below the chart, for example how a value was calculated. */
+  note?: React.ReactNode
+  /** A text alternative: what the chart shows, in a sentence or two, for screen readers. */
+  description?: string
+  /** Show a placeholder in the shape of the chart while the data loads. */
+  loading?: boolean
+  /** Shown instead of the chart when there is nothing to draw. */
+  emptyMessage?: React.ReactNode
+}
+
+type FrameProps = ChartFrameProps & {
+  /** The placeholder shape while `loading`. */
+  kind: ChartSkeletonKind
+  /** The accessible name when there is no plain-text title. */
+  label: string
+  /** True when the data holds nothing to draw. */
+  empty: boolean
+  /** Whether the chart shows a legend, so the placeholder can leave room for it. */
+  legend?: boolean
+  /** Size classes of the chart; the placeholder and the empty state take them too. */
+  className?: string
+  children: React.ReactNode
+}
+
+/**
+ * Wraps a chart in a figure with its title, subtitle, source and note, and swaps the chart for a placeholder
+ * while loading or a message when there is no data. Without any of these it adds nothing visible.
+ */
+export function ChartFrame({
+  kind,
+  label,
+  empty,
+  legend,
+  title,
+  subtitle,
+  source,
+  note,
+  description,
+  loading = false,
+  emptyMessage = "No data to show",
+  className,
+  children,
+}: FrameProps) {
+  const id = React.useId()
+  const titleId = `${id}-title`
+  const descriptionId = `${id}-description`
+  const name = typeof title === "string" ? title : label
+
+  let body: React.ReactNode = children
+  if (loading) {
+    body = <ChartSkeleton kind={kind} legend={legend} className={className} />
+  } else if (empty) {
+    body = (
+      <div
+        role="img"
+        aria-label={`${name}: ${typeof emptyMessage === "string" ? emptyMessage : "no data"}`}
+        className={cn(
+          "flex aspect-video w-full items-center justify-center rounded-lg border border-dashed p-4 text-center text-sm text-muted-foreground",
+          className
+        )}
+      >
+        {emptyMessage}
+      </div>
+    )
+  }
+
+  return (
+    <figure
+      aria-labelledby={title ? titleId : undefined}
+      aria-label={title ? undefined : name}
+      aria-describedby={description ? descriptionId : undefined}
+      aria-busy={loading || undefined}
+      data-slot="chart-frame"
+      className="flex w-full min-w-0 flex-col gap-3"
+    >
+      {title || subtitle ? (
+        <div className="grid gap-1">
+          {title ? (
+            <div id={titleId} className="text-base leading-snug font-semibold text-foreground">
+              {title}
+            </div>
+          ) : null}
+          {subtitle ? <div className="text-sm text-muted-foreground">{subtitle}</div> : null}
+        </div>
+      ) : null}
+      {description ? (
+        <p id={descriptionId} className="sr-only">
+          {description}
+        </p>
+      ) : null}
+      {body}
+      {source || note ? (
+        <figcaption className="grid gap-0.5 text-xs leading-relaxed text-muted-foreground">
+          {note ? <span>{note}</span> : null}
+          {source ? <span>{source}</span> : null}
+        </figcaption>
+      ) : null}
+    </figure>
+  )
+}
+
+/** A keyboard focus ring around the chart surface; Recharts makes it focusable, the shadcn container hides the outline. */
+export const chartFocusRing =
+  "[&_.recharts-surface:focus-visible]:outline-solid [&_.recharts-surface:focus-visible]:outline-2 [&_.recharts-surface:focus-visible]:-outline-offset-2 [&_.recharts-surface:focus-visible]:outline-ring [&_.recharts-surface:focus-visible]:rounded-sm"
+
+/**
+ * Arrow keys step through the marks of a chart whose tooltip belongs to single marks (pie, scatter), where Recharts
+ * has no keyboard support of its own. Spread `keyboard` on the chart container and pass `tooltip` to the tooltip.
+ */
+export function useKeyboardTooltip(count: number) {
+  const [index, setIndex] = React.useState<number | null>(null)
+
+  const onKeyDown = (event: React.KeyboardEvent) => {
+    if (event.key === "Escape") return setIndex(null)
+    if (!count || !["ArrowRight", "ArrowLeft", "ArrowDown", "ArrowUp"].includes(event.key)) return
+    event.preventDefault()
+    const step = event.key === "ArrowRight" || event.key === "ArrowDown" ? 1 : -1
+    setIndex((current) => (current === null ? (step > 0 ? 0 : count - 1) : (current + step + count) % count))
+  }
+
+  return {
+    keyboard: { onKeyDown, onBlur: () => setIndex(null) },
+    tooltip: index === null ? {} : { active: true, defaultIndex: index },
+  }
+}
+
+const isNumber = (value: unknown): value is number =>
+  typeof value === "number" && Number.isFinite(value)
+
+/** The rows with NaN and infinite values of `keys` replaced by `null`, so the chart leaves a gap instead of breaking. */
+export function cleanRows<TData extends object>(data: readonly TData[] | null | undefined, keys: readonly string[]): TData[] {
+  if (!Array.isArray(data)) return []
+
+  return data.map((row) => {
+    let copy: Record<string, unknown> | null = null
+    for (const key of keys) {
+      const value = (row as Record<string, unknown>)[key]
+      if (typeof value === "number" && !Number.isFinite(value)) {
+        copy ??= { ...(row as Record<string, unknown>) }
+        copy[key] = null
+      }
+    }
+    return (copy ?? row) as TData
+  })
+}
+
+/** True when at least one row holds a finite number in one of `keys`. */
+export function hasValues(data: readonly object[], keys: readonly string[]) {
+  return data.some((row) => keys.some((key) => isNumber((row as Record<string, unknown>)[key])))
+}
+
+/** True when a row lacks a number in one of `keys`: a line breaks there, and a point between two gaps needs a dot. */
+export function hasGaps(data: readonly object[], keys: readonly string[]) {
+  return data.some((row) => keys.some((key) => !isNumber((row as Record<string, unknown>)[key])))
+}
+
+/** True when a value of `keys` is below zero. */
+export function hasNegatives(data: readonly object[], keys: readonly string[]) {
+  return data.some((row) =>
+    keys.some((key) => {
+      const value = (row as Record<string, unknown>)[key]
+      return isNumber(value) && value < 0
+    })
+  )
+}
+
+/** Cuts a long label to `max` characters with an ellipsis; the tooltip still shows it in full. */
+export function shorten(value: unknown, max = 14) {
+  const text = String(value ?? "")
+  return text.length > max ? `${text.slice(0, max - 1).trimEnd()}…` : text
+}
+
+/** The accessible name of a chart without a plain-text title: its type and the labels of its series. */
+export function chartLabel(type: string, labels: readonly React.ReactNode[]) {
+  const names = labels.filter((label): label is string | number => typeof label === "string" || typeof label === "number")
+  return names.length ? `${type}: ${names.join(", ")}` : type
+}

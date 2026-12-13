@@ -6,6 +6,7 @@ import {
   Area,
   AreaChart as RechartsAreaChart,
   CartesianGrid,
+  ReferenceLine,
   XAxis,
   YAxis,
 } from "recharts"
@@ -18,6 +19,17 @@ import {
   ChartTooltipContent,
   type ChartConfig,
 } from "@/components/ui/chart"
+import {
+  ChartFrame,
+  chartFocusRing,
+  chartLabel,
+  cleanRows,
+  hasGaps,
+  hasNegatives,
+  hasValues,
+  shorten,
+  type ChartFrameProps,
+} from "@/components/charts/chart-frame"
 
 type Key<TData> = Extract<keyof TData, string>
 
@@ -51,7 +63,7 @@ export type AreaChartProps<TData extends object> = {
   /** Formats the ticks of the index axis. */
   indexFormatter?: (value: string) => string
   className?: string
-}
+} & ChartFrameProps
 
 /** One tooltip row with a formatted value, in the look of the default row. */
 function tooltipRow(
@@ -98,75 +110,94 @@ export function AreaChart<TData extends object>({
   valueFormatter,
   indexFormatter,
   className,
+  ...frame
 }: AreaChartProps<TData>) {
+  const rows = React.useMemo(() => cleanRows(data, series), [data, series])
+  const label = chartLabel("Area chart", series.map((key) => config[key]?.label ?? key))
+  // a single point, or one between two gaps, draws no area, so the points get dots
+  const dots = showDots || rows.length === 1 || hasGaps(rows, series)
   // gradients are looked up by id, so the ids must be unique per chart
   const id = React.useId().replace(/[^a-zA-Z0-9]/g, "")
   const percent = stack === "percent"
 
   return (
-    <ChartContainer config={config} className={className}>
-      <RechartsAreaChart
-        accessibilityLayer
-        data={data}
-        stackOffset={percent ? "expand" : undefined}
-        margin={{ top: 8, right: 12, left: 12 }}
-      >
-        {gradient ? (
-          <defs>
-            {series.map((key) => (
-              <linearGradient key={key} id={`${id}-${key}`} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor={`var(--color-${key})`} stopOpacity={0.8} />
-                <stop offset="95%" stopColor={`var(--color-${key})`} stopOpacity={0.1} />
-              </linearGradient>
-            ))}
-          </defs>
-        ) : null}
-        {showGrid ? <CartesianGrid vertical={false} /> : null}
-        <XAxis
-          dataKey={index}
-          hide={!showIndexAxis}
-          tickLine={false}
-          axisLine={false}
-          tickMargin={8}
-          tickFormatter={indexFormatter}
-        />
-        <YAxis
-          hide={!showValueAxis}
-          tickLine={false}
-          axisLine={false}
-          tickMargin={8}
-          width={48}
-          tickFormatter={
-            percent
-              ? (value: number) => `${Math.round(value * 100)}%`
-              : valueFormatter
-          }
-        />
-        <ChartTooltip
-          content={
-            <ChartTooltipContent
-              indicator="line"
-              formatter={
-                valueFormatter ? tooltipRow(config, valueFormatter) : undefined
-              }
-            />
-          }
-        />
-        {showLegend ? <ChartLegend itemSorter={null} content={<ChartLegendContent />} /> : null}
-        {series.map((key) => (
-          <Area
-            key={key}
-            dataKey={key}
-            type={curve}
-            stackId={stack === "none" ? undefined : "stack"}
-            stroke={`var(--color-${key})`}
-            strokeWidth={strokeWidth}
-            fill={gradient ? `url(#${id}-${key})` : `var(--color-${key})`}
-            fillOpacity={gradient ? 1 : fillOpacity}
-            dot={showDots ? { r: 3, fillOpacity: 1 } : false}
+    <ChartFrame
+      kind="area"
+      label={label}
+      empty={!hasValues(rows, series)}
+      legend={showLegend}
+      className={className}
+      {...frame}
+    >
+      <ChartContainer config={config} className={`${chartFocusRing} ${className ?? ""}`}>
+        <RechartsAreaChart
+          accessibilityLayer
+          title={typeof frame.title === "string" ? frame.title : label}
+          desc={frame.description}
+          data={rows}
+          stackOffset={percent ? "expand" : undefined}
+          margin={{ top: 8, right: 12, left: 12 }}
+        >
+          {gradient ? (
+            <defs>
+              {series.map((key) => (
+                <linearGradient key={key} id={`${id}-${key}`} x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="5%" stopColor={`var(--color-${key})`} stopOpacity={0.8} />
+                  <stop offset="95%" stopColor={`var(--color-${key})`} stopOpacity={0.1} />
+                </linearGradient>
+              ))}
+            </defs>
+          ) : null}
+          {showGrid ? <CartesianGrid vertical={false} /> : null}
+          <XAxis
+            dataKey={index}
+            hide={!showIndexAxis}
+            tickLine={false}
+            axisLine={false}
+            tickMargin={8}
+            tickFormatter={indexFormatter ?? ((value: string) => shorten(value, 12))}
           />
-        ))}
-      </RechartsAreaChart>
-    </ChartContainer>
+          <YAxis
+            hide={!showValueAxis}
+            tickLine={false}
+            axisLine={false}
+            tickMargin={8}
+            width={48}
+            tickFormatter={
+              percent
+                ? (value: number) => `${Math.round(value * 100)}%`
+                : valueFormatter
+            }
+          />
+          {hasNegatives(rows, series) ? (
+            <ReferenceLine y={0} stroke="var(--muted-foreground)" strokeOpacity={0.6} />
+          ) : null}
+          <ChartTooltip
+            content={
+              <ChartTooltipContent
+                indicator="line"
+                formatter={
+                  valueFormatter ? tooltipRow(config, valueFormatter) : undefined
+                }
+              />
+            }
+          />
+          {showLegend ? <ChartLegend itemSorter={null} content={<ChartLegendContent />} /> : null}
+          {series.map((key) => (
+            <Area
+              key={key}
+              dataKey={key}
+              type={curve}
+              stackId={stack === "none" ? undefined : "stack"}
+              stroke={`var(--color-${key})`}
+              strokeWidth={strokeWidth}
+              fill={gradient ? `url(#${id}-${key})` : `var(--color-${key})`}
+              fillOpacity={gradient ? 1 : fillOpacity}
+              dot={dots ? { r: 3, fillOpacity: 1 } : false}
+            />
+          ))}
+        </RechartsAreaChart>
+      </ChartContainer>
+    </ChartFrame>
   )
 }

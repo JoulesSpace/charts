@@ -32,9 +32,13 @@ npx shadcn@latest add chart
 </Step>
 <Step>
 
-Kopiere den Code in dein Projekt.
+Kopiere das Diagramm und die zwei gemeinsamen Dateien, die es nutzt, in dein Projekt: `chart-frame.tsx` (Titel, Quelle, leere Daten) und `chart-skeleton.tsx` (Ladezustand).
 
 <include lang="tsx" meta='title="components/charts/scatter-chart.tsx"'>../../../components/charts/scatter-chart.tsx</include>
+
+<include lang="tsx" meta='title="components/charts/chart-frame.tsx"'>../../../components/charts/chart-frame.tsx</include>
+
+<include lang="tsx" meta='title="components/charts/chart-skeleton.tsx"'>../../../components/charts/chart-skeleton.tsx</include>
 
 </Step>
 <Step>
@@ -104,4 +108,5 @@ Die `config` ist die `ChartConfig` der Chart-Komponente von shadcn/ui: ein Eintr
 | `showLegend` | `boolean` | `false` | Die Legende unter dem Diagramm. |
 | `xFormatter` | `(value: number) => string` |  | Formatiert Werte der waagerechten Achse. |
 | `yFormatter` | `(value: number) => string` |  | Formatiert Werte der senkrechten Achse. |
+| `title`, `subtitle`, `source`, `note`, `description`, `loading`, `emptyMessage` | |  | Titel, Untertitel, Quelle, Anmerkung, Textalternative, Ladezustand und Text bei leeren Daten. Siehe [Titel und Quellen](/docs/chart-text) und [Laden](/docs/loading). |
 | `className` | `string` |  | Klassen für den Diagramm-Container, zum Beispiel eine Höhe. |

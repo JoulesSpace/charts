@@ -9,6 +9,7 @@ import {
   ErrorBar,
   LabelList,
   Line,
+  ReferenceLine,
   XAxis,
   YAxis,
 } from "recharts"
@@ -21,6 +22,17 @@ import {
   ChartTooltipContent,
   type ChartConfig,
 } from "@/components/ui/chart"
+import {
+  ChartFrame,
+  chartFocusRing,
+  chartLabel,
+  cleanRows,
+  hasGaps,
+  hasNegatives,
+  hasValues,
+  shorten,
+  type ChartFrameProps,
+} from "@/components/charts/chart-frame"
 
 type Key<TData> = Extract<keyof TData, string>
 
@@ -57,7 +69,7 @@ export type LineChartProps<TData extends object> = {
   /** Formats the ticks of the index axis. */
   indexFormatter?: (value: string) => string
   className?: string
-}
+} & ChartFrameProps
 
 /** One tooltip row with a formatted value, in the look of the default row. */
 function tooltipRow(
@@ -116,102 +128,122 @@ export function LineChart<TData extends object>({
   valueFormatter,
   indexFormatter,
   className,
+  ...frame
 }: LineChartProps<TData>) {
+  const rows = React.useMemo(() => cleanRows(data, series), [data, series])
+  const label = chartLabel("Line chart", series.map((key) => config[key]?.label ?? key))
+  // a single point, or one between two gaps, draws no line, so the points get dots
+  const dots = showDots || rows.length === 1 || hasGaps(rows, series)
+
   return (
-    <ChartContainer config={config} className={className}>
-      {/* a composed chart, so the error band can sit behind the lines as an area */}
-      <ComposedChart
-        accessibilityLayer
-        data={data}
-        margin={{ top: showLabels ? 20 : 8, right: 12, left: 12 }}
-      >
-        {showGrid ? <CartesianGrid vertical={false} /> : null}
-        <XAxis
-          dataKey={index}
-          hide={!showIndexAxis}
-          tickLine={false}
-          axisLine={false}
-          tickMargin={8}
-          tickFormatter={indexFormatter}
-        />
-        <YAxis
-          hide={!showValueAxis}
-          tickLine={false}
-          axisLine={false}
-          tickMargin={8}
-          width={48}
-          tickFormatter={valueFormatter}
-        />
-        <ChartTooltip
-          content={
-            <ChartTooltipContent
-              indicator="line"
-              formatter={
-                valueFormatter ? tooltipRow(config, valueFormatter) : undefined
-              }
-            />
-          }
-        />
-        {showLegend ? <ChartLegend itemSorter={null} content={<ChartLegendContent />} /> : null}
-        {errorStyle === "band"
-          ? series.map((key) => {
-              const errorKey = errors?.[key]
-              if (!errorKey) return null
+    <ChartFrame
+      kind="line"
+      label={label}
+      empty={!hasValues(rows, series)}
+      legend={showLegend}
+      className={className}
+      {...frame}
+    >
+      <ChartContainer config={config} className={`${chartFocusRing} ${className ?? ""}`}>
+        {/* a composed chart, so the error band can sit behind the lines as an area */}
+        <ComposedChart
+          accessibilityLayer
+          title={typeof frame.title === "string" ? frame.title : label}
+          desc={frame.description}
+          data={rows}
+          margin={{ top: showLabels ? 20 : 8, right: 12, left: 12 }}
+        >
+          {showGrid ? <CartesianGrid vertical={false} /> : null}
+          <XAxis
+            dataKey={index}
+            hide={!showIndexAxis}
+            tickLine={false}
+            axisLine={false}
+            tickMargin={8}
+            tickFormatter={indexFormatter ?? ((value: string) => shorten(value, 12))}
+          />
+          <YAxis
+            hide={!showValueAxis}
+            tickLine={false}
+            axisLine={false}
+            tickMargin={8}
+            width={48}
+            tickFormatter={valueFormatter}
+          />
+          {hasNegatives(rows, series) ? (
+            <ReferenceLine y={0} stroke="var(--muted-foreground)" strokeOpacity={0.6} />
+          ) : null}
+          <ChartTooltip
+            content={
+              <ChartTooltipContent
+                indicator="line"
+                formatter={
+                  valueFormatter ? tooltipRow(config, valueFormatter) : undefined
+                }
+              />
+            }
+          />
+          {showLegend ? <ChartLegend itemSorter={null} content={<ChartLegendContent />} /> : null}
+          {errorStyle === "band"
+            ? series.map((key) => {
+                const errorKey = errors?.[key]
+                if (!errorKey) return null
 
-              return (
-                <Area
-                  key={`${key}-band`}
-                  dataKey={(row: TData) => band(row, key, errorKey)}
-                  type={curve}
-                  stroke="none"
-                  fill={`var(--color-${key})`}
-                  fillOpacity={0.2}
-                  activeDot={false}
-                  legendType="none"
-                  tooltipType="none"
-                />
-              )
-            })
-          : null}
-        {series.map((key) => {
-          const errorKey = errors?.[key]
+                return (
+                  <Area
+                    key={`${key}-band`}
+                    dataKey={(row: TData) => band(row, key, errorKey)}
+                    type={curve}
+                    stroke="none"
+                    fill={`var(--color-${key})`}
+                    fillOpacity={0.2}
+                    activeDot={false}
+                    legendType="none"
+                    tooltipType="none"
+                  />
+                )
+              })
+            : null}
+          {series.map((key) => {
+            const errorKey = errors?.[key]
 
-          return (
-            <Line
-              key={key}
-              dataKey={key}
-              type={curve}
-              stroke={`var(--color-${key})`}
-              strokeWidth={strokeWidth}
-              dot={showDots ? { r: 3, fill: `var(--color-${key})` } : false}
-            >
-              {showLabels ? (
-                <LabelList
-                  dataKey={key}
-                  position="top"
-                  offset={10}
-                  className="fill-foreground"
-                  fontSize={12}
-                  formatter={
-                    valueFormatter
-                      ? (value: unknown) => valueFormatter(Number(value))
-                      : undefined
-                  }
-                />
-              ) : null}
-              {errorKey && errorStyle === "bars" ? (
-                <ErrorBar
-                  dataKey={errorKey}
-                  direction="y"
-                  width={6}
-                  strokeWidth={1.5}
-                  stroke={`var(--color-${key})`}
-                />
-              ) : null}
-            </Line>
-          )
-        })}
-      </ComposedChart>
-    </ChartContainer>
+            return (
+              <Line
+                key={key}
+                dataKey={key}
+                type={curve}
+                stroke={`var(--color-${key})`}
+                strokeWidth={strokeWidth}
+                dot={dots ? { r: 3, fill: `var(--color-${key})` } : false}
+              >
+                {showLabels ? (
+                  <LabelList
+                    dataKey={key}
+                    position="top"
+                    offset={10}
+                    className="fill-foreground"
+                    fontSize={12}
+                    formatter={
+                      valueFormatter
+                        ? (value: unknown) => valueFormatter(Number(value))
+                        : undefined
+                    }
+                  />
+                ) : null}
+                {errorKey && errorStyle === "bars" ? (
+                  <ErrorBar
+                    dataKey={errorKey}
+                    direction="y"
+                    width={6}
+                    strokeWidth={1.5}
+                    stroke={`var(--color-${key})`}
+                  />
+                ) : null}
+              </Line>
+            )
+          })}
+        </ComposedChart>
+      </ChartContainer>
+    </ChartFrame>
   )
 }

@@ -24,6 +24,13 @@ const axes = (showValueAxis = false) => [
   toggle('showValueAxis', showValueAxis),
 ];
 
+/** Text and states every chart shares (see components/charts/chart-frame.tsx). */
+const frame: Control[] = [
+  { prop: 'title', type: 'text', default: '' },
+  { prop: 'source', type: 'text', default: '' },
+  toggle('loading'),
+];
+
 /** By chart, in the order of the props table. Keep in sync with the props of `components/charts/`. */
 export const controls: Record<string, Control[]> = {
   area: [
@@ -34,6 +41,7 @@ export const controls: Record<string, Control[]> = {
     strokeWidth,
     fillOpacity,
     ...axes(),
+    ...frame,
   ],
   bar: [
     { prop: 'orientation', type: 'select', options: ['vertical', 'horizontal'], default: 'vertical' },
@@ -41,6 +49,7 @@ export const controls: Record<string, Control[]> = {
     toggle('showLabels'),
     { prop: 'radius', type: 'number', default: 6, min: 0, max: 24, step: 1 },
     ...axes(),
+    ...frame,
   ],
   line: [
     curve,
@@ -49,12 +58,14 @@ export const controls: Record<string, Control[]> = {
     toggle('showLabels'),
     { prop: 'errorStyle', type: 'select', options: ['bars', 'band'], default: 'bars' },
     ...axes(),
+    ...frame,
   ],
   pie: [
     toggle('donut'),
     { prop: 'centerLabel', type: 'text', default: '' },
     toggle('showLabels'),
     toggle('showLegend'),
+    ...frame,
   ],
   radar: [
     { prop: 'grid', type: 'select', options: ['polygon', 'circle', 'none'], default: 'polygon' },
@@ -63,6 +74,7 @@ export const controls: Record<string, Control[]> = {
     strokeWidth,
     fillOpacity,
     toggle('showLegend'),
+    ...frame,
   ],
   radial: [
     { prop: 'max', type: 'number' },
@@ -71,7 +83,8 @@ export const controls: Record<string, Control[]> = {
     toggle('showTrack', true),
     toggle('showLabels'),
     toggle('showLegend'),
+    ...frame,
   ],
-  composed: [curve, strokeWidth, ...axes(true)],
-  scatter: [toggle('showGrid', true), toggle('showLegend')],
+  composed: [curve, strokeWidth, ...axes(true), ...frame],
+  scatter: [toggle('showGrid', true), toggle('showLegend'), ...frame],
 };

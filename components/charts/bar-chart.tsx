@@ -8,6 +8,7 @@ import {
   CartesianGrid,
   ErrorBar,
   LabelList,
+  ReferenceLine,
   XAxis,
   YAxis,
 } from "recharts"
@@ -20,6 +21,16 @@ import {
   ChartTooltipContent,
   type ChartConfig,
 } from "@/components/ui/chart"
+import {
+  ChartFrame,
+  chartFocusRing,
+  chartLabel,
+  cleanRows,
+  hasNegatives,
+  hasValues,
+  shorten,
+  type ChartFrameProps,
+} from "@/components/charts/chart-frame"
 
 type Key<TData> = Extract<keyof TData, string>
 
@@ -56,7 +67,7 @@ export type BarChartProps<TData extends object> = {
   /** Formats the ticks of the index axis. */
   indexFormatter?: (value: string) => string
   className?: string
-}
+} & ChartFrameProps
 
 /** One tooltip row with a formatted value, in the look of the default row. */
 function tooltipRow(
@@ -102,8 +113,17 @@ export function BarChart<TData extends object>({
   valueFormatter,
   indexFormatter,
   className,
+  ...frame
 }: BarChartProps<TData>) {
   const horizontal = orientation === "horizontal"
+  const rows = React.useMemo(() => cleanRows(data, series), [data, series])
+  const label = chartLabel("Bar chart", series.map((key) => config[key]?.label ?? key))
+  // long category names are cut; horizontal bars give them as much room as the longest needs, up to a limit
+  const formatIndex = indexFormatter ?? ((value: string) => shorten(value, horizontal ? 16 : 12))
+  const indexWidth = Math.min(
+    140,
+    Math.max(40, ...rows.map((row) => String(formatIndex(String(row[index] ?? ""))).length * 7 + 8))
+  )
 
   const indexAxis = {
     dataKey: index,
@@ -112,7 +132,7 @@ export function BarChart<TData extends object>({
     tickLine: false,
     axisLine: false,
     tickMargin: 8,
-    tickFormatter: indexFormatter,
+    tickFormatter: formatIndex,
   }
   const valueAxis = {
     type: "number" as const,
@@ -124,91 +144,110 @@ export function BarChart<TData extends object>({
   }
 
   return (
-    <ChartContainer config={config} className={className}>
-      <RechartsBarChart
-        accessibilityLayer
-        data={data}
-        // Recharts names the layout after the direction of the index axis
-        layout={horizontal ? "vertical" : "horizontal"}
-        margin={{
-          top: showLabels && !horizontal ? 20 : 8,
-          right: showLabels && horizontal ? 40 : 12,
-          left: 12,
-        }}
-      >
-        {showGrid ? (
-          <CartesianGrid vertical={horizontal} horizontal={!horizontal} />
-        ) : null}
-        {horizontal ? (
-          <>
-            <XAxis {...valueAxis} />
-            <YAxis {...indexAxis} width={80} />
-          </>
-        ) : (
-          <>
-            <XAxis {...indexAxis} />
-            <YAxis {...valueAxis} width={48} />
-          </>
-        )}
-        <ChartTooltip
-          cursor={false}
-          content={
-            <ChartTooltipContent
-              formatter={
-                valueFormatter ? tooltipRow(config, valueFormatter) : undefined
-              }
-            />
-          }
-        />
-        {showLegend ? <ChartLegend itemSorter={null} content={<ChartLegendContent />} /> : null}
-        {series.map((key, position) => {
-          const last = position === series.length - 1
-          const errorKey = stacked ? undefined : errors?.[key]
+    <ChartFrame
+      kind={horizontal ? "bar-horizontal" : "bar"}
+      label={label}
+      empty={!hasValues(rows, series)}
+      legend={showLegend}
+      className={className}
+      {...frame}
+    >
+      <ChartContainer config={config} className={`${chartFocusRing} ${className ?? ""}`}>
+        <RechartsBarChart
+          accessibilityLayer
+          title={typeof frame.title === "string" ? frame.title : label}
+          desc={frame.description}
+          data={rows}
+          // Recharts names the layout after the direction of the index axis
+          layout={horizontal ? "vertical" : "horizontal"}
+          margin={{
+            top: showLabels && !horizontal ? 20 : 8,
+            right: showLabels && horizontal ? 40 : 12,
+            left: 12,
+          }}
+        >
+          {showGrid ? (
+            <CartesianGrid vertical={horizontal} horizontal={!horizontal} />
+          ) : null}
+          {horizontal ? (
+            <>
+              <XAxis {...valueAxis} />
+              <YAxis {...indexAxis} width={indexWidth} />
+            </>
+          ) : (
+            <>
+              <XAxis {...indexAxis} />
+              <YAxis {...valueAxis} width={48} />
+            </>
+          )}
+          {hasNegatives(rows, series) ? (
+            // the zero line, so bars below zero read as negative
+            horizontal ? (
+              <ReferenceLine x={0} stroke="var(--muted-foreground)" strokeOpacity={0.6} />
+            ) : (
+              <ReferenceLine y={0} stroke="var(--muted-foreground)" strokeOpacity={0.6} />
+            )
+          ) : null}
+          <ChartTooltip
+            cursor={false}
+            content={
+              <ChartTooltipContent
+                formatter={
+                  valueFormatter ? tooltipRow(config, valueFormatter) : undefined
+                }
+              />
+            }
+          />
+          {showLegend ? <ChartLegend itemSorter={null} content={<ChartLegendContent />} /> : null}
+          {series.map((key, position) => {
+            const last = position === series.length - 1
+            const errorKey = stacked ? undefined : errors?.[key]
 
-          return (
-            <Bar
-              key={key}
-              dataKey={key}
-              stackId={stacked ? "stack" : undefined}
-              fill={`var(--color-${key})`}
-              // in a stack only the outer end of the last bar is rounded
-              radius={
-                !stacked
-                  ? radius
-                  : !last
-                    ? 0
-                    : horizontal
-                      ? [0, radius, radius, 0]
-                      : [radius, radius, 0, 0]
-              }
-            >
-              {showLabels && (!stacked || last) ? (
-                <LabelList
-                  dataKey={key}
-                  position={horizontal ? "right" : "top"}
-                  offset={errorKey ? 14 : 8}
-                  className="fill-foreground"
-                  fontSize={12}
-                  formatter={
-                    valueFormatter
-                      ? (value: unknown) => valueFormatter(Number(value))
-                      : undefined
-                  }
-                />
-              ) : null}
-              {errorKey ? (
-                <ErrorBar
-                  dataKey={errorKey}
-                  direction={horizontal ? "x" : "y"}
-                  width={6}
-                  strokeWidth={1.5}
-                  stroke="var(--foreground)"
-                />
-              ) : null}
-            </Bar>
-          )
-        })}
-      </RechartsBarChart>
-    </ChartContainer>
+            return (
+              <Bar
+                key={key}
+                dataKey={key}
+                stackId={stacked ? "stack" : undefined}
+                fill={`var(--color-${key})`}
+                // in a stack only the outer end of the last bar is rounded
+                radius={
+                  !stacked
+                    ? radius
+                    : !last
+                      ? 0
+                      : horizontal
+                        ? [0, radius, radius, 0]
+                        : [radius, radius, 0, 0]
+                }
+              >
+                {showLabels && (!stacked || last) ? (
+                  <LabelList
+                    dataKey={key}
+                    position={horizontal ? "right" : "top"}
+                    offset={errorKey ? 14 : 8}
+                    className="fill-foreground"
+                    fontSize={12}
+                    formatter={
+                      valueFormatter
+                        ? (value: unknown) => valueFormatter(Number(value))
+                        : undefined
+                    }
+                  />
+                ) : null}
+                {errorKey ? (
+                  <ErrorBar
+                    dataKey={errorKey}
+                    direction={horizontal ? "x" : "y"}
+                    width={6}
+                    strokeWidth={1.5}
+                    stroke="var(--foreground)"
+                  />
+                ) : null}
+              </Bar>
+            )
+          })}
+        </RechartsBarChart>
+      </ChartContainer>
+    </ChartFrame>
   )
 }
