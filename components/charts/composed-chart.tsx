@@ -42,6 +42,8 @@ export type ComposedChartProps<TData extends object> = {
   /** What to draw, from back to front. */
   series: ComposedSeries<TData>[]
   curve?: "linear" | "monotone" | "natural" | "step"
+  /** Width of the lines in pixels. */
+  strokeWidth?: number
   showGrid?: boolean
   showLegend?: boolean
   showIndexAxis?: boolean
@@ -60,6 +62,7 @@ export function ComposedChart<TData extends object>({
   index,
   series,
   curve = "monotone",
+  strokeWidth = 2,
   showGrid = true,
   showLegend = false,
   showIndexAxis = true,
@@ -144,11 +147,11 @@ export function ComposedChart<TData extends object>({
           }
           if (type === "area") {
             return (
-              <Area key={key} dataKey={key} yAxisId={axis} stackId={stack} type={curve} stroke={color} strokeWidth={2} fill={color} fillOpacity={0.3} />
+              <Area key={key} dataKey={key} yAxisId={axis} stackId={stack} type={curve} stroke={color} strokeWidth={strokeWidth} fill={color} fillOpacity={0.3} />
             )
           }
           return (
-            <Line key={key} dataKey={key} yAxisId={axis} type={curve} stroke={color} strokeWidth={2} dot={false} />
+            <Line key={key} dataKey={key} yAxisId={axis} type={curve} stroke={color} strokeWidth={strokeWidth} dot={false} />
           )
         })}
       </RechartsComposedChart>

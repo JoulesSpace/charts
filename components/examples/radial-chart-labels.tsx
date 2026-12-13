@@ -1,6 +1,6 @@
 "use client"
 
-import { RadialChart } from "@/components/charts/radial-chart"
+import { RadialChart, type RadialChartProps } from "@/components/charts/radial-chart"
 import { type ChartConfig } from "@/components/ui/chart"
 
 export const sample = [
@@ -19,7 +19,10 @@ const config = {
   other: { label: "Other", color: "var(--chart-5)" },
 } satisfies ChartConfig
 
-export function RadialChartLabels({ data = sample }: { data?: typeof sample }) {
+type Row = (typeof sample)[number]
+
+/** Shows the sample; every prop of the chart can be overridden. */
+export function RadialChartLabels({ data = sample, ...props }: Partial<RadialChartProps<Row>>) {
   return (
     <RadialChart
       data={data}
@@ -28,6 +31,7 @@ export function RadialChartLabels({ data = sample }: { data?: typeof sample }) {
       valueKey="visitors"
       showLabels
       className="mx-auto aspect-square max-h-72 w-full"
+      {...props}
     />
   )
 }

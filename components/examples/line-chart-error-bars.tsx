@@ -1,6 +1,6 @@
 "use client"
 
-import { LineChart } from "@/components/charts/line-chart"
+import { LineChart, type LineChartProps } from "@/components/charts/line-chart"
 import { type ChartConfig } from "@/components/ui/chart"
 
 export const sample = [
@@ -15,7 +15,10 @@ const config = {
   yield: { label: "Yield", color: "var(--chart-1)" },
 } satisfies ChartConfig
 
-export function LineChartErrorBars({ data = sample }: { data?: typeof sample }) {
+type Row = (typeof sample)[number]
+
+/** Shows the sample; every prop of the chart can be overridden. */
+export function LineChartErrorBars({ data = sample, ...props }: Partial<LineChartProps<Row>>) {
   return (
     <LineChart
       data={data}
@@ -25,6 +28,7 @@ export function LineChartErrorBars({ data = sample }: { data?: typeof sample }) 
       errors={{ yield: "error" }}
       showDots
       showValueAxis
+      {...props}
     />
   )
 }

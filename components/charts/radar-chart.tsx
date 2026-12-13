@@ -34,6 +34,10 @@ export type RadarChartProps<TData extends object> = {
   /** Fill the shapes. Without it only the outlines are drawn. */
   filled?: boolean
   showDots?: boolean
+  /** Width of the lines in pixels. */
+  strokeWidth?: number
+  /** Opacity of the fill when `filled`, from 0 to 1. */
+  fillOpacity?: number
   showLegend?: boolean
   /** Formats values in the tooltip. */
   valueFormatter?: (value: number) => string
@@ -77,6 +81,8 @@ export function RadarChart<TData extends object>({
   grid = "polygon",
   filled = true,
   showDots = false,
+  strokeWidth = 2,
+  fillOpacity = 0.4,
   showLegend = false,
   valueFormatter,
   indexFormatter,
@@ -103,9 +109,9 @@ export function RadarChart<TData extends object>({
             key={key}
             dataKey={key}
             stroke={`var(--color-${key})`}
-            strokeWidth={2}
+            strokeWidth={strokeWidth}
             fill={`var(--color-${key})`}
-            fillOpacity={filled ? 0.4 : 0}
+            fillOpacity={filled ? fillOpacity : 0}
             dot={showDots ? { r: 3, fillOpacity: 1 } : false}
           />
         ))}

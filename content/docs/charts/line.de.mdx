@@ -3,7 +3,7 @@ title: Liniendiagramm
 description: Ein Verlauf über die Zeit.
 ---
 
-<Example name="line-chart-demo" dataOpen>
+<Example name="line-chart-demo" open>
 
 <include lang="tsx">../../../components/examples/line-chart-demo.tsx</include>
 
@@ -49,7 +49,7 @@ Passe die Importpfade an dein Projekt an.
 ## Verwendung
 
 ```tsx
-import { LineChart } from "@/components/charts/line-chart"
+import { LineChart, type LineChartProps } from "@/components/charts/line-chart"
 ```
 
 Gib deine Zeilen in `data` an und beschreibe die Datenreihen in `config`. Das Diagramm füllt die Breite seines Elternelements; eine feste Höhe setzt du bei Bedarf mit `className`.
@@ -58,13 +58,13 @@ Die `config` ist die `ChartConfig` der Chart-Komponente von shadcn/ui: ein Eintr
 
 ## Beispiele
 
-### Mehrere Datenreihen mit Punkten
+### Punkte
 
-Jeder Schlüssel der Config wird zu einer Linie. `showDots` markiert die Datenpunkte.
+`showDots` markiert die Datenpunkte.
 
-<Example name="line-chart-multiple">
+<Example name="line-chart-dots">
 
-<include lang="tsx">../../../components/examples/line-chart-multiple.tsx</include>
+<include lang="tsx">../../../components/examples/line-chart-dots.tsx</include>
 
 </Example>
 
@@ -108,6 +108,7 @@ Jeder Schlüssel der Config wird zu einer Linie. `showDots` markiert die Datenpu
 | `series` | `(keyof TData)[]` | keys of `config` | Die Schlüssel, die gezeichnet werden. |
 | `curve` | `"linear" \| "monotone" \| "natural" \| "step"` | `"monotone"` | Wie Punkte verbunden werden. |
 | `showDots` | `boolean` | `false` | Ein Punkt an jedem Datenpunkt. |
+| `strokeWidth` | `number` | `2` | Breite der Linien in Pixeln. |
 | `showLabels` | `boolean` | `false` | Den Wert über jeden Punkt schreiben. |
 | `errors` | `Record<series, keyof TData>` |  | Pro Datenreihe das Feld mit ihrem Fehler: eine Zahl oder ein Paar `[darunter, darüber]`. |
 | `errorStyle` | `"bars" \| "band"` | `"bars"` | Fehlerbalken an jedem Punkt oder ein schattiertes Band um die Linie. |

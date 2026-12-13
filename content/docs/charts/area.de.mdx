@@ -3,7 +3,7 @@ title: Flächendiagramm
 description: Ein Verlauf über die Zeit, mit gefüllter Fläche.
 ---
 
-<Example name="area-chart-demo" dataOpen>
+<Example name="area-chart-demo" open>
 
 <include lang="tsx">../../../components/examples/area-chart-demo.tsx</include>
 
@@ -49,7 +49,7 @@ Passe die Importpfade an dein Projekt an.
 ## Verwendung
 
 ```tsx
-import { AreaChart } from "@/components/charts/area-chart"
+import { AreaChart, type AreaChartProps } from "@/components/charts/area-chart"
 ```
 
 Gib deine Zeilen in `data` an und beschreibe die Datenreihen in `config`. Das Diagramm füllt die Breite seines Elternelements; eine feste Höhe setzt du bei Bedarf mit `className`.
@@ -110,6 +110,8 @@ Die `config` ist die `ChartConfig` der Chart-Komponente von shadcn/ui: ein Eintr
 | `curve` | `"linear" \| "monotone" \| "natural" \| "step"` | `"monotone"` | Wie Punkte verbunden werden. |
 | `gradient` | `boolean` | `false` | Die Füllung nach unten auslaufen lassen. |
 | `showDots` | `boolean` | `false` | Ein Punkt an jedem Datenpunkt. |
+| `strokeWidth` | `number` | `2` | Breite der Linien in Pixeln. |
+| `fillOpacity` | `number` | `0.4` | Deckkraft der Füllung, von 0 bis 1. |
 | `showGrid` | `boolean` | `true` | Gitterlinien. |
 | `showLegend` | `boolean` | `false` | Die Legende unter dem Diagramm. |
 | `showIndexAxis` | `boolean` | `true` | Die Achse mit den Kategorien. |

@@ -1,22 +1,25 @@
 "use client"
 
-import { LineChart } from "@/components/charts/line-chart"
+import { LineChart, type LineChartProps } from "@/components/charts/line-chart"
 import { type ChartConfig } from "@/components/ui/chart"
 
 export const sample = [
-  { month: "Jan", desktop: 186, mobile: 80 },
-  { month: "Feb", desktop: 305, mobile: 200 },
-  { month: "Mar", desktop: 237, mobile: 120 },
-  { month: "Apr", desktop: 73, mobile: 190 },
-  { month: "May", desktop: 209, mobile: 130 },
-  { month: "Jun", desktop: 214, mobile: 140 },
+  { month: "Jan", desktop: 186 },
+  { month: "Feb", desktop: 305 },
+  { month: "Mar", desktop: 237 },
+  { month: "Apr", desktop: 73 },
+  { month: "May", desktop: 209 },
+  { month: "Jun", desktop: 214 },
 ]
 
 const config = {
   desktop: { label: "Desktop", color: "var(--chart-1)" },
 } satisfies ChartConfig
 
-export function LineChartLabels({ data = sample }: { data?: typeof sample }) {
+type Row = (typeof sample)[number]
+
+/** Shows the sample; every prop of the chart can be overridden. */
+export function LineChartLabels({ data = sample, ...props }: Partial<LineChartProps<Row>>) {
   return (
     <LineChart
       data={data}
@@ -25,6 +28,7 @@ export function LineChartLabels({ data = sample }: { data?: typeof sample }) {
       curve="linear"
       showDots
       showLabels
+      {...props}
     />
   )
 }

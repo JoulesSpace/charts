@@ -46,6 +46,14 @@ export type RadialChartProps<TData extends object> = {
   className?: string
 }
 
+/** The color of a name: from the config, else one of the five chart tokens by position. */
+function colorOf(config: ChartConfig, name: string, position: number) {
+  const entry = config[name] as { color?: string; theme?: object } | undefined
+  if (entry?.color) return entry.color
+  if (entry?.theme) return `var(--color-${name})`
+  return `var(--chart-${(position % 5) + 1})`
+}
+
 export function RadialChart<TData extends object>({
   data,
   config,
@@ -63,11 +71,11 @@ export function RadialChart<TData extends object>({
   // every ring takes the color of its name from the config
   const rings = React.useMemo(
     () =>
-      data.map((row) => ({
+      data.map((row, position) => ({
         ...row,
-        fill: `var(--color-${String(row[nameKey])})`,
+        fill: colorOf(config, String(row[nameKey]), position),
       })),
-    [data, nameKey]
+    [data, config, nameKey]
   )
   const hasCenter = centerValue !== undefined || centerLabel !== undefined
 
@@ -129,10 +137,10 @@ export function RadialChart<TData extends object>({
 
                 return (
                   <text x={cx} y={cy} textAnchor="middle" dominantBaseline="middle">
-                    <tspan x={cx} y={cy} className="fill-foreground text-2xl font-semibold">
+                    <tspan x={cx} y={(cy ?? 0) - 6} className="fill-foreground text-2xl font-semibold">
                       {centerValue}
                     </tspan>
-                    <tspan x={cx} y={(cy ?? 0) + 22} className="fill-muted-foreground">
+                    <tspan x={cx} y={(cy ?? 0) + 16} className="fill-muted-foreground">
                       {centerLabel}
                     </tspan>
                   </text>

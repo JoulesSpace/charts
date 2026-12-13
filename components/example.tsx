@@ -1,14 +1,18 @@
 'use client';
 
-import { type FormEvent, type ReactNode, useMemo, useRef, useState } from 'react';
+import { type FormEvent, isValidElement, type ReactNode, useMemo, useRef, useState } from 'react';
 import { createColumnHelper } from '@tanstack/react-table';
 import { cn } from 'cn';
-import { Check, Copy, RotateCcw, Table2 } from 'lucide-react';
+import { Check, Copy, Plus, RotateCcw, SlidersHorizontal, Table2 } from 'lucide-react';
 import { DataGrid } from '@/components/data-grid/data-grid';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import type { ChartConfig } from '@/components/ui/chart';
 import { useDataGrid } from '@/hooks/use-data-grid';
 import type { DataGridFeatures } from '@/lib/data-grid-features';
-import { type ExampleRow, examples } from '@/lib/examples';
+import { type Control, controls } from '@/lib/controls';
+import { type ExampleEntry, type ExampleRow, examples } from '@/lib/examples';
 import { useL } from '@/lib/i18n';
 
 type Tab = 'preview' | 'code';
@@ -37,6 +41,251 @@ function withRows(code: string, rows: ExampleRow[]) {
   return code.slice(0, start + marker.length) + source + code.slice(end + 1);
 }
 
+type Props = Record<string, unknown>;
+
+/**
+ * The props an example passes to its chart. An example is a plain function that returns one chart element,
+ * so calling it gives that element and its props without rendering anything.
+ */
+function propsOf(example: ExampleEntry): Props {
+  try {
+    const element = (example.component as (props: Props) => ReactNode)({});
+    return isValidElement<Props>(element) ? element.props : {};
+  } catch {
+    return {};
+  }
+}
+
+/** A prop as it is written in JSX: `stacked`, `showGrid={false}`, `curve="step"`, `radius={4}`. */
+function toAttribute(prop: string, value: unknown) {
+  if (value === true) return prop;
+  if (typeof value === 'string') return `${prop}=${JSON.stringify(value)}`;
+  return `${prop}={${toSource(value)}}`;
+}
+
+/** JSX without the attribute `prop`, written as `prop`, `prop="..."` or `prop={...}` (also over several lines). */
+function withoutAttribute(jsx: string, prop: string) {
+  const match = new RegExp(`\\s+${prop}(?=[=\\s]|$)`).exec(jsx);
+  if (!match) return jsx;
+  let end = match.index + match[0].length;
+
+  if (jsx[end] === '=') {
+    if (jsx[end + 1] === '"') {
+      end = jsx.indexOf('"', end + 2) + 1;
+    } else {
+      // walk to the brace that closes the value
+      let depth = 0;
+      do {
+        end++;
+        if (jsx[end] === '{') depth++;
+        if (jsx[end] === '}') depth--;
+      } while (depth > 0 && end < jsx.length);
+      end++;
+    }
+  }
+  return jsx.slice(0, match.index) + jsx.slice(end);
+}
+
+/** The code of an example with `changes` written into the chart element, replacing what was there. */
+function withProps(code: string, changes: Props) {
+  const spread = code.lastIndexOf('{...props}');
+  if (spread === -1) return code;
+  let head = code.slice(0, spread);
+  const tail = code.slice(spread);
+  // one attribute per line, or all on the line of the element
+  const separator = /\n\s*$/.test(head) ? head.match(/\n\s*$/)![0] : ' ';
+  head = head.replace(/\s+$/, '');
+
+  for (const [prop, value] of Object.entries(changes)) {
+    head = withoutAttribute(head, prop);
+    if (value !== undefined && value !== '') head += separator + toAttribute(prop, value);
+  }
+  return head + separator + tail;
+}
+
+/** The code of an example with its `config` replaced. */
+function withConfig(code: string, config: ChartConfig) {
+  const marker = 'const config = ';
+  const start = code.indexOf(marker);
+  const end = code.indexOf('} satisfies ChartConfig', start);
+  if (start === -1 || end === -1) return code;
+
+  const entries = Object.entries(config).map(([key, entry]) => `  ${toSource({ [key]: entry }).slice(2, -2)},`);
+  return code.slice(0, start + marker.length) + `{\n${entries.join('\n')}\n` + code.slice(end);
+}
+
+/** Charts that draw one series per config key, so a new column becomes a new series. */
+const seriesCharts = ['area', 'bar', 'line', 'radar', 'composed'];
+
+const tokens = [1, 2, 3, 4, 5].map((index) => `var(--chart-${index})`);
+
+/** The `config` of an example as controls: a label per key, and a color where the key has one. */
+function ConfigControls({ config, onChange }: { config: ChartConfig; onChange: (config: ChartConfig) => void }) {
+  const l = useL();
+  const set = (key: string, entry: object) => onChange({ ...config, [key]: { ...config[key], ...entry } });
+
+  return (
+    <div className="flex flex-col gap-1 rounded-xl border px-4 py-3">
+      <p className="font-mono text-xs text-muted-foreground">config</p>
+      {Object.entries(config).map(([key, entry]) => (
+        <div key={key} className="flex min-h-9 flex-wrap items-center gap-x-4 gap-y-1">
+          <span className="w-20 truncate font-mono text-xs">{key}</span>
+          <Input
+            aria-label={l({ en: `Label of ${key}`, de: `Beschriftung von ${key}` })}
+            value={typeof entry.label === 'string' ? entry.label : ''}
+            onChange={(event) => set(key, { label: event.target.value })}
+            className="h-7 w-36 text-xs"
+          />
+          {'color' in entry && entry.color ? (
+            <div className="ml-auto flex items-center gap-1.5">
+              {tokens.map((token) => (
+                <button
+                  key={token}
+                  type="button"
+                  title={token}
+                  aria-label={token}
+                  aria-pressed={entry.color === token}
+                  onClick={() => set(key, { color: token })}
+                  className="size-5 rounded-full ring-offset-2 ring-offset-background aria-pressed:ring-2 aria-pressed:ring-foreground"
+                  style={{ background: token }}
+                />
+              ))}
+              {/* any other color: the picker of the browser */}
+              <input
+                type="color"
+                aria-label={l({ en: `Custom color of ${key}`, de: `Eigene Farbe von ${key}` })}
+                value={/^#[0-9a-f]{6}$/i.test(entry.color) ? entry.color : '#888888'}
+                onChange={(event) => set(key, { color: event.target.value })}
+                className="size-6 cursor-pointer rounded border bg-transparent p-0"
+              />
+            </div>
+          ) : null}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** Two choices side by side, for a prop that is on or off. */
+function OnOff({ id, value, onChange }: { id: string; value: boolean; onChange: (value: boolean) => void }) {
+  const l = useL();
+  const choices = [
+    { value: true, label: l({ en: 'On', de: 'An' }) },
+    { value: false, label: l({ en: 'Off', de: 'Aus' }) },
+  ];
+
+  return (
+    <div id={id} role="radiogroup" className="flex h-7 w-32 rounded-md border p-0.5">
+      {choices.map((choice) => (
+        <button
+          key={choice.label}
+          type="button"
+          role="radio"
+          aria-checked={value === choice.value}
+          onClick={() => onChange(choice.value)}
+          className="flex-1 rounded-sm text-xs font-medium text-muted-foreground transition-colors hover:text-foreground aria-checked:bg-accent aria-checked:text-foreground"
+        >
+          {choice.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/**
+ * A number field that keeps what was typed ("0.", "", "-") and only reports complete numbers, so the value
+ * coming back from outside never rewrites a number that is still being typed.
+ */
+function NumberField({
+  value,
+  onChange,
+  ...props
+}: Omit<React.ComponentProps<typeof Input>, 'value' | 'onChange'> & {
+  value: number | undefined;
+  onChange: (value: number | undefined) => void;
+}) {
+  const [typed, setTyped] = useState({ text: value === undefined ? '' : String(value), value });
+  // the value changed from outside (for example by Reset): show it
+  if (typed.value !== value) setTyped({ text: value === undefined ? '' : String(value), value });
+
+  return (
+    <Input
+      {...props}
+      type="number"
+      value={typed.text}
+      onChange={(event) => {
+        const text = event.target.value;
+        const next = text.trim() === '' || !Number.isFinite(Number(text)) ? undefined : Number(text);
+        // an unfinished number keeps the last complete one
+        setTyped({ text, value: next ?? value });
+        if (next !== undefined && next !== value) onChange(next);
+      }}
+    />
+  );
+}
+
+/** The live controls of an example: one row per prop, like the controls panel of a component workbench. */
+function Controls({
+  list,
+  values,
+  onChange,
+}: {
+  list: Control[];
+  values: Props;
+  onChange: (prop: string, value: unknown) => void;
+}) {
+  return (
+    <div className="grid gap-x-8 gap-y-1 rounded-xl border px-4 py-3 sm:grid-cols-2">
+      {list.map((control) => {
+        const value = values[control.prop] ?? control.default;
+        const id = `control-${control.prop}`;
+
+        return (
+          <div key={control.prop} className="flex h-9 items-center justify-between gap-4">
+            <label htmlFor={control.type === 'boolean' ? undefined : id} className="font-mono text-xs">
+              {control.prop}
+            </label>
+            {control.type === 'boolean' ? (
+              <OnOff id={id} value={Boolean(value)} onChange={(next) => onChange(control.prop, next)} />
+            ) : control.type === 'select' ? (
+              <Select value={String(value)} onValueChange={(next) => onChange(control.prop, next)}>
+                <SelectTrigger id={id} size="sm" className="h-7 w-32 font-mono text-xs">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {control.options.map((option) => (
+                    <SelectItem key={option} value={option} className="font-mono text-xs">
+                      {option}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            ) : control.type === 'number' ? (
+              <NumberField
+                id={id}
+                value={typeof value === 'number' ? value : undefined}
+                onChange={(next) => onChange(control.prop, next)}
+                min={control.min}
+                max={control.max}
+                step={control.step}
+                className="h-7 w-32 font-mono text-xs"
+              />
+            ) : (
+              <Input
+                id={id}
+                value={value === undefined ? '' : String(value)}
+                // an empty field removes the prop
+                onChange={(event) => onChange(control.prop, event.target.value === '' ? undefined : event.target.value)}
+                className="h-7 w-32 font-mono text-xs"
+              />
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
 const columnHelper = createColumnHelper<DataGridFeatures, ExampleRow>();
 
 /** A value that is being typed into a cell and is not committed to the grid yet. */
@@ -50,11 +299,15 @@ function DataEditor({
   rows,
   onChange,
   onDraft,
+  onAddColumn,
 }: {
   rows: ExampleRow[];
   onChange: (rows: ExampleRow[]) => void;
   onDraft: (draft: Draft | null) => void;
+  /** Adds a number field to every row; left out where a new column would not be drawn. */
+  onAddColumn?: () => void;
 }) {
+  const l = useL();
   const first = rows[0] ?? {};
   // the columns follow the first row and only change when its fields change
   const shape = Object.keys(first)
@@ -116,22 +369,29 @@ function DataEditor({
       onKeyDown={(event) => event.key === 'Escape' && onDraft(null)}
     >
       <DataGrid {...dataGridProps} table={table} height={300} stretchColumns aria-label="Data" />
+      {onAddColumn ? (
+        <Button size="sm" variant="outline" className="mt-2 h-7" onClick={onAddColumn}>
+          <Plus />
+          {l({ en: 'Add column', de: 'Spalte hinzufügen' })}
+        </Button>
+      ) : null}
     </div>
   );
 }
 
 /**
- * A live example with two views: the chart and its code (the file given as children). Below the chart its data
- * can be opened as an editable grid; edits show in the chart. The button on the right copies the code.
+ * A live example with two views: the chart and its code (the file given as children). Below the chart two
+ * panels can be opened: the props of the chart as controls, and its data as an editable grid. Changes in
+ * both show in the chart and go into the copied code. The button on the right copies the code.
  */
 export function Example({
   name,
-  dataOpen = false,
+  open = false,
   children,
 }: {
   name: string;
-  /** Show the data grid from the start. */
-  dataOpen?: boolean;
+  /** Show the props and the data from the start, and always: without the buttons that hide them. */
+  open?: boolean;
   children: ReactNode;
 }) {
   const l = useL();
@@ -141,7 +401,14 @@ export function Example({
 
   const [tab, setTab] = useState<Tab>('preview');
   const [rows, setRows] = useState(example.sample);
-  const [showData, setShowData] = useState(dataOpen);
+  const [showData, setShowData] = useState(open);
+  const [showProps, setShowProps] = useState(open);
+  // the props the example sets itself, and the ones changed in the controls
+  const own = useMemo(() => propsOf(example), [example]);
+  const [changes, setChanges] = useState<Props>({});
+  const [config, setConfig] = useState<ChartConfig | null>(null);
+  const ownConfig = own.config as ChartConfig | undefined;
+  const list = controls[example.chart] ?? [];
   const [draft, setDraft] = useState<Draft | null>(null);
   // what the chart draws: the rows plus the value that is being typed right now
   const shown = draft
@@ -149,7 +416,31 @@ export function Example({
     : rows;
   const [copied, setCopied] = useState(false);
   const code = useRef<HTMLDivElement>(null);
-  const edited = rows !== example.sample;
+  const dataEdited = rows !== example.sample;
+  const propsEdited = Object.keys(changes).length > 0;
+  const edited = dataEdited || propsEdited || config !== null;
+
+  /**
+   * A new series: a number field in every row, an entry in the config, and for composed charts a line.
+   * It gets the next free name ("series2"); the label is edited in the config controls.
+   */
+  function addColumn() {
+    const base = config ?? ownConfig ?? {};
+    const taken = (name: string) => name in base || rows.some((row) => name in row);
+    let number = Object.keys(base).length + 1;
+    while (taken(`series${number}`)) number++;
+    const key = `series${number}`;
+    const name = `Series ${number}`;
+
+    const numbers = (row: ExampleRow) => Object.values(row).filter((value) => typeof value === 'number');
+    // start at half of each row's first number, so the new series is visible at once
+    setRows(rows.map((row) => ({ ...row, [key]: Math.round((numbers(row)[0] ?? 0) / 2) })));
+    setConfig({ ...base, [key]: { label: name, color: tokens[Object.keys(base).length % tokens.length] } });
+    if (example.chart === 'composed') {
+      const series = (changes.series ?? own.series ?? []) as object[];
+      setChanges({ ...changes, series: [...series, { key, type: 'line' }] });
+    }
+  }
 
   const tabs: { value: Tab; label: string }[] = [
     { value: 'preview', label: l({ en: 'Preview', de: 'Vorschau' }) },
@@ -160,7 +451,9 @@ export function Example({
     // the code block is in the page even while its tab is hidden
     const source = code.current?.querySelector('pre')?.textContent ?? '';
     // data edited in the grid goes into the copied code
-    await navigator.clipboard.writeText(edited ? withRows(source, rows) : source);
+    let text = dataEdited ? withRows(source, rows) : source;
+    if (config) text = withConfig(text, config);
+    await navigator.clipboard.writeText(withProps(text, propsEdited ? changes : {}));
     setCopied(true);
     window.setTimeout(() => setCopied(false), 1500);
   }
@@ -191,7 +484,7 @@ export function Example({
             {copied
               ? l({ en: 'Copied', de: 'Kopiert' })
               : edited
-                ? l({ en: 'Copy code with your data', de: 'Code mit deinen Daten kopieren' })
+                ? l({ en: 'Copy code with your changes', de: 'Code mit deinen Änderungen kopieren' })
                 : l({ en: 'Copy code', de: 'Code kopieren' })}
           </Button>
         </div>
@@ -200,27 +493,64 @@ export function Example({
       <div role="tabpanel" hidden={tab !== 'preview'} className="flex flex-col gap-3">
         <div className="rounded-xl border p-4 md:p-8">
           <div className="mx-auto w-full max-w-lg">
-            <Component data={shown} />
+            <Component data={shown} {...changes} {...(config ? { config } : {})} />
           </div>
         </div>
-        <div className="flex gap-1">
-          <Button
-            size="sm"
-            variant="outline"
-            className="h-7"
-            aria-expanded={showData}
-            onClick={() => setShowData(!showData)}
-          >
-            <Table2 />
-            {showData ? l({ en: 'Hide data', de: 'Daten ausblenden' }) : l({ en: 'Edit data', de: 'Daten bearbeiten' })}
-          </Button>
+        {/* an example that starts open keeps its panels: no buttons to hide them, only Reset */}
+        <div className="flex flex-wrap gap-1 empty:hidden">
+          {!open && list.length > 0 ? (
+            <Button
+              size="sm"
+              variant="outline"
+              className="h-7"
+              aria-expanded={showProps}
+              onClick={() => setShowProps(!showProps)}
+            >
+              <SlidersHorizontal />
+              {showProps ? l({ en: 'Hide props', de: 'Props ausblenden' }) : l({ en: 'Edit props', de: 'Props bearbeiten' })}
+            </Button>
+          ) : null}
+          {!open ? (
+            <Button
+              size="sm"
+              variant="outline"
+              className="h-7"
+              aria-expanded={showData}
+              onClick={() => setShowData(!showData)}
+            >
+              <Table2 />
+              {showData ? l({ en: 'Hide data', de: 'Daten ausblenden' }) : l({ en: 'Edit data', de: 'Daten bearbeiten' })}
+            </Button>
+          ) : null}
           {edited ? (
-            <Button size="sm" variant="ghost" className="h-7" onClick={() => setRows(example.sample)}>
+            <Button
+              size="sm"
+              variant="ghost"
+              className="h-7"
+              onClick={() => {
+                setRows(example.sample);
+                setChanges({});
+                setConfig(null);
+              }}
+            >
               <RotateCcw />
-              {l({ en: 'Reset data', de: 'Daten zurücksetzen' })}
+              {l({ en: 'Reset', de: 'Zurücksetzen' })}
             </Button>
           ) : null}
         </div>
+        {showProps && list.length > 0 ? (
+          <Controls
+            list={list}
+            values={{ ...own, ...changes }}
+            onChange={(prop, value) => {
+              // back at the example's own value, the prop is no longer a change
+              const { [prop]: _removed, ...rest } = changes;
+              const original = own[prop] ?? list.find((control) => control.prop === prop)?.default;
+              setChanges(value === original || (value === undefined && original === undefined) ? rest : { ...rest, [prop]: value });
+            }}
+          />
+        ) : null}
+        {showProps && ownConfig ? <ConfigControls config={config ?? ownConfig} onChange={setConfig} /> : null}
         {/* the data sits below the chart, so an edit shows right above it */}
         {showData ? (
           <DataEditor
@@ -230,6 +560,7 @@ export function Example({
               setDraft(null);
             }}
             onDraft={setDraft}
+            onAddColumn={seriesCharts.includes(example.chart) ? addColumn : undefined}
           />
         ) : null}
       </div>

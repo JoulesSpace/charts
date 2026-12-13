@@ -1,6 +1,6 @@
 "use client"
 
-import { LineChart } from "@/components/charts/line-chart"
+import { LineChart, type LineChartProps } from "@/components/charts/line-chart"
 import { type ChartConfig } from "@/components/ui/chart"
 
 export const sample = [
@@ -14,10 +14,14 @@ export const sample = [
 
 const config = {
   desktop: { label: "Desktop", color: "var(--chart-1)" },
+  mobile: { label: "Mobile", color: "var(--chart-2)" },
 } satisfies ChartConfig
 
-export function LineChartDemo({ data = sample }: { data?: typeof sample }) {
+type Row = (typeof sample)[number]
+
+/** Shows the sample; every prop of the chart can be overridden. */
+export function LineChartDemo({ data = sample, ...props }: Partial<LineChartProps<Row>>) {
   return (
-    <LineChart data={data} config={config} index="month" />
+    <LineChart data={data} config={config} index="month" showLegend {...props} />
   )
 }

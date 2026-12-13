@@ -4,7 +4,8 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-@custom-variant dark (&:is(.dark *));
+/* dark: applies inside .dark, except inside a .light island (the theming page shows both modes side by side) */
+@custom-variant dark (&:is(.dark *):not(.light *));
 
 html {
   scrollbar-gutter: stable;
@@ -58,7 +59,8 @@ html > body[data-scroll-locked] {
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-:root {
+:root,
+.light {
   --header-height: calc(var(--spacing) * 14);
   --footer-height: calc(var(--spacing) * 14);
   --sidebar-width: calc(var(--spacing) * 64);

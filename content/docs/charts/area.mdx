@@ -3,7 +3,7 @@ title: Area Chart
 description: A trend over time, with the volume filled.
 ---
 
-<Example name="area-chart-demo" dataOpen>
+<Example name="area-chart-demo" open>
 
 <include lang="tsx">../../../components/examples/area-chart-demo.tsx</include>
 
@@ -49,7 +49,7 @@ Update the import paths to match your project.
 ## Usage
 
 ```tsx
-import { AreaChart } from "@/components/charts/area-chart"
+import { AreaChart, type AreaChartProps } from "@/components/charts/area-chart"
 ```
 
 Give it your rows in `data` and describe the series in `config`. The chart fills the width of its parent; set a height with `className` when you need a fixed one.
@@ -110,6 +110,8 @@ The `config` is the `ChartConfig` of the shadcn/ui chart component: one entry pe
 | `curve` | `"linear" \| "monotone" \| "natural" \| "step"` | `"monotone"` | How points are connected. |
 | `gradient` | `boolean` | `false` | Fade the fill out towards the bottom. |
 | `showDots` | `boolean` | `false` | A dot on every data point. |
+| `strokeWidth` | `number` | `2` | Width of the lines in pixels. |
+| `fillOpacity` | `number` | `0.4` | Opacity of the fill, from 0 to 1. |
 | `showGrid` | `boolean` | `true` | Grid lines. |
 | `showLegend` | `boolean` | `false` | The legend below the chart. |
 | `showIndexAxis` | `boolean` | `true` | The axis with the categories. |

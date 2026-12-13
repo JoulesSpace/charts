@@ -47,6 +47,14 @@ export type ScatterChartProps<TData extends object> = {
   className?: string
 }
 
+/** The color of a name: from the config, else one of the five chart tokens by position. */
+function colorOf(config: ChartConfig, name: string, position: number) {
+  const entry = config[name] as { color?: string; theme?: object } | undefined
+  if (entry?.color) return entry.color
+  if (entry?.theme) return `var(--color-${name})`
+  return `var(--chart-${(position % 5) + 1})`
+}
+
 export function ScatterChart<TData extends object>({
   data,
   config,
@@ -75,6 +83,8 @@ export function ScatterChart<TData extends object>({
   }, [data, group, y])
 
   const label = (key: string) => config[key]?.label ?? key
+  const color = (key: string) =>
+    colorOf(config, key, Math.max(0, groups.findIndex((item) => item.key === key)))
 
   return (
     <ChartContainer config={config} className={className}>
@@ -112,7 +122,7 @@ export function ScatterChart<TData extends object>({
                 <div className="flex items-center gap-1.5 font-medium">
                   <span
                     className="size-2.5 shrink-0 rounded-[2px]"
-                    style={{ background: `var(--color-${key})` }}
+                    style={{ background: color(key) }}
                   />
                   {label(key)}
                 </div>
@@ -141,14 +151,14 @@ export function ScatterChart<TData extends object>({
             name={key}
             dataKey={key}
             data={points}
-            fill={`var(--color-${key})`}
+            fill={color(key)}
             fillOpacity={size ? 0.6 : 1}
           >
             {xError ? (
-              <ErrorBar dataKey={xError} direction="x" width={4} strokeWidth={1.5} stroke={`var(--color-${key})`} />
+              <ErrorBar dataKey={xError} direction="x" width={4} strokeWidth={1.5} stroke={color(key)} />
             ) : null}
             {yError ? (
-              <ErrorBar dataKey={yError} direction="y" width={4} strokeWidth={1.5} stroke={`var(--color-${key})`} />
+              <ErrorBar dataKey={yError} direction="y" width={4} strokeWidth={1.5} stroke={color(key)} />
             ) : null}
           </Scatter>
         ))}

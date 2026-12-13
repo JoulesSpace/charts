@@ -1,6 +1,6 @@
 "use client"
 
-import { RadarChart } from "@/components/charts/radar-chart"
+import { RadarChart, type RadarChartProps } from "@/components/charts/radar-chart"
 import { type ChartConfig } from "@/components/ui/chart"
 
 export const sample = [
@@ -17,7 +17,10 @@ const config = {
   ben: { label: "Ben", color: "var(--chart-2)" },
 } satisfies ChartConfig
 
-export function RadarChartLines({ data = sample }: { data?: typeof sample }) {
+type Row = (typeof sample)[number]
+
+/** Shows the sample; every prop of the chart can be overridden. */
+export function RadarChartLines({ data = sample, ...props }: Partial<RadarChartProps<Row>>) {
   return (
     <RadarChart
       data={data}
@@ -26,6 +29,7 @@ export function RadarChartLines({ data = sample }: { data?: typeof sample }) {
       filled={false}
       showLegend
       className="mx-auto aspect-square max-h-72 w-full"
+      {...props}
     />
   )
 }

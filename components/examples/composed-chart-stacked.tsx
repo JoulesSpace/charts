@@ -1,6 +1,6 @@
 "use client"
 
-import { ComposedChart } from "@/components/charts/composed-chart"
+import { ComposedChart, type ComposedChartProps } from "@/components/charts/composed-chart"
 import { type ChartConfig } from "@/components/ui/chart"
 
 export const sample = [
@@ -18,7 +18,10 @@ const config = {
   goal: { label: "Goal", color: "var(--chart-4)" },
 } satisfies ChartConfig
 
-export function ComposedChartStacked({ data = sample }: { data?: typeof sample }) {
+type Row = (typeof sample)[number]
+
+/** Shows the sample; every prop of the chart can be overridden. */
+export function ComposedChartStacked({ data = sample, ...props }: Partial<ComposedChartProps<Row>>) {
   return (
     <ComposedChart
       data={data}
@@ -31,6 +34,7 @@ export function ComposedChartStacked({ data = sample }: { data?: typeof sample }
       ]}
       curve="step"
       showLegend
+      {...props}
     />
   )
 }

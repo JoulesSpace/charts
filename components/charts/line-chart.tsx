@@ -35,6 +35,8 @@ export type LineChartProps<TData extends object> = {
   series?: Key<TData>[]
   curve?: "linear" | "monotone" | "natural" | "step"
   showDots?: boolean
+  /** Width of the lines in pixels. */
+  strokeWidth?: number
   /** Write the value above every point. */
   showLabels?: boolean
   /**
@@ -103,6 +105,7 @@ export function LineChart<TData extends object>({
   series = Object.keys(config) as Key<TData>[],
   curve = "monotone",
   showDots = false,
+  strokeWidth = 2,
   showLabels = false,
   errors,
   errorStyle = "bars",
@@ -179,7 +182,7 @@ export function LineChart<TData extends object>({
               dataKey={key}
               type={curve}
               stroke={`var(--color-${key})`}
-              strokeWidth={2}
+              strokeWidth={strokeWidth}
               dot={showDots ? { r: 3, fill: `var(--color-${key})` } : false}
             >
               {showLabels ? (

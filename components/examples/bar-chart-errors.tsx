@@ -1,6 +1,6 @@
 "use client"
 
-import { BarChart } from "@/components/charts/bar-chart"
+import { BarChart, type BarChartProps } from "@/components/charts/bar-chart"
 import { type ChartConfig } from "@/components/ui/chart"
 
 export const sample = [
@@ -15,7 +15,10 @@ const config = {
   yield: { label: "Yield", color: "var(--chart-1)" },
 } satisfies ChartConfig
 
-export function BarChartErrors({ data = sample }: { data?: typeof sample }) {
+type Row = (typeof sample)[number]
+
+/** Shows the sample; every prop of the chart can be overridden. */
+export function BarChartErrors({ data = sample, ...props }: Partial<BarChartProps<Row>>) {
   return (
     <BarChart
       data={data}
@@ -23,6 +26,7 @@ export function BarChartErrors({ data = sample }: { data?: typeof sample }) {
       index="sample"
       errors={{ yield: "error" }}
       showValueAxis
+      {...props}
     />
   )
 }

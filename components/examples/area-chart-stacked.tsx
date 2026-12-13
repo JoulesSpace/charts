@@ -1,6 +1,6 @@
 "use client"
 
-import { AreaChart } from "@/components/charts/area-chart"
+import { AreaChart, type AreaChartProps } from "@/components/charts/area-chart"
 import { type ChartConfig } from "@/components/ui/chart"
 
 export const sample = [
@@ -17,8 +17,18 @@ const config = {
   mobile: { label: "Mobile", color: "var(--chart-2)" },
 } satisfies ChartConfig
 
-export function AreaChartStacked({ data = sample }: { data?: typeof sample }) {
+type Row = (typeof sample)[number]
+
+/** Shows the sample; every prop of the chart can be overridden. */
+export function AreaChartStacked({ data = sample, ...props }: Partial<AreaChartProps<Row>>) {
   return (
-    <AreaChart data={data} config={config} index="month" stack="stacked" showLegend />
+    <AreaChart
+      data={data}
+      config={config}
+      index="month"
+      stack="stacked"
+      showLegend
+      {...props}
+    />
   )
 }

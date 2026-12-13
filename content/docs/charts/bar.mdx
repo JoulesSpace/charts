@@ -3,7 +3,7 @@ title: Bar Chart
 description: Compare values across categories.
 ---
 
-<Example name="bar-chart-demo" dataOpen>
+<Example name="bar-chart-demo" open>
 
 <include lang="tsx">../../../components/examples/bar-chart-demo.tsx</include>
 
@@ -49,7 +49,7 @@ Update the import paths to match your project.
 ## Usage
 
 ```tsx
-import { BarChart } from "@/components/charts/bar-chart"
+import { BarChart, type BarChartProps } from "@/components/charts/bar-chart"
 ```
 
 Give it your rows in `data` and describe the series in `config`. The chart fills the width of its parent; set a height with `className` when you need a fixed one.
@@ -57,16 +57,6 @@ Give it your rows in `data` and describe the series in `config`. The chart fills
 The `config` is the `ChartConfig` of the shadcn/ui chart component: one entry per series with a label and a color. See [Theming](/docs/theming).
 
 ## Examples
-
-### Multiple series
-
-Every key of the config becomes a group of bars.
-
-<Example name="bar-chart-multiple">
-
-<include lang="tsx">../../../components/examples/bar-chart-multiple.tsx</include>
-
-</Example>
 
 ### Stacked
 

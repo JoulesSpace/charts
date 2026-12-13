@@ -1,6 +1,6 @@
 "use client"
 
-import { BarChart } from "@/components/charts/bar-chart"
+import { BarChart, type BarChartProps } from "@/components/charts/bar-chart"
 import { type ChartConfig } from "@/components/ui/chart"
 
 export const sample = [
@@ -15,7 +15,10 @@ const config = {
   visitors: { label: "Visitors", color: "var(--chart-1)" },
 } satisfies ChartConfig
 
-export function BarChartHorizontal({ data = sample }: { data?: typeof sample }) {
+type Row = (typeof sample)[number]
+
+/** Shows the sample; every prop of the chart can be overridden. */
+export function BarChartHorizontal({ data = sample, ...props }: Partial<BarChartProps<Row>>) {
   return (
     <BarChart
       data={data}
@@ -24,6 +27,7 @@ export function BarChartHorizontal({ data = sample }: { data?: typeof sample }) 
       orientation="horizontal"
       showLabels
       showGrid={false}
+      {...props}
     />
   )
 }

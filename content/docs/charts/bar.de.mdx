@@ -3,7 +3,7 @@ title: Balkendiagramm
 description: Werte über Kategorien vergleichen.
 ---
 
-<Example name="bar-chart-demo" dataOpen>
+<Example name="bar-chart-demo" open>
 
 <include lang="tsx">../../../components/examples/bar-chart-demo.tsx</include>
 
@@ -49,7 +49,7 @@ Passe die Importpfade an dein Projekt an.
 ## Verwendung
 
 ```tsx
-import { BarChart } from "@/components/charts/bar-chart"
+import { BarChart, type BarChartProps } from "@/components/charts/bar-chart"
 ```
 
 Gib deine Zeilen in `data` an und beschreibe die Datenreihen in `config`. Das Diagramm füllt die Breite seines Elternelements; eine feste Höhe setzt du bei Bedarf mit `className`.
@@ -57,16 +57,6 @@ Gib deine Zeilen in `data` an und beschreibe die Datenreihen in `config`. Das Di
 Die `config` ist die `ChartConfig` der Chart-Komponente von shadcn/ui: ein Eintrag pro Datenreihe mit Beschriftung und Farbe. Siehe [Design](/docs/theming).
 
 ## Beispiele
-
-### Mehrere Datenreihen
-
-Jeder Schlüssel der Config wird zu einer Gruppe von Balken.
-
-<Example name="bar-chart-multiple">
-
-<include lang="tsx">../../../components/examples/bar-chart-multiple.tsx</include>
-
-</Example>
 
 ### Gestapelt
 

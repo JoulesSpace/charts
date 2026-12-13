@@ -1,23 +1,33 @@
 "use client"
 
-import { AreaChart } from "@/components/charts/area-chart"
+import { AreaChart, type AreaChartProps } from "@/components/charts/area-chart"
 import { type ChartConfig } from "@/components/ui/chart"
 
 export const sample = [
-  { month: "Jan", desktop: 186, mobile: 80 },
-  { month: "Feb", desktop: 305, mobile: 200 },
-  { month: "Mar", desktop: 237, mobile: 120 },
-  { month: "Apr", desktop: 73, mobile: 190 },
-  { month: "May", desktop: 209, mobile: 130 },
-  { month: "Jun", desktop: 214, mobile: 140 },
+  { month: "Jan", desktop: 186 },
+  { month: "Feb", desktop: 305 },
+  { month: "Mar", desktop: 237 },
+  { month: "Apr", desktop: 73 },
+  { month: "May", desktop: 209 },
+  { month: "Jun", desktop: 214 },
 ]
 
 const config = {
   desktop: { label: "Desktop", color: "var(--chart-1)" },
 } satisfies ChartConfig
 
-export function AreaChartStep({ data = sample }: { data?: typeof sample }) {
+type Row = (typeof sample)[number]
+
+/** Shows the sample; every prop of the chart can be overridden. */
+export function AreaChartStep({ data = sample, ...props }: Partial<AreaChartProps<Row>>) {
   return (
-    <AreaChart data={data} config={config} index="month" curve="step" showDots />
+    <AreaChart
+      data={data}
+      config={config}
+      index="month"
+      curve="step"
+      showDots
+      {...props}
+    />
   )
 }

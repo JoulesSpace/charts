@@ -3,7 +3,7 @@ title: Kombiniertes Diagramm
 description: Balken, Linien und Flächen in einem Diagramm.
 ---
 
-<Example name="composed-chart-demo" dataOpen>
+<Example name="composed-chart-demo" open>
 
 <include lang="tsx">../../../components/examples/composed-chart-demo.tsx</include>
 
@@ -49,7 +49,7 @@ Passe die Importpfade an dein Projekt an.
 ## Verwendung
 
 ```tsx
-import { ComposedChart } from "@/components/charts/composed-chart"
+import { ComposedChart, type ComposedChartProps } from "@/components/charts/composed-chart"
 ```
 
 Gib deine Zeilen in `data` an und beschreibe die Datenreihen in `config`. Das Diagramm füllt die Breite seines Elternelements; eine feste Höhe setzt du bei Bedarf mit `className`.
@@ -97,6 +97,7 @@ Eine Fläche für das Volumen und eine Linie für den Vergleich.
 | `index` | `keyof TData` |  | Der Schlüssel des Kategorie- oder Zeitfelds. |
 | `series` | `{ key, type, axis?, stack? }[]` |  | Was gezeichnet wird, von hinten nach vorn. `type` ist `"bar"`, `"line"` oder `"area"`; `axis` ist `"left"` oder `"right"`; Datenreihen mit demselben `stack` werden gestapelt. |
 | `curve` | `"linear" \| "monotone" \| "natural" \| "step"` | `"monotone"` | Wie Punkte verbunden werden. |
+| `strokeWidth` | `number` | `2` | Breite der Linien in Pixeln. |
 | `showGrid` | `boolean` | `true` | Gitterlinien. |
 | `showLegend` | `boolean` | `false` | Die Legende unter dem Diagramm. |
 | `showIndexAxis` | `boolean` | `true` | Die Achse mit den Kategorien. |

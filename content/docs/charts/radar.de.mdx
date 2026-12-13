@@ -3,7 +3,7 @@ title: Netzdiagramm
 description: Elemente über mehrere Dimensionen vergleichen.
 ---
 
-<Example name="radar-chart-demo" dataOpen>
+<Example name="radar-chart-demo" open>
 
 <include lang="tsx">../../../components/examples/radar-chart-demo.tsx</include>
 
@@ -49,7 +49,7 @@ Passe die Importpfade an dein Projekt an.
 ## Verwendung
 
 ```tsx
-import { RadarChart } from "@/components/charts/radar-chart"
+import { RadarChart, type RadarChartProps } from "@/components/charts/radar-chart"
 ```
 
 Gib deine Zeilen in `data` an und beschreibe die Datenreihen in `config`. Das Diagramm füllt die Breite seines Elternelements; eine feste Höhe setzt du bei Bedarf mit `className`.
@@ -57,16 +57,6 @@ Gib deine Zeilen in `data` an und beschreibe die Datenreihen in `config`. Das Di
 Die `config` ist die `ChartConfig` der Chart-Komponente von shadcn/ui: ein Eintrag pro Datenreihe mit Beschriftung und Farbe. Siehe [Design](/docs/theming).
 
 ## Beispiele
-
-### Mehrere Datenreihen
-
-Jeder Schlüssel der Config wird zu einer Form.
-
-<Example name="radar-chart-multiple">
-
-<include lang="tsx">../../../components/examples/radar-chart-multiple.tsx</include>
-
-</Example>
 
 ### Kreisgitter mit Punkten
 
@@ -99,6 +89,8 @@ Jeder Schlüssel der Config wird zu einer Form.
 | `grid` | `"polygon" \| "circle" \| "none"` | `"polygon"` | Die Form der Gitterlinien. |
 | `filled` | `boolean` | `true` | Die Formen füllen; sonst werden nur Umrisse gezeichnet. |
 | `showDots` | `boolean` | `false` | Ein Punkt an jedem Datenpunkt. |
+| `strokeWidth` | `number` | `2` | Breite der Linien in Pixeln. |
+| `fillOpacity` | `number` | `0.4` | Deckkraft der Füllung, von 0 bis 1. |
 | `showLegend` | `boolean` | `false` | Die Legende unter dem Diagramm. |
 | `valueFormatter` | `(value: number) => string` |  | Formatiert Werte im Tooltip. |
 | `indexFormatter` | `(value: string) => string` |  | Formatiert die Achsennamen. |

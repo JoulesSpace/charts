@@ -1,6 +1,6 @@
 "use client"
 
-import { ScatterChart } from "@/components/charts/scatter-chart"
+import { ScatterChart, type ScatterChartProps } from "@/components/charts/scatter-chart"
 import { type ChartConfig } from "@/components/ui/chart"
 
 export const sample = [
@@ -21,8 +21,11 @@ const config = {
   weight: { label: "Weight (kg)", color: "var(--chart-1)" },
 } satisfies ChartConfig
 
-export function ScatterChartDemo({ data = sample }: { data?: typeof sample }) {
+type Row = (typeof sample)[number]
+
+/** Shows the sample; every prop of the chart can be overridden. */
+export function ScatterChartDemo({ data = sample, ...props }: Partial<ScatterChartProps<Row>>) {
   return (
-    <ScatterChart data={data} config={config} x="height" y="weight" />
+    <ScatterChart data={data} config={config} x="height" y="weight" {...props} />
   )
 }

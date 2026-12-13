@@ -10,6 +10,7 @@ import { DataTableDemo } from '@/components/demos/data-table-demo';
 import { LiveGridDemo } from '@/components/demos/live-grid-demo';
 import { RechartsDemo } from '@/components/demos/recharts-demo';
 import { ShadcnDemo } from '@/components/demos/shadcn-demo';
+import { ThemeColors } from '@/components/theme-colors';
 import { LinkCard, LinkCards } from '@/components/link-card';
 
 /** Tabs without a frame around them, so content inside keeps the full width. */
@@ -42,6 +43,7 @@ export function getMDXComponents(components?: MDXComponents) {
     Steps,
     Tab,
     Tabs,
+    ThemeColors,
     ...components,
   } satisfies MDXComponents;
 }

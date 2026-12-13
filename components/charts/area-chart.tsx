@@ -36,6 +36,10 @@ export type AreaChartProps<TData extends object> = {
   /** Fade the fill out towards the bottom. */
   gradient?: boolean
   showDots?: boolean
+  /** Width of the lines in pixels. */
+  strokeWidth?: number
+  /** Opacity of the fill, from 0 to 1. Not used with `gradient`. */
+  fillOpacity?: number
   showGrid?: boolean
   showLegend?: boolean
   /** The axis with the categories. */
@@ -85,6 +89,8 @@ export function AreaChart<TData extends object>({
   curve = "monotone",
   gradient = false,
   showDots = false,
+  strokeWidth = 2,
+  fillOpacity = 0.4,
   showGrid = true,
   showLegend = false,
   showIndexAxis = true,
@@ -154,9 +160,9 @@ export function AreaChart<TData extends object>({
             type={curve}
             stackId={stack === "none" ? undefined : "stack"}
             stroke={`var(--color-${key})`}
-            strokeWidth={2}
+            strokeWidth={strokeWidth}
             fill={gradient ? `url(#${id}-${key})` : `var(--color-${key})`}
-            fillOpacity={gradient ? 1 : 0.4}
+            fillOpacity={gradient ? 1 : fillOpacity}
             dot={showDots ? { r: 3, fillOpacity: 1 } : false}
           />
         ))}

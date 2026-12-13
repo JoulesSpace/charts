@@ -1,6 +1,6 @@
 "use client"
 
-import { ScatterChart } from "@/components/charts/scatter-chart"
+import { ScatterChart, type ScatterChartProps } from "@/components/charts/scatter-chart"
 import { type ChartConfig } from "@/components/ui/chart"
 
 export const sample = [
@@ -24,7 +24,10 @@ const config = {
   blue: { label: "Team Blue", color: "var(--chart-2)" },
 } satisfies ChartConfig
 
-export function ScatterChartBubble({ data = sample }: { data?: typeof sample }) {
+type Row = (typeof sample)[number]
+
+/** Shows the sample; every prop of the chart can be overridden. */
+export function ScatterChartBubble({ data = sample, ...props }: Partial<ScatterChartProps<Row>>) {
   return (
     <ScatterChart
       data={data}
@@ -34,6 +37,7 @@ export function ScatterChartBubble({ data = sample }: { data?: typeof sample }) 
       size="age"
       group="team"
       showLegend
+      {...props}
     />
   )
 }

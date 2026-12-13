@@ -75,7 +75,7 @@ export default function HomePage() {
         <DataGridDemo toolbar select actions height={380} />
       </section>
 
-      <section className="mx-auto flex w-full max-w-3xl flex-col gap-4">
+      <section className="flex flex-col gap-4">
         <div className="flex flex-col gap-1">
           <h2 className="text-2xl font-semibold tracking-tight">
             {l({ en: 'Use it with your AI agent', de: 'Mit deinem KI-Agenten nutzen' })}

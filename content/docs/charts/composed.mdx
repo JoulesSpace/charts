@@ -3,7 +3,7 @@ title: Composed Chart
 description: Bars, lines and areas in one chart.
 ---
 
-<Example name="composed-chart-demo" dataOpen>
+<Example name="composed-chart-demo" open>
 
 <include lang="tsx">../../../components/examples/composed-chart-demo.tsx</include>
 
@@ -49,7 +49,7 @@ Update the import paths to match your project.
 ## Usage
 
 ```tsx
-import { ComposedChart } from "@/components/charts/composed-chart"
+import { ComposedChart, type ComposedChartProps } from "@/components/charts/composed-chart"
 ```
 
 Give it your rows in `data` and describe the series in `config`. The chart fills the width of its parent; set a height with `className` when you need a fixed one.
@@ -97,6 +97,7 @@ An area for the volume and a line for the comparison.
 | `index` | `keyof TData` |  | The key of the category or time field. |
 | `series` | `{ key, type, axis?, stack? }[]` |  | What to draw, from back to front. `type` is `"bar"`, `"line"` or `"area"`; `axis` is `"left"` or `"right"`; series with the same `stack` are stacked. |
 | `curve` | `"linear" \| "monotone" \| "natural" \| "step"` | `"monotone"` | How points are connected. |
+| `strokeWidth` | `number` | `2` | Width of the lines in pixels. |
 | `showGrid` | `boolean` | `true` | Grid lines. |
 | `showLegend` | `boolean` | `false` | The legend below the chart. |
 | `showIndexAxis` | `boolean` | `true` | The axis with the categories. |

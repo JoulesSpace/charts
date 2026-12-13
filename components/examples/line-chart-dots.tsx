@@ -1,6 +1,6 @@
 "use client"
 
-import { LineChart } from "@/components/charts/line-chart"
+import { LineChart, type LineChartProps } from "@/components/charts/line-chart"
 import { type ChartConfig } from "@/components/ui/chart"
 
 export const sample = [
@@ -17,8 +17,18 @@ const config = {
   mobile: { label: "Mobile", color: "var(--chart-2)" },
 } satisfies ChartConfig
 
-export function LineChartMultiple({ data = sample }: { data?: typeof sample }) {
+type Row = (typeof sample)[number]
+
+/** Shows the sample; every prop of the chart can be overridden. */
+export function LineChartDots({ data = sample, ...props }: Partial<LineChartProps<Row>>) {
   return (
-    <LineChart data={data} config={config} index="month" showDots showLegend />
+    <LineChart
+      data={data}
+      config={config}
+      index="month"
+      showDots
+      showLegend
+      {...props}
+    />
   )
 }

@@ -1,6 +1,6 @@
 "use client"
 
-import { PieChart } from "@/components/charts/pie-chart"
+import { PieChart, type PieChartProps } from "@/components/charts/pie-chart"
 import { type ChartConfig } from "@/components/ui/chart"
 
 export const sample = [
@@ -19,7 +19,10 @@ const config = {
   other: { label: "Other", color: "var(--chart-5)" },
 } satisfies ChartConfig
 
-export function PieChartLegend({ data = sample }: { data?: typeof sample }) {
+type Row = (typeof sample)[number]
+
+/** Shows the sample; every prop of the chart can be overridden. */
+export function PieChartLegend({ data = sample, ...props }: Partial<PieChartProps<Row>>) {
   return (
     <PieChart
       data={data}
@@ -29,6 +32,7 @@ export function PieChartLegend({ data = sample }: { data?: typeof sample }) {
       donut
       showLegend
       className="mx-auto aspect-square max-h-72 w-full"
+      {...props}
     />
   )
 }

@@ -1,6 +1,6 @@
 "use client"
 
-import { BarChart } from "@/components/charts/bar-chart"
+import { BarChart, type BarChartProps } from "@/components/charts/bar-chart"
 import { type ChartConfig } from "@/components/ui/chart"
 
 export const sample = [
@@ -14,10 +14,14 @@ export const sample = [
 
 const config = {
   desktop: { label: "Desktop", color: "var(--chart-1)" },
+  mobile: { label: "Mobile", color: "var(--chart-2)" },
 } satisfies ChartConfig
 
-export function BarChartDemo({ data = sample }: { data?: typeof sample }) {
+type Row = (typeof sample)[number]
+
+/** Shows the sample; every prop of the chart can be overridden. */
+export function BarChartDemo({ data = sample, ...props }: Partial<BarChartProps<Row>>) {
   return (
-    <BarChart data={data} config={config} index="month" />
+    <BarChart data={data} config={config} index="month" showLegend {...props} />
   )
 }

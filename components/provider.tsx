@@ -4,6 +4,7 @@ import { RootProvider } from 'fumadocs-ui/provider/next';
 import { NuqsAdapter } from 'nuqs/adapters/next/app';
 import { type ReactNode, useEffect } from 'react';
 import { Toaster } from 'sonner';
+import { ChartColorsStyle } from '@/components/theme-colors';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import {
   type Language,
@@ -65,6 +66,8 @@ export function Provider({ children }: { children: ReactNode }) {
       </NuqsAdapter>
       {/* messages of the data grid (copied, pasted, ...) */}
       <Toasts />
+      {/* chart colors picked on the theming page */}
+      <ChartColorsStyle />
     </RootProvider>
   );
 }

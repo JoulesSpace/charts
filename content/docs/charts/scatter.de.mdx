@@ -3,7 +3,7 @@ title: Streudiagramm
 description: Der Zusammenhang zwischen zwei Zahlen.
 ---
 
-<Example name="scatter-chart-demo" dataOpen>
+<Example name="scatter-chart-demo" open>
 
 <include lang="tsx">../../../components/examples/scatter-chart-demo.tsx</include>
 
@@ -49,7 +49,7 @@ Passe die Importpfade an dein Projekt an.
 ## Verwendung
 
 ```tsx
-import { ScatterChart } from "@/components/charts/scatter-chart"
+import { ScatterChart, type ScatterChartProps } from "@/components/charts/scatter-chart"
 ```
 
 Gib deine Zeilen in `data` an und beschreibe die Datenreihen in `config`. Das Diagramm füllt die Breite seines Elternelements; eine feste Höhe setzt du bei Bedarf mit `className`.

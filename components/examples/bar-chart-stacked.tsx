@@ -1,6 +1,6 @@
 "use client"
 
-import { BarChart } from "@/components/charts/bar-chart"
+import { BarChart, type BarChartProps } from "@/components/charts/bar-chart"
 import { type ChartConfig } from "@/components/ui/chart"
 
 export const sample = [
@@ -17,8 +17,11 @@ const config = {
   mobile: { label: "Mobile", color: "var(--chart-2)" },
 } satisfies ChartConfig
 
-export function BarChartStacked({ data = sample }: { data?: typeof sample }) {
+type Row = (typeof sample)[number]
+
+/** Shows the sample; every prop of the chart can be overridden. */
+export function BarChartStacked({ data = sample, ...props }: Partial<BarChartProps<Row>>) {
   return (
-    <BarChart data={data} config={config} index="month" stacked showLegend />
+    <BarChart data={data} config={config} index="month" stacked showLegend {...props} />
   )
 }

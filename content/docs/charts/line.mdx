@@ -3,7 +3,7 @@ title: Line Chart
 description: A trend over time.
 ---
 
-<Example name="line-chart-demo" dataOpen>
+<Example name="line-chart-demo" open>
 
 <include lang="tsx">../../../components/examples/line-chart-demo.tsx</include>
 
@@ -49,7 +49,7 @@ Update the import paths to match your project.
 ## Usage
 
 ```tsx
-import { LineChart } from "@/components/charts/line-chart"
+import { LineChart, type LineChartProps } from "@/components/charts/line-chart"
 ```
 
 Give it your rows in `data` and describe the series in `config`. The chart fills the width of its parent; set a height with `className` when you need a fixed one.
@@ -58,13 +58,13 @@ The `config` is the `ChartConfig` of the shadcn/ui chart component: one entry pe
 
 ## Examples
 
-### Multiple series with dots
+### Dots
 
-Every key of the config becomes a line. `showDots` marks the data points.
+`showDots` marks the data points.
 
-<Example name="line-chart-multiple">
+<Example name="line-chart-dots">
 
-<include lang="tsx">../../../components/examples/line-chart-multiple.tsx</include>
+<include lang="tsx">../../../components/examples/line-chart-dots.tsx</include>
 
 </Example>
 
@@ -108,6 +108,7 @@ Every key of the config becomes a line. `showDots` marks the data points.
 | `series` | `(keyof TData)[]` | keys of `config` | The keys to draw. |
 | `curve` | `"linear" \| "monotone" \| "natural" \| "step"` | `"monotone"` | How points are connected. |
 | `showDots` | `boolean` | `false` | A dot on every data point. |
+| `strokeWidth` | `number` | `2` | Width of the lines in pixels. |
 | `showLabels` | `boolean` | `false` | Write the value above every point. |
 | `errors` | `Record<series, keyof TData>` |  | Per series, the field with its error: a number or a `[below, above]` pair. |
 | `errorStyle` | `"bars" \| "band"` | `"bars"` | Whiskers on every point or a shaded band around the line. |
