@@ -50,6 +50,14 @@ export const mixedPresets: Preset[] = [
  */
 export const shadePresets: Preset[] = [
   {
+    name: "Gray",
+    colors: {
+      light: ["oklch(0.87 0 0)", "oklch(0.556 0 0)", "oklch(0.439 0 0)", "oklch(0.371 0 0)", "oklch(0.269 0 0)"],
+      // lighter in dark mode, so the darkest shade stays visible on the dark surface
+      dark: ["oklch(0.922 0 0)", "oklch(0.708 0 0)", "oklch(0.556 0 0)", "oklch(0.439 0 0)", "oklch(0.371 0 0)"],
+    },
+  },
+  {
     name: "Amber",
     colors: {
       light: ["oklch(0.879 0.169 91.605)", "oklch(0.769 0.188 70.08)", "oklch(0.666 0.179 58.318)", "oklch(0.555 0.163 48.998)", "oklch(0.473 0.137 46.201)"],

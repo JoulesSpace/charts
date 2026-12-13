@@ -24,7 +24,13 @@ export function MobileNav({ groups }: { groups: NavGroup[] }) {
         {open ? <X /> : <Menu />}
       </Button>
       <Button asChild variant="ghost" size="sm" className="px-2 text-base font-semibold">
-        <Link href="/">{appName}</Link>
+        <Link href="/">
+          {/* on very narrow screens only the name of the project is left */}
+          <span>
+            <span className="hidden min-[420px]:inline">{appName.slice(0, appName.indexOf('/') + 1)}</span>
+            {appName.slice(appName.indexOf('/') + 1)}
+          </span>
+        </Link>
       </Button>
       {open && (
         <div className="fixed inset-x-0 top-(--header-height) bottom-0 z-40 overflow-y-auto bg-background px-6 py-6">

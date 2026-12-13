@@ -162,3 +162,11 @@ figure.shiki pre {
   scrollbar-width: thin;
   scrollbar-color: var(--border) transparent;
 }
+
+/* A change of the chart colors (another palette, light or dark) fades instead of jumping. */
+[data-slot='chart'] :is(path, rect, circle, line, polygon, stop) {
+  transition:
+    fill 600ms ease,
+    stroke 600ms ease,
+    stop-color 600ms ease;
+}

@@ -125,8 +125,8 @@ function ConfigControls({ config, onChange }: { config: ChartConfig; onChange: (
   const set = (key: string, entry: object) => onChange({ ...config, [key]: { ...config[key], ...entry } });
 
   return (
-    <div className="flex flex-col gap-1 rounded-xl border px-4 py-3">
-      <p className="font-mono text-xs text-muted-foreground">config</p>
+    <div className="flex flex-col gap-1 border-t pt-3">
+      <p className="text-xs font-medium text-muted-foreground">config</p>
       {Object.entries(config).map(([key, entry]) => (
         <div key={key} className="flex min-h-9 flex-wrap items-center gap-x-4 gap-y-1">
           <span className="w-20 truncate font-mono text-xs">{key}</span>
@@ -166,26 +166,59 @@ function ConfigControls({ config, onChange }: { config: ChartConfig; onChange: (
   );
 }
 
-/** Two choices side by side, for a prop that is on or off. */
-function OnOff({ id, value, onChange }: { id: string; value: boolean; onChange: (value: boolean) => void }) {
-  const l = useL();
-  const choices = [
-    { value: true, label: l({ en: 'On', de: 'An' }) },
-    { value: false, label: l({ en: 'Off', de: 'Aus' }) },
-  ];
+/**
+ * A few choices side by side with the current one marked. With two choices the whole control is one button
+ * that flips to the other one, wherever it is clicked; with more, each choice is its own button.
+ */
+function Segments({
+  id,
+  options,
+  value,
+  onChange,
+}: {
+  id: string;
+  options: { value: string; label: string }[];
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  const segment =
+    'flex-1 rounded-sm px-1 text-xs font-medium whitespace-nowrap text-muted-foreground transition-colors data-[current=true]:bg-accent data-[current=true]:text-foreground';
+  const frame = 'flex h-7 w-44 rounded-md border p-0.5';
+
+  if (options.length === 2) {
+    const other = options.find((option) => option.value !== value) ?? options[0];
+
+    return (
+      <button
+        id={id}
+        type="button"
+        role="switch"
+        aria-checked={value === options[0].value}
+        onClick={() => onChange(other.value)}
+        className={cn(frame, 'cursor-pointer hover:border-foreground/30')}
+      >
+        {options.map((option) => (
+          <span key={option.value} data-current={option.value === value} className={cn(segment, 'flex items-center justify-center')}>
+            {option.label}
+          </span>
+        ))}
+      </button>
+    );
+  }
 
   return (
-    <div id={id} role="radiogroup" className="flex h-7 w-32 rounded-md border p-0.5">
-      {choices.map((choice) => (
+    <div id={id} role="radiogroup" className={frame}>
+      {options.map((option) => (
         <button
-          key={choice.label}
+          key={option.value}
           type="button"
           role="radio"
-          aria-checked={value === choice.value}
-          onClick={() => onChange(choice.value)}
-          className="flex-1 rounded-sm text-xs font-medium text-muted-foreground transition-colors hover:text-foreground aria-checked:bg-accent aria-checked:text-foreground"
+          aria-checked={option.value === value}
+          data-current={option.value === value}
+          onClick={() => onChange(option.value)}
+          className={cn(segment, 'hover:text-foreground')}
         >
-          {choice.label}
+          {option.label}
         </button>
       ))}
     </div>
@@ -229,59 +262,88 @@ function Controls({
   list,
   values,
   onChange,
+  config,
+  onConfigChange,
 }: {
   list: Control[];
   values: Props;
   onChange: (prop: string, value: unknown) => void;
+  /** The example's `config`; shown below the props under its own title. */
+  config?: ChartConfig;
+  onConfigChange: (config: ChartConfig) => void;
 }) {
-  return (
-    <div className="grid gap-x-8 gap-y-1 rounded-xl border px-4 py-3 sm:grid-cols-2">
-      {list.map((control) => {
-        const value = values[control.prop] ?? control.default;
-        const id = `control-${control.prop}`;
+  const l = useL();
+  const onOff = [
+    { value: 'true', label: l({ en: 'On', de: 'An' }) },
+    { value: 'false', label: l({ en: 'Off', de: 'Aus' }) },
+  ];
 
-        return (
-          <div key={control.prop} className="flex h-9 items-center justify-between gap-4">
-            <label htmlFor={control.type === 'boolean' ? undefined : id} className="font-mono text-xs">
-              {control.prop}
-            </label>
-            {control.type === 'boolean' ? (
-              <OnOff id={id} value={Boolean(value)} onChange={(next) => onChange(control.prop, next)} />
-            ) : control.type === 'select' ? (
-              <Select value={String(value)} onValueChange={(next) => onChange(control.prop, next)}>
-                <SelectTrigger id={id} size="sm" className="h-7 w-32 font-mono text-xs">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {control.options.map((option) => (
-                    <SelectItem key={option} value={option} className="font-mono text-xs">
-                      {option}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            ) : control.type === 'number' ? (
-              <NumberField
-                id={id}
-                value={typeof value === 'number' ? value : undefined}
-                onChange={(next) => onChange(control.prop, next)}
-                min={control.min}
-                max={control.max}
-                step={control.step}
-                className="h-7 w-32 font-mono text-xs"
-              />
-            ) : (
-              <Input
-                id={id}
-                value={value === undefined ? '' : String(value)}
-                // an empty field removes the prop
-                onChange={(event) => onChange(control.prop, event.target.value === '' ? undefined : event.target.value)}
-                className="h-7 w-32 font-mono text-xs"
-              />
-            )}
-          </div>
-        );
-      })}
+  return (
+    <div className="flex flex-col gap-3 rounded-xl border px-4 py-3">
+      <div className="grid gap-x-8 gap-y-1 sm:grid-cols-2">
+        {list.map((control) => {
+          const value = values[control.prop] ?? control.default;
+          const id = `control-${control.prop}`;
+          // a control that is not a form field has no label to point at
+          const field = control.type === 'text' || control.type === 'number' || (control.type === 'select' && control.options.length > 3);
+
+          return (
+            <div key={control.prop} className="flex min-h-9 flex-wrap items-center justify-between gap-x-4 gap-y-1">
+              <label htmlFor={field ? id : undefined} className="font-mono text-xs">
+                {control.prop}
+              </label>
+              {control.type === 'boolean' ? (
+                <Segments
+                  id={id}
+                  options={onOff}
+                  value={String(Boolean(value))}
+                  onChange={(next) => onChange(control.prop, next === 'true')}
+                />
+              ) : control.type === 'select' && control.options.length <= 3 ? (
+                // few choices: all visible at once, no menu to open
+                <Segments
+                  id={id}
+                  options={control.options.map((option) => ({ value: option, label: option }))}
+                  value={String(value)}
+                  onChange={(next) => onChange(control.prop, next)}
+                />
+              ) : control.type === 'select' ? (
+                <Select value={String(value)} onValueChange={(next) => onChange(control.prop, next)}>
+                  <SelectTrigger id={id} size="sm" className="h-7 w-44 font-mono text-xs">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {control.options.map((option) => (
+                      <SelectItem key={option} value={option} className="font-mono text-xs">
+                        {option}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              ) : control.type === 'number' ? (
+                <NumberField
+                  id={id}
+                  value={typeof value === 'number' ? value : undefined}
+                  onChange={(next) => onChange(control.prop, next)}
+                  min={control.min}
+                  max={control.max}
+                  step={control.step}
+                  className="h-7 w-44 font-mono text-xs"
+                />
+              ) : (
+                <Input
+                  id={id}
+                  value={value === undefined ? '' : String(value)}
+                  // an empty field removes the prop
+                  onChange={(event) => onChange(control.prop, event.target.value === '' ? undefined : event.target.value)}
+                  className="h-7 w-44 font-mono text-xs"
+                />
+              )}
+            </div>
+          );
+        })}
+      </div>
+      {config ? <ConfigControls config={config} onChange={onConfigChange} /> : null}
     </div>
   );
 }
@@ -297,22 +359,28 @@ type Draft = { row: number; key: string; value: string | number };
  */
 function DataEditor({
   rows,
+  sample,
   onChange,
   onDraft,
   onAddColumn,
 }: {
   rows: ExampleRow[];
+  /** The rows the example ships with; they decide which columns hold text and which numbers. */
+  sample: ExampleRow[];
   onChange: (rows: ExampleRow[]) => void;
   onDraft: (draft: Draft | null) => void;
   /** Adds a number field to every row; left out where a new column would not be drawn. */
   onAddColumn?: () => void;
 }) {
   const l = useL();
-  const first = rows[0] ?? {};
-  // the columns follow the first row and only change when its fields change
-  const shape = Object.keys(first)
-    .filter((key) => ['string', 'number'].includes(typeof first[key]))
-    .map((key) => `${key}:${typeof first[key]}`)
+  // The type of a column comes from the example's own sample, so it stays whatever is typed into a cell
+  // (text in a number cell, an emptied cell). Columns added later hold numbers.
+  const original = sample[0] ?? {};
+  const typeOf = (key: string) => (key in original ? typeof original[key] : 'number');
+  const keys = [...new Set([...Object.keys(original), ...rows.flatMap((row) => Object.keys(row))])];
+  const shape = keys
+    .filter((key) => ['string', 'number'].includes(typeOf(key)))
+    .map((key) => `${key}:${typeOf(key)}`)
     .join(',');
 
   const columns = useMemo(
@@ -352,7 +420,7 @@ function DataEditor({
     if (!cell || !key) return;
 
     const text = target instanceof HTMLInputElement ? target.value : (target.textContent ?? '');
-    const isNumber = typeof first[key] === 'number';
+    const isNumber = typeOf(key) === 'number';
     const value = isNumber ? Number(text) : text;
     // half-typed numbers ("", "-", "1e") keep the chart as it is
     if (isNumber && (text.trim() === '' || !Number.isFinite(value))) return onDraft(null);
@@ -522,25 +590,12 @@ export function Example({
               {showData ? l({ en: 'Hide data', de: 'Daten ausblenden' }) : l({ en: 'Edit data', de: 'Daten bearbeiten' })}
             </Button>
           ) : null}
-          {edited ? (
-            <Button
-              size="sm"
-              variant="ghost"
-              className="h-7"
-              onClick={() => {
-                setRows(example.sample);
-                setChanges({});
-                setConfig(null);
-              }}
-            >
-              <RotateCcw />
-              {l({ en: 'Reset', de: 'Zurücksetzen' })}
-            </Button>
-          ) : null}
         </div>
-        {showProps && list.length > 0 ? (
+        {showProps && (list.length > 0 || ownConfig) ? (
           <Controls
             list={list}
+            config={ownConfig ? (config ?? ownConfig) : undefined}
+            onConfigChange={setConfig}
             values={{ ...own, ...changes }}
             onChange={(prop, value) => {
               // back at the example's own value, the prop is no longer a change
@@ -550,11 +605,11 @@ export function Example({
             }}
           />
         ) : null}
-        {showProps && ownConfig ? <ConfigControls config={config ?? ownConfig} onChange={setConfig} /> : null}
         {/* the data sits below the chart, so an edit shows right above it */}
         {showData ? (
           <DataEditor
             rows={rows}
+            sample={example.sample}
             onChange={(next) => {
               setRows(next);
               setDraft(null);
@@ -562,6 +617,22 @@ export function Example({
             onDraft={setDraft}
             onAddColumn={seriesCharts.includes(example.chart) ? addColumn : undefined}
           />
+        ) : null}
+        {/* last, so it never pushes the panels above it down */}
+        {edited ? (
+          <Button
+            size="sm"
+            variant="ghost"
+            className="h-7 self-start"
+            onClick={() => {
+              setRows(example.sample);
+              setChanges({});
+              setConfig(null);
+            }}
+          >
+            <RotateCcw />
+            {l({ en: 'Reset', de: 'Zurücksetzen' })}
+          </Button>
         ) : null}
       </div>
       <div ref={code} role="tabpanel" hidden={tab !== 'code'} className="[&_figure]:my-0">
