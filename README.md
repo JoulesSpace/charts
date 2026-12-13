@@ -17,9 +17,13 @@ on every screen size.
 
 ## Why
 
-Most chart libraries make you choose: easy but rigid (dashboards, BI tools, basic React wrappers) or powerful but
-hard to style and awkward on the web. We want both: marketing-grade looks out of the box, full control when you
-need it, and a data path that scales from a CSV in the browser to millions of rows prepared on a server.
+Most chart libraries make you choose. Easy, but your creativity feels locked out. Or powerful, but you end up
+telling design that this won't be possible, testing every chart by hand because there is no real error handling,
+finding out which edge cases crash it, and guessing how it is supposed to work with big data. And if it is so
+powerful, why do you need so much custom code? And why is it so ugly?
+
+We want both: marketing-grade looks out of the box, full control when you need it, and a data path that scales from
+a CSV in the browser to millions of rows prepared on a server.
 
 And then there are all the small things that turn a chart from merely beautiful into a story people understand at
 a glance. The moment it just clicks. That is what we are building for:
