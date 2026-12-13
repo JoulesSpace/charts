@@ -48,6 +48,10 @@ The moment it just clicks: aha! That is what we are building for:
   "Others"); on a phone, where you tap with your thumb, it shows 5, or turns into a single percentage when the screen
   gets really tiny. A Sankey with two hundred flows stops after three levels, and you drill into the rest with one
   tap of a big chunky thumb.
+- **Batteries included:** why is the toolbar, the chart card and the dashboard grid always somewhere else, so you
+  have to think about them every time you want a chart? They belong together, so they come with it: a chart card
+  with title, toolbar (download, full screen, data view, filters) and a dashboard grid to arrange your cards. Very
+  comfy, headache-free. Data is hard enough; focus on your data, we take care of the charts.
 - **Your brand everywhere:** your theme tokens drive every chart, in light and dark.
 - **Errors that help:** messages that explain how to use the chart instead of "oops, something went wrong", and
   every user-facing message can be rewritten. We test the edge cases for you (and find the new ones together), so you
@@ -65,8 +69,9 @@ for big, big data, because go big or go home. And all of it should stay easy to 
 
 - **Install like shadcn/ui.** Components are copied into your project through a registry and the shadcn CLI, so
   you own the code and can change anything.
-- **Charts only.** Lines, areas, bars, scatter, distributions, heatmaps, maps, flows, hierarchies, timelines and
-  more. For tables and data grids use a dedicated grid component.
+- **Charts and everything around them.** Lines, areas, bars, scatter, distributions, heatmaps, maps, flows,
+  hierarchies, timelines and more, plus the chart card, toolbar and dashboard grid they live in. For tables and data
+  grids use a dedicated grid component.
 - **Smart chart selection.** Detects column types from raw data (numbers as text, currencies, percentages, dates in
   many formats, IDs, postal codes, coordinates, ordinal scales) and ranks fitting charts with a reason for each.
 - **Typed chart contracts.** Every chart declares its data channels and the data types each channel accepts, so
