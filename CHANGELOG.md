@@ -13,3 +13,20 @@ All notable changes to this project are documented here. The format loosely foll
 - Custom theming from shadcn theme tokens, light and dark mode.
 - Tables section (data grid and data table from tablecn, MIT).
 - Docs in English and German; `llms.txt` and an AI page for coding agents.
+- Takeaway `title`, `subtitle`, `note` and `source` on every chart, plus `description` as a text alternative
+  (docs page "Titles and sources").
+- `loading` on every chart and a `ChartSkeleton` component: a placeholder in the shape of the chart (bars, line,
+  band, ring, web, dots), same size, theme colors, shimmer that stops with reduced motion, `aria-busy` and a
+  "Loading chart" label. Registry item `chart-skeleton`; docs page "Loading".
+- Awkward data handled on every chart: empty data shows a message (`emptyMessage`), one point gets a dot, values
+  below zero get a zero line, missing values leave gaps, long axis labels are cut and shown in full in the
+  tooltip. A shared fixture set in `lib/chart-fixtures.ts`.
+- Accessibility basics: every chart has an accessible name, a visible keyboard focus ring and tooltips reachable
+  with the arrow keys (also on pie and scatter charts).
+- CI on pushes and pull requests: lint, type check, build and a registry check (`pnpm registry:check`).
+
+### Changed
+- Default chart palette "Vivid" for the docs, checked for lightness, chroma, color-vision deficiency and contrast
+  in light and dark mode.
+- Chart registry items now also install `chart-frame.tsx` and `chart-skeleton.tsx`, and depend on `utils`.
+- Deploy workflow on the current major versions of its actions.
