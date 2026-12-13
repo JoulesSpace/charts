@@ -45,7 +45,8 @@ The moment it just clicks: aha! That is what we are building for:
   in the other.
 - **Your brand everywhere:** your theme tokens drive every chart, in light and dark.
 - **Errors that help:** messages that explain how to use the chart instead of "oops, something went wrong", and
-  every user-facing message can be rewritten.
+  every user-facing message can be rewritten. We test the edge cases for you (and find the new ones together), so you
+  do not have to. Welcome to a chart library with user- and developer-facing error messages built in.
 
 We love data, and even more when it is shown in meaningful charts. We have been passionate about chart libraries
 forever, and now we are finally building our own.
