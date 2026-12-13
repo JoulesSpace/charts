@@ -7,6 +7,7 @@
     "build": "pnpm registry:build && next build",
     "start": "serve out",
     "registry:build": "shadcn build",
+    "registry:check": "node scripts/check-registry.mjs",
     "types:check": "next typegen && tsc --noEmit",
     "lint": "eslint"
   },
