@@ -22,6 +22,10 @@ telling design that this won't be possible, testing every chart by hand because 
 finding out which edge cases crash it, and guessing how it is supposed to work with big data. And if it is so
 powerful, why do you need so much custom code? And why is it so ugly?
 
+And most importantly: when should I use which chart? Why can't I just drop my data in and, bam, it's there? There
+must be rules. There are, and this library knows them: it detects your data types, picks a fitting chart and tells
+you why.
+
 We want both: marketing-grade looks out of the box, full control when you need it, and a data path that scales from
 a CSV in the browser to millions of rows prepared on a server.
 
