@@ -779,6 +779,21 @@
           "path": "lib/core/contracts/pictogram.ts",
           "type": "registry:lib",
           "target": "lib/core/contracts/pictogram.ts"
+        },
+        {
+          "path": "components/charts/chart-annotations.tsx",
+          "type": "registry:component",
+          "target": "components/charts/chart-annotations.tsx"
+        },
+        {
+          "path": "lib/core/annotations.ts",
+          "type": "registry:lib",
+          "target": "lib/core/annotations.ts"
+        },
+        {
+          "path": "lib/core/explain.ts",
+          "type": "registry:lib",
+          "target": "lib/core/explain.ts"
         }
       ],
       "categories": [
@@ -857,6 +872,21 @@
           "path": "lib/core/contracts/slope.ts",
           "type": "registry:lib",
           "target": "lib/core/contracts/slope.ts"
+        },
+        {
+          "path": "components/charts/chart-annotations.tsx",
+          "type": "registry:component",
+          "target": "components/charts/chart-annotations.tsx"
+        },
+        {
+          "path": "lib/core/annotations.ts",
+          "type": "registry:lib",
+          "target": "lib/core/annotations.ts"
+        },
+        {
+          "path": "lib/core/explain.ts",
+          "type": "registry:lib",
+          "target": "lib/core/explain.ts"
         }
       ],
       "categories": [
@@ -935,6 +965,21 @@
           "path": "lib/core/contracts/dumbbell.ts",
           "type": "registry:lib",
           "target": "lib/core/contracts/dumbbell.ts"
+        },
+        {
+          "path": "components/charts/chart-annotations.tsx",
+          "type": "registry:component",
+          "target": "components/charts/chart-annotations.tsx"
+        },
+        {
+          "path": "lib/core/annotations.ts",
+          "type": "registry:lib",
+          "target": "lib/core/annotations.ts"
+        },
+        {
+          "path": "lib/core/explain.ts",
+          "type": "registry:lib",
+          "target": "lib/core/explain.ts"
         }
       ],
       "categories": [
@@ -1013,6 +1058,21 @@
           "path": "lib/core/contracts/pyramid.ts",
           "type": "registry:lib",
           "target": "lib/core/contracts/pyramid.ts"
+        },
+        {
+          "path": "components/charts/chart-annotations.tsx",
+          "type": "registry:component",
+          "target": "components/charts/chart-annotations.tsx"
+        },
+        {
+          "path": "lib/core/annotations.ts",
+          "type": "registry:lib",
+          "target": "lib/core/annotations.ts"
+        },
+        {
+          "path": "lib/core/explain.ts",
+          "type": "registry:lib",
+          "target": "lib/core/explain.ts"
         }
       ],
       "categories": [
@@ -1091,6 +1151,21 @@
           "path": "lib/core/contracts/diverging.ts",
           "type": "registry:lib",
           "target": "lib/core/contracts/diverging.ts"
+        },
+        {
+          "path": "components/charts/chart-annotations.tsx",
+          "type": "registry:component",
+          "target": "components/charts/chart-annotations.tsx"
+        },
+        {
+          "path": "lib/core/annotations.ts",
+          "type": "registry:lib",
+          "target": "lib/core/annotations.ts"
+        },
+        {
+          "path": "lib/core/explain.ts",
+          "type": "registry:lib",
+          "target": "lib/core/explain.ts"
         }
       ],
       "categories": [

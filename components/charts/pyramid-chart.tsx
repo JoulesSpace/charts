@@ -180,7 +180,7 @@ export function PyramidChart<TData extends object>({
       titleSize={style.titleSize}
       {...frame}
     >
-      <div ref={measureRef} className="w-full min-w-0">
+      <div ref={measureRef} className="flex w-full min-w-0 flex-col">
       <ChartContainer
         config={shown}
         className={`${chartFocusRing} ${container.tabular} ${className ?? ""}`}

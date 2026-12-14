@@ -565,7 +565,7 @@ const entries: Omit<GalleryMeta, "slug" | "chart">[] = [
   },
   {
     file: "pyramid-chart-eu-population",
-    title: { en: "Is the EU still a population pyramid?", de: "Ist die EU noch eine Bevölkerungspyramide?" },
+    title: { en: "Is the EU still a population pyramid?", de: "Ist die EU noch eine Pyramide?" },
     description: {
       en: "No: the widest bands are people in their fifties, and over 85 there are twice as many women as men.",
       de: "Nein: die breitesten Stufen sind Menschen in ihren Fünfzigern, und über 85 gibt es doppelt so viele Frauen wie Männer.",
