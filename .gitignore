@@ -36,3 +36,10 @@ dist/
 
 # generated from components/examples/ (scripts/generate-examples.mjs)
 /lib/examples.generated.ts
+
+# Python package (python/)
+.venv*/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
