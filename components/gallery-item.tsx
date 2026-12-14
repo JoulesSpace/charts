@@ -7,6 +7,7 @@ import { beforeCharts } from '@/components/gallery-before';
 import { GalleryRemix } from '@/components/gallery-remix';
 import { chartOf, chartTitle, CopyText, GalleryChartCard, galleryItems, InlineCode, presetNames, presetNotes, useLocalized } from '@/components/gallery-shared';
 import { beforeGerman, galleryGerman } from '@/lib/gallery/german';
+import { ScrollRegion } from '@/components/scroll-region';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import type { ChartPreset } from '@/components/charts/chart-style';
@@ -180,7 +181,9 @@ export function GalleryItemView({ slug, code, codeBlock }: { slug: string; code:
           </p>
           <CopyText text={() => code} label={{ en: 'Copy code', de: 'Code kopieren' }} />
         </div>
-        <div className="max-h-[32rem] overflow-auto rounded-xl [&_figure]:my-0">{codeBlock}</div>
+        <ScrollRegion label={l({ en: 'Code of the chart', de: 'Code des Diagramms' })} className="max-h-[32rem] overflow-auto rounded-xl [&_figure]:my-0">
+          {codeBlock}
+        </ScrollRegion>
       </Section>
 
       <Section id="remix" title={l({ en: 'Remix with your data', de: 'Mit deinen Daten remixen' })}>

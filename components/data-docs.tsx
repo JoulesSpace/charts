@@ -8,6 +8,7 @@ import { CATALOGUE, docsAnchor, ERROR_CODES, errorsFor, type ErrorCode } from "@
 import { DATA_TYPE_INFO, DATA_TYPES, type DataType, type Locale } from "@/lib/core/data-types"
 import { CHART_NAMES, type ChannelContract, type ChartName } from "@/lib/core/define"
 import { cn } from "@/lib/utils"
+import { ScrollRegion } from "@/components/scroll-region"
 
 /**
  * Docs blocks generated from the chart contracts and the error catalogue, so the docs, the validation and the
@@ -114,7 +115,7 @@ function channelNotes(channel: ChannelContract, lang: Locale): string[] {
 export function Accepts({ chart, lang = "en" }: { chart: ChartName } & Lang) {
   const de = lang === "de"
   return (
-    <div className="not-prose my-4 overflow-x-auto rounded-lg border">
+    <ScrollRegion label={de ? "Daten, die es nimmt" : "Data it accepts"} className="not-prose my-4 overflow-x-auto rounded-lg border">
       <table className="w-full text-sm">
         <thead className="bg-muted/50 text-left">
           <tr>
@@ -146,7 +147,7 @@ export function Accepts({ chart, lang = "en" }: { chart: ChartName } & Lang) {
           ))}
         </tbody>
       </table>
-    </div>
+    </ScrollRegion>
   )
 }
 
@@ -197,7 +198,7 @@ export function WhichChart({ lang = "en" }: Lang) {
 export function DataTypesTable({ lang = "en" }: Lang) {
   const de = lang === "de"
   return (
-    <div className="not-prose my-4 overflow-x-auto rounded-lg border">
+    <ScrollRegion label={de ? "Datentypen" : "Data types"} className="not-prose my-4 overflow-x-auto rounded-lg border">
       <table className="w-full text-sm">
         <thead className="bg-muted/50 text-left">
           <tr>
@@ -225,7 +226,7 @@ export function DataTypesTable({ lang = "en" }: Lang) {
           ))}
         </tbody>
       </table>
-    </div>
+    </ScrollRegion>
   )
 }
 

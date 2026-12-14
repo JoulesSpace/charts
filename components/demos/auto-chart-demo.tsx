@@ -9,6 +9,7 @@ import { CHART_NAMES, type ChartName } from "@/lib/core/define"
 import type { DetectionResult } from "@/lib/core/detect"
 import type { Locale } from "@/lib/core/data-types"
 import { cn } from "@/lib/utils"
+import { ScrollRegion } from "@/components/scroll-region"
 
 /** Paste a CSV, get the best chart with the reason, and see what was detected per column. All sample data is made up. */
 export function AutoChartDemo({ lang = "en" }: { lang?: Locale }) {
@@ -103,7 +104,7 @@ export function AutoChartDemo({ lang = "en" }: { lang?: Locale }) {
         </ul>
       ) : null}
       {detection && detection.columns.length ? (
-        <div className="hidden overflow-x-auto rounded-lg border sm:block">
+        <ScrollRegion label={de ? "Erkannte Spalten" : "Detected columns"} className="hidden overflow-x-auto rounded-lg border sm:block">
           <table className="w-full text-sm">
             <caption className="sr-only">{de ? "Erkannte Spalten" : "Detected columns"}</caption>
             <thead className="bg-muted/50 text-left">
@@ -133,7 +134,7 @@ export function AutoChartDemo({ lang = "en" }: { lang?: Locale }) {
               ))}
             </tbody>
           </table>
-        </div>
+        </ScrollRegion>
       ) : null}
     </div>
   )

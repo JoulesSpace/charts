@@ -21,6 +21,7 @@ import { StylePresetsDemo } from '@/components/demos/style-presets-demo';
 import { PaletteImporter } from '@/components/palette-importer';
 import { ThemeColors } from '@/components/theme-colors';
 import { LinkCard, LinkCards } from '@/components/link-card';
+import { MdxTable } from '@/components/mdx-table';
 
 /** Tabs without a frame around them, so content inside keeps the full width. */
 function Tabs(props: ComponentProps<typeof BaseTabs>) {
@@ -39,6 +40,7 @@ function Tab(props: ComponentProps<typeof BaseTab>) {
 export function getMDXComponents(components?: MDXComponents) {
   return {
     ...defaultMdxComponents,
+    table: MdxTable,
     Accepts,
     AgentPrompt,
     ChartCardStatesDemo,

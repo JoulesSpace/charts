@@ -7,7 +7,7 @@ import { AlertCircle, MoreHorizontal } from "lucide-react"
 import { ChartToolbar, type ChartToolbarLabels, type ChartToolbarProps } from "@/components/charts/chart-toolbar"
 import { Button } from "@/components/ui/button"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import {
   chartArea,
   chartPicture,
@@ -119,8 +119,15 @@ function formatCell(value: unknown): string {
 /** The rows as a plain table, numbers right aligned. */
 function DataView({ rows, columns, caption }: { rows: readonly object[]; columns: readonly CsvColumn[]; caption: string }) {
   return (
-    <div data-slot="chart-data" className="max-h-96 overflow-auto rounded-lg border">
-      <Table>
+    // one box scrolls both ways (the table has no scrolling wrapper of its own), reachable with Tab for the arrow keys
+    <div
+      data-slot="chart-data"
+      role="region"
+      aria-label={caption}
+      tabIndex={0}
+      className="max-h-96 overflow-auto rounded-lg border outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+    >
+      <table data-slot="table" className="w-full caption-bottom text-sm">
         <caption className="sr-only">{caption}</caption>
         <TableHeader className="sticky top-0 bg-card">
           <TableRow>
@@ -148,7 +155,7 @@ function DataView({ rows, columns, caption }: { rows: readonly object[]; columns
             </TableRow>
           ))}
         </TableBody>
-      </Table>
+      </table>
     </div>
   )
 }
