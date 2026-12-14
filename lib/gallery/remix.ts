@@ -93,8 +93,9 @@ function withLabels(config: Record<string, { label: string; color?: string }>, o
   const labels = new Map<string, string>()
   const pair = (a: unknown, b: unknown) => typeof a === "string" && typeof b === "string" && labels.set(b, a)
   for (const prop of FIELD_PROPS) pair(original[prop], renamed[prop])
-  if (Array.isArray(original.series) && Array.isArray(renamed.series))
-    original.series.forEach((item, i) => pair(typeof item === "string" ? item : (item as { key: string }).key, typeof renamed.series[i] === "string" ? renamed.series[i] : (renamed.series[i] as { key: string }).key))
+  const keyOf = (item: unknown) => (typeof item === "string" ? item : (item as { key: string }).key)
+  const after = renamed.series
+  if (Array.isArray(original.series) && Array.isArray(after)) original.series.forEach((item, i) => pair(keyOf(item), keyOf(after[i])))
   return Object.fromEntries(Object.entries(config).map(([key, entry]) => [key, { ...entry, label: labels.get(key) ?? entry.label }]))
 }
 

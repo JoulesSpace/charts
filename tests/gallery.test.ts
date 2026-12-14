@@ -57,8 +57,8 @@ describe("gallery entries", () => {
   })
 
   test("no long dashes in texts or example files", () => {
-    for (const text of texts(gallery)) assert.ok(!/[–—]/.test(text), text)
-    for (const file of files) assert.ok(!/[–—]/.test(readFileSync(`${dir}/${file}.tsx`, "utf8")), file)
+    for (const text of texts(gallery)) assert.ok(!/[\u2013\u2014]/.test(text), text)
+    for (const file of files) assert.ok(!/[\u2013\u2014]/.test(readFileSync(`${dir}/${file}.tsx`, "utf8")), file)
   })
 
   test("every example names its source and licence on the chart and describes itself", () => {

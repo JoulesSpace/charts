@@ -5,14 +5,13 @@ import { type ChartConfig } from "@/components/ui/chart"
 
 // Data: UN WPP, HMD and others via Our World in Data (CC BY 4.0)
 export const sample = [
-  { year: "1950", asia: 42, latinAmerica: 48.7, africa: 37.2, europe: 62, northernAmerica: 68.1, oceania: 61.6 },
-  { year: "1960", asia: 41.8, latinAmerica: 54.7, africa: 41.4, europe: 68.7, northernAmerica: 69.9, oceania: 65 },
-  { year: "1970", asia: 54, latinAmerica: 58.5, africa: 45, europe: 70.3, northernAmerica: 70.9, oceania: 66.6 },
-  { year: "1980", asia: 59.5, latinAmerica: 63.3, africa: 49.4, europe: 71.3, northernAmerica: 73.8, oceania: 70.4 },
-  { year: "1990", asia: 64, latinAmerica: 67.4, africa: 51.7, europe: 73.1, northernAmerica: 75.6, oceania: 73.1 },
-  { year: "2000", asia: 67.6, latinAmerica: 70.8, africa: 53.7, europe: 73.4, northernAmerica: 77, oceania: 75.2 },
-  { year: "2010", asia: 71.4, latinAmerica: 73.2, africa: 58.8, europe: 76.2, northernAmerica: 78.9, oceania: 77.2 },
-  { year: "2020", asia: 73.6, latinAmerica: 73.3, africa: 62.3, europe: 77.7, northernAmerica: 77.5, oceania: 78.8 },
+  { year: "1953", asia: 44.9, latinAmerica: 50.6, africa: 38.7, europe: 64.1, northernAmerica: 68.7, oceania: 62.8 },
+  { year: "1963", asia: 50.4, latinAmerica: 56.1, africa: 42.7, europe: 69.4, northernAmerica: 70, oceania: 65.6 },
+  { year: "1973", asia: 55.9, latinAmerica: 60.3, africa: 46.1, europe: 70.8, northernAmerica: 71.5, oceania: 68 },
+  { year: "1983", asia: 60.9, latinAmerica: 64.6, africa: 49.5, europe: 71.9, northernAmerica: 74.7, oceania: 71.4 },
+  { year: "1993", asia: 65.1, latinAmerica: 68.3, africa: 51.8, europe: 72.1, northernAmerica: 75.8, oceania: 73.9 },
+  { year: "2003", asia: 68.8, latinAmerica: 71.8, africa: 54.8, europe: 73.7, northernAmerica: 77.4, oceania: 75.7 },
+  { year: "2013", asia: 72.4, latinAmerica: 74.4, africa: 60.3, europe: 77.4, northernAmerica: 79.1, oceania: 77.8 },
   { year: "2023", asia: 74.6, latinAmerica: 75.7, africa: 63.8, europe: 79.1, northernAmerica: 79.6, oceania: 79.1 },
 ]
 
@@ -36,10 +35,10 @@ export function LineChartLifeExpectancy({ data = sample, ...props }: Partial<Lin
       preset="editorial"
       showValueAxis
       showLegend={false}
-      title="Asia gained the most: 33 more years of life since 1950"
-      subtitle="Life expectancy at birth by region, in years; Asia in colour, the other regions in grey"
+      title="Asia gained the most: 30 more years of life since 1953"
+      subtitle="Life expectancy at birth by region, in years, every 10 years; Asia in colour, the other regions in grey"
       source="Source: UN WPP, HMD and others via Our World in Data (CC BY 4.0)"
-      description="Life expectancy in Asia rose from 42 years in 1950 to 74.6 in 2023, more than in Latin America (+27), Africa (+27), Europe and Oceania (+17) or Northern America (+12)."
+      description="Life expectancy in Asia rose from 44.9 years in 1953 to 74.6 in 2023, more than in Latin America and Africa (+25), Oceania (+16), Europe (+15) or Northern America (+11)."
       {...props}
     />
   )

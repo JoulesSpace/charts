@@ -223,6 +223,7 @@ const entries: Omit<GalleryMeta, "slug" | "chart">[] = [
     formats: ["trend", "makeover"],
     source: "owidLifeExpectancy",
     steps: [
+      { en: "Take years with equal steps (1953, 1963 ... 2023): the axis spaces the rows evenly, so uneven gaps would bend the lines.", de: "Jahre mit gleichen Abständen nehmen (1953, 1963 ... 2023): die Achse setzt die Zeilen gleichmäßig, ungleiche Lücken würden die Linien verbiegen." },
       { en: "Put the series you want to talk about first in `config`.", de: "Die Reihe, um die es geht, in `config` an die erste Stelle setzen." },
       { en: "`preset=\"editorial\"` keeps the first series in colour and greys the others.", de: "`preset=\"editorial\"` lässt die erste Reihe farbig und graut die anderen aus." },
       { en: "Say in the subtitle which line is which colour.", de: "Im Untertitel sagen, welche Linie welche Farbe hat." },

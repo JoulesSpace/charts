@@ -67,7 +67,7 @@ rest of the library. Numbers were read on the date given and rounded as shown in
 - Planets: values as printed in the NASA fact sheet. Weight on each planet is 70 kg x gravity / 9.8; orbital periods in years are days / 365.25; a day in Earth days is the length of day in hours / 24; mass shares are each mass divided by the sum of the eight planets; Venus and Mars as % of Earth divide each value by Earth's.
 - Temperature by decade: mean of the annual (January to December) GISTEMP values per decade; the 2020s cover 2020 to 2025.
 - CO₂: NOAA annual means at Mauna Loa, every fifth year. CO₂ against temperature pairs those years with the GISTEMP annual values.
-- Life expectancy: UN regions as published by Our World in Data. The spread across countries counts countries and territories with more than 1 million people (2022) in five-year bands of their 2023 life expectancy.
+- Life expectancy: UN regions as published by Our World in Data; the line chart takes every tenth year from 1953 to 2023 so the steps are equal (the world population chart does the same). The spread across countries counts countries and territories with more than 1 million people (2022) in five-year bands of their 2023 life expectancy.
 - Wealth and health: the 30 most populous countries in 2022, GDP per person in international dollars of 2011 (Maddison Project Database 2023).
 - Electricity: shares of generation. Germany's "other" is bioenergy, hydro, oil and other renewables; the 2025 donut merges hydro, oil and other.
 - EU renewables: Eurostat indicator nrg_ind_ren, share of renewables in gross final energy consumption, latest year (2025), EU 27 members and the EU average.
