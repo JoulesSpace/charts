@@ -1,0 +1,109 @@
+---
+title: Dumbbell Chart
+description: The gap between two values per item.
+---
+
+<Example name="dumbbell-chart-demo" open />
+
+## When to use
+
+<UseFor chart="dumbbell" />
+
+## When to avoid
+
+<AvoidFor chart="dumbbell" />
+
+## Installation
+
+<Tabs items={['CLI', 'Manual']}>
+<Tab value="CLI">
+
+```npm
+npx shadcn@latest add https://joulesspace.github.io/charts/r/dumbbell-chart.json
+```
+
+</Tab>
+<Tab value="Manual">
+<Steps>
+<Step>
+
+Add the `chart` component the chart builds on. This also installs `recharts`.
+
+```npm
+npx shadcn@latest add chart
+```
+
+</Step>
+<Step>
+
+Copy the chart and the shared files it uses into your project: `chart-svg.tsx` (size, tooltip, keyboard), `chart-frame.tsx` (title, source, empty data) and `chart-skeleton.tsx` (loading state).
+
+<include lang="tsx" meta='title="components/charts/dumbbell-chart.tsx"'>../../../components/charts/dumbbell-chart.tsx</include>
+
+<include lang="tsx" meta='title="components/charts/chart-svg.tsx"'>../../../components/charts/chart-svg.tsx</include>
+
+<include lang="tsx" meta='title="components/charts/chart-frame.tsx"'>../../../components/charts/chart-frame.tsx</include>
+
+<include lang="tsx" meta='title="components/charts/chart-skeleton.tsx"'>../../../components/charts/chart-skeleton.tsx</include>
+
+It also needs `components/charts/chart-style.ts`, `chart-messages.tsx` and, from the data core, `lib/core/catalogue.ts`, `data-types.ts`, `define.ts`, `validate.ts`, `contracts/shared.ts` and `contracts/dumbbell.ts`. Copy them from the [repository](https://github.com/JoulesSpace/charts/tree/main/lib/core); the CLI does this for you.
+
+</Step>
+<Step>
+
+Update the import paths to match your project.
+
+</Step>
+</Steps>
+</Tab>
+</Tabs>
+
+## Usage
+
+```tsx
+import { DumbbellChart, type DumbbellChartProps } from "@/components/charts/dumbbell-chart"
+```
+
+Give it one row per category with `index` and two value fields in `series` (by default the first two keys of `config`, which also give the dot colours and the legend). `sort` orders the rows by the gap or by one of the values; `arrow` turns the line into an arrow from the first to the second value, for a change.
+
+The chart draws plain SVG, no Recharts, and grows in height with the rows. Hover a row or step through the rows with the arrow keys: the tooltip and the screen reader give both values and the gap.
+
+## Examples
+
+### Two groups with labels
+
+Two groups per category, with `showLabels` writing both values next to their dots; `series` sets which dot is which.
+
+<Example name="dumbbell-chart-groups" />
+
+### A range per row
+
+Low and high of each day: the line is the range. Values below zero need no setting; the `dashboard` preset makes it compact.
+
+<Example name="dumbbell-chart-range" />
+
+## Data it accepts
+
+<Accepts chart="dumbbell" />
+
+## Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `data` | `TData[]` |  | One object per category, with two values. |
+| `config` | `ChartConfig` |  | Label and colour of the two values. |
+| `index` | `keyof TData` |  | The category field: one row per category. |
+| `series` | `(keyof TData)[]` | first two keys of `config` | The two values, first dot first. |
+| `sort` | `"none" \| "gap" \| "start" \| "end"` | `"none"` | Sort by the gap or by a value, largest first. |
+| `arrow` | `boolean` | `false` | An arrow from the first to the second value. |
+| `dotSize` | `number` | `6` | Radius of the dots in pixels. |
+| `showLabels` | `boolean` | `false` | Both values next to their dots. |
+| `showLegend` | `boolean` | `true` | The legend below the chart. |
+| `showGrid` | `boolean` | `true` | Grid lines at the ticks. |
+| `showValueAxis` | `boolean` | `true` | The axis with the values. |
+| `valueFormatter` | `(value: number) => string` |  | Formats the values. |
+| `indexFormatter` | `(value: string) => string` |  | Formats the category names. |
+| `title`, `subtitle`, `source`, `note`, `description`, `loading`, `emptyMessage` | |  | Title, subtitle, source, note, text alternative, loading state and the text for empty data. See [Titles and sources](/docs/chart-text) and [Loading](/docs/loading). |
+| `preset`, `tone` | |  | Style preset and tone. See [Style presets](/docs/style-presets). |
+| `onSelect`, `selected` | |  | Select a row with a click or with Enter, for linked charts. See [Dashboard](/docs/dashboard). |
+| `className` | `string` |  | Classes for the chart box, for example a height. |

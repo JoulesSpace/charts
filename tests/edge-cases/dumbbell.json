@@ -1,0 +1,477 @@
+{
+  "chart": "dumbbell",
+  "cases": [
+    {
+      "name": "regular data",
+      "description": "Three screens rated before and after.",
+      "props": {
+        "data": [
+          {
+            "screen": "Checkout",
+            "before": 3.1,
+            "after": 4.4
+          },
+          {
+            "screen": "Search",
+            "before": 3.6,
+            "after": 4.1
+          },
+          {
+            "screen": "Profile",
+            "before": 3.9,
+            "after": 3.8
+          }
+        ],
+        "config": {
+          "before": {
+            "label": "Before"
+          },
+          "after": {
+            "label": "After"
+          }
+        },
+        "index": "screen"
+      },
+      "expect": {
+        "codes": [],
+        "blocks": null
+      }
+    },
+    {
+      "name": "empty data",
+      "description": "No rows.",
+      "props": {
+        "data": [],
+        "config": {
+          "before": {
+            "label": "Before"
+          },
+          "after": {
+            "label": "After"
+          }
+        },
+        "index": "screen"
+      },
+      "expect": {
+        "codes": [
+          "CHART_I_NO_ROWS"
+        ],
+        "blocks": null
+      }
+    },
+    {
+      "name": "one value only",
+      "description": "A dumbbell needs two values per row.",
+      "props": {
+        "data": [
+          {
+            "screen": "Checkout",
+            "before": 3.1,
+            "after": 4.4
+          },
+          {
+            "screen": "Search",
+            "before": 3.6,
+            "after": 4.1
+          },
+          {
+            "screen": "Profile",
+            "before": 3.9,
+            "after": 3.8
+          }
+        ],
+        "config": {
+          "before": {
+            "label": "Before"
+          },
+          "after": {
+            "label": "After"
+          }
+        },
+        "index": "screen",
+        "series": [
+          "before"
+        ]
+      },
+      "expect": {
+        "codes": [
+          "CHART_E_TOO_FEW_SERIES"
+        ],
+        "blocks": "CHART_E_TOO_FEW_SERIES"
+      }
+    },
+    {
+      "name": "unknown sort",
+      "description": "sort takes none, gap, start or end.",
+      "props": {
+        "data": [
+          {
+            "screen": "Checkout",
+            "before": 3.1,
+            "after": 4.4
+          },
+          {
+            "screen": "Search",
+            "before": 3.6,
+            "after": 4.1
+          },
+          {
+            "screen": "Profile",
+            "before": 3.9,
+            "after": 3.8
+          }
+        ],
+        "config": {
+          "before": {
+            "label": "Before"
+          },
+          "after": {
+            "label": "After"
+          }
+        },
+        "index": "screen",
+        "sort": "biggest"
+      },
+      "expect": {
+        "codes": [
+          "CHART_E_SETTING_VALUE"
+        ],
+        "blocks": "CHART_E_SETTING_VALUE"
+      }
+    },
+    {
+      "name": "negative dot size",
+      "description": "A radius must be above zero.",
+      "props": {
+        "data": [
+          {
+            "screen": "Checkout",
+            "before": 3.1,
+            "after": 4.4
+          },
+          {
+            "screen": "Search",
+            "before": 3.6,
+            "after": 4.1
+          },
+          {
+            "screen": "Profile",
+            "before": 3.9,
+            "after": 3.8
+          }
+        ],
+        "config": {
+          "before": {
+            "label": "Before"
+          },
+          "after": {
+            "label": "After"
+          }
+        },
+        "index": "screen",
+        "dotSize": -2
+      },
+      "expect": {
+        "codes": [
+          "CHART_E_SETTING_VALUE"
+        ],
+        "blocks": "CHART_E_SETTING_VALUE"
+      }
+    },
+    {
+      "name": "35 categories",
+      "description": "More rows than read well.",
+      "props": {
+        "data": [
+          {
+            "screen": "Screen 0",
+            "before": 0,
+            "after": 1
+          },
+          {
+            "screen": "Screen 1",
+            "before": 1,
+            "after": 2
+          },
+          {
+            "screen": "Screen 2",
+            "before": 2,
+            "after": 3
+          },
+          {
+            "screen": "Screen 3",
+            "before": 3,
+            "after": 4
+          },
+          {
+            "screen": "Screen 4",
+            "before": 4,
+            "after": 5
+          },
+          {
+            "screen": "Screen 5",
+            "before": 5,
+            "after": 6
+          },
+          {
+            "screen": "Screen 6",
+            "before": 6,
+            "after": 7
+          },
+          {
+            "screen": "Screen 7",
+            "before": 7,
+            "after": 8
+          },
+          {
+            "screen": "Screen 8",
+            "before": 8,
+            "after": 9
+          },
+          {
+            "screen": "Screen 9",
+            "before": 9,
+            "after": 10
+          },
+          {
+            "screen": "Screen 10",
+            "before": 10,
+            "after": 11
+          },
+          {
+            "screen": "Screen 11",
+            "before": 11,
+            "after": 12
+          },
+          {
+            "screen": "Screen 12",
+            "before": 12,
+            "after": 13
+          },
+          {
+            "screen": "Screen 13",
+            "before": 13,
+            "after": 14
+          },
+          {
+            "screen": "Screen 14",
+            "before": 14,
+            "after": 15
+          },
+          {
+            "screen": "Screen 15",
+            "before": 15,
+            "after": 16
+          },
+          {
+            "screen": "Screen 16",
+            "before": 16,
+            "after": 17
+          },
+          {
+            "screen": "Screen 17",
+            "before": 17,
+            "after": 18
+          },
+          {
+            "screen": "Screen 18",
+            "before": 18,
+            "after": 19
+          },
+          {
+            "screen": "Screen 19",
+            "before": 19,
+            "after": 20
+          },
+          {
+            "screen": "Screen 20",
+            "before": 20,
+            "after": 21
+          },
+          {
+            "screen": "Screen 21",
+            "before": 21,
+            "after": 22
+          },
+          {
+            "screen": "Screen 22",
+            "before": 22,
+            "after": 23
+          },
+          {
+            "screen": "Screen 23",
+            "before": 23,
+            "after": 24
+          },
+          {
+            "screen": "Screen 24",
+            "before": 24,
+            "after": 25
+          },
+          {
+            "screen": "Screen 25",
+            "before": 25,
+            "after": 26
+          },
+          {
+            "screen": "Screen 26",
+            "before": 26,
+            "after": 27
+          },
+          {
+            "screen": "Screen 27",
+            "before": 27,
+            "after": 28
+          },
+          {
+            "screen": "Screen 28",
+            "before": 28,
+            "after": 29
+          },
+          {
+            "screen": "Screen 29",
+            "before": 29,
+            "after": 30
+          },
+          {
+            "screen": "Screen 30",
+            "before": 30,
+            "after": 31
+          },
+          {
+            "screen": "Screen 31",
+            "before": 31,
+            "after": 32
+          },
+          {
+            "screen": "Screen 32",
+            "before": 32,
+            "after": 33
+          },
+          {
+            "screen": "Screen 33",
+            "before": 33,
+            "after": 34
+          },
+          {
+            "screen": "Screen 34",
+            "before": 34,
+            "after": 35
+          }
+        ],
+        "config": {
+          "before": {
+            "label": "Before"
+          },
+          "after": {
+            "label": "After"
+          }
+        },
+        "index": "screen"
+      },
+      "expect": {
+        "codes": [
+          "CHART_W_TOO_MANY_CATEGORIES"
+        ],
+        "blocks": null
+      }
+    },
+    {
+      "name": "numbers as text",
+      "description": "Ratings written as text with a decimal comma.",
+      "props": {
+        "data": [
+          {
+            "screen": "A",
+            "before": "3,1",
+            "after": "4,4"
+          },
+          {
+            "screen": "B",
+            "before": "3,6",
+            "after": "4,1"
+          }
+        ],
+        "config": {
+          "before": {
+            "label": "Before"
+          },
+          "after": {
+            "label": "After"
+          }
+        },
+        "index": "screen"
+      },
+      "expect": {
+        "codes": [
+          "CHART_E_NUMBERS_AS_TEXT"
+        ],
+        "blocks": "CHART_E_NUMBERS_AS_TEXT"
+      }
+    },
+    {
+      "name": "second value empty",
+      "description": "The after field has no numbers yet.",
+      "props": {
+        "data": [
+          {
+            "screen": "A",
+            "before": 3,
+            "after": null
+          },
+          {
+            "screen": "B",
+            "before": 4,
+            "after": null
+          }
+        ],
+        "config": {
+          "before": {
+            "label": "Before"
+          },
+          "after": {
+            "label": "After"
+          }
+        },
+        "index": "screen"
+      },
+      "expect": {
+        "codes": [
+          "CHART_W_SERIES_EMPTY"
+        ],
+        "blocks": null
+      }
+    },
+    {
+      "name": "negative values",
+      "description": "Changes below zero are fine on a dumbbell.",
+      "props": {
+        "data": [
+          {
+            "screen": "A",
+            "before": -2,
+            "after": 1
+          },
+          {
+            "screen": "B",
+            "before": 0.5,
+            "after": -1
+          }
+        ],
+        "config": {
+          "before": {
+            "label": "Before"
+          },
+          "after": {
+            "label": "After"
+          }
+        },
+        "index": "screen"
+      },
+      "expect": {
+        "codes": [],
+        "blocks": null
+      }
+    }
+  ]
+}

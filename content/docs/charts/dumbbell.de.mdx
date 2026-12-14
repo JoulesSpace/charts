@@ -1,0 +1,109 @@
+---
+title: Hanteldiagramm
+description: Der Abstand zweier Werte je Element.
+---
+
+<Example name="dumbbell-chart-demo" open />
+
+## Wann verwenden
+
+<UseFor chart="dumbbell" lang="de" />
+
+## Wann nicht
+
+<AvoidFor chart="dumbbell" lang="de" />
+
+## Installation
+
+<Tabs items={['CLI', 'Manuell']}>
+<Tab value="CLI">
+
+```npm
+npx shadcn@latest add https://joulesspace.github.io/charts/r/dumbbell-chart.json
+```
+
+</Tab>
+<Tab value="Manuell">
+<Steps>
+<Step>
+
+Füge die Komponente `chart` hinzu, auf der das Diagramm aufbaut. Das installiert auch `recharts`.
+
+```npm
+npx shadcn@latest add chart
+```
+
+</Step>
+<Step>
+
+Kopiere das Diagramm und die gemeinsamen Dateien, die es nutzt, in dein Projekt: `chart-svg.tsx` (Größe, Tooltip, Tastatur), `chart-frame.tsx` (Titel, Quelle, leere Daten) und `chart-skeleton.tsx` (Ladezustand).
+
+<include lang="tsx" meta='title="components/charts/dumbbell-chart.tsx"'>../../../components/charts/dumbbell-chart.tsx</include>
+
+<include lang="tsx" meta='title="components/charts/chart-svg.tsx"'>../../../components/charts/chart-svg.tsx</include>
+
+<include lang="tsx" meta='title="components/charts/chart-frame.tsx"'>../../../components/charts/chart-frame.tsx</include>
+
+<include lang="tsx" meta='title="components/charts/chart-skeleton.tsx"'>../../../components/charts/chart-skeleton.tsx</include>
+
+Dazu kommen `components/charts/chart-style.ts`, `chart-messages.tsx` und aus dem Datenkern `lib/core/catalogue.ts`, `data-types.ts`, `define.ts`, `validate.ts`, `contracts/shared.ts` und `contracts/dumbbell.ts`. Kopiere sie aus dem [Repository](https://github.com/JoulesSpace/charts/tree/main/lib/core); die CLI erledigt das für dich.
+
+</Step>
+<Step>
+
+Passe die Importpfade an dein Projekt an.
+
+</Step>
+</Steps>
+</Tab>
+</Tabs>
+
+## Verwendung
+
+```tsx
+import { DumbbellChart, type DumbbellChartProps } from "@/components/charts/dumbbell-chart"
+```
+
+Gib eine Zeile je Kategorie mit `index` und zwei Wertefelder in `series` an (Standard: die ersten zwei Schlüssel der `config`, die auch die Farben der Punkte und die Legende liefern). `sort` ordnet die Zeilen nach dem Abstand oder nach einem der Werte; `arrow` macht aus der Linie einen Pfeil vom ersten zum zweiten Wert, für eine Veränderung.
+
+Das Diagramm zeichnet reines SVG, ohne Recharts, und wächst in der Höhe mit den Zeilen. Fahre über eine Zeile oder gehe mit den Pfeiltasten durch die Zeilen: Tooltip und Screenreader nennen beide Werte und den Abstand.
+
+## Beispiele
+
+### Zwei Gruppen mit Beschriftung
+
+Zwei Gruppen je Kategorie; `showLabels` schreibt beide Werte neben ihre Punkte, `series` legt fest, welcher Punkt welcher ist.
+
+<Example name="dumbbell-chart-groups" />
+
+### Eine Spanne je Zeile
+
+Tiefst- und Höchstwert jedes Tages: die Linie ist die Spanne. Werte unter null brauchen keine Einstellung; die Vorlage `dashboard` macht es kompakt.
+
+<Example name="dumbbell-chart-range" />
+
+## Welche Daten es nimmt
+
+<Accepts chart="dumbbell" lang="de" />
+
+## Props
+
+| Prop | Typ | Standard | Beschreibung |
+| --- | --- | --- | --- |
+| `data` | `TData[]` |  | Ein Objekt je Kategorie, mit zwei Werten. |
+| `config` | `ChartConfig` |  | Beschriftung und Farbe der zwei Werte. |
+| `index` | `keyof TData` |  | Das Feld mit den Kategorien: eine Zeile je Kategorie. |
+| `series` | `(keyof TData)[]` | erste zwei Schlüssel von `config` | Die zwei Werte, der erste Punkt zuerst. |
+| `sort` | `"none" \| "gap" \| "start" \| "end"` | `"none"` | Nach Abstand oder einem Wert sortieren, größter zuerst. |
+| `arrow` | `boolean` | `false` | Ein Pfeil vom ersten zum zweiten Wert. |
+| `dotSize` | `number` | `6` | Radius der Punkte in Pixeln. |
+| `showLabels` | `boolean` | `false` | Beide Werte neben ihren Punkten. |
+| `showLegend` | `boolean` | `true` | Die Legende unter dem Diagramm. |
+| `showGrid` | `boolean` | `true` | Gitterlinien an den Teilstrichen. |
+| `showValueAxis` | `boolean` | `true` | Die Achse mit den Werten. |
+| `valueFormatter` | `(value: number) => string` |  | Formatiert die Werte. |
+| `indexFormatter` | `(value: string) => string` |  | Formatiert die Namen der Kategorien. |
+| `title`, `subtitle`, `source`, `note`, `description`, `loading`, `emptyMessage` | |  | Titel, Untertitel, Quelle, Anmerkung, Alternativtext, Ladezustand und der Text bei leeren Daten. Siehe [Titel und Quellen](/docs/chart-text) und [Laden](/docs/loading). |
+| `preset`, `tone` | |  | Stilvorlage und Ton. Siehe [Stilvorlagen](/docs/style-presets). |
+| `onSelect`, `selected` | |  | Eine Zeile per Klick oder mit Enter auswählen, für verknüpfte Diagramme. Siehe [Dashboard](/docs/dashboard). |
+| `className` | `string` |  | Klassen für den Diagrammkasten, etwa eine Höhe. |
