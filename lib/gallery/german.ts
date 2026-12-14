@@ -401,6 +401,79 @@ export const galleryGerman: Record<string, ExampleTexts> = {
       yFormatter: (value: number) => deNumber(value),
     },
   },
+  "pictogram-chart-people-by-region": {
+    title: "Fast sechs von zehn Menschen leben in Asien",
+    subtitle: "Bevölkerung nach Region, 2023; eine Figur sind 100 Millionen Menschen",
+    source: "Quelle: UN WPP 2024 via Our World in Data (CC BY 4.0)",
+    description:
+      "Weltbevölkerung nach Region 2023: Asien 4,78 Milliarden, Afrika 1,48 Milliarden, Europa 746 Millionen, Lateinamerika 659 Millionen, Nordamerika 383 Millionen, Ozeanien 46 Millionen.",
+    labels: regions,
+    props: {
+      unitLabel: "100 Millionen Menschen",
+      valueFormatter: (value: number) => (value >= 1000 ? `${deNumber(Math.round(value / 100) / 10)} Mrd.` : `${deNumber(Math.round(value))} Mio.`),
+    },
+  },
+  "slope-chart-coal-power": {
+    title: "Polen und Deutschland haben ihren Kohlestrom halbiert oder stärker gesenkt, die Welt kaum",
+    subtitle: "Anteil des Stroms aus Kohle, in %, 2000 und 2025",
+    source: owid,
+    description:
+      "Kohleanteil am Strom von 2000 bis 2025: Polen von 94,9 % auf 50,4 %, Deutschland von 52,1 % auf 20,6 %, Welt von 38 % auf 33 %, Frankreich von 5,1 % auf 0,3 %.",
+    values: { country: { Poland: "Polen", Germany: "Deutschland", World: "Welt", France: "Frankreich" } },
+    props: { valueFormatter: dePercent, highlight: ["Polen", "Deutschland"] },
+  },
+  "dumbbell-chart-life-expectancy-gains": {
+    title: "Asien hat seit 1950 33 Lebensjahre gewonnen, Nordamerika etwa 12",
+    subtitle: "Lebenserwartung bei Geburt in Jahren, 1950 und 2023, nach dem Zugewinn sortiert",
+    source: lifeSource,
+    description:
+      "Lebenserwartung von 1950 bis 2023: Asien von 42 auf 74,6 Jahre, Lateinamerika von 48,7 auf 75,7, Afrika von 37,2 auf 63,8, Welt von 46,4 auf 73,2, Ozeanien von 61,6 auf 79,1, Europa von 62 auf 79,1, Nordamerika von 68,1 auf 79,6.",
+    values: { region: regions },
+    props: { valueFormatter: (value: number) => deNumber(Math.round(value)) },
+  },
+  "pyramid-chart-eu-population": {
+    title: "Die EU ist keine Pyramide mehr: die breiteste Stufe sind die 55- bis 59-Jährigen",
+    subtitle: "Bevölkerung der EU nach Alter und Geschlecht, 1. Januar 2024, in Millionen",
+    source: "Quelle: Eurostat, demo_pjangroup (CC BY 4.0)",
+    description:
+      "Bevölkerung der EU nach Fünfjahresstufen 2024. Jede Stufe unter 20 hat je etwa 10 bis 12 Millionen Frauen und Männer; die Stufen wachsen bis zu 16,3 Millionen Frauen und 15,9 Millionen Männern bei 55 bis 59 und schrumpfen dann. Über 85 leben 9,1 Millionen Frauen und 4,6 Millionen Männer.",
+    labels: { women: "Frauen", men: "Männer" },
+    props: { valueFormatter: (value: number) => `${deNumber(Math.round(value))} Mio.` },
+  },
+  "diverging-chart-eu-renewables-gap": {
+    title: "Die nordischen und baltischen Länder liegen bei Erneuerbaren weit vor der EU",
+    subtitle: "Anteil Erneuerbarer am Endenergieverbrauch, 2025: Punkte über oder unter dem EU-Wert von 26,7 %, die zehn höchsten und zehn niedrigsten",
+    source: eurostat,
+    note: "Berechnet als Anteil des Landes minus Anteil der EU.",
+    description:
+      "Anteil Erneuerbarer minus EU-Wert von 26,7 % im Jahr 2025: Schweden plus 40,7 Punkte, Finnland plus 27,5, Lettland plus 21,5, Dänemark plus 20,8, bis Spanien plus 0,3; unter dem EU-Wert liegen Zypern mit minus 4,7 bis Belgien mit minus 11,8.",
+    labels: { gap: "Punkte über oder unter der EU" },
+    values: {
+      country: {
+        Sweden: "Schweden",
+        Finland: "Finnland",
+        Latvia: "Lettland",
+        Denmark: "Dänemark",
+        Austria: "Österreich",
+        Estonia: "Estland",
+        Lithuania: "Litauen",
+        Portugal: "Portugal",
+        Croatia: "Kroatien",
+        Spain: "Spanien",
+        Cyprus: "Zypern",
+        Italy: "Italien",
+        Luxembourg: "Luxemburg",
+        Hungary: "Ungarn",
+        Malta: "Malta",
+        Czechia: "Tschechien",
+        Poland: "Polen",
+        Ireland: "Irland",
+        Slovakia: "Slowakei",
+        Belgium: "Belgien",
+      },
+    },
+    props: { valueFormatter: (value: number) => `${value > 0 ? "+" : ""}${deNumber(value)}` },
+  },
 }
 
 /** German texts of the "before" charts of the makeovers, by gallery slug. */

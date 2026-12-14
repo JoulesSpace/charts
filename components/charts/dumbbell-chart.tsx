@@ -4,6 +4,7 @@ import * as React from "react"
 
 import type { ChartConfig } from "@/components/ui/chart"
 import { ChartFrame, ChartLegendList, cleanRows, hasValues, selectOpacity, shorten, type ChartFrameProps, type ChartSelectProps } from "@/components/charts/chart-frame"
+import { useChartExplanation } from "@/components/charts/chart-annotations"
 import { useChartIssues, useChartMessages } from "@/components/charts/chart-messages"
 import { containerProps, styledConfig, styleFormatter, useChartStyle, type ChartStyleProps } from "@/components/charts/chart-style"
 import { chartColor, chartKeyLabel, formatNumber, niceTicks, plainText, SvgChartBox, SvgTooltip, textWidth, useChartSize, useMarkFocus } from "@/components/charts/chart-svg"
@@ -94,6 +95,7 @@ export function DumbbellChart<TData extends object>({
   const focus = useMarkFocus(clean.length)
   const markerId = `${React.useId().replace(/:/g, "")}-arrow`
 
+  const explained = useChartExplanation("dumbbell", clean, { config, index, series }, { format: valueFormatter, formatIndex: indexFormatter })
   const issues = useChartIssues(dumbbellContract, { data, config, index, series, sort, dotSize })
 
   const numberOf = (row: object, key: string | undefined) => {
@@ -165,6 +167,7 @@ export function DumbbellChart<TData extends object>({
     <ChartFrame
       issues={issues}
       kind="dumbbell"
+      explanation={explained}
       label={label}
       empty={!hasValues(clean, series)}
       legend={showLegend}
@@ -179,7 +182,7 @@ export function DumbbellChart<TData extends object>({
           size={size}
           height={height}
           label={label}
-          description={frame.description ?? rows.map(describe).join(". ")}
+          description={frame.description ?? (explained.text || rows.map(describe).join(". "))}
           announce={active ? describe(active) : undefined}
           className={`${container.tabular} ${className ?? ""}`}
           style={container.style}

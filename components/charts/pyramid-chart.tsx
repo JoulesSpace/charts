@@ -18,6 +18,7 @@ import {
   type ChartFrameProps,
   type ChartSelectProps,
 } from "@/components/charts/chart-frame"
+import { useChartExplanation } from "@/components/charts/chart-annotations"
 import { useChartIssues } from "@/components/charts/chart-messages"
 import { useChartSize } from "@/components/charts/chart-svg"
 import {
@@ -160,6 +161,7 @@ export function PyramidChart<TData extends object>({
   const select = useChartSelect(onSelect, index)
   const muted = Boolean(selected?.length)
 
+  const explained = useChartExplanation("pyramid", data, { config, index, series }, { format: valueFormatter, formatIndex: indexFormatter })
   const issues = useChartIssues(pyramidContract, { data, config, index, series, order, percent, radius })
 
   // one symmetric domain, so both sides share the scale
@@ -170,6 +172,7 @@ export function PyramidChart<TData extends object>({
     <ChartFrame
       issues={issues}
       kind="pyramid"
+      explanation={explained}
       label={label}
       empty={!hasValues(rows, series)}
       legend={showLegend}

@@ -18,6 +18,7 @@ import {
   type ChartFrameProps,
   type ChartSelectProps,
 } from "@/components/charts/chart-frame"
+import { useChartExplanation } from "@/components/charts/chart-annotations"
 import { useChartIssues } from "@/components/charts/chart-messages"
 import { useChartSize } from "@/components/charts/chart-svg"
 import { animationProps, axisProps, chartMargin, containerProps, gridProps, styleFormatter, useChartStyle, type ChartStyleProps } from "@/components/charts/chart-style"
@@ -217,6 +218,7 @@ export function DivergingChart<TData extends object>({
   const select = useChartSelect(onSelect, index)
   const muted = Boolean(selected?.length)
 
+  const explained = useChartExplanation("diverging", data, { config, index, series, neutral }, { format: (value) => base(single ? value : Math.abs(value)), formatIndex: indexFormatter })
   const issues = useChartIssues(divergingContract, { data, config, index, series, neutral, percent, radius })
 
   // colours: the config's, else the diverging palette by distance from the centre
@@ -264,6 +266,7 @@ export function DivergingChart<TData extends object>({
     <ChartFrame
       issues={issues}
       kind="diverging"
+      explanation={explained}
       label={label}
       empty={!hasValues(rows, stack.map((item) => item.key))}
       legend={showLegend}

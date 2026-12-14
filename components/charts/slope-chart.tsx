@@ -4,6 +4,7 @@ import * as React from "react"
 
 import type { ChartConfig } from "@/components/ui/chart"
 import { ChartFrame, ChartLegendList, cleanRows, hasValues, selectOpacity, shorten, type ChartFrameProps, type ChartSelectProps } from "@/components/charts/chart-frame"
+import { useChartExplanation } from "@/components/charts/chart-annotations"
 import { useChartIssues, useChartMessages } from "@/components/charts/chart-messages"
 import { containerProps, contextColor, styleFormatter, useChartStyle, type ChartStyleProps } from "@/components/charts/chart-style"
 import { chartColor, chartKeyLabel, formatNumber, plainText, SvgChartBox, SvgTooltip, textWidth, useChartSize, useMarkFocus } from "@/components/charts/chart-svg"
@@ -92,6 +93,7 @@ export function SlopeChart<TData extends object>({
   const [boxRef, size] = useChartSize<HTMLDivElement>()
   const focus = useMarkFocus(rows.length)
 
+  const explained = useChartExplanation("slope", rows, { config, index, series }, { format: valueFormatter, formatIndex: indexFormatter })
   const issues = useChartIssues(slopeContract, { data, config, index, series, colorBy })
 
   const numberOf = (row: object, key: string | undefined) => {
@@ -192,6 +194,7 @@ export function SlopeChart<TData extends object>({
     <ChartFrame
       issues={issues}
       kind="slope"
+      explanation={explained}
       label={label}
       empty={!hasValues(rows, series)}
       legend={showLegend}
@@ -206,7 +209,7 @@ export function SlopeChart<TData extends object>({
           size={size}
           height={height}
           label={label}
-          description={frame.description ?? items.map(describe).join(". ")}
+          description={frame.description ?? (explained.text || items.map(describe).join(". "))}
           announce={active ? describe(active) : undefined}
           className={`${container.tabular} ${className ?? ""}`}
           style={container.style}

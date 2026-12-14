@@ -4,6 +4,7 @@ import * as React from "react"
 
 import type { ChartConfig } from "@/components/ui/chart"
 import { ChartFrame, ChartLegendList, cleanRows, hasValues, selectOpacity, shorten, type ChartFrameProps, type ChartSelectProps } from "@/components/charts/chart-frame"
+import { useChartExplanation } from "@/components/charts/chart-annotations"
 import { useChartIssues } from "@/components/charts/chart-messages"
 import { styledConfig, styleFormatter, useChartStyle, containerProps, type ChartStyle, type ChartStyleProps } from "@/components/charts/chart-style"
 import { chartColor, chartKeyLabel, formatNumber, plainText, SvgChartBox, SvgTooltip, textWidth, useChartSize, useMarkFocus } from "@/components/charts/chart-svg"
@@ -120,6 +121,7 @@ export function PictogramChart<TData extends object>({
   const [boxRef, size] = useChartSize<HTMLDivElement>()
   const focus = useMarkFocus(rows.length)
 
+  const explained = useChartExplanation("pictogram", rows, { config, nameKey, valueKey }, { format: valueFormatter })
   const issues = useChartIssues(pictogramContract, { data, config, nameKey, valueKey, unit, icon, layout, columns: ownColumns })
 
   const width = size.width || 480
@@ -235,6 +237,7 @@ export function PictogramChart<TData extends object>({
     <ChartFrame
       issues={issues}
       kind="pictogram"
+      explanation={explained}
       label={label}
       empty={!hasValues(rows, [valueKey])}
       legend={showLegend}
@@ -249,7 +252,7 @@ export function PictogramChart<TData extends object>({
           size={size}
           height={drawnHeight}
           label={label}
-          description={frame.description ?? categories.map(describe).join(". ")}
+          description={frame.description ?? (explained.text || categories.map(describe).join(". "))}
           announce={active ? describe(active) : undefined}
           className={`${container.tabular} ${className ?? ""}`}
           style={container.style}

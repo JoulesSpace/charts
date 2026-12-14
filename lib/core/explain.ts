@@ -32,6 +32,8 @@ export type ExplainProps = {
   stacked?: boolean
   /** Radial chart: the value of a full ring. */
   max?: number
+  /** Diverging chart: the level on the centre line. */
+  neutral?: string
 }
 
 export type ExplainOptions = {
@@ -78,6 +80,11 @@ const CHART_KINDS: readonly ExplainKind[] = [
   "radial",
   "composed",
   "scatter",
+  "pictogram",
+  "slope",
+  "dumbbell",
+  "pyramid",
+  "diverging",
   "bar-race",
   "line-race",
   "tile-map",
@@ -144,6 +151,20 @@ const TEXT = {
     leadChanges: (n: number) => (n === 1 ? "The lead changes once." : `The lead changes ${n} times.`),
     mapLast: (j: string, a: string, v: string, b: string, w: string) => `In ${j}, ${a} has the highest value (${v}) and ${b} the lowest (${w}).`,
     value: "The value",
+    pairsRose: (k: number, n: number, a: string, b: string) => `${k} of ${n} rose from ${a} to ${b}.`,
+    roseMost: (s: string, a: string, b: string, c: string) => `${s} rose most, from ${a} to ${b} (${c}).`,
+    fellMost: (s: string, a: string, b: string, c: string) => `${s} fell most, from ${a} to ${b} (${c}).`,
+    allSame: (n: number) => `All ${n} stayed the same.`,
+    gapLargest: (s: string, a: string, b: string) => `The gap is largest for ${s} (${a} against ${b})`,
+    gapSmallest: (s: string, a: string, b: string) => `, smallest for ${s} (${a} against ${b}).`,
+    gapOnly: (s: string, a: string, b: string) => `${s}: ${a} against ${b}.`,
+    aboveIn: (a: string, b: string, k: number, n: number) => `${a} is above ${b} in ${k} of ${n} rows.`,
+    groupTotals: (a: string, v: string, b: string, w: string) => `${a}: ${v} in all, ${b}: ${w}.`,
+    largestBand: (i: string, a: string, v: string, b: string, w: string) => `The largest band is ${i} (${a} ${v}, ${b} ${w}).`,
+    outnumber: (a: string, b: string, k: number, n: number) => `${a} outnumber ${b} in ${k} of ${n} bands.`,
+    mostPositive: (a: string, p: string) => `${a} gets the most positive answers (${p})`,
+    mostNegative: (b: string, q: string) => `, ${b} the most negative (${q}).`,
+    onlyPositive: (a: string, p: string, q: string) => `${a}: ${p} positive, ${q} negative.`,
   },
   de: {
     rose: (s: string, a: string, i: string, b: string, j: string, c: string) => `${s} stieg von ${a} (${i}) auf ${b} (${j}), ${c}.`,
@@ -204,6 +225,20 @@ const TEXT = {
     leadChanges: (n: number) => (n === 1 ? "Die Führung wechselt einmal." : `Die Führung wechselt ${n}-mal.`),
     mapLast: (j: string, a: string, v: string, b: string, w: string) => `Zuletzt (${j}) hat ${a} den höchsten Wert (${v}) und ${b} den niedrigsten (${w}).`,
     value: "Der Wert",
+    pairsRose: (k: number, n: number, a: string, b: string) => `${k} von ${n} stiegen von ${a} bis ${b}.`,
+    roseMost: (s: string, a: string, b: string, c: string) => `${s} stieg am stärksten, von ${a} auf ${b} (${c}).`,
+    fellMost: (s: string, a: string, b: string, c: string) => `${s} fiel am stärksten, von ${a} auf ${b} (${c}).`,
+    allSame: (n: number) => `Alle ${n} blieben gleich.`,
+    gapLargest: (s: string, a: string, b: string) => `Der Abstand ist bei ${s} am größten (${a} gegen ${b})`,
+    gapSmallest: (s: string, a: string, b: string) => `, bei ${s} am kleinsten (${a} gegen ${b}).`,
+    gapOnly: (s: string, a: string, b: string) => `${s}: ${a} gegen ${b}.`,
+    aboveIn: (a: string, b: string, k: number, n: number) => `${a} liegt in ${k} von ${n} Zeilen über ${b}.`,
+    groupTotals: (a: string, v: string, b: string, w: string) => `${a}: zusammen ${v}, ${b}: ${w}.`,
+    largestBand: (i: string, a: string, v: string, b: string, w: string) => `Die größte Stufe ist ${i} (${a} ${v}, ${b} ${w}).`,
+    outnumber: (a: string, b: string, k: number, n: number) => `${a} liegen in ${k} von ${n} Stufen über ${b}.`,
+    mostPositive: (a: string, p: string) => `${a} bekommt die meisten zustimmenden Antworten (${p})`,
+    mostNegative: (b: string, q: string) => `, ${b} die meisten ablehnenden (${q}).`,
+    onlyPositive: (a: string, p: string, q: string) => `${a}: ${p} zustimmend, ${q} ablehnend.`,
   },
 } as const
 
@@ -688,6 +723,121 @@ function explainRadial(rows: readonly Row[], props: ExplainProps, tools: Tools):
   return { text: sentences.join(" "), sentences, facts }
 }
 
+type Pair = { name: string; position: number; from: number; to: number }
+
+/** Two values per row: the rows that have both, in row order. */
+function pairsOf(rows: readonly Row[], index: string, a: string, b: string): Pair[] {
+  const out: Pair[] = []
+  rows.forEach((row, position) => {
+    if (isNumber(row[a]) && isNumber(row[b])) out.push({ name: String(row[index] ?? ""), position, from: row[a] as number, to: row[b] as number })
+  })
+  return out
+}
+
+/** Slope and dumbbell: how many rose and who moved most (slope), where the gap is largest and smallest (dumbbell). */
+function explainPairs(rows: readonly Row[], props: ExplainProps, tools: Tools, kind: "slope" | "dumbbell"): Explanation {
+  const { t, format, percent, signed, seriesLabel, indexLabel } = tools
+  const index = props.index ?? ""
+  const [a, b] = seriesKeys(props)
+  if (!a || !b) return explainBars(rows, props, tools)
+  const pairs = pairsOf(rows, index, a, b)
+  if (!pairs.length) return explainBars(rows, props, tools)
+  const sentences: string[] = []
+  const facts: ExplainFact[] = []
+  for (const pair of pairs) {
+    const change = pair.to - pair.from
+    facts.push({ kind: "change", series: pair.name, from: { index: a, value: pair.from, position: pair.position }, to: { index: b, value: pair.to, position: pair.position }, change, relative: pair.from > 0 ? change / pair.from : undefined })
+  }
+  const top = pairs.reduce((best, pair) => (pair.to > best.to ? pair : best))
+  facts.push({ kind: "max", series: b, index: top.name, value: top.to, position: top.position })
+  const amount = (pair: Pair) => (pair.from > 0 ? percent((pair.to - pair.from) / pair.from, true) : signed(pair.to - pair.from))
+
+  if (kind === "slope") {
+    const rose = pairs.filter((pair) => pair.to > pair.from)
+    const fell = pairs.filter((pair) => pair.to < pair.from)
+    if (!rose.length && !fell.length) {
+      sentences.push(t.allSame(pairs.length))
+      return { text: sentences.join(" "), sentences, facts }
+    }
+    if (pairs.length > 1) sentences.push(t.pairsRose(rose.length, pairs.length, seriesLabel(a), seriesLabel(b)))
+    const up = rose.reduce<Pair | undefined>((best, pair) => (!best || pair.to - pair.from > best.to - best.from ? pair : best), undefined)
+    const down = fell.reduce<Pair | undefined>((best, pair) => (!best || pair.to - pair.from < best.to - best.from ? pair : best), undefined)
+    if (up) sentences.push(t.roseMost(indexLabel(up.name), format(up.from), format(up.to), amount(up)))
+    if (down) sentences.push(t.fellMost(indexLabel(down.name), format(down.from), format(down.to), amount(down)))
+    return { text: sentences.slice(0, 3).join(" "), sentences: sentences.slice(0, 3), facts }
+  }
+
+  const gap = (pair: Pair) => Math.abs(pair.to - pair.from)
+  const widest = pairs.reduce((best, pair) => (gap(pair) > gap(best) ? pair : best))
+  const narrowest = pairs.reduce((best, pair) => (gap(pair) < gap(best) ? pair : best))
+  if (pairs.length === 1 || widest === narrowest) sentences.push(t.gapOnly(indexLabel(widest.name), format(widest.from), format(widest.to)))
+  else sentences.push(t.gapLargest(indexLabel(widest.name), format(widest.from), format(widest.to)) + t.gapSmallest(indexLabel(narrowest.name), format(narrowest.from), format(narrowest.to)))
+  if (pairs.length > 1) {
+    const above = pairs.filter((pair) => pair.to > pair.from).length
+    sentences.push(above >= pairs.length - above ? t.aboveIn(seriesLabel(b), seriesLabel(a), above, pairs.length) : t.aboveIn(seriesLabel(a), seriesLabel(b), pairs.length - above, pairs.length))
+  }
+  return { text: sentences.join(" "), sentences, facts }
+}
+
+/** Pyramid: the total of each group, the largest band and where one group outnumbers the other. */
+function explainPyramid(rows: readonly Row[], props: ExplainProps, tools: Tools): Explanation {
+  const { t, format, seriesLabel, indexLabel } = tools
+  const index = props.index ?? ""
+  const [a, b] = seriesKeys(props)
+  if (!a || !b) return explainBars(rows, props, tools)
+  // a left side given as negative numbers counts by its size
+  const pairs = pairsOf(rows, index, a, b).map((pair) => ({ ...pair, from: Math.abs(pair.from), to: Math.abs(pair.to) }))
+  if (!pairs.length) return explainBars(rows, props, tools)
+  const sentences: string[] = []
+  const facts: ExplainFact[] = []
+  const sum = (values: number[]) => Number(values.reduce((total, value) => total + value, 0).toPrecision(12))
+  const totalA = sum(pairs.map((pair) => pair.from))
+  const totalB = sum(pairs.map((pair) => pair.to))
+  facts.push({ kind: "total", value: totalA + totalB, from: totalA, to: totalB })
+  if (pairs.length > 1) sentences.push(t.groupTotals(seriesLabel(a), format(totalA), seriesLabel(b), format(totalB)))
+  const largest = pairs.reduce((best, pair) => (pair.from + pair.to > best.from + best.to ? pair : best))
+  sentences.push(t.largestBand(indexLabel(largest.name), seriesLabel(a), format(largest.from), seriesLabel(b), format(largest.to)))
+  const raw = rows[largest.position]
+  if (isNumber(raw[a]) && Math.abs(raw[a] as number) === largest.from && (raw[a] as number) >= 0) facts.push({ kind: "max", series: a, index: largest.name, value: largest.from, position: largest.position })
+  const more = pairs.filter((pair) => pair.from > pair.to).length
+  const fewer = pairs.filter((pair) => pair.from < pair.to).length
+  if (pairs.length > 1 && (more || fewer)) {
+    sentences.push(more >= fewer ? t.outnumber(seriesLabel(a), seriesLabel(b), more, pairs.length) : t.outnumber(seriesLabel(b), seriesLabel(a), fewer, pairs.length))
+  }
+  return { text: sentences.join(" "), sentences, facts }
+}
+
+/** Diverging: with one field the bars; with levels the item with the most positive and the most negative answers. */
+function explainDiverging(rows: readonly Row[], props: ExplainProps, tools: Tools): Explanation {
+  const { t, percent, indexLabel } = tools
+  const index = props.index ?? ""
+  const keys = seriesKeys(props)
+  if (keys.length < 2) return explainBars(rows, props, tools)
+  const middle = props.neutral && keys.includes(props.neutral) ? props.neutral : keys.length % 2 === 1 ? keys[(keys.length - 1) / 2] : undefined
+  const at = middle ? keys.indexOf(middle) : keys.length / 2
+  const negative = keys.slice(0, Math.floor(at))
+  const positive = keys.slice(middle ? at + 1 : Math.ceil(at))
+  const sentences: string[] = []
+  const facts: ExplainFact[] = []
+  const items = rows
+    .map((row, position) => {
+      const total = keys.reduce((sum, key) => sum + (isNumber(row[key]) ? Math.abs(row[key] as number) : 0), 0)
+      const part = (list: string[]) => list.reduce((sum, key) => sum + (isNumber(row[key]) ? Math.abs(row[key] as number) : 0), 0) / (total || 1)
+      return { name: String(row[index] ?? ""), position, total, plus: part(positive), minus: part(negative) }
+    })
+    .filter((item) => item.total > 0)
+  if (!items.length) return { text: "", sentences, facts }
+  for (const item of items) facts.push({ kind: "share", index: item.name, value: item.plus, share: item.plus, position: item.position })
+  if (items.length === 1) {
+    sentences.push(t.onlyPositive(indexLabel(items[0].name), percent(items[0].plus), percent(items[0].minus)))
+    return { text: sentences.join(" "), sentences, facts }
+  }
+  const best = items.reduce((top, item) => (item.plus > top.plus ? item : top))
+  const worst = items.reduce((top, item) => (item.minus > top.minus ? item : top))
+  sentences.push(t.mostPositive(indexLabel(best.name), percent(best.plus)) + t.mostNegative(indexLabel(worst.name), percent(worst.minus)))
+  return { text: sentences.join(" "), sentences, facts }
+}
+
 /** Pearson's correlation of two lists of the same length. */
 export function correlation(xs: readonly number[], ys: readonly number[]) {
   const n = Math.min(xs.length, ys.length)
@@ -816,6 +966,14 @@ export function explain(
   const result =
     kind === "bar"
       ? explainBars(rows, props, tools)
+      : kind === "pictogram"
+        ? explainBars(rows, { ...props, index: props.nameKey ?? props.index, series: [props.valueKey ?? seriesKeys(props)[0] ?? ""] }, tools)
+      : kind === "slope" || kind === "dumbbell"
+        ? explainPairs(rows, props, tools, kind)
+      : kind === "pyramid"
+        ? explainPyramid(rows, props, tools)
+      : kind === "diverging"
+        ? explainDiverging(rows, props, tools)
       : kind === "radar"
         ? explainRadar(rows, props, tools)
         : kind === "pie"
