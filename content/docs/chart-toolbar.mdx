@@ -1,0 +1,79 @@
+---
+title: Chart Toolbar
+description: Download, copy, data view, full screen and reset for any chart, reachable with the keyboard.
+---
+
+The toolbar of the [chart card](/docs/chart-card), on its own. Point it at the element that holds your chart and
+it downloads, copies and goes full screen. Add your own actions or take built-in ones away.
+
+<Example name="chart-toolbar-demo" />
+
+## Installation
+
+```npm
+npx shadcn@latest add https://joulesspace.github.io/charts/r/chart-toolbar.json
+```
+
+## Usage
+
+```tsx
+const chart = React.useRef<HTMLDivElement>(null)
+
+<div ref={chart}>
+  <ChartToolbar target={chart} data={data} />
+  <LineChart data={data} config={config} index="week" />
+</div>
+```
+
+Title, subtitle, note and source of a picture are read from `target` (elements with `data-slot="chart-title"`,
+`"chart-subtitle"`, `"chart-note"`, `"chart-source"`; every chart's own `title` and `source` have them), or
+passed as `text`.
+
+## Built-in actions
+
+| Id | What it does | Shown when |
+| --- | --- | --- |
+| `download` | Menu: PNG, SVG, CSV, copy data; size, theme, credit | always (CSV with `data`) |
+| `copy` | Copies the picture as PNG (as SVG text where the browser cannot copy pictures) | always |
+| `data` | Switches between chart and data view | `onViewChange` is set |
+| `fullscreen` | Shows `fullScreenTarget` (default `target`) full screen | the browser allows it |
+| `reset` | Calls `onReset`, for example to undo zoom or filters | `onReset` is set |
+
+## Add or remove actions
+
+`actions` gets the built-in list and returns the one to show: filter, reorder, add.
+
+```tsx
+<ChartToolbar
+  target={chart}
+  actions={(actions) => [
+    ...actions.filter((action) => action.id !== "fullscreen"),
+    { id: "share", label: "Share", icon: <Share2 />, onSelect: share },
+  ]}
+/>
+```
+
+An action is `{ id, label, icon?, onSelect?, pressed?, disabled? }`, or `{ id, label, render }` for anything you
+render yourself, such as a menu.
+
+## Keyboard and screen readers
+
+The toolbar has `role="toolbar"`: Tab reaches it, the arrow keys, Home and End move between its buttons. Every
+button has a label (also shown as a tooltip), toggles say whether they are pressed, and "Image copied" or
+"Downloaded" is read out after an action.
+
+## Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `target` | `RefObject<HTMLElement>` |  | The element with the chart. |
+| `text` | `{ title?, subtitle?, note?, source? }` | read from `target` | Text of pictures and file names. |
+| `data` | `object[]` |  | Rows for the CSV. |
+| `columns` | `{ key, label? }[]` | every key | Picks and names the CSV columns. |
+| `view`, `onViewChange` | `"chart" \| "data"` |  | Shows the data toggle. |
+| `fullScreenTarget` | `RefObject<HTMLElement>` | `target` | What goes full screen. |
+| `onReset` | `() => void` |  | Shows the reset button. |
+| `actions` | `(actions) => actions` |  | Add, remove or reorder actions. |
+| `renderPicture` | `(options) => ChartPicture` | `chartPicture(target)` | Makes the picture yourself. |
+| `defaultSettings` | `{ size?, theme?, credit? }` | `auto`, `auto`, `false` | Starting values of the download menu. |
+| `labels` | `Partial<ChartToolbarLabels>` |  | Your own texts. |

@@ -37,6 +37,16 @@ All notable changes to this project are documented here. The format loosely foll
   deuteranopia, tritanopia) with suggested fixes. A stable colour per series name (registry item `series-colors`).
   Docs section "Bring your own palette" (Theming) with an interactive importer that outputs the CSS variables.
 - Unit tests with `node --test` (`pnpm test`), also in CI.
+- Export and share (`lib/chart-export.ts`, registry item `chart-export`): PNG (1080 px on the short side), SVG with
+  every colour written in, CSV, copy to the clipboard; sizes "as shown", 1:1, 4:5, 9:16 and 16:9; light or dark
+  whatever the page shows, read at export time; title, subtitle, legend, note and source on the picture; optional
+  small credit. Docs page "Export and share".
+- `ChartCard` (registry item `chart-card`): title, subtitle, source and note around any chart, toolbar, actions
+  menu, data view as a table, loading, empty and error states; fixed-size downloads draw the chart again in that
+  shape; `exportRef` for your own export buttons. Docs page "Chart Card".
+- `ChartToolbar` (registry item `chart-toolbar`): download, copy, data view, full screen and reset, a keyboard
+  toolbar (arrow keys, Home, End), `actions` to add or remove actions, every text replaceable. Docs page
+  "Chart Toolbar".
 
 ### Changed
 - Default chart palette "Vivid" for the docs, checked for lightness, chroma, color-vision deficiency and contrast

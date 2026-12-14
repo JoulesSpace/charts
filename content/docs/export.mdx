@@ -1,0 +1,81 @@
+---
+title: Export and share
+description: PNG, SVG and CSV in four sizes for slides and social posts, themed at export time, with an optional credit.
+---
+
+A chart that cannot leave the app does not get shared. Every chart exports as a picture with its title and source
+on it, in the size the place needs: square for a feed, 4:5 for a portrait post, 9:16 for stories and shorts,
+16:9 for slides. Click a preview to download it as PNG.
+
+<Example name="chart-export-demo" />
+
+## Installation
+
+The [chart card](/docs/chart-card) and the [toolbar](/docs/chart-toolbar) include it. On its own:
+
+```npm
+npx shadcn@latest add https://joulesspace.github.io/charts/r/chart-export.json
+```
+
+## What you get
+
+- **PNG** at 1080 px on the short side for the fixed sizes, twice the screen size for "as shown".
+- **SVG** with every colour written in, so it opens the same in Figma, Illustrator or a browser.
+- **CSV** of the rows (comma separated, quoted where needed, with a byte order mark so spreadsheet programs read
+  accents right), as a file or copied.
+- **Copy to the clipboard** as a PNG picture, ready to paste into a chat, a slide or a post.
+- **Theme at export time:** "as shown", light or dark, whatever the page shows right now. Colours are read from
+  your theme tokens when you export, so a changed palette is in the next picture.
+- **Credit:** an optional small line in the corner (`credit: true`, or your own text).
+
+In a card, a fixed size draws the chart again in that shape before the picture is taken, so a 9:16 picture is a
+tall chart, not a wide one with empty space.
+
+## From your own code
+
+```tsx
+import { copyChart, downloadChart, downloadCsv } from "@/lib/chart-export"
+
+// any element that holds a chart
+await downloadChart(element, "png", { size: "4:5", theme: "dark", credit: true })
+await downloadChart(element, "svg")
+await copyChart(element, { size: "1:1" })
+downloadCsv(rows, "visitors")
+```
+
+With a card, `exportRef` gives the pictures the toolbar makes:
+
+```tsx
+const card = React.useRef<ChartCardExport>(null)
+
+<ChartCard exportRef={card} title="Solar passed wind in 2023">...</ChartCard>
+
+const picture = await card.current.picture({ size: "9:16", credit: true })
+await downloadPicture(picture, "png", "solar-9x16")
+```
+
+## Options
+
+| Option | Type | Default | Description |
+| --- | --- | --- | --- |
+| `size` | `"auto" \| "1:1" \| "4:5" \| "9:16" \| "16:9"` | `"auto"` | The shape of the picture. |
+| `theme` | `"auto" \| "light" \| "dark"` | `"auto"` | The theme of the picture. |
+| `credit` | `boolean \| string` | `false` | A small credit in the corner. |
+| `pixelRatio` | `number` | `2`, or 1080 px on the short side | Pixels per layout pixel of a PNG. |
+| `text` | `{ title?, subtitle?, note?, source? }` | read from the chart | Text on the picture. |
+| `fileName` | `string` | from the title | File name without extension. |
+
+## Functions
+
+| Function | What it does |
+| --- | --- |
+| `chartPicture(element, options)` | The chart as one SVG document, with size and pixel ratio. |
+| `pictureToPng(picture)` | A picture as a PNG `Blob`. |
+| `downloadChart(element, format, options)` | Downloads PNG or SVG. |
+| `copyChart(element, options)` | Copies the picture to the clipboard. |
+| `downloadPicture(picture, format, name)`, `copyPicture(picture)` | The same for a picture you already have. |
+| `toCsv(rows, columns?)`, `downloadCsv(rows, name, columns?)`, `copyCsv(rows, columns?)` | Data as CSV. |
+| `themeTokens("light" \| "dark")`, `withTheme(element, theme, task)` | The theme switch the export uses. |
+
+Limits: legends drawn as HTML are redrawn in the picture as a row of swatches; tooltips and hover marks are left
+out. Web fonts fall back to the system font in pictures, since an SVG picture cannot load them.

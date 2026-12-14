@@ -1,0 +1,82 @@
+---
+title: Chart Card
+description: A card around a chart with title, source, toolbar, data view and the loading, empty and error states.
+---
+
+Every product rebuilds the same box around its charts: a title, a source, a download button, a way to see the
+numbers, something for loading and errors. `ChartCard` is that box. Put any chart inside; the card reads the
+chart's `data` and `config` for the data view and the CSV, so you only pass your data once.
+
+<Example name="chart-card-demo" />
+
+## Installation
+
+```npm
+npx shadcn@latest add https://joulesspace.github.io/charts/r/chart-card.json
+```
+
+It brings the [toolbar](/docs/chart-toolbar) and the [export functions](/docs/export) along, plus shadcn/ui's
+`button`, `dropdown-menu` and `table`.
+
+## Usage
+
+```tsx
+import { BarChart } from "@/components/charts/bar-chart"
+import { ChartCard } from "@/components/charts/chart-card"
+
+<ChartCard title="Mobile overtook desktop in April" source="Source: our analytics">
+  <BarChart data={data} config={config} index="month" />
+</ChartCard>
+```
+
+- **Title, subtitle, source, note:** the takeaway on top, where the data comes from below. All of them go into
+  downloads too.
+- **Toolbar:** download (PNG, SVG, CSV in four sizes, light or dark), copy the picture, data view, full screen.
+  `toolbar={false}` hides it; `toolbar={{ onReset, actions }}` passes props to it.
+- **Actions menu:** `menu` takes `DropdownMenuItem`s and shows them behind a "more" button.
+- **Data view:** the chart's rows as a simple table, numbers right aligned. The chart stays mounted, so it keeps
+  its state when you switch back.
+
+## States
+
+Loading shows the chart's own placeholder (bars for a bar chart, a ring for a donut). Empty data shows
+`emptyMessage`. `error` replaces the chart with a message and, with `onRetry`, a button to try again.
+
+<ChartCardStatesDemo />
+
+```tsx
+<ChartCard title="Open tickets per team" loading={isLoading} error={error ? "Could not load tickets." : undefined} onRetry={refetch}>
+  <BarChart data={data ?? []} config={config} index="team" />
+</ChartCard>
+```
+
+## Your own language
+
+Every text can be replaced: `labels` for the card, `toolbar={{ labels }}` for the toolbar. The demo above uses
+German texts when this site is in German.
+
+## Keyboard
+
+The toolbar is one stop for Tab; the arrow keys, Home and End move between its buttons. Menus open with Enter or
+Space and close with Escape. Full screen ends with Escape.
+
+## Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `children` | `ReactElement` |  | One chart. |
+| `title` | `ReactNode` |  | The takeaway. Also the file name of downloads. |
+| `subtitle` | `ReactNode` |  | What is measured and where. |
+| `source` | `ReactNode` |  | Where the data comes from. |
+| `note` | `ReactNode` |  | A remark below the chart. |
+| `data` | `object[]` | the chart's `data` | Rows of the data view and the CSV. |
+| `columns` | `{ key, label? }[]` | from the chart | Columns of the data view and the CSV. |
+| `loading` | `boolean` | `false` | Shows the chart's placeholder. |
+| `error` | `ReactNode` |  | `true` for the default message, or your own. |
+| `onRetry` | `() => void` |  | Adds a "try again" button to the error. |
+| `emptyMessage` | `ReactNode` |  | Shown when there is nothing to draw. |
+| `toolbar` | `false` or toolbar props |  | Hide the toolbar or configure it. |
+| `menu` | `ReactNode` |  | Items of the actions menu. |
+| `view`, `defaultView`, `onViewChange` | `"chart" \| "data"` | `"chart"` | Chart or data view. |
+| `exportRef` | `Ref<ChartCardExport>` |  | `picture(options)` for your own export buttons, see [Export](/docs/export). |
+| `labels` | `Partial<ChartCardLabels>` |  | Your own texts. |

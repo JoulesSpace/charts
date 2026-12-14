@@ -1,0 +1,83 @@
+---
+title: Diagrammkarte
+description: Eine Karte um ein Diagramm mit Titel, Quelle, Werkzeugleiste, Datenansicht und den Zuständen Laden, leer und Fehler.
+---
+
+Jedes Produkt baut dieselbe Box um seine Diagramme: ein Titel, eine Quelle, ein Download-Knopf, ein Weg zu den
+Zahlen, etwas für Laden und Fehler. `ChartCard` ist diese Box. Leg ein beliebiges Diagramm hinein; die Karte liest
+`data` und `config` des Diagramms für die Datenansicht und das CSV, du gibst deine Daten also nur einmal an.
+
+<Example name="chart-card-demo" />
+
+## Installation
+
+```npm
+npx shadcn@latest add https://joulesspace.github.io/charts/r/chart-card.json
+```
+
+Sie bringt die [Werkzeugleiste](/docs/chart-toolbar) und die [Export-Funktionen](/docs/export) mit, dazu `button`,
+`dropdown-menu` und `table` von shadcn/ui.
+
+## Verwendung
+
+```tsx
+import { BarChart } from "@/components/charts/bar-chart"
+import { ChartCard } from "@/components/charts/chart-card"
+
+<ChartCard title="Mobil hat Desktop im April überholt" source="Quelle: unsere Analytics">
+  <BarChart data={data} config={config} index="month" />
+</ChartCard>
+```
+
+- **Titel, Untertitel, Quelle, Hinweis:** die Kernaussage oben, die Herkunft der Daten unten. Alles davon kommt
+  auch in Downloads.
+- **Werkzeugleiste:** herunterladen (PNG, SVG, CSV in vier Größen, hell oder dunkel), Bild kopieren, Datenansicht,
+  Vollbild. `toolbar={false}` blendet sie aus; `toolbar={{ onReset, actions }}` gibt ihr Props.
+- **Aktionsmenü:** `menu` nimmt `DropdownMenuItem`s und zeigt sie hinter einem "Mehr"-Knopf.
+- **Datenansicht:** die Zeilen des Diagramms als einfache Tabelle, Zahlen rechtsbündig. Das Diagramm bleibt
+  eingehängt und behält seinen Zustand, wenn du zurückwechselst.
+
+## Zustände
+
+Beim Laden erscheint der Platzhalter des Diagramms selbst (Balken für ein Balkendiagramm, ein Ring für einen
+Donut). Leere Daten zeigen `emptyMessage`. `error` ersetzt das Diagramm durch eine Meldung und, mit `onRetry`,
+einen Knopf für einen neuen Versuch.
+
+<ChartCardStatesDemo />
+
+```tsx
+<ChartCard title="Offene Tickets je Team" loading={isLoading} error={error ? "Tickets konnten nicht geladen werden." : undefined} onRetry={refetch}>
+  <BarChart data={data ?? []} config={config} index="team" />
+</ChartCard>
+```
+
+## Deine Sprache
+
+Jeder Text lässt sich ersetzen: `labels` für die Karte, `toolbar={{ labels }}` für die Werkzeugleiste. Die Demo
+oben nutzt deutsche Texte, wenn diese Seite auf Deutsch ist.
+
+## Tastatur
+
+Die Werkzeugleiste ist ein Halt für Tab; Pfeiltasten, Pos1 und Ende wechseln zwischen ihren Knöpfen. Menüs öffnen
+mit Enter oder Leertaste und schließen mit Escape. Vollbild endet mit Escape.
+
+## Props
+
+| Prop | Typ | Standard | Beschreibung |
+| --- | --- | --- | --- |
+| `children` | `ReactElement` |  | Ein Diagramm. |
+| `title` | `ReactNode` |  | Die Kernaussage. Auch der Dateiname von Downloads. |
+| `subtitle` | `ReactNode` |  | Was gemessen wird und wo. |
+| `source` | `ReactNode` |  | Woher die Daten kommen. |
+| `note` | `ReactNode` |  | Ein Hinweis unter dem Diagramm. |
+| `data` | `object[]` | `data` des Diagramms | Zeilen der Datenansicht und des CSV. |
+| `columns` | `{ key, label? }[]` | aus dem Diagramm | Spalten der Datenansicht und des CSV. |
+| `loading` | `boolean` | `false` | Zeigt den Platzhalter des Diagramms. |
+| `error` | `ReactNode` |  | `true` für die Standardmeldung, oder deine eigene. |
+| `onRetry` | `() => void` |  | Fügt der Fehlermeldung einen Knopf "Erneut versuchen" hinzu. |
+| `emptyMessage` | `ReactNode` |  | Erscheint, wenn es nichts zu zeichnen gibt. |
+| `toolbar` | `false` oder Props der Werkzeugleiste |  | Werkzeugleiste ausblenden oder einstellen. |
+| `menu` | `ReactNode` |  | Einträge des Aktionsmenüs. |
+| `view`, `defaultView`, `onViewChange` | `"chart" \| "data"` | `"chart"` | Diagramm- oder Datenansicht. |
+| `exportRef` | `Ref<ChartCardExport>` |  | `picture(options)` für eigene Export-Knöpfe, siehe [Export](/docs/export). |
+| `labels` | `Partial<ChartCardLabels>` |  | Eigene Texte. |

@@ -5,6 +5,7 @@ import type { MDXComponents } from 'mdx/types';
 import type { ComponentProps } from 'react';
 import { AgentPrompt } from '@/components/agent-prompt';
 import { Example } from '@/components/example';
+import { ChartCardStatesDemo } from '@/components/demos/chart-card-states-demo';
 import { EdgeCasesDemo, LoadingDemo } from '@/components/demos/chart-states-demo';
 import { DataGridDemo } from '@/components/demos/data-grid-demo';
 import { DataTableDemo } from '@/components/demos/data-table-demo';
@@ -34,6 +35,7 @@ export function getMDXComponents(components?: MDXComponents) {
   return {
     ...defaultMdxComponents,
     AgentPrompt,
+    ChartCardStatesDemo,
     Example,
     DataGridDemo,
     DataTableDemo,

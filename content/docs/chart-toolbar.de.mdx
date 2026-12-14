@@ -1,0 +1,80 @@
+---
+title: Werkzeugleiste
+description: Herunterladen, kopieren, Datenansicht, Vollbild und Zurücksetzen für jedes Diagramm, per Tastatur erreichbar.
+---
+
+Die Werkzeugleiste der [Diagrammkarte](/docs/chart-card), für sich allein. Richte sie auf das Element mit deinem
+Diagramm, dann lädt sie herunter, kopiert und geht in den Vollbildmodus. Füge eigene Aktionen hinzu oder nimm
+eingebaute weg.
+
+<Example name="chart-toolbar-demo" />
+
+## Installation
+
+```npm
+npx shadcn@latest add https://joulesspace.github.io/charts/r/chart-toolbar.json
+```
+
+## Verwendung
+
+```tsx
+const chart = React.useRef<HTMLDivElement>(null)
+
+<div ref={chart}>
+  <ChartToolbar target={chart} data={data} />
+  <LineChart data={data} config={config} index="week" />
+</div>
+```
+
+Titel, Untertitel, Hinweis und Quelle eines Bildes werden aus `target` gelesen (Elemente mit
+`data-slot="chart-title"`, `"chart-subtitle"`, `"chart-note"`, `"chart-source"`; `title` und `source` jedes
+Diagramms haben sie), oder als `text` übergeben.
+
+## Eingebaute Aktionen
+
+| Id | Was sie tut | Sichtbar, wenn |
+| --- | --- | --- |
+| `download` | Menü: PNG, SVG, CSV, Daten kopieren; Größe, Design, Hinweis | immer (CSV mit `data`) |
+| `copy` | Kopiert das Bild als PNG (als SVG-Text, wo der Browser keine Bilder kopieren kann) | immer |
+| `data` | Wechselt zwischen Diagramm- und Datenansicht | `onViewChange` gesetzt ist |
+| `fullscreen` | Zeigt `fullScreenTarget` (Standard `target`) im Vollbild | der Browser es erlaubt |
+| `reset` | Ruft `onReset` auf, etwa um Zoom oder Filter zurückzunehmen | `onReset` gesetzt ist |
+
+## Aktionen hinzufügen oder entfernen
+
+`actions` bekommt die eingebaute Liste und gibt die zurück, die erscheinen soll: filtern, umsortieren, ergänzen.
+
+```tsx
+<ChartToolbar
+  target={chart}
+  actions={(actions) => [
+    ...actions.filter((action) => action.id !== "fullscreen"),
+    { id: "share", label: "Teilen", icon: <Share2 />, onSelect: share },
+  ]}
+/>
+```
+
+Eine Aktion ist `{ id, label, icon?, onSelect?, pressed?, disabled? }`, oder `{ id, label, render }` für alles,
+was du selbst zeichnest, etwa ein Menü.
+
+## Tastatur und Screenreader
+
+Die Werkzeugleiste hat `role="toolbar"`: Tab erreicht sie, Pfeiltasten, Pos1 und Ende wechseln zwischen ihren
+Knöpfen. Jeder Knopf hat eine Beschriftung (auch als Tooltip), Umschalter sagen, ob sie gedrückt sind, und nach
+einer Aktion wird "Bild kopiert" oder "Heruntergeladen" vorgelesen.
+
+## Props
+
+| Prop | Typ | Standard | Beschreibung |
+| --- | --- | --- | --- |
+| `target` | `RefObject<HTMLElement>` |  | Das Element mit dem Diagramm. |
+| `text` | `{ title?, subtitle?, note?, source? }` | aus `target` | Text von Bildern und Dateinamen. |
+| `data` | `object[]` |  | Zeilen für das CSV. |
+| `columns` | `{ key, label? }[]` | alle Schlüssel | Wählt und benennt die CSV-Spalten. |
+| `view`, `onViewChange` | `"chart" \| "data"` |  | Zeigt den Daten-Umschalter. |
+| `fullScreenTarget` | `RefObject<HTMLElement>` | `target` | Was ins Vollbild geht. |
+| `onReset` | `() => void` |  | Zeigt den Knopf zum Zurücksetzen. |
+| `actions` | `(actions) => actions` |  | Aktionen hinzufügen, entfernen, umsortieren. |
+| `renderPicture` | `(options) => ChartPicture` | `chartPicture(target)` | Das Bild selbst erzeugen. |
+| `defaultSettings` | `{ size?, theme?, credit? }` | `auto`, `auto`, `false` | Startwerte des Download-Menüs. |
+| `labels` | `Partial<ChartToolbarLabels>` |  | Eigene Texte. |
