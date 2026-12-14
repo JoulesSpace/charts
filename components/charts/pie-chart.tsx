@@ -168,7 +168,7 @@ export function PieChart<TData extends object>({
       >
         <RechartsPieChart
           accessibilityLayer
-          title={typeof frame.title === "string" ? frame.title : label}
+          aria-label={typeof frame.title === "string" ? frame.title : label}
           desc={frame.description}
         >
           {select.active ? <ChartActiveRow rowRef={select.rowRef} /> : null}

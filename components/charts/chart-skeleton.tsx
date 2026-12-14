@@ -30,6 +30,18 @@ export type ChartSkeletonProps = {
   label?: string
   /** The same size classes as the chart, so nothing jumps when the data arrives. */
   className?: string
+  /**
+   * A fixed height, for charts whose height follows their rows instead of a 16:9 box: pixels, or a CSS length
+   * that may use `cqw` (the width of the placeholder) for a height that grows with the width.
+   */
+  height?: number | string
+  /**
+   * The legend sits below the chart box instead of inside it, as in the diverging chart: the shape keeps the
+   * full box and the legend row (28 px after a 4 px gap) comes on top, as it will in the drawn chart.
+   */
+  legendBelow?: boolean
+  /** The least height of the chart box in pixels, when the chart grows past 16:9 for many rows. */
+  minHeight?: number
 }
 
 // marks are drawn in the muted text color, faint enough for both light and dark mode
@@ -267,10 +279,29 @@ export function ChartSkeleton({
   legend = false,
   label = "Loading chart",
   className,
+  height,
+  legendBelow = false,
+  minHeight,
 }: ChartSkeletonProps) {
   const shape = shapes[kind]
 
-  return (
+  if (legend && legendBelow && height === undefined) {
+    return (
+      <div role="status" aria-busy="true" aria-label={label} data-slot="chart-skeleton" data-kind={kind} className="grid w-full gap-1 text-muted-foreground">
+        <style>{shimmerCss}</style>
+        <div className={cn("relative flex aspect-video w-full flex-col", className)} style={minHeight ? { minHeight } : undefined}>
+          <div className={cn("relative min-h-0 flex-1", !shape.round && "mx-3 mt-2 mb-6")}>{shape.draw()}</div>
+        </div>
+        <div className="flex h-7 items-center justify-center gap-4" aria-hidden>
+          {[0, 1].map((pill) => (
+            <span key={pill} className="h-2.5 w-14 rounded-full bg-current opacity-15" />
+          ))}
+        </div>
+      </div>
+    )
+  }
+
+  const box = (
     <div
       role="status"
       aria-busy="true"
@@ -278,9 +309,10 @@ export function ChartSkeleton({
       data-slot="chart-skeleton"
       data-kind={kind}
       className={cn(
-        "relative flex aspect-video w-full flex-col gap-3 text-muted-foreground",
-        className
+        "relative flex w-full flex-col gap-3 text-muted-foreground",
+        height === undefined && ["aspect-video", className]
       )}
+      style={height === undefined ? (minHeight ? { minHeight } : undefined) : { height }}
     >
       <style>{shimmerCss}</style>
       <div className={cn("relative min-h-0 flex-1", !shape.round && "mx-3 mt-2 mb-6")}>{shape.draw()}</div>
@@ -293,4 +325,7 @@ export function ChartSkeleton({
       ) : null}
     </div>
   )
+  // a height in cqw needs the width of the box it sits in
+  // (the size classes of the chart go on that box, so a max-width narrows it as it narrows the chart)
+  return height === undefined ? box : <div className={cn("w-full [container-type:inline-size]", className)}>{box}</div>
 }

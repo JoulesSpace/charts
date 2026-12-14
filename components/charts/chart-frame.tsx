@@ -55,6 +55,15 @@ type FrameProps = ChartFrameProps & {
   issues?: readonly Issue[]
   /** Whether the chart shows a legend, so the placeholder can leave room for it. */
   legend?: boolean
+  /**
+   * Height of the placeholder in pixels, legend included, for charts whose height follows their rows: the
+   * placeholder then takes exactly the room of the drawn chart and nothing below it moves when it appears.
+   */
+  skeletonHeight?: number | string
+  /** The legend is drawn below the chart box, not inside it; the placeholder then adds its row below too. */
+  legendBelow?: boolean
+  /** The least height of the chart box, when the chart grows past 16:9 for many rows. */
+  skeletonMinHeight?: number
   /** Size of the title, from the style preset. */
   titleSize?: "sm" | "md" | "lg"
   /** Size classes of the chart; the placeholder and the empty state take them too. */
@@ -81,6 +90,9 @@ export function ChartFrame({
   label,
   empty,
   legend,
+  skeletonHeight,
+  legendBelow,
+  skeletonMinHeight,
   title,
   subtitle,
   source,
@@ -129,7 +141,7 @@ export function ChartFrame({
 
   let body: React.ReactNode = children
   if (pending) {
-    body = <ChartSkeleton kind={kind} legend={legend} className={className} />
+    body = <ChartSkeleton kind={kind} legend={legend} className={className} height={skeletonHeight} legendBelow={legendBelow} minHeight={skeletonMinHeight} />
   } else if (problem && problem.code !== "CHART_I_NO_ROWS") {
     // the same box as the empty state, with the message of the error; the code is there for tests and support
     body = (
@@ -197,6 +209,14 @@ export function ChartFrame({
         </p>
       ) : null}
       {body}
+      {showExplanation && pending ? (
+        // the text is written in the browser (in the visitor's language and number format): keep two lines of
+        // room for it until then, so the page below moves as little as possible when it appears
+        <div aria-hidden data-slot="chart-explanation-placeholder" className="grid h-[2lh] content-center gap-2 text-sm leading-relaxed">
+          <span className="h-2.5 w-full rounded-full bg-muted" />
+          <span className="h-2.5 w-2/3 rounded-full bg-muted" />
+        </div>
+      ) : null}
       {showExplanation && explanation?.text && !pending && !empty && !problem ? (
         <p data-slot="chart-explanation" className="text-sm leading-relaxed text-muted-foreground">
           <span className="font-medium text-foreground">{locale === "de" ? "So liest man das:" : "How to read this:"}</span>{" "}

@@ -152,7 +152,7 @@ export function RadialChart<TData extends object>({
       >
         <RadialBarChart
           accessibilityLayer
-          title={typeof frame.title === "string" ? frame.title : label}
+          aria-label={typeof frame.title === "string" ? frame.title : label}
           desc={frame.description}
           data={rings}
           innerRadius={hasCenter ? "45%" : "25%"}

@@ -159,7 +159,7 @@ export function RadarChart<TData extends object>({
       >
         <RechartsRadarChart
           accessibilityLayer
-          title={typeof frame.title === "string" ? frame.title : label}
+          aria-label={typeof frame.title === "string" ? frame.title : label}
           desc={frame.description}
           data={rows}
           // room at the sides, so the names of the left and right axes are not cut off

@@ -158,7 +158,7 @@ export function ComposedChart<TData extends object>({
       >
         <RechartsComposedChart
           accessibilityLayer
-          title={typeof frame.title === "string" ? frame.title : label}
+          aria-label={typeof frame.title === "string" ? frame.title : label}
           desc={frame.description}
           data={rows}
           margin={chartMargin(style)}

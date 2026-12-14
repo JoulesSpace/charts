@@ -204,6 +204,8 @@ export function SlopeChart<TData extends object>({
       label={label}
       empty={!hasValues(rows, series)}
       legend={showLegend}
+      // the height below as CSS (cqw is the width), plus the legend row, so the placeholder matches at any width
+      skeletonHeight={`calc(max(220px, min(62cqw, 440px), ${items.length * (fontSize + 5) + 56}px) + ${showLegend ? 32 : 0}px)`}
       className={className}
       titleSize={style.titleSize}
       {...frame}

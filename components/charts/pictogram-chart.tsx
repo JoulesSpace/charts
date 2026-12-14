@@ -184,7 +184,17 @@ export function PictogramChart<TData extends object>({
     if (!stack) y += height + cell * 0.5
   })
   const drawnHeight = stack ? 4 + Math.max(1, Math.ceil(slot / columns)) * cell + 4 : y - cell * 0.5 + 4
+  // icons stop growing at 40 px, so on a wide chart the rows would hug the left edge: centre them instead
+  // (unless callouts use the room on the right)
+  const rowsWidth = labelWidth + columns * cell + valueWidth
   const blockWidth = stack ? columns * cell : width
+  const offsetX = stack ? (width - blockWidth) / 2 : noteRoom ? 0 : Math.max(0, (width - rowsWidth) / 2)
+  // The same height as CSS, for the placeholder before the width is known: every length that follows the width
+  // is written in cqw, so the placeholder is exactly as tall as the drawn chart at any width.
+  const cellCss = `clamp(6px, (100cqw - ${stack ? "0px" : `min(32cqw, ${Math.max(32, ...nameTexts.map((name) => textWidth(shorten(name, 18), fontSize))) + 12}px)`} - ${valueWidth}px - ${noteRoom ? "min(150px, 28cqw)" : "0px"} - 4px) / ${columns}, 40px)`
+  const cellsHigh = stack
+    ? Math.max(1, Math.ceil(slot / columns))
+    : categories.reduce((sum, c) => sum + Math.max(1, Math.ceil(c.spots.length / columns)), 0) + 0.5 * Math.max(0, categories.length - 1)
 
   const title = typeof frame.title === "string" ? frame.title : undefined
   const typeLabel = useChartLabel("Pictogram chart", categories.map((c) => plainText(c.label, c.name)))
@@ -208,10 +218,14 @@ export function PictogramChart<TData extends object>({
     ...(stack ? categories.map((c) => ({ value: c.name, dataKey: c.name, color: c.color })) : []),
   ]
 
+  // above the row (below the first one), so it never covers the icons and value it describes; in the stacked
+  // layout beside the last icon, as before
+  const below = !stack && active === categories[0]
   const tooltip = active ? (
     <SvgTooltip
-      x={(stack ? (width - blockWidth) / 2 : 0) + (active.spots.at(-1)?.x ?? labelWidth) + cell}
-      y={(active.spots.at(-1)?.y ?? active.y) + cell / 2}
+      x={offsetX + (stack ? (active.spots.at(-1)?.x ?? 0) + cell : Math.min(Math.max(labelWidth + ((Math.min(columns, active.spots.length) || 1) * cell) / 2, 72), rowsWidth - 72))}
+      y={stack ? (active.spots.at(-1)?.y ?? active.y) + cell / 2 : below ? active.y + active.height + 4 : active.y - 4}
+      placement={stack ? "side" : below ? "below" : "above"}
       width={width}
       title={active.label}
       rows={[{ color: active.color, label: `${formatNumber(Math.round(active.icons * 10) / 10)} × ${unitText}`, value: formatNumber(active.value, valueFormatter) }]}
@@ -258,6 +272,8 @@ export function PictogramChart<TData extends object>({
       label={label}
       empty={!hasValues(rows, [valueKey])}
       legend={showLegend}
+      // the drawn height plus the legend row below it (28 px and the 4 px gap)
+      skeletonHeight={`calc(8px + ${cellsHigh} * ${cellCss} + ${showLegend ? 32 : 0}px)`}
       className={className}
       titleSize={style.titleSize}
       {...frame}
@@ -276,7 +292,7 @@ export function PictogramChart<TData extends object>({
           overlay={tooltip}
           surfaceProps={{ onKeyDown, onBlur: focus.onBlur, onPointerLeave: () => focus.setActive(null), style: onSelect ? { cursor: "pointer" } : undefined }}
         >
-          <g transform={stack ? `translate(${(width - blockWidth) / 2} 0)` : undefined}>
+          <g transform={offsetX ? `translate(${offsetX} 0)` : undefined}>
             {categories.map((c, position) => (
               <g
                 key={c.key}
@@ -288,7 +304,7 @@ export function PictogramChart<TData extends object>({
                 {!stack ? (
                   <>
                     {/* the whole row is the target, also between and after the icons */}
-                    <rect x={0} y={c.y} width={width} height={c.height} fill="transparent" />
+                    <rect x={-offsetX} y={c.y} width={width} height={c.height} fill="transparent" />
                     <text x={labelWidth - 10} y={c.y + cell / 2} dy="0.35em" textAnchor="end" className="fill-muted-foreground" fontSize={fontSize}>
                       {shorten(plainText(c.label, c.name), nameChars)}
                     </text>
@@ -314,7 +330,7 @@ export function PictogramChart<TData extends object>({
               annotations={annotations}
               insights={explained.insights}
               // a little inside the edge: label widths are estimated, not measured
-              bounds={{ x: stack ? -(width - blockWidth) / 2 : 0, y: 0, width: Math.max(0, width - 8), height: drawnHeight }}
+              bounds={{ x: -offsetX, y: 0, width: Math.max(0, width - 8), height: drawnHeight }}
               obstacles={categories.flatMap((c) => {
                 if (stack) return c.spots.map((spot) => ({ x: spot.x, y: spot.y, width: cell, height: cell }))
                 const last = c.spots.length ? ((c.spots.length - 1) % columns) + 1 : 0

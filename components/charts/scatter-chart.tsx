@@ -174,7 +174,7 @@ export function ScatterChart<TData extends object>({
       >
         <RechartsScatterChart
           accessibilityLayer
-          title={typeof frame.title === "string" ? frame.title : name}
+          aria-label={typeof frame.title === "string" ? frame.title : name}
           desc={frame.description}
           margin={chartMargin(style)}
         >

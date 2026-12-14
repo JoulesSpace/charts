@@ -191,6 +191,8 @@ export function DumbbellChart<TData extends object>({
       label={label}
       empty={!hasValues(clean, series)}
       legend={showLegend}
+      // the drawn height plus the legend row below it (28 px and the 4 px gap)
+      skeletonHeight={height + (showLegend ? 32 : 0)}
       className={className}
       titleSize={style.titleSize}
       {...frame}

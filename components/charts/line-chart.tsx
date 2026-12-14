@@ -200,7 +200,7 @@ export function LineChart<TData extends object>({
         {/* a composed chart, so the error band can sit behind the lines as an area */}
         <ComposedChart
           accessibilityLayer
-          title={typeof frame.title === "string" ? frame.title : label}
+          aria-label={typeof frame.title === "string" ? frame.title : label}
           desc={frame.description}
           data={rows}
           margin={chartMargin(style, { top: showLabels ? 20 : 0 })}

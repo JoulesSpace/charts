@@ -190,6 +190,7 @@ export function PyramidChart<TData extends object>({
       label={label}
       empty={!hasValues(rows, series)}
       legend={showLegend}
+      skeletonMinHeight={minPlot}
       className={className}
       titleSize={style.titleSize}
       {...frame}
@@ -206,7 +207,7 @@ export function PyramidChart<TData extends object>({
       >
         <RechartsBarChart
           accessibilityLayer
-          title={typeof frame.title === "string" ? frame.title : label}
+          aria-label={typeof frame.title === "string" ? frame.title : label}
           desc={frame.description}
           data={rows}
           layout="vertical"

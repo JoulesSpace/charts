@@ -73,6 +73,7 @@ export function SvgTooltip({
   width,
   title,
   rows,
+  placement = "side",
 }: {
   x: number
   y: number
@@ -80,14 +81,25 @@ export function SvgTooltip({
   width: number
   title: React.ReactNode
   rows: SvgTooltipRow[]
+  /**
+   * Beside the point (the default), or centred above or below it: for marks that fill a whole row, where a
+   * tooltip beside the point would cover the row itself.
+   */
+  placement?: "side" | "above" | "below"
 }) {
   const left = x > width * 0.6
+  const transform =
+    placement === "above"
+      ? "translate(-50%, -100%)"
+      : placement === "below"
+        ? "translate(-50%, 0)"
+        : `translate(${left ? "calc(-100% - 12px)" : "12px"}, -50%)`
   return (
     <div
       aria-hidden
       data-slot="chart-tooltip"
       className="pointer-events-none absolute z-10 grid min-w-32 items-start gap-1.5 rounded-lg border border-border/50 bg-background px-2.5 py-1.5 text-xs shadow-xl"
-      style={{ left: x, top: y, transform: `translate(${left ? "calc(-100% - 12px)" : "12px"}, -50%)` }}
+      style={{ left: x, top: y, transform }}
     >
       <div className="font-medium">{title}</div>
       <div className="grid gap-1.5">
@@ -196,7 +208,7 @@ export function SvgChartBox({
             className={cn("block overflow-visible", svgFocusRing)}
             {...surfaceProps}
           >
-            <title>{label}</title>
+            {/* named by aria-label: an SVG title would add a native tooltip on top of the chart tooltip */}
             {description ? <desc>{description}</desc> : null}
             {children}
           </svg>

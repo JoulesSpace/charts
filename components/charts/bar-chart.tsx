@@ -216,7 +216,7 @@ export function BarChart<TData extends object>({
       >
         <RechartsBarChart
           accessibilityLayer
-          title={typeof frame.title === "string" ? frame.title : label}
+          aria-label={typeof frame.title === "string" ? frame.title : label}
           desc={frame.description}
           data={rows}
           // Recharts names the layout after the direction of the index axis
