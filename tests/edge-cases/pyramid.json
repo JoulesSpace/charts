@@ -1,0 +1,514 @@
+{
+  "chart": "pyramid",
+  "cases": [
+    {
+      "name": "regular data",
+      "description": "Four age bands, two groups.",
+      "props": {
+        "data": [
+          {
+            "age": "0-19",
+            "women": 18,
+            "men": 19
+          },
+          {
+            "age": "20-39",
+            "women": 24,
+            "men": 25
+          },
+          {
+            "age": "40-59",
+            "women": 27,
+            "men": 27
+          },
+          {
+            "age": "60+",
+            "women": 31,
+            "men": 26
+          }
+        ],
+        "config": {
+          "women": {
+            "label": "Women"
+          },
+          "men": {
+            "label": "Men"
+          }
+        },
+        "index": "age"
+      },
+      "expect": {
+        "codes": [],
+        "blocks": null
+      }
+    },
+    {
+      "name": "empty data",
+      "description": "No rows.",
+      "props": {
+        "data": [],
+        "config": {
+          "women": {
+            "label": "Women"
+          },
+          "men": {
+            "label": "Men"
+          }
+        },
+        "index": "age"
+      },
+      "expect": {
+        "codes": [
+          "CHART_I_NO_ROWS"
+        ],
+        "blocks": null
+      }
+    },
+    {
+      "name": "left side given as negative",
+      "description": "A common trick for pyramids; the chart reads values by their size.",
+      "props": {
+        "data": [
+          {
+            "age": "0-19",
+            "women": -18,
+            "men": 19
+          },
+          {
+            "age": "20-39",
+            "women": -24,
+            "men": 25
+          },
+          {
+            "age": "40-59",
+            "women": -27,
+            "men": 27
+          },
+          {
+            "age": "60+",
+            "women": -31,
+            "men": 26
+          }
+        ],
+        "config": {
+          "women": {
+            "label": "Women"
+          },
+          "men": {
+            "label": "Men"
+          }
+        },
+        "index": "age"
+      },
+      "expect": {
+        "codes": [],
+        "blocks": null
+      }
+    },
+    {
+      "name": "one group only",
+      "description": "A pyramid needs two groups.",
+      "props": {
+        "data": [
+          {
+            "age": "0-19",
+            "women": 18,
+            "men": 19
+          },
+          {
+            "age": "20-39",
+            "women": 24,
+            "men": 25
+          },
+          {
+            "age": "40-59",
+            "women": 27,
+            "men": 27
+          },
+          {
+            "age": "60+",
+            "women": 31,
+            "men": 26
+          }
+        ],
+        "config": {
+          "women": {
+            "label": "Women"
+          },
+          "men": {
+            "label": "Men"
+          }
+        },
+        "index": "age",
+        "series": [
+          "women"
+        ]
+      },
+      "expect": {
+        "codes": [
+          "CHART_E_TOO_FEW_SERIES"
+        ],
+        "blocks": "CHART_E_TOO_FEW_SERIES"
+      }
+    },
+    {
+      "name": "three groups",
+      "description": "Only two sides; three groups want stacked bars.",
+      "props": {
+        "data": [
+          {
+            "age": "0-19",
+            "women": 18,
+            "men": 19,
+            "other": 1
+          },
+          {
+            "age": "20-39",
+            "women": 24,
+            "men": 25,
+            "other": 1
+          },
+          {
+            "age": "40-59",
+            "women": 27,
+            "men": 27,
+            "other": 1
+          },
+          {
+            "age": "60+",
+            "women": 31,
+            "men": 26,
+            "other": 1
+          }
+        ],
+        "config": {
+          "women": {
+            "label": "Women"
+          },
+          "men": {
+            "label": "Men"
+          },
+          "other": {
+            "label": "Other"
+          }
+        },
+        "index": "age"
+      },
+      "expect": {
+        "codes": [
+          "CHART_W_TOO_MANY_SERIES"
+        ],
+        "blocks": null
+      }
+    },
+    {
+      "name": "30 bands",
+      "description": "More bands than read well; group them into five-year bands.",
+      "props": {
+        "data": [
+          {
+            "age": "0",
+            "women": 30,
+            "men": 29
+          },
+          {
+            "age": "1",
+            "women": 29,
+            "men": 28
+          },
+          {
+            "age": "2",
+            "women": 28,
+            "men": 27
+          },
+          {
+            "age": "3",
+            "women": 27,
+            "men": 26
+          },
+          {
+            "age": "4",
+            "women": 26,
+            "men": 25
+          },
+          {
+            "age": "5",
+            "women": 25,
+            "men": 24
+          },
+          {
+            "age": "6",
+            "women": 24,
+            "men": 23
+          },
+          {
+            "age": "7",
+            "women": 23,
+            "men": 22
+          },
+          {
+            "age": "8",
+            "women": 22,
+            "men": 21
+          },
+          {
+            "age": "9",
+            "women": 21,
+            "men": 20
+          },
+          {
+            "age": "10",
+            "women": 20,
+            "men": 19
+          },
+          {
+            "age": "11",
+            "women": 19,
+            "men": 18
+          },
+          {
+            "age": "12",
+            "women": 18,
+            "men": 17
+          },
+          {
+            "age": "13",
+            "women": 17,
+            "men": 16
+          },
+          {
+            "age": "14",
+            "women": 16,
+            "men": 15
+          },
+          {
+            "age": "15",
+            "women": 15,
+            "men": 14
+          },
+          {
+            "age": "16",
+            "women": 14,
+            "men": 13
+          },
+          {
+            "age": "17",
+            "women": 13,
+            "men": 12
+          },
+          {
+            "age": "18",
+            "women": 12,
+            "men": 11
+          },
+          {
+            "age": "19",
+            "women": 11,
+            "men": 10
+          },
+          {
+            "age": "20",
+            "women": 10,
+            "men": 9
+          },
+          {
+            "age": "21",
+            "women": 9,
+            "men": 8
+          },
+          {
+            "age": "22",
+            "women": 8,
+            "men": 7
+          },
+          {
+            "age": "23",
+            "women": 7,
+            "men": 6
+          },
+          {
+            "age": "24",
+            "women": 6,
+            "men": 5
+          },
+          {
+            "age": "25",
+            "women": 5,
+            "men": 4
+          },
+          {
+            "age": "26",
+            "women": 4,
+            "men": 3
+          },
+          {
+            "age": "27",
+            "women": 3,
+            "men": 2
+          },
+          {
+            "age": "28",
+            "women": 2,
+            "men": 1
+          },
+          {
+            "age": "29",
+            "women": 1,
+            "men": 0
+          }
+        ],
+        "config": {
+          "women": {
+            "label": "Women"
+          },
+          "men": {
+            "label": "Men"
+          }
+        },
+        "index": "age"
+      },
+      "expect": {
+        "codes": [
+          "CHART_W_TOO_MANY_CATEGORIES"
+        ],
+        "blocks": null
+      }
+    },
+    {
+      "name": "unknown order",
+      "description": "order takes bottom-up or top-down.",
+      "props": {
+        "data": [
+          {
+            "age": "0-19",
+            "women": 18,
+            "men": 19
+          },
+          {
+            "age": "20-39",
+            "women": 24,
+            "men": 25
+          },
+          {
+            "age": "40-59",
+            "women": 27,
+            "men": 27
+          },
+          {
+            "age": "60+",
+            "women": 31,
+            "men": 26
+          }
+        ],
+        "config": {
+          "women": {
+            "label": "Women"
+          },
+          "men": {
+            "label": "Men"
+          }
+        },
+        "index": "age",
+        "order": "upside-down"
+      },
+      "expect": {
+        "codes": [
+          "CHART_E_SETTING_VALUE"
+        ],
+        "blocks": "CHART_E_SETTING_VALUE"
+      }
+    },
+    {
+      "name": "band twice",
+      "description": "The same band twice draws two bars with one label.",
+      "props": {
+        "data": [
+          {
+            "age": "0-19",
+            "women": 18,
+            "men": 19
+          },
+          {
+            "age": "20-39",
+            "women": 24,
+            "men": 25
+          },
+          {
+            "age": "40-59",
+            "women": 27,
+            "men": 27
+          },
+          {
+            "age": "60+",
+            "women": 31,
+            "men": 26
+          },
+          {
+            "age": "0-19",
+            "women": 18,
+            "men": 19
+          }
+        ],
+        "config": {
+          "women": {
+            "label": "Women"
+          },
+          "men": {
+            "label": "Men"
+          }
+        },
+        "index": "age"
+      },
+      "expect": {
+        "codes": [
+          "CHART_W_DUPLICATE_INDEX"
+        ],
+        "blocks": null
+      }
+    },
+    {
+      "name": "percent as text",
+      "description": "percent is true or false.",
+      "props": {
+        "data": [
+          {
+            "age": "0-19",
+            "women": 18,
+            "men": 19
+          },
+          {
+            "age": "20-39",
+            "women": 24,
+            "men": 25
+          },
+          {
+            "age": "40-59",
+            "women": 27,
+            "men": 27
+          },
+          {
+            "age": "60+",
+            "women": 31,
+            "men": 26
+          }
+        ],
+        "config": {
+          "women": {
+            "label": "Women"
+          },
+          "men": {
+            "label": "Men"
+          }
+        },
+        "index": "age",
+        "percent": "yes"
+      },
+      "expect": {
+        "codes": [
+          "CHART_E_SETTING_VALUE"
+        ],
+        "blocks": "CHART_E_SETTING_VALUE"
+      }
+    }
+  ]
+}

@@ -1,0 +1,109 @@
+---
+title: Bevölkerungspyramide
+description: Zwei Gruppen Rücken an Rücken über geordnete Stufen.
+---
+
+<Example name="pyramid-chart-demo" open />
+
+## Wann verwenden
+
+<UseFor chart="pyramid" lang="de" />
+
+## Wann nicht
+
+<AvoidFor chart="pyramid" lang="de" />
+
+## Installation
+
+<Tabs items={['CLI', 'Manuell']}>
+<Tab value="CLI">
+
+```npm
+npx shadcn@latest add https://joulesspace.github.io/charts/r/pyramid-chart.json
+```
+
+</Tab>
+<Tab value="Manuell">
+<Steps>
+<Step>
+
+Füge die Komponente `chart` hinzu, auf der das Diagramm aufbaut. Das installiert auch `recharts`.
+
+```npm
+npx shadcn@latest add chart
+```
+
+</Step>
+<Step>
+
+Kopiere das Diagramm und die gemeinsamen Dateien, die es nutzt, in dein Projekt: `chart-svg.tsx` (Größe, Tooltip, Tastatur), `chart-frame.tsx` (Titel, Quelle, leere Daten) und `chart-skeleton.tsx` (Ladezustand).
+
+<include lang="tsx" meta='title="components/charts/pyramid-chart.tsx"'>../../../components/charts/pyramid-chart.tsx</include>
+
+<include lang="tsx" meta='title="components/charts/chart-svg.tsx"'>../../../components/charts/chart-svg.tsx</include>
+
+<include lang="tsx" meta='title="components/charts/chart-frame.tsx"'>../../../components/charts/chart-frame.tsx</include>
+
+<include lang="tsx" meta='title="components/charts/chart-skeleton.tsx"'>../../../components/charts/chart-skeleton.tsx</include>
+
+Dazu kommen `components/charts/chart-style.ts`, `chart-messages.tsx` und aus dem Datenkern `lib/core/catalogue.ts`, `data-types.ts`, `define.ts`, `validate.ts`, `contracts/shared.ts` und `contracts/pyramid.ts`. Kopiere sie aus dem [Repository](https://github.com/JoulesSpace/charts/tree/main/lib/core); die CLI erledigt das für dich.
+
+</Step>
+<Step>
+
+Passe die Importpfade an dein Projekt an.
+
+</Step>
+</Steps>
+</Tab>
+</Tabs>
+
+## Verwendung
+
+```tsx
+import { PyramidChart, type PyramidChartProps } from "@/components/charts/pyramid-chart"
+```
+
+Gib eine Zeile je Stufe (etwa eine Altersgruppe) mit `index` an, in ihrer Reihenfolge, und die zwei Gruppen in `series`: die erste wächst nach links, die zweite nach rechts, auf einer gemeinsamen Skala. Standardmäßig steht die erste Zeile unten, die Jüngsten bilden also die Basis; `order="top-down"` dreht das um. Werte, die für die linke Seite als negative Zahlen angegeben sind (ein verbreiteter Trick für Pyramiden), werden nach ihrer Größe gelesen, und jeder Wert erscheint an Achse und Tooltip positiv.
+
+Es baut auf dem Balkendiagramm von Recharts auf, die Pfeiltasten gehen also wie bei jedem anderen Diagramm durch die Stufen.
+
+## Beispiele
+
+### Anteile an der Summe, mit Beschriftung
+
+`percent` zeigt jeden Balken als Anteil an beiden Gruppen zusammen, damit Pyramiden verschiedener Größe vergleichbar sind. Die linken Werte sind hier als negative Zahlen angegeben.
+
+<Example name="pyramid-chart-percent" />
+
+### Zwei beliebige Gruppen, von oben
+
+Nicht nur Alter: Personal nach Betriebszugehörigkeit, mit der ersten Stufe oben (`order="top-down"`) und der Vorlage `business`.
+
+<Example name="pyramid-chart-tenure" />
+
+## Welche Daten es nimmt
+
+<Accepts chart="pyramid" lang="de" />
+
+## Props
+
+| Prop | Typ | Standard | Beschreibung |
+| --- | --- | --- | --- |
+| `data` | `TData[]` |  | Ein Objekt je Stufe, in ihrer Reihenfolge. |
+| `config` | `ChartConfig` |  | Beschriftung und Farbe der zwei Gruppen. |
+| `index` | `keyof TData` |  | Das Feld mit den Stufen. |
+| `series` | `(keyof TData)[]` | erste zwei Schlüssel von `config` | Die zwei Gruppen: links, dann rechts. |
+| `order` | `"bottom-up" \| "top-down"` | `"bottom-up"` | Die erste Zeile unten oder oben. |
+| `percent` | `boolean` | `false` | Jeder Wert als Anteil an der Summe. |
+| `showLabels` | `boolean` | `false` | Der Wert am Ende jedes Balkens. |
+| `showLegend` | `boolean` | `true` | Die Legende unter dem Diagramm. |
+| `radius` | `number` | Vorlage, höchstens 4 | Eckenradius der äußeren Enden. |
+| `showGrid` | `boolean` | `true` | Gitterlinien. |
+| `showValueAxis` | `boolean` | `true` | Die Achse mit den Werten. |
+| `valueFormatter` | `(value: number) => string` |  | Formatiert die Werte (immer positiv). |
+| `indexFormatter` | `(value: string) => string` |  | Formatiert die Namen der Stufen. |
+| `title`, `subtitle`, `source`, `note`, `description`, `loading`, `emptyMessage` | |  | Titel, Untertitel, Quelle, Anmerkung, Alternativtext, Ladezustand und der Text bei leeren Daten. Siehe [Titel und Quellen](/docs/chart-text) und [Laden](/docs/loading). |
+| `preset`, `tone` | |  | Stilvorlage und Ton. Siehe [Stilvorlagen](/docs/style-presets). |
+| `onSelect`, `selected` | |  | Eine Zeile per Klick oder mit Enter auswählen, für verknüpfte Diagramme. Siehe [Dashboard](/docs/dashboard). |
+| `className` | `string` |  | Klassen für den Diagrammkasten, etwa eine Höhe. |
