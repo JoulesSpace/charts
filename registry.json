@@ -353,6 +353,53 @@
       "categories": [
         "charts"
       ]
+    },
+    {
+      "name": "chart-palette",
+      "type": "registry:lib",
+      "title": "Chart Palette",
+      "description": "Import a palette from shadcn CSS, Tailwind names, design tokens or a colour list; generate one from a brand colour; check contrast and colour-vision deficiencies.",
+      "files": [
+        {
+          "path": "lib/chart-color.ts",
+          "type": "registry:lib",
+          "target": "lib/chart-color.ts"
+        },
+        {
+          "path": "lib/chart-palette.ts",
+          "type": "registry:lib",
+          "target": "lib/chart-palette.ts"
+        },
+        {
+          "path": "lib/chart-palette-import.ts",
+          "type": "registry:lib",
+          "target": "lib/chart-palette-import.ts"
+        },
+        {
+          "path": "lib/tailwind-colors.ts",
+          "type": "registry:lib",
+          "target": "lib/tailwind-colors.ts"
+        }
+      ],
+      "categories": [
+        "theming"
+      ]
+    },
+    {
+      "name": "series-colors",
+      "type": "registry:lib",
+      "title": "Series Colors",
+      "description": "A stable chart colour per series name, the same in every chart.",
+      "files": [
+        {
+          "path": "lib/series-colors.ts",
+          "type": "registry:lib",
+          "target": "lib/series-colors.ts"
+        }
+      ],
+      "categories": [
+        "theming"
+      ]
     }
   ]
 }
