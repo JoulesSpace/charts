@@ -103,8 +103,11 @@ data it draws (trend, extremes, shares, crossings), in the language of `ChartMes
 
 - `annotations`: positions are data values (a category of `index`, a number on the value axis), never pixels;
   callouts place themselves without overlapping. Labels: a few words. Pie: `point` on a slice name; radar:
-  `point` with `series`; radial: none.
+  `point` with `series`; radial: none. Pictogram: `point` on a category; slope and dumbbell:
+  `point` on a row, value lines and zones; pyramid: `point` on a band with `series` the group,
+  `axis: "index"` lines and bands; diverging: `point` on an item, value and index lines and bands.
 - `highlight`: one or two keys, the rest turns grey; use it instead of a palette with many strong colors.
+  Pictogram, slope, dumbbell and diverging highlight rows (categories, items), the pyramid one of its two groups.
 - `insights`: `true` or `["max", "min", "change", "cross"]`; automatic callouts make room for yours.
 - `explain(rows, contract, props, { locale })` from `@/lib/core/explain` returns the same text and its facts
   without React (registry item `chart-core`); `ChartExplanation` shows it anywhere (registry item `chart-annotations`).

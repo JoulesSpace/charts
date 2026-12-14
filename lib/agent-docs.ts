@@ -430,8 +430,11 @@ ${"```"}
 
 - ${code("annotations")}: positions are data values (a category of ${code("index")}, a number on the value axis), never pixels;
   callouts place themselves without overlapping. Labels: a few words. Pie: ${code("point")} on a slice name; radar:
-  ${code("point")} with ${code("series")}; radial: none.
+  ${code("point")} with ${code("series")}; radial: none. Pictogram: ${code("point")} on a category; slope and dumbbell:
+  ${code("point")} on a row, value lines and zones; pyramid: ${code("point")} on a band with ${code("series")} the group,
+  ${code('axis: "index"')} lines and bands; diverging: ${code("point")} on an item, value and index lines and bands.
 - ${code("highlight")}: one or two keys, the rest turns grey; use it instead of a palette with many strong colors.
+  Pictogram, slope, dumbbell and diverging highlight rows (categories, items), the pyramid one of its two groups.
 - ${code("insights")}: ${code("true")} or ${code('["max", "min", "change", "cross"]')}; automatic callouts make room for yours.
 - ${code("explain(rows, contract, props, { locale })")} from ${code("@/lib/core/explain")} returns the same text and its facts
   without React (registry item ${code("chart-core")}); ${code("ChartExplanation")} shows it anywhere (registry item ${code("chart-annotations")}).
