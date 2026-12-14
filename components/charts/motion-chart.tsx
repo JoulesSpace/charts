@@ -3,7 +3,7 @@
 import * as React from "react"
 
 import { chartMotion, useChartStyle, type ChartMotion, type ChartStyle, type ChartStyleProps } from "@/components/charts/chart-style"
-import type { EasingName } from "@/lib/core/motion/ease"
+import { easings, type EasingName } from "@/lib/core/motion/ease"
 import type { Frame, MorphOptions } from "@/lib/core/motion/frame"
 import { frameToNodes, type SvgNode } from "@/lib/core/motion/svg"
 import type { TimelineOptions } from "@/lib/core/motion/timeline"
@@ -130,6 +130,54 @@ export function useMotion({ preset, tone, hold, transition }: ChartStyleProps & 
       transition: still ? 0 : (transition ?? motion.transition),
     },
     morph: { easing: motionEasings[motion.easing], stagger: motion.stagger > 0 ? 1 - motion.stagger : 1 },
+  }
+}
+
+export type RaceTiming = MotionTiming & {
+  /**
+   * Easing of each move from one step to the next. "auto" (default): "linear" when the race flows continuously
+   * (an even pace through the data), the preset's easing when it holds at every step ("ease" is the classic
+   * stepped feel).
+   */
+  easing?: EasingName | "auto"
+}
+
+export type RaceMotion = {
+  style: ChartStyle
+  motion: ChartMotion
+  /** "continuous": no hold, an even pace; "stepped": a hold at every step, eased moves (or cuts without motion). */
+  flow: "continuous" | "stepped"
+  /** Seconds each step stays (0 when continuous). */
+  hold: number
+  /** Seconds of a move from one step to the next (0: cuts). */
+  transition: number
+  easing: EasingName
+  /** False with the research preset, a serious tone or reduced motion: steps cut from one to the next. */
+  tween: boolean
+}
+
+/**
+ * The timing of a race or a map over time: continuous by default (no holds, linear pace), stepped with a `hold`
+ * above 0 or a stepped preset. Props win over the preset; without motion (reduced motion included) the steps cut
+ * from one to the next and hold, so pressing play still tells the story.
+ */
+export function useRaceMotion({ preset, tone, hold, transition, easing }: ChartStyleProps & RaceTiming): RaceMotion {
+  const style = useChartStyle({ preset, tone })
+  const motion = chartMotion(style)
+  if (!motion.tween) {
+    const still = Number.isFinite(hold) && (hold as number) > 0 ? (hold as number) : Math.max(0.3, motion.hold || 0.6)
+    return { style, motion, flow: "stepped", hold: still, transition: 0, easing: "linear", tween: false }
+  }
+  const stepped = Number.isFinite(hold) ? (hold as number) > 0 : motion.flow === "stepped"
+  const seconds = Number.isFinite(transition) ? Math.max(0, transition as number) : motion.transition
+  return {
+    style,
+    motion,
+    flow: stepped ? "stepped" : "continuous",
+    hold: stepped ? (Number.isFinite(hold) ? (hold as number) : motion.hold) : 0,
+    transition: stepped ? seconds : Math.max(0.05, seconds),
+    easing: easing && easing !== "auto" && easing in easings ? easing : stepped ? motionEasings[motion.easing] : "linear",
+    tween: true,
   }
 }
 

@@ -37,10 +37,22 @@ export type ChartMotion = {
   easing: "linear" | "calm" | "quick" | "lively"
   /** 0 moves every mark together; up to 1 they start one after another. */
   stagger: number
+  /**
+   * How races and maps over time flow (default "continuous"): "continuous" moves through the data at an even
+   * pace with no pause at the steps (`transition` seconds per step); "stepped" holds every step for `hold` seconds
+   * and eases between steps.
+   */
+  flow?: "continuous" | "stepped"
+  /** Steps a swap of two bars in a race takes (default 0.5). */
+  rankTransition?: number
+  /** How far a bar runs past its new place on a swap, 0..1 (default 0). */
+  rankOvershoot?: number
+  /** How the value axis of a line race follows the data (default "fixed"). */
+  yDomain?: "fixed" | "grow" | "ease"
 }
 
 /** The motion of charts without a preset. */
-export const defaultChartMotion: ChartMotion = { tween: true, transition: 0.8, hold: 0.6, easing: "calm", stagger: 0 }
+export const defaultChartMotion: ChartMotion = { tween: true, transition: 0.8, hold: 0.6, easing: "calm", stagger: 0, flow: "continuous", rankTransition: 0.5 }
 
 export type ChartExportDefaults = {
   /** Formats offered first, in order. */
@@ -164,7 +176,7 @@ export const presetStyles: Record<ChartPreset, ChartStyle> = {
     areaOpacity: 0.15,
     errorBars: "emphasis",
     animation: false,
-    motion: { tween: false, transition: 0, hold: 1.2, easing: "linear", stagger: 0 },
+    motion: { tween: false, transition: 0, hold: 1.2, easing: "linear", stagger: 0, flow: "stepped" },
     titleSize: "sm",
     export: { formats: ["svg", "pdf", "png"], width: 1050, height: 700, scale: 3, theme: "light", source: true, credit: false },
   },
@@ -194,7 +206,7 @@ export const presetStyles: Record<ChartPreset, ChartStyle> = {
     areaOpacity: 0.2,
     errorBars: "standard",
     animation: { duration: 450, easing: "ease-out" },
-    motion: { tween: true, transition: 0.7, hold: 0.8, easing: "calm", stagger: 0 },
+    motion: { tween: true, transition: 0.7, hold: 0.8, easing: "calm", stagger: 0, flow: "continuous", rankTransition: 0.7 },
     titleSize: "md",
     export: { formats: ["png", "csv"], width: 1600, height: 900, scale: 2, theme: "current", source: true, credit: false },
   },
@@ -224,7 +236,7 @@ export const presetStyles: Record<ChartPreset, ChartStyle> = {
     areaOpacity: 0.5,
     errorBars: "standard",
     animation: { duration: 900, easing: "ease-out" },
-    motion: { tween: true, transition: 0.9, hold: 0.5, easing: "lively", stagger: 0.25 },
+    motion: { tween: true, transition: 0.9, hold: 0.5, easing: "lively", stagger: 0.25, flow: "continuous", rankTransition: 0.5, rankOvershoot: 0.35, yDomain: "ease" },
     titleSize: "lg",
     export: { formats: ["png"], width: 1080, height: 1350, scale: 2, theme: "current", source: false, credit: true },
   },
@@ -254,7 +266,7 @@ export const presetStyles: Record<ChartPreset, ChartStyle> = {
     areaOpacity: 0.25,
     errorBars: "standard",
     animation: { duration: 600, easing: "ease-in-out" },
-    motion: { tween: true, transition: 0.8, hold: 0.9, easing: "calm", stagger: 0 },
+    motion: { tween: true, transition: 0.8, hold: 0.9, easing: "calm", stagger: 0, flow: "stepped", rankTransition: 1 },
     titleSize: "lg",
     export: { formats: ["png", "svg"], width: 1200, height: 1200, scale: 2, theme: "light", source: true, credit: false },
   },
@@ -284,7 +296,7 @@ export const presetStyles: Record<ChartPreset, ChartStyle> = {
     areaOpacity: 0.25,
     errorBars: "standard",
     animation: { duration: 250, easing: "ease-out" },
-    motion: { tween: true, transition: 0.35, hold: 0.4, easing: "quick", stagger: 0 },
+    motion: { tween: true, transition: 0.35, hold: 0.4, easing: "quick", stagger: 0, flow: "continuous", rankTransition: 0.3 },
     titleSize: "sm",
     export: { formats: ["csv", "png"], width: 1200, height: 600, scale: 2, theme: "current", source: false, credit: false },
   },
@@ -321,10 +333,10 @@ export function withTone(style: ChartStyle, tone: ChartTone): ChartStyle {
           : { duration: Math.min(600, Math.max(300, duration)), easing: "ease-out" },
     motion:
       tone === "serious"
-        ? { ...motion, tween: false, transition: 0, stagger: 0 }
+        ? { ...motion, tween: false, transition: 0, stagger: 0, flow: "stepped", rankOvershoot: 0 }
         : tone === "playful"
-          ? { ...motion, tween: true, transition: Math.max(0.8, motion.transition), easing: "lively", stagger: 0.25 }
-          : { ...motion, tween: true, transition: Math.min(0.8, Math.max(0.4, motion.transition || 0.7)), easing: "calm", stagger: 0 },
+          ? { ...motion, tween: true, transition: Math.max(0.8, motion.transition), easing: "lively", stagger: 0.25, flow: "continuous", rankOvershoot: 0.35 }
+          : { ...motion, tween: true, transition: Math.min(0.8, Math.max(0.4, motion.transition || 0.7)), easing: "calm", stagger: 0, flow: motion.flow ?? "continuous", rankOvershoot: 0 },
   }
 }
 

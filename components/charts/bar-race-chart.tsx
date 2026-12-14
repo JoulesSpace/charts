@@ -4,18 +4,18 @@ import * as React from "react"
 
 import { ChartFrame, type ChartFrameProps } from "@/components/charts/chart-frame"
 import { styleFormatter, type ChartStyleProps } from "@/components/charts/chart-style"
-import { MotionChart, rowsToSteps, useLayoutBySize, useMotion, type MotionSize, type MotionTiming } from "@/components/charts/motion-chart"
+import { MotionChart, rowsToSteps, useLayoutBySize, useMotion, useRaceMotion, type MotionSize, type RaceTiming } from "@/components/charts/motion-chart"
 import { TimelinePlayer, type TimelinePlayerLabels } from "@/components/charts/timeline-player"
 import { useTimeline } from "@/components/charts/use-timeline"
 import type { ChartConfig } from "@/components/ui/chart"
-import { barRaceFrames, ladderFrames, type RaceSeries } from "@/lib/core/motion/bar-race"
+import { barRaceFrameAt, barRaceModel, ladderFrames, raceTimeLabel, raceValueAt, type RaceSeries } from "@/lib/core/motion/bar-race"
 import { timelineFrame } from "@/lib/core/motion/frame"
 import { defaultNumberFormat } from "@/lib/core/motion/scale"
-import { buildTimeline, sampleTimeline } from "@/lib/core/motion/timeline"
+import { buildTimeline, positionAt, sampleTimeline } from "@/lib/core/motion/timeline"
 
 export type BarRaceChartProps<TData extends Record<string, unknown>> = ChartFrameProps &
   ChartStyleProps &
-  MotionTiming & {
+  RaceTiming & {
     data: TData[]
     /** "race": `index` is the time column, every `config` key a competitor. "ladder": `index` names the items. */
     index: keyof TData & string
@@ -27,6 +27,13 @@ export type BarRaceChartProps<TData extends Record<string, unknown>> = ChartFram
     top?: number
     /** "leader" colours only the bar in front (default); "all" every series in its own colour. */
     highlight?: "leader" | "all"
+    /**
+     * Steps a swap of two bars takes, centred on the moment their values cross; default from the preset (0.5,
+     * or 1 when stepped). 0 swaps at once.
+     */
+    rankTransition?: number
+    /** How far a bar runs past its new place on a swap, 0..1; default from the preset (marketing 0.35, else 0). */
+    rankOvershoot?: number
     /** Number format of the values; default the style preset's, else whole numbers. */
     format?: (value: number) => string
     /** Start playing when the chart appears (never with reduced motion). */
@@ -48,6 +55,9 @@ export type BarRaceChartProps<TData extends Record<string, unknown>> = ChartFram
  * A bar chart race: one bar per series, ranked at every step of time, the leader on top and in colour. Every
  * step uses the same scale from zero, so a bar's length means the same number all the way through. In a ladder,
  * the items appear smallest first and the biggest comes last. Each frame is a pure function of the time.
+ *
+ * By default the race flows: values and ranks interpolate between the data points with no pause, bars overtake
+ * mid-way and the value labels count. A `hold` above 0 (or a stepped preset) stops at every step instead.
  */
 export function BarRaceChart<TData extends Record<string, unknown>>({
   data,
@@ -67,9 +77,13 @@ export function BarRaceChart<TData extends Record<string, unknown>>({
   tone,
   hold,
   transition,
+  easing,
+  rankTransition,
+  rankOvershoot,
   className,
   ...frame
 }: BarRaceChartProps<TData>) {
+  const race = useRaceMotion({ preset, tone, hold, transition, easing })
   const { style, timeline: timing, morph } = useMotion({ preset, tone, hold, transition })
   const keys = React.useMemo(() => Object.keys(config), [config])
   const valueFormat = format ?? styleFormatter(style) ?? defaultNumberFormat
@@ -91,29 +105,40 @@ export function BarRaceChart<TData extends Record<string, unknown>>({
   const sortedItems = React.useMemo(() => [...items].sort((a, b) => a.value - b.value), [items])
   const count = mode === "race" ? steps.length : items.length
 
+  const motion = race.motion
+  const ranks = rankTransition ?? motion.rankTransition ?? (race.flow === "stepped" ? 1 : 0.5)
+  const overshoot = rankOvershoot ?? motion.rankOvershoot ?? 0
+  // a race flows through its steps (continuous by default); a ladder reveals one item per step and holds
   const timeline = React.useMemo(
-    () => buildTimeline({ count, hold: timing.hold, transition: timing.transition, outro: 1.5 }),
-    [count, timing.hold, timing.transition]
+    () =>
+      mode === "race"
+        ? buildTimeline({ count, hold: race.hold, transition: race.transition, outro: 1.5 })
+        : buildTimeline({ count, hold: timing.hold, transition: timing.transition, outro: 1.5 }),
+    [mode, count, race.hold, race.transition, timing.hold, timing.transition]
   )
   const player = useTimeline({ duration: timeline.duration, autoPlay, loop, onTimeChange })
   const now = time ?? player.time
 
   const layout = useLayoutBySize(
     React.useCallback(
-    (size: MotionSize) => {
-      const options = { ...size, top, highlight, format: valueFormat, fontSize: style.fontSize, radius: Math.min(style.radius, 8) }
-      return mode === "race" ? barRaceFrames(steps, series, options) : ladderFrames(items, options)
-    },
-    [mode, steps, items, series, top, highlight, valueFormat, style.fontSize, style.radius]
+      (size: MotionSize) => {
+        const options = { ...size, top, highlight, format: valueFormat, fontSize: style.fontSize, radius: Math.min(style.radius, 8) }
+        return mode === "race"
+          ? { race: barRaceModel(steps, series, { ...options, rankTransition: ranks, rankOvershoot: overshoot, rankSnap: race.flow === "stepped" }), ladder: [] }
+          : { race: undefined, ladder: ladderFrames(items, options) }
+      },
+      [mode, steps, items, series, top, highlight, valueFormat, style.fontSize, style.radius, ranks, overshoot, race.flow]
     )
   )
 
   const sample = sampleTimeline(timeline, now)
-  const label = mode === "race" ? (steps[sample.index]?.label ?? "") : (sortedItems[sample.index]?.label ?? "")
+  const position = positionAt(timeline, now, race.easing)
+  const nearest = Math.max(0, Math.min(count - 1, Math.round(position)))
+  const label = mode === "race" ? raceTimeLabel(steps, position) : (sortedItems[sample.index]?.label ?? "")
   const leader =
     mode === "race"
       ? series
-          .map((item) => ({ item, value: steps[sample.index]?.values[item.key] }))
+          .map((item) => ({ item, value: raceValueAt(steps, item.key, position) }))
           .filter((entry): entry is { item: RaceSeries; value: number } => Number.isFinite(entry.value))
           .sort((a, b) => b.value - a.value)[0]
       : undefined
@@ -126,12 +151,16 @@ export function BarRaceChart<TData extends Record<string, unknown>>({
       : sortedItems[sample.index]
         ? `${sortedItems[sample.index].label}: ${valueFormat(sortedItems[sample.index].value)}.`
         : ""
+  const drawn = (size: MotionSize) => {
+    const laid = layout(size)
+    return laid.race ? barRaceFrameAt(laid.race, position) : timelineFrame(laid.ladder, timeline, now, morph)
+  }
 
   return (
     <ChartFrame kind="bar-horizontal" label={name} empty={count === 0} titleSize={style.titleSize} className={className ?? "aspect-video"} {...frame}>
-      <div data-slot="bar-race-chart" data-time={now.toFixed(3)} className="grid w-full min-w-0 gap-2">
+      <div data-slot="bar-race-chart" data-time={now.toFixed(3)} data-position={mode === "race" ? position.toFixed(3) : undefined} data-step={mode === "race" ? nearest : sample.index} data-flow={mode === "race" ? race.flow : "stepped"} className="grid w-full min-w-0 gap-2">
         <MotionChart
-          frame={(size) => timelineFrame(layout(size), timeline, now, morph)}
+          frame={drawn}
           label={`${name}, ${label}`}
           description={nowDescription}
           className={className ?? "aspect-video"}

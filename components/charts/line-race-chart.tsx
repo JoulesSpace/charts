@@ -4,18 +4,26 @@ import * as React from "react"
 
 import { ChartFrame, type ChartFrameProps } from "@/components/charts/chart-frame"
 import { styleFormatter, type ChartStyleProps } from "@/components/charts/chart-style"
-import { MotionChart, rowsToSteps, useMotion, type MotionTiming } from "@/components/charts/motion-chart"
+import { MotionChart, rowsToSteps, useLayoutBySize, useRaceMotion, type MotionSize, type RaceTiming } from "@/components/charts/motion-chart"
 import { TimelinePlayer, type TimelinePlayerLabels } from "@/components/charts/timeline-player"
 import { useTimeline } from "@/components/charts/use-timeline"
 import type { ChartConfig } from "@/components/ui/chart"
-import type { RaceSeries } from "@/lib/core/motion/bar-race"
-import { lineRaceFrame } from "@/lib/core/motion/line-race"
+import { raceTimeLabel, type RaceSeries } from "@/lib/core/motion/bar-race"
+import {
+  lerpLineRaceState,
+  lineRaceModel,
+  lineRaceState,
+  lineRaceStateFrame,
+  type LineRaceCurve,
+  type LineRaceDomain,
+} from "@/lib/core/motion/line-race"
 import { defaultNumberFormat } from "@/lib/core/motion/scale"
-import { buildTimeline, sampleTimeline } from "@/lib/core/motion/timeline"
+import { precompute } from "@/lib/core/motion/smooth"
+import { buildTimeline, positionAt } from "@/lib/core/motion/timeline"
 
 export type LineRaceChartProps<TData extends Record<string, unknown>> = ChartFrameProps &
   ChartStyleProps &
-  MotionTiming & {
+  RaceTiming & {
     data: TData[]
     /** The time column: one row per step. */
     index: keyof TData & string
@@ -24,6 +32,19 @@ export type LineRaceChartProps<TData extends Record<string, unknown>> = ChartFra
     /** "leader" colours only the line in front (default); "all" every line in its own colour. */
     highlight?: "leader" | "all"
     format?: (value: number) => string
+    /** The shape between two points (default "monotone": smooth, never past the data; "step" holds each value). */
+    curve?: LineRaceCurve
+    /** How the value axis follows the data: "fixed" (default, from the preset), "grow" in round steps, "ease" glides. */
+    yDomain?: LineRaceDomain
+    /**
+     * "realtime" computes each frame when it is drawn (default); "precomputed" computes every frame at `fps` up
+     * front and looks them up: the same frames, cached, for long series and exports.
+     */
+    interpolation?: "realtime" | "precomputed"
+    /** Frames per second of `interpolation="precomputed"` (default 60). */
+    fps?: number
+    /** A centred moving average over this many points before drawing (default 1: none). */
+    smoothing?: number
     autoPlay?: boolean
     loop?: boolean
     controls?: boolean
@@ -36,7 +57,8 @@ export type LineRaceChartProps<TData extends Record<string, unknown>> = ChartFra
 
 /**
  * A line race: every line draws along the time axis, with its name and value at the head and only the leader in
- * colour. The time axis and the value scale from zero stay fixed, so the lines grow without the axes jumping.
+ * colour. The head moves along the curve to the next point, so the lines grow smoothly; names glide past each
+ * other when lines cross. The time axis stays fixed; the value axis stays fixed too unless `yDomain` says otherwise.
  */
 export function LineRaceChart<TData extends Record<string, unknown>>({
   data,
@@ -44,6 +66,11 @@ export function LineRaceChart<TData extends Record<string, unknown>>({
   config,
   highlight = "leader",
   format,
+  curve = "monotone",
+  yDomain,
+  interpolation = "realtime",
+  fps = 60,
+  smoothing,
   autoPlay = false,
   loop = false,
   controls = true,
@@ -54,10 +81,13 @@ export function LineRaceChart<TData extends Record<string, unknown>>({
   tone,
   hold,
   transition,
+  easing,
   className,
   ...frame
 }: LineRaceChartProps<TData>) {
-  const { style, motion, timeline: timing } = useMotion({ preset, tone, hold: hold ?? 0, transition })
+  const race = useRaceMotion({ preset, tone, hold, transition, easing })
+  const style = race.style
+  const domain = yDomain ?? race.motion.yDomain ?? "fixed"
   const keys = React.useMemo(() => Object.keys(config), [config])
   const valueFormat = format ?? styleFormatter(style) ?? defaultNumberFormat
   const series = React.useMemo<RaceSeries[]>(
@@ -65,33 +95,61 @@ export function LineRaceChart<TData extends Record<string, unknown>>({
     [keys, config]
   )
   const steps = React.useMemo(() => rowsToSteps(Array.isArray(data) ? data : [], index, keys), [data, index, keys])
-  // a line grows steadily; with no tweening (research preset, reduced motion) it steps from point to point
   const timeline = React.useMemo(
-    () => buildTimeline({ count: steps.length, hold: motion.tween ? timing.hold : Math.max(0.3, timing.hold ?? 0), transition: timing.transition, outro: 1.5 }),
-    [steps.length, motion.tween, timing.hold, timing.transition]
+    () => buildTimeline({ count: steps.length, hold: race.hold, transition: race.transition, outro: 1.5 }),
+    [steps.length, race.hold, race.transition]
   )
   const player = useTimeline({ duration: timeline.duration, autoPlay, loop, onTimeChange })
   const now = time ?? player.time
-  const sample = sampleTimeline(timeline, now)
-  // a line grows at a steady pace: eased steps would make it pulse at every point, and an overshoot would draw
-  // past the data; the preset sets the pace (and whether it moves at all)
-  const position = sample.kind === "transition" ? sample.from + (sample.to - sample.from) * sample.progress : sample.from
-  const label = steps[sample.index]?.label ?? ""
+  const ease = race.easing
+
+  const layout = useLayoutBySize(
+    React.useCallback(
+      (size: MotionSize) => {
+        const model = lineRaceModel(steps, series, {
+          ...size,
+          highlight,
+          format: valueFormat,
+          fontSize: style.fontSize,
+          strokeWidth: Math.max(1.5, style.strokeWidth),
+          curve,
+          yDomain: domain,
+          smoothing,
+        })
+        const stateAt = (seconds: number) => lineRaceState(model, positionAt(timeline, seconds, ease))
+        // precomputed: every frame at `fps` once, then looked up; the same states as computed on the fly
+        const keyframes = interpolation === "precomputed" ? precompute(stateAt, timeline.duration, fps, lerpLineRaceState) : undefined
+        return { model, state: keyframes ?? stateAt }
+      },
+      [steps, series, highlight, valueFormat, style.fontSize, style.strokeWidth, curve, domain, smoothing, timeline, ease, interpolation, fps]
+    )
+  )
+
+  const position = positionAt(timeline, now, ease)
+  const nearest = Math.max(0, Math.min(steps.length - 1, Math.round(position)))
+  const label = raceTimeLabel(steps, position)
   const name = typeof frame.title === "string" ? frame.title : "Line race"
   const current = series
-    .map((item) => ({ item, value: steps[sample.index]?.values[item.key] }))
+    .map((item) => ({ item, value: steps[nearest]?.values[item.key] }))
     .filter((entry): entry is { item: RaceSeries; value: number } => Number.isFinite(entry.value))
     .sort((a, b) => b.value - a.value)[0]
 
   return (
     <ChartFrame kind="line" label={name} empty={steps.length === 0} titleSize={style.titleSize} className={className ?? "aspect-video"} {...frame}>
-      <div data-slot="line-race-chart" data-time={now.toFixed(3)} className="grid w-full min-w-0 gap-2">
+      <div
+        data-slot="line-race-chart"
+        data-time={now.toFixed(3)}
+        data-position={position.toFixed(3)}
+        data-flow={race.flow}
+        className="grid w-full min-w-0 gap-2"
+      >
         <MotionChart
-          frame={(size) =>
-            lineRaceFrame(steps, series, { ...size, highlight, format: valueFormat, fontSize: style.fontSize, strokeWidth: Math.max(1.5, style.strokeWidth) }, position)
-          }
+          frame={(size) => {
+            const laid = layout(size)
+            return lineRaceStateFrame(laid.model, laid.state(now))
+          }}
           label={`${name}, ${label}`}
-          description={current ? `${label}: ${current.item.label} leads with ${valueFormat(current.value)}.` : label}
+          description={current ? `${steps[nearest]?.label ?? label}: ${current.item.label} leads with ${valueFormat(current.value)}.` : label}
           className={className ?? "aspect-video"}
         />
         {controls && time === undefined ? <TimelinePlayer player={player} label={label} labels={labels} /> : null}
