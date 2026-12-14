@@ -20,7 +20,7 @@ import {
 import {
   ChartFrame,
   chartFocusRing,
-  chartLabel,
+  useChartLabel,
   ChartLegendList,
   useKeyboardTooltip,
   type ChartFrameProps,
@@ -145,7 +145,7 @@ export function ScatterChart<TData extends object>({
 
   // arrow keys step through the points of the first group
   const { keyboard, tooltip } = useKeyboardTooltip(groups[0]?.points.length ?? 0)
-  const name = chartLabel(
+  const name = useChartLabel(
     "Scatter chart",
     [x, y].map((key) => config[key]?.label ?? key)
   )

@@ -24,7 +24,7 @@ import {
 import {
   ChartFrame,
   chartFocusRing,
-  chartLabel,
+  useChartLabel,
   ChartLegendList,
   cleanRows,
   hasGaps,
@@ -172,7 +172,7 @@ export function LineChart<TData extends object>({
   const container = containerProps(style)
   const rows = React.useMemo(() => cleanRows(data, series), [data, series])
   const explained = useChartExplanation("line", rows, { config, index, series, focus: highlight }, { format: valueFormatter, formatIndex: indexFormatter, annotations, insights })
-  const label = chartLabel("Line chart", series.map((key) => config[key]?.label ?? key))
+  const label = useChartLabel("Line chart", series.map((key) => config[key]?.label ?? key))
   // a single point, or one between two gaps, draws no line, so the points get dots
   const dots = showDots || rows.length === 1 || hasGaps(rows, series)
 

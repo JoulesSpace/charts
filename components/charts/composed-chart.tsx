@@ -23,7 +23,7 @@ import {
 import {
   ChartFrame,
   chartFocusRing,
-  chartLabel,
+  useChartLabel,
   ChartLegendList,
   cleanRows,
   hasNegatives,
@@ -127,7 +127,7 @@ export function ComposedChart<TData extends object>({
   const keys = React.useMemo(() => series.map((item) => item.key), [series])
   const rows = React.useMemo(() => cleanRows(data, keys), [data, keys])
   const explained = useChartExplanation("composed", rows, { config, index, series, focus: highlight }, { format: valueFormatter, formatIndex: indexFormatter, annotations, insights })
-  const label = chartLabel("Composed chart", keys.map((key) => config[key]?.label ?? key))
+  const label = useChartLabel("Composed chart", keys.map((key) => config[key]?.label ?? key))
   const leftKeys = series.filter((item) => item.axis !== "right").map((item) => item.key)
   const hasRightAxis = series.some((item) => item.axis === "right")
   const format = (key: string) =>

@@ -20,7 +20,7 @@ import {
 import {
   ChartFrame,
   chartFocusRing,
-  chartLabel,
+  useChartLabel,
   ChartLegendList,
   hasValues,
   type ChartFrameProps,
@@ -122,7 +122,7 @@ export function RadialChart<TData extends object>({
     [data, shown, nameKey, valueKey]
   )
   const explained = useChartExplanation("radial", Array.isArray(data) ? data : [], { config, nameKey, valueKey, max, focus: highlight }, { format: valueFormatter, annotations })
-  const label = chartLabel(
+  const label = useChartLabel(
     "Radial chart",
     rings.map((row) => config[String(row[nameKey])]?.label ?? String(row[nameKey]))
   )

@@ -25,7 +25,7 @@ import {
   ChartActiveRow,
   ChartFrame,
   chartFocusRing,
-  chartLabel,
+  useChartLabel,
   ChartLegendList,
   cleanRows,
   hasNegatives,
@@ -167,7 +167,7 @@ export function BarChart<TData extends object>({
   const horizontal = orientation === "horizontal"
   const rows = React.useMemo(() => cleanRows(data, series), [data, series])
   const explained = useChartExplanation("bar", rows, { config, index, series, stacked, focus: highlight }, { format: valueFormatter, formatIndex: indexFormatter, annotations, insights })
-  const label = chartLabel("Bar chart", series.map((key) => config[key]?.label ?? key))
+  const label = useChartLabel("Bar chart", series.map((key) => config[key]?.label ?? key))
   // long category names are cut; horizontal bars give them as much room as the longest needs, up to a limit
   const formatIndex = indexFormatter ?? ((value: string) => shorten(value, horizontal ? 16 : 12))
   const indexWidth = Math.min(

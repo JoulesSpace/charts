@@ -21,7 +21,7 @@ import {
 import {
   ChartFrame,
   chartFocusRing,
-  chartLabel,
+  useChartLabel,
   ChartLegendList,
   cleanRows,
   hasGaps,
@@ -155,7 +155,7 @@ export function AreaChart<TData extends object>({
   const container = containerProps(style)
   const rows = React.useMemo(() => cleanRows(data, series), [data, series])
   const explained = useChartExplanation("area", rows, { config, index, series, stack, focus: highlight }, { format: valueFormatter, formatIndex: indexFormatter, annotations, insights })
-  const label = chartLabel("Area chart", series.map((key) => config[key]?.label ?? key))
+  const label = useChartLabel("Area chart", series.map((key) => config[key]?.label ?? key))
   // a single point, or one between two gaps, draws no area, so the points get dots
   const dots = showDots || rows.length === 1 || hasGaps(rows, series)
   // gradients are looked up by id, so the ids must be unique per chart

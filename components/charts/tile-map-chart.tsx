@@ -4,6 +4,7 @@ import * as React from "react"
 
 import { useChartExplanation } from "@/components/charts/chart-annotations"
 import { ChartFrame, type ChartFrameProps } from "@/components/charts/chart-frame"
+import { useChartMessages } from "@/components/charts/chart-messages"
 import { styleFormatter, type ChartStyleProps } from "@/components/charts/chart-style"
 import { MotionChart, useLayoutBySize, useRaceMotion, type MotionSize, type RaceTiming } from "@/components/charts/motion-chart"
 import { TimelinePlayer, type TimelinePlayerLabels } from "@/components/charts/timeline-player"
@@ -135,7 +136,8 @@ export function TileMapChart<TData extends Record<string, unknown>>({
   const position = positionAt(timeline, now, race.easing)
   const step = steps[Math.max(0, Math.min(steps.length - 1, Math.round(position)))]
   const label = step?.label ?? ""
-  const name = typeof frame.title === "string" ? frame.title : "Map over time"
+  const de = useChartMessages().locale === "de"
+  const name = typeof frame.title === "string" ? frame.title : de ? "Karte im Zeitverlauf" : "Map over time"
   const filled = step ? Object.values(step.values).filter((value) => value !== undefined).length : 0
 
   return (
@@ -144,7 +146,7 @@ export function TileMapChart<TData extends Record<string, unknown>>({
         <MotionChart
           frame={(size) => frameAtPosition(layout(size), position)}
           label={`${name}, ${label}`}
-          description={`${label}${step?.note ? `: ${step.note}` : ""}. ${filled} of ${tiles.length} with a value.`}
+          description={`${label}${step?.note ? `: ${step.note}` : ""}. ${filled} ${de ? "von" : "of"} ${tiles.length} ${de ? "mit Wert" : "with a value"}.`}
           className={className ?? "aspect-[4/3]"}
         />
         {controls && time === undefined ? <TimelinePlayer player={player} label={label} labels={labels} /> : null}

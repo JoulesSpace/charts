@@ -4,6 +4,7 @@ import * as React from "react"
 
 import { useChartExplanation } from "@/components/charts/chart-annotations"
 import { ChartFrame, type ChartFrameProps } from "@/components/charts/chart-frame"
+import { useChartMessages } from "@/components/charts/chart-messages"
 import { styleFormatter, type ChartStyleProps } from "@/components/charts/chart-style"
 import { MotionChart, rowsToSteps, useLayoutBySize, useMotion, useRaceMotion, type MotionSize, type RaceTiming } from "@/components/charts/motion-chart"
 import { TimelinePlayer, type TimelinePlayerLabels } from "@/components/charts/timeline-player"
@@ -133,6 +134,7 @@ export function BarRaceChart<TData extends Record<string, unknown>>({
     )
   )
 
+  const de = useChartMessages().locale === "de"
   const sample = sampleTimeline(timeline, now)
   const position = positionAt(timeline, now, race.easing)
   const nearest = Math.max(0, Math.min(count - 1, Math.round(position)))
@@ -144,11 +146,13 @@ export function BarRaceChart<TData extends Record<string, unknown>>({
           .filter((entry): entry is { item: RaceSeries; value: number } => Number.isFinite(entry.value))
           .sort((a, b) => b.value - a.value)[0]
       : undefined
-  const name = typeof frame.title === "string" ? frame.title : mode === "race" ? "Bar chart race" : "Size ladder"
+  const name = typeof frame.title === "string" ? frame.title : mode === "race" ? (de ? "Balkenrennen" : "Bar chart race") : de ? "Größenleiter" : "Size ladder"
   const nowDescription =
     mode === "race"
       ? leader
-        ? `${label}: ${leader.item.label} leads with ${valueFormat(leader.value)}.`
+        ? de
+          ? `${label}: ${leader.item.label} führt mit ${valueFormat(leader.value)}.`
+          : `${label}: ${leader.item.label} leads with ${valueFormat(leader.value)}.`
         : label
       : sortedItems[sample.index]
         ? `${sortedItems[sample.index].label}: ${valueFormat(sortedItems[sample.index].value)}.`

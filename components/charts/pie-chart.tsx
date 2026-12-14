@@ -14,7 +14,7 @@ import {
   ChartActiveRow,
   ChartFrame,
   chartFocusRing,
-  chartLabel,
+  useChartLabel,
   ChartLegendList,
   hasValues,
   selectOpacity,
@@ -132,7 +132,7 @@ export function PieChart<TData extends object>({
   const { keyboard, tooltip } = useKeyboardTooltip(slices.length)
   const explained = useChartExplanation("pie", slices, { config, nameKey, valueKey, focus: highlight }, { format: valueFormatter, annotations, insights })
   const showLegend = showLegendFor(style, ownLegend, slices.length)
-  const label = chartLabel(
+  const label = useChartLabel(
     "Pie chart",
     slices.map((row) => config[String(row[nameKey])]?.label ?? String(row[nameKey]))
   )

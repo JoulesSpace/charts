@@ -4,6 +4,7 @@ import * as React from "react"
 
 import { useChartExplanation } from "@/components/charts/chart-annotations"
 import { ChartFrame, type ChartFrameProps } from "@/components/charts/chart-frame"
+import { useChartMessages } from "@/components/charts/chart-messages"
 import { styleFormatter, type ChartStyleProps } from "@/components/charts/chart-style"
 import { MotionChart, rowsToSteps, useLayoutBySize, useRaceMotion, type MotionSize, type RaceTiming } from "@/components/charts/motion-chart"
 import { TimelinePlayer, type TimelinePlayerLabels } from "@/components/charts/timeline-player"
@@ -130,7 +131,8 @@ export function LineRaceChart<TData extends Record<string, unknown>>({
   const position = positionAt(timeline, now, ease)
   const nearest = Math.max(0, Math.min(steps.length - 1, Math.round(position)))
   const label = raceTimeLabel(steps, position)
-  const name = typeof frame.title === "string" ? frame.title : "Line race"
+  const de = useChartMessages().locale === "de"
+  const name = typeof frame.title === "string" ? frame.title : de ? "Linienrennen" : "Line race"
   const current = series
     .map((item) => ({ item, value: steps[nearest]?.values[item.key] }))
     .filter((entry): entry is { item: RaceSeries; value: number } => Number.isFinite(entry.value))
@@ -151,7 +153,11 @@ export function LineRaceChart<TData extends Record<string, unknown>>({
             return lineRaceStateFrame(laid.model, laid.state(now))
           }}
           label={`${name}, ${label}`}
-          description={current ? `${steps[nearest]?.label ?? label}: ${current.item.label} leads with ${valueFormat(current.value)}.` : label}
+          description={
+            current
+              ? `${steps[nearest]?.label ?? label}: ${current.item.label} ${de ? "führt mit" : "leads with"} ${valueFormat(current.value)}.`
+              : label
+          }
           className={className ?? "aspect-video"}
         />
         {controls && time === undefined ? <TimelinePlayer player={player} label={label} labels={labels} /> : null}

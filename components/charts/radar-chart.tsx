@@ -19,7 +19,7 @@ import {
 import {
   ChartFrame,
   chartFocusRing,
-  chartLabel,
+  useChartLabel,
   ChartLegendList,
   cleanRows,
   hasValues,
@@ -134,7 +134,7 @@ export function RadarChart<TData extends object>({
   const container = containerProps(style)
   const rows = React.useMemo(() => cleanRows(data, series), [data, series])
   const explained = useChartExplanation("radar", rows, { config, index, series, focus: highlight }, { format: valueFormatter, formatIndex: indexFormatter, annotations, insights })
-  const label = chartLabel("Radar chart", series.map((key) => config[key]?.label ?? key))
+  const label = useChartLabel("Radar chart", series.map((key) => config[key]?.label ?? key))
 
   const issues = useChartIssues(radarContract, { data, config, index, series, grid, strokeWidth, fillOpacity })
 
