@@ -9,6 +9,7 @@ import { ChartCardStatesDemo } from '@/components/demos/chart-card-states-demo';
 import { ChartToolbarOverflowDemo } from '@/components/demos/chart-toolbar-overflow-demo';
 import { AutoChartDemo } from '@/components/demos/auto-chart-demo';
 import { DashboardDemo } from '@/components/demos/dashboard-demo';
+import { ExplainDemo } from '@/components/demos/explain-demo';
 import { ScrollytellingDemo } from '@/components/demos/scrollytelling-demo';
 import { EdgeCasesDemo, LoadingDemo } from '@/components/demos/chart-states-demo';
 import { Accepts, AvoidFor, DataTypesTable, ErrorCatalogue, UseFor, WhichChart } from '@/components/data-docs';
@@ -47,6 +48,7 @@ export function getMDXComponents(components?: MDXComponents) {
     ChartToolbarOverflowDemo,
     AutoChartDemo,
     DashboardDemo,
+    ExplainDemo,
     ScrollytellingDemo,
     AvoidFor,
     DataTypesTable,

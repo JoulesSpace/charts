@@ -1,0 +1,70 @@
+---
+title: Diagramm erklären
+description: Eine Zusammenfassung in einfacher Sprache, erzeugt aus den Zahlen, die das Diagramm zeichnet, als Text für Screenreader und als Zeile „So liest man das“.
+---
+
+Jedes Diagramm erklärt sich in ein bis drei Sätzen: der Verlauf, die Extremwerte, die Anteile, wer wen überholt
+hat. Der Text entsteht aus festen Vorlagen und denselben Zeilen, die das Diagramm zeichnet, im Zahlenformat des
+Diagramms. Es steckt keine KI darin und nichts wird geraten, also kann er nicht von den Daten abweichen: Ändern
+sich die Daten, ändert sich der Text mit.
+
+<ExplainDemo />
+
+## Wo sie erscheint
+
+- **Für Screenreader, von selbst.** Ohne `description` nimmt ein Diagramm seine Erklärung als Alternativtext:
+  Die Abbildung wird durch sie beschrieben. Eine eigene `description` hat Vorrang.
+- **Unter dem Diagramm, auf Wunsch.** `showExplanation` setzt eine Zeile „So liest man das“ unter das
+  Diagramm, über Anmerkung und Quelle; sie bleibt also auch auf Screenshots.
+
+```tsx
+<LineChart data={rows} config={config} index="month" showExplanation />
+```
+
+Die Sprache folgt dem `ChartMessagesProvider` (Englisch oder Deutsch), wie die Fehlermeldungen.
+
+## Was sie sagt
+
+| Diagramm | Die Erklärung nennt |
+| --- | --- |
+| Linie, Fläche, kombiniert | Die Veränderung vom ersten zum letzten Punkt, mit Prozent; einen Höchst- oder Tiefstwert dazwischen; bei mehreren Reihen, wer am Ende vorn liegt und wer wen überholt hat; gestapelt: die Summe; Prozentstapel: den Anteil des größten Teils |
+| Balken | Höchster und niedrigster Wert, wievielmal größer, die Summe; mehrere Reihen: wer in wie vielen Kategorien höher liegt; gestapelt: größte und kleinste Summe |
+| Kreis | Den größten Anteil und den nächsten, den kleinsten, die Zahl der Stücke und die Summe |
+| Radial | Höchster und niedrigster Ring, als Anteil von `max`, wenn es ein Ziel gibt |
+| Radar | Stärkste und schwächste Achse; mehrere Reihen: wer auf wie vielen Achsen höher liegt |
+| Streudiagramm | Richtung und Stärke des Zusammenhangs (Pearsons r) und den höchsten Punkt |
+| Balken-Rennen, Linien-Rennen | Wer zu Beginn und am Ende führt, wie oft die Führung wechselte |
+| Kachelkarte | Höchste und niedrigste Region zum letzten Zeitpunkt |
+
+Extremwerte entfallen, wo sie nichts hinzufügen (ein Höchstwert am Ende eines Anstiegs), und fehlende Werte
+werden übersprungen, wie das Diagramm sie überspringt.
+
+## Ohne Diagramm
+
+`explain` ist eine einfache Funktion in `lib/core/explain.ts`, ohne React: für eine Tabelle, einen Alternativtext
+im CMS, einen Bericht oder einen Test.
+
+```ts
+import { explain } from "@/lib/core/explain"
+import { lineContract } from "@/lib/core/contracts/line"
+
+const { text, facts } = explain(rows, lineContract, { index: "month", series: ["visitors"], config }, { locale: "de" })
+```
+
+Das zweite Argument ist ein Diagramm-Vertrag oder ein Diagrammname („line“, „bar“, ...); das dritte nimmt die
+Props des Diagramms. `format` und `formatIndex` in den Optionen formatieren Zahlen und Beschriftungen wie das
+Diagramm. `facts` listet die Befunde hinter den Sätzen (Veränderung, Maximum, Minimum, größter Schritt,
+Überholen, Anteil, Führung, Summe, Korrelation), dieselben Befunde, die die
+[automatischen Hinweise](/docs/annotations#automatische-hinweise) beschriften.
+
+`ChartExplanation` zeigt einen Text oder erklärt Daten, mit „So liest man das“ davor, an jeder Stelle der Seite:
+
+```tsx
+<ChartExplanation chart="bar" data={rows} index="team" series={["orders"]} />
+```
+
+Beides kommt mit dem Diagramm oder einzeln:
+
+```bash
+npx shadcn@latest add https://joulesspace.github.io/charts/r/chart-annotations.json
+```

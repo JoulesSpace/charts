@@ -1,0 +1,93 @@
+---
+title: Anmerkungen
+description: Callouts mit Führungslinien, Ereignis- und Schwellenlinien, Bänder, eine Reihe hervorgehoben und automatische Hinweise.
+---
+
+Ein Diagramm, das ohne Erklärung geteilt wird, bekommt immer denselben Kommentar: „Wie liest man das?“.
+Anmerkungen beantworten das im Diagramm. Sie stehen in Datenkoordinaten, bleiben also an ihrem Punkt, wenn sich
+die Größe ändert, und die Callouts suchen sich ihren Platz selbst.
+
+<Example name="line-chart-annotations" open />
+
+## Drei Arten
+
+Eine Liste an `annotations` übergeben. Jedes Diagramm nimmt dieselben Objekte:
+
+| Anmerkung | Zeichnet | Beispiel |
+| --- | --- | --- |
+| `{ type: "point", x, label }` | Ein Callout mit Führungslinie zu einem Punkt | `{ type: "point", x: "W4", label: "Ausfall" }` |
+| `{ type: "line", value, label }` | Eine Schwelle oder Vergleichslinie quer durchs Diagramm | `{ type: "line", value: 400, label: "Ziel" }` |
+| `{ type: "line", axis: "index", value, label }` | Eine Ereignislinie bei einer Kategorie oder Zeit | `{ type: "line", axis: "index", value: "W6", label: "Start" }` |
+| `{ type: "range", from, to, label }` | Ein Band über einen Zeitraum | `{ type: "range", from: "W8", to: "W10", label: "Kampagne" }` |
+| `{ type: "range", axis: "value", from, to, label }` | Ein Band über Werte, ein Zielbereich | `{ type: "range", axis: "value", from: 40, to: 60 }` |
+
+Ein Punkt sitzt auf dem Wert seiner Reihe `series` bei `x` (ohne Angabe die erste Reihe) oder auf `y`, wenn es
+angegeben ist. In einem Stapel sitzt er oben auf seinem Teil, dort, wo die Reihe gezeichnet ist. Auf einer
+zweiten Werteachse (kombiniertes Diagramm) nimmt er diese Achse. Im Streudiagramm sind `x` und `y` beide Zahlen.
+
+Beschriftungen kurz halten: ein paar Wörter. Eine lange Beschriftung bricht auf bis zu drei Zeilen um und wird
+danach gekürzt.
+
+## Callouts ohne Überlappung
+
+Die Callouts legt ein kleiner, deterministischer Algorithmus aus. Für jeden Punkt probiert er acht Richtungen in
+einigen Abständen, dazu Kästen, die zurück ins Diagramm geschoben sind. Jeden Platz bewertet er danach, was die
+Beschriftung verdecken würde: eine andere Beschriftung (am schlimmsten), die gezeichneten Daten (Linien, Punkte,
+Balken), den Bereich außerhalb, eine Führungslinie, die eine andere kreuzt; dann Nähe und eine Vorliebe für
+„oben rechts“. Die wichtigsten Callouts kommen zuerst, danach rückt jede Beschriftung zweimal auf ihren besten
+Platz neben allen anderen. Dieselben Daten in derselben Größe ergeben immer dasselbe Layout; Screenshots und
+Tests bleiben stabil.
+
+Das Layout läuft neu, wenn sich die Größe ändert: bei 320 px rücken die Beschriftungen näher, brechen um oder
+wechseln die Seite. Im Algorithmus steckt kein React: `placeCallouts` in `lib/core/annotations.ts`, auch für
+eigene Zeichnungen.
+
+## Eine Reihe hervorheben
+
+`highlight` behält die genannten Reihen in Farbe und macht alle anderen grau, in den Markierungen und in der
+Legende. Einen Schlüssel oder eine Liste angeben; bei Kreis- und Radialdiagrammen die Namen der Stücke oder Ringe.
+
+<Example name="bar-chart-highlight" />
+
+## Automatische Hinweise
+
+`insights` beschriftet die aussagekräftigsten Punkte selbst: das Maximum, das Minimum, den größten Schritt
+zwischen zwei Nachbarn und die Stelle, an der eine Reihe eine andere überholt. `insights` allein nimmt die
+Vorgaben des Diagramms (Linien und Flächen: Höchstwert, größter Schritt, Überholen; Balken und Radar: höchster
+und niedrigster Wert; die anderen: das Maximum); eine Liste wählt aus: `insights={["max", "min"]}`.
+
+<Example name="line-chart-insights" />
+
+Die Beschriftungen kommen aus denselben Zahlen wie die [Erklärung](/docs/explain), in der Sprache des
+`ChartMessagesProvider`. Automatische Callouts machen Platz: Findet einer keinen freien Ort, entfällt er; eigene
+Anmerkungen werden immer gezeichnet.
+
+<Example name="bar-chart-annotations" />
+
+## Was wo passt
+
+| Diagramm | Punkte | Linien | Bereiche | `highlight` | `insights` |
+| --- | --- | --- | --- | --- | --- |
+| Linie, Fläche, Balken, kombiniert | ja | ja | ja | Reihen | ja |
+| Streudiagramm | ja, mit `x` und `y` | ja (`axis: "index"` ist die x-Achse) | ja | Gruppen | Maximum |
+| Kreis | auf einem Stück, `x` ist sein Name | nein | nein | Stücke | größtes Stück |
+| Radar | auf einer Reihe bei einer Kategorie | nein | nein | Reihen | stärkste Achse |
+| Radial | nein | nein | nein | Ringe | nein |
+
+Horizontale Balken drehen die Achsen: eine `index`-Linie läuft quer, eine Wertelinie senkrecht.
+
+<Example name="area-chart-annotations" />
+
+<Example name="composed-chart-annotations" />
+
+<Example name="scatter-chart-annotations" />
+
+<Example name="pie-chart-annotations" />
+
+<Example name="radar-chart-annotations" />
+
+## Screenreader
+
+Callouts sind Zeichnungen; ein Screenreader kann nicht auf sie zeigen. Ihre Beschriftungen werden stattdessen mit
+dem Diagramm vorgelesen: Sie hängen nach der Erklärung am Alternativtext des Diagramms, „Anmerkungen: Start (W6);
+Ziel 400 (400).“ Eine eigene `description` ersetzt beides.

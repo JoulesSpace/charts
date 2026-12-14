@@ -5,6 +5,8 @@
     "theming",
     "style-presets",
     "chart-text",
+    "annotations",
+    "explain",
     "loading",
     "chart-card",
     "chart-toolbar",

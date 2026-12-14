@@ -136,6 +136,23 @@ All notable changes to this project are documented here. The format loosely foll
   `rankOvershoot` and `yDomain`: research steps without moves, business flows calmly, marketing overshoots on
   swaps, editorial holds, dashboard is quick. Docs: settings panels and props tables on the Bar Race, Line Race
   and Map over Time pages, stepped examples (en, de).
+- Annotations on every chart: `annotations` takes points (a callout with a leader line), lines (a threshold, or an
+  event with `axis: "index"`) and ranges (a band over a period or, with `axis: "value"`, over values), all in data
+  coordinates. Callouts place themselves without covering each other or the data, also at 320 px; the layout is
+  deterministic (`placeCallouts` in `lib/core/annotations.ts`, without React). Points sit on the top of a stack and
+  on a second value axis where their series is drawn; pie charts take callouts on slices, radar charts on a series
+  at a category. `highlight` keeps the named series (pie, radial: slices, rings) in colour and turns the rest grey.
+  `insights` labels the maximum, minimum, biggest change and the point where one series overtakes another by itself,
+  and gives way when there is no room. Docs page "Annotations" (en, de) with an example per chart.
+- "Explain this chart": `explain(data, contract, props, options)` in `lib/core/explain.ts` writes one to three
+  sentences in English or German from the numbers the chart draws (change and percent, peak and low, who ends
+  highest and who overtook whom, highest and lowest bar and the ratio, shares, strongest axis, Pearson's r, the
+  leader of a race, the top region of a map), with the chart's number format, and lists the facts behind them.
+  Every chart, the motion charts included, uses it as its text alternative when it has no `description`, with the
+  labels of its annotations; `showExplanation` shows it as a "How to read this" line under the chart. A highlighted
+  series leads the text. `ChartExplanation` shows it anywhere. Registry item `chart-annotations`; `chart-core` exports
+  both modules. Docs page "Explain this chart" (en, de); the chart skill knows annotations,
+  `highlight`, `insights` and `showExplanation`, and the JSON Schema of the props describes them.
 
 ### Changed
 - Default chart palette "Vivid" for the docs, checked for lightness, chroma, color-vision deficiency and contrast

@@ -1,0 +1,69 @@
+---
+title: Explain this chart
+description: A plain-language summary generated from the numbers the chart draws, as the text for screen readers and as a "How to read this" line.
+---
+
+Every chart explains itself in a sentence or three: the trend, the extremes, the shares, who overtook whom. The
+text is built from fixed templates and the same rows the chart draws, with the chart's own number format. There
+is no AI in it and nothing to guess, so it cannot drift from the data: change the data and the text changes
+with it.
+
+<ExplainDemo />
+
+## Where it shows
+
+- **For screen readers, by default.** Without a `description`, a chart uses its explanation as its text
+  alternative: the figure is described by it. Write a `description` yourself and it wins.
+- **Under the chart, when you ask for it.** `showExplanation` adds a "How to read this" line below the chart,
+  above note and source, so it stays on screenshots too.
+
+```tsx
+<LineChart data={rows} config={config} index="month" showExplanation />
+```
+
+The language follows the `ChartMessagesProvider` (English or German), like the error messages.
+
+## What it says
+
+| Chart | The explanation names |
+| --- | --- |
+| Line, area, composed | The change from the first to the last point, with percent; a peak or low in between; with several series who ends highest and who overtook whom; stacked: the total; percent stack: the share of the biggest part |
+| Bar | Highest and lowest, how many times larger, the total; several series: who is higher in how many categories; stacked: the largest and smallest total |
+| Pie | The largest share and the next, the smallest, the number of slices and the total |
+| Radial | Highest and lowest ring, as a share of `max` when there is a goal |
+| Radar | Strongest and weakest axis; several series: who scores higher on how many axes |
+| Scatter | Direction and strength of the relationship (Pearson's r) and the highest point |
+| Bar race, line race | Who leads at the start and at the end, how often the lead changed |
+| Tile map | Highest and lowest region at the last point in time |
+
+Extremes are left out where they add nothing (a peak at the end of a rise), and missing values are skipped,
+as the chart skips them.
+
+## Without a chart
+
+`explain` is a plain function in `lib/core/explain.ts`, without React: for a table, an alt text in a CMS, a
+report or a test.
+
+```ts
+import { explain } from "@/lib/core/explain"
+import { lineContract } from "@/lib/core/contracts/line"
+
+const { text, facts } = explain(rows, lineContract, { index: "month", series: ["visitors"], config }, { locale: "de" })
+```
+
+The second argument is a chart contract or a chart name ("line", "bar", ...); the third takes the chart's own
+props. `format` and `formatIndex` in the options format numbers and labels as the chart does. `facts` lists the
+findings behind the sentences (change, max, min, biggest step, crossing, share, lead, total, correlation), the
+same facts the [automatic insights](/docs/annotations#automatic-insights) label.
+
+`ChartExplanation` shows a text, or explains data, with the "How to read this" lead-in, anywhere on the page:
+
+```tsx
+<ChartExplanation chart="bar" data={rows} index="team" series={["orders"]} />
+```
+
+Install both with the chart, or alone:
+
+```bash
+npx shadcn@latest add https://joulesspace.github.io/charts/r/chart-annotations.json
+```

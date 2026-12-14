@@ -1,0 +1,90 @@
+---
+title: Annotations
+description: Callouts with leader lines, event and threshold lines, bands, one series highlighted and automatic insight labels.
+---
+
+A chart that is shared without explanation gets the same comment again and again: "how do I read this?".
+Annotations answer it inside the chart. They are given in data coordinates, so they stay on their point when
+the chart resizes, and the callouts find their own place.
+
+<Example name="line-chart-annotations" open />
+
+## Three kinds
+
+Pass a list to `annotations`. Every chart takes the same objects:
+
+| Annotation | Draws | Example |
+| --- | --- | --- |
+| `{ type: "point", x, label }` | A callout with a leader line to one point | `{ type: "point", x: "W4", label: "Outage" }` |
+| `{ type: "line", value, label }` | A threshold or benchmark across the chart | `{ type: "line", value: 400, label: "Target" }` |
+| `{ type: "line", axis: "index", value, label }` | An event line at a category or time | `{ type: "line", axis: "index", value: "W6", label: "Launch" }` |
+| `{ type: "range", from, to, label }` | A band over a period | `{ type: "range", from: "W8", to: "W10", label: "Campaign" }` |
+| `{ type: "range", axis: "value", from, to, label }` | A band over values, a target zone | `{ type: "range", axis: "value", from: 40, to: 60 }` |
+
+A point sits on the value of its `series` at `x` (the first series by default), or on `y` when you give one. In a
+stack it sits on the top of its part, where the series is drawn. On a second value axis (composed chart) it uses
+that axis. In a scatter plot `x` and `y` are both numbers.
+
+Keep labels short: a few words. A long label wraps onto up to three lines and is cut after that.
+
+## Callouts that do not collide
+
+The callouts are laid out by a small, deterministic algorithm. For every point it tries eight directions at a
+few distances, and boxes pushed back inside the plot. It scores each place by what the label would cover:
+another label (worst), the drawn data (lines, points, bars), the outside of the plot, a leader line crossing
+another; then nearness and a preference for "above right". The most important callouts are placed first, then
+every label moves to its best place given all others, twice. The same data at the same size always gives the
+same layout, which makes screenshots and tests stable.
+
+The layout runs again when the chart changes size, so at 320 px the labels move closer, wrap or swap sides. The
+algorithm has no React in it: `placeCallouts` in `lib/core/annotations.ts`, for your own drawings too.
+
+## Highlight one series
+
+`highlight` keeps the named series in colour and turns every other one grey, in the marks and in the legend.
+Give a key or a list of keys; on pie and radial charts the names of slices or rings.
+
+<Example name="bar-chart-highlight" />
+
+## Automatic insights
+
+`insights` labels the most telling points by itself: the maximum, the minimum, the biggest step between two
+neighbours, and where one series overtakes another. `insights` alone takes the defaults of the chart (lines and
+areas: peak, biggest step, crossing; bars and radar: highest and lowest; the others: the maximum); a list picks:
+`insights={["max", "min"]}`.
+
+<Example name="line-chart-insights" />
+
+The labels come from the same numbers as the [explanation](/docs/explain), in the language of the
+`ChartMessagesProvider`. Automatic callouts give way: when one finds no free place it is left out, while your
+own annotations are always drawn.
+
+<Example name="bar-chart-annotations" />
+
+## What fits where
+
+| Chart | Points | Lines | Ranges | `highlight` | `insights` |
+| --- | --- | --- | --- | --- | --- |
+| Line, area, bar, composed | yes | yes | yes | series | yes |
+| Scatter | yes, with `x` and `y` | yes (`axis: "index"` is the x axis) | yes | groups | maximum |
+| Pie | on a slice, `x` is its name | no | no | slices | largest slice |
+| Radar | on a series at a category | no | no | series | strongest axis |
+| Radial | no | no | no | rings | no |
+
+Horizontal bars turn the axes: an `index` line runs across, a value line runs down.
+
+<Example name="area-chart-annotations" />
+
+<Example name="composed-chart-annotations" />
+
+<Example name="scatter-chart-annotations" />
+
+<Example name="pie-chart-annotations" />
+
+<Example name="radar-chart-annotations" />
+
+## Screen readers
+
+Callouts are drawings; a screen reader cannot point at them. Their labels are read with the chart instead: they
+are added to the chart's text alternative after the explanation, "Notes: Launch (W6); Target 400 (400)." A
+`description` you write yourself replaces both.
