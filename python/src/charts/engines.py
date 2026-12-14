@@ -288,9 +288,14 @@ class DuckDBEngine(Engine):
     def _x(self, name: str, temporal: bool) -> str:
         col = _quote(name)
         if temporal:
-            t = self._types[name].upper()
-            return f"epoch_ms({col}::TIMESTAMP)" if t == "DATE" else f"epoch_ms({col})"
+            return f"epoch_ms({self._ts(name)})"
         return f"{col}::DOUBLE"
+
+    def _ts(self, name: str) -> str:
+        """A time column as TIMESTAMP (DATE, TIMESTAMP_S/MS/NS from Arrow); time zone aware ones stay as they are."""
+        col = _quote(name)
+        t = self._types[name].upper()
+        return col if "TIME ZONE" in t or t == "TIMESTAMPTZ" else f"{col}::TIMESTAMP"
 
     def _value(self, name: str) -> str:
         t = self._types[name].upper()
@@ -351,8 +356,7 @@ class DuckDBEngine(Engine):
         x = self._x(dim, temporal) if spec["ordered"] else None
         kind = spec["key"]
         if kind[0] == "time":
-            col = _quote(dim) if self._types[dim].upper() != "DATE" else f"{_quote(dim)}::TIMESTAMP"
-            key = f"epoch_ms(date_trunc('{kind[1]}', {col}))::DOUBLE"
+            key = f"epoch_ms(date_trunc('{kind[1]}', {self._ts(dim)}))::DOUBLE"
         elif kind[0] == "bin":
             key = f"({kind[1]!r} + floor(({x} - {kind[1]!r}) / {kind[2]!r}) * {kind[2]!r})"
         elif spec["ordered"]:
