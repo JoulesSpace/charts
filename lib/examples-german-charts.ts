@@ -275,4 +275,30 @@ export const chartExamplesGerman: Record<string, ExampleTexts> = {
       labels: germanToolbarLabels,
     },
   },
+  "map-chart-demo": {
+    title: "Am längsten leben Menschen in Ostasien, Europa und Australien",
+    subtitle: "Lebenserwartung bei Geburt, 2023",
+    source: "Quelle: Weltbank, World Development Indicators (CC BY 4.0)",
+    labels: { years: "Lebenserwartung" },
+    props: { valueFormatter: (value: number) => `${value.toFixed(1).replace(".", ",")} Jahre` },
+  },
+  "map-chart-europe": {
+    title: "Achteinhalb Jahre zwischen Spanien und Lettland",
+    subtitle: "Lebenserwartung bei Geburt in der EU, 2023",
+    source: "Quelle: Weltbank, World Development Indicators (CC BY 4.0)",
+    labels: { years: "Lebenserwartung" },
+    props: { valueFormatter: (value: number) => `${value.toFixed(1).replace(".", ",")} Jahre` },
+  },
+  "map-chart-germany": {
+    title: "Solaranlagen sind im Süden am häufigsten",
+    subtitle: "Anteil der Häuser mit Solaranlage, nach Bundesland",
+    source: madeUp,
+    labels: { share: "Häuser mit Solaranlage" },
+  },
+  "map-chart-points": {
+    title: "Die meisten Bestellungen kommen aus den großen Städten",
+    subtitle: "Bestellungen je Stadt, letzter Monat",
+    source: madeUp,
+    labels: { orders: "Bestellungen" },
+  },
 }

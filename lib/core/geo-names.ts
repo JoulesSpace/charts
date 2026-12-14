@@ -212,12 +212,19 @@ const EXTRA_COUNTRY_CODES = ["UK", "EL"]
 const ALPHA2 = new Set<string>(EXTRA_COUNTRY_CODES)
 const ALPHA3 = new Set<string>()
 const COUNTRY_NAMES = new Set<string>()
+/** alpha-2 code, alpha-3 code or lower-case name to the alpha-3 code */
+const TO_ALPHA3 = new Map<string, string>([["UK", "GBR"], ["EL", "GRC"]])
 for (const line of COUNTRY_TABLE.split("\n")) {
   const m = /^([A-Z]{2}) ([A-Z]{3}) (.+)$/.exec(line.trim())
   if (!m) continue
   ALPHA2.add(m[1])
   ALPHA3.add(m[2])
-  for (const name of m[3].split("|")) COUNTRY_NAMES.add(name.toLowerCase())
+  TO_ALPHA3.set(m[1], m[2])
+  TO_ALPHA3.set(m[2], m[2])
+  for (const name of m[3].split("|")) {
+    COUNTRY_NAMES.add(name.toLowerCase())
+    TO_ALPHA3.set(name.toLowerCase(), m[2])
+  }
 }
 
 /** how a value names a country: by name, by a two-letter or a three-letter code */
@@ -231,19 +238,27 @@ export function countryMatch(value: string): CountryMatch | undefined {
   return COUNTRY_NAMES.has(s.toLowerCase()) ? "name" : undefined
 }
 
-/** German Länder, Austrian Bundesländer, Swiss cantons (names de/en, some short forms) */
-const DACH_REGIONS = [
+/** German Länder (names de/en, some short forms) */
+const DE_REGIONS = [
   "baden-württemberg", "baden-wuerttemberg", "bayern", "bavaria", "berlin", "brandenburg", "bremen", "hamburg", "hessen", "hesse",
   "mecklenburg-vorpommern", "mecklenburg-western pomerania", "niedersachsen", "lower saxony", "nordrhein-westfalen", "north rhine-westphalia",
   "rheinland-pfalz", "rhineland-palatinate", "saarland", "sachsen", "saxony", "sachsen-anhalt", "saxony-anhalt", "schleswig-holstein",
   "thüringen", "thueringen", "thuringia",
+]
+/** Austrian Bundesländer */
+const AT_REGIONS = [
   "wien", "vienna", "niederösterreich", "lower austria", "oberösterreich", "upper austria", "steiermark", "styria", "tirol", "tyrol",
   "kärnten", "carinthia", "salzburg", "vorarlberg", "burgenland",
+]
+/** Swiss cantons */
+const CH_REGIONS = [
   "zürich", "zurich", "bern", "luzern", "lucerne", "uri", "schwyz", "obwalden", "nidwalden", "glarus", "zug", "freiburg", "fribourg",
   "solothurn", "basel-stadt", "basel-landschaft", "basel", "schaffhausen", "appenzell ausserrhoden", "appenzell innerrhoden",
   "st. gallen", "graubünden", "grisons", "aargau", "thurgau", "tessin", "ticino", "waadt", "vaud", "wallis", "valais", "neuenburg",
   "neuchâtel", "genf", "geneva", "genève", "jura",
 ]
+/** German Länder, Austrian Bundesländer, Swiss cantons (names de/en, some short forms) */
+const DACH_REGIONS = [...DE_REGIONS, ...AT_REGIONS, ...CH_REGIONS]
 
 /** US states and the District of Columbia: postal code and name */
 const US_STATE_TABLE = `
@@ -270,3 +285,27 @@ export const isRegionName = (value: string) => REGION_NAMES.has(value.trim().toL
 export const isUsStateCode = (value: string) => US_CODES.has(value.trim())
 /** a two-letter code of a German Land */
 export const isDeStateCode = (value: string) => DE_STATE_CODES.has(value.trim())
+
+/** The ISO 3166-1 alpha-3 code of a country named by its name (English or German), alpha-2 or alpha-3 code. */
+export function countryAlpha3(value: string): string | undefined {
+  const s = value.trim()
+  return TO_ALPHA3.get(/^[A-Z]{2,3}$/.test(s) ? s : s.toLowerCase())
+}
+
+const DE_NAMES = new Set(DE_REGIONS)
+const AT_NAMES = new Set(AT_REGIONS)
+const CH_NAMES = new Set(CH_REGIONS)
+
+/**
+ * The country whose first-level regions a value names: "DE" (German Land, name or short code), "AT", "CH" or
+ * "US" (state name or postal code). Names that two countries share are not resolved further ("Bern" is Swiss).
+ */
+export function regionCountry(value: string): "DE" | "AT" | "CH" | "US" | undefined {
+  const s = value.trim()
+  const lower = s.toLowerCase()
+  if (DE_NAMES.has(lower) || DE_STATE_CODES.has(s)) return "DE"
+  if (AT_NAMES.has(lower)) return "AT"
+  if (CH_NAMES.has(lower)) return "CH"
+  if (US_CODES.has(s) || (REGION_NAMES.has(lower) && !DACH_REGIONS.includes(lower))) return "US"
+  return undefined
+}

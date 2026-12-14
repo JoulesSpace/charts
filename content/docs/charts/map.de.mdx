@@ -1,0 +1,110 @@
+---
+title: Kartendiagramm
+description: Flächen- und Punktkarten mit echten Umrissen der Welt, Deutschlands, Österreichs, der Schweiz und der USA.
+---
+
+<Example name="map-chart-demo" open />
+
+## Wann verwenden
+
+- Ein Wert je Land oder Bundesland, bei dem der Ort zählt: ein Muster über einen Kontinent, Nord gegen Süd.
+- Orte mit Koordinaten: wo Kundinnen, Stationen oder Ereignisse sind.
+
+## Wann nicht
+
+- Wenn die Rangfolge mehr zählt als der Ort: Große Gebiete wirken auf einer Karte wichtig, egal welcher Wert. Ein
+  sortiertes Balkendiagramm beantwortet "wer liegt vorn" besser.
+- Zahlen, die mit der Bevölkerung wachsen: Karten zeigen Quoten (je Person, in Prozent), keine Summen.
+- Werte im Zeitverlauf: dafür gibt es die [Karte im Zeitverlauf](/docs/motion/map-over-time).
+
+## Installation
+
+```npm
+npx shadcn@latest add https://joulesspace.github.io/charts/r/map-chart.json
+```
+
+Das installiert `d3-geo` und `topojson-client` und die Umrisse der fünf Karten (`lib/geo/*.json`). Jede Karte
+ist eine eigene Datei und wird erst geladen, wenn ein Diagramm sie zeichnet: Eine Seite mit einer
+Deutschlandkarte lädt nie die Welt.
+
+## Verwendung
+
+```tsx
+import { MapChart } from "@/components/charts/map-chart"
+
+// Flächenkarte: eine Zeile je Gebiet
+<MapChart data={rows} location="country" value="share" />
+
+// Punktkarte: eine Zeile je Ort
+<MapChart data={places} map="germany" latitude="lat" longitude="lon" label="city" value="orders" />
+```
+
+**Zeilen und Umrisse verbinden.** `location` darf Namen auf Englisch oder Deutsch enthalten ("Germany",
+"Deutschland"), ISO-Codes (`DE`, `DEU`) oder gängige Kurzformen (`UK`, `EL`); bei Bundesländern und Staaten den
+Namen oder das Kürzel (`BY`, `Bayern`, `Bavaria`, `CA`). Die Schreibweise ist nachsichtig: "Thueringen" findet
+"Thüringen". Mit `map="auto"` (Standard) wählt das Diagramm die Karte, zu der die Namen gehören: Länder der Welt
+oder die Bundesländer Deutschlands und Österreichs, die Kantone der Schweiz oder die US-Bundesstaaten. Namen
+ohne passenden Umriss stehen in der Textalternative und im Attribut `data-unmatched`.
+
+**Farbe.** Die Werte fallen in `classes` Klassen (Standard 5) mit runden Grenzen, von einem blassen bis zum vollen
+Farbton des `config`-Eintrags (Standard `chart-1`). `limits` legt die Klassen selbst fest. Gebiete ohne Wert sind
+grau, und die Legende sagt das. Die Farben sind Theme-Variablen, die Karte folgt also hellem und dunklem Modus.
+
+**Größe.** Die Karte behält ihre Form: Die Box ist so hoch wie die Karte bei ihrer Breite, höchstens `maxHeight`
+(Standard 520 px), darüber zentriert. Bevor die Seite bedienbar ist und solange die Umrisse laden, hält ein
+Platzhalter genau dieser Größe den Platz frei: Unter der Karte verschiebt sich nichts. `fit="auto"` zoomt auf die
+Gebiete mit Daten, wenn sie nur einen kleinen Teil der Karte bedecken: EU-Daten auf der Weltkarte zeigen Europa.
+
+**Punkte.** `latitude` und `longitude` in Grad; die Fläche jedes Punkts folgt `value` (doppelter Wert, doppelte
+Fläche, nicht doppelter Radius), höchstens `maxRadius`. Ohne `value` sind alle Punkte gleich groß.
+
+Mit Maus oder Finger auf ein Gebiet oder einen Punkt, oder die Karte fokussieren und die Pfeiltasten nutzen: Der
+Tooltip zeigt Name und Wert, der Screenreader liest ihn vor. `onSelect` wird bei Klick oder Enter mit dem Ort
+aufgerufen, wie die Daten ihn nennen.
+
+| Prop | Standard | Was es tut |
+|---|---|---|
+| `map` | `"auto"` | `world`, `germany`, `austria`, `switzerland`, `usa`, oder aus `location` erkannt |
+| `location` | | Die Ortsspalte einer Flächenkarte |
+| `value` | | Die Zahl: Farbe eines Gebiets, Fläche eines Punkts |
+| `latitude`, `longitude`, `label` | | Die Spalten einer Punktkarte |
+| `classes` | `5` | Anzahl der Farbklassen, 2 bis 9 |
+| `limits` | | Eigene Klassengrenzen, aufsteigend |
+| `fit` | `"auto"` | `map`, `data` oder `auto` |
+| `maxRadius` | 2,5 % der Breite (6 bis 14 px) | Radius des größten Punkts |
+| `maxHeight` | `520` | Die größte Höhe der Karte in px |
+| `shapes`, `shapesInfo` | | Eigenes TopoJSON oder GeoJSON, seine Projektion und sein Seitenverhältnis |
+
+## Beispiele
+
+### Europa, nach Namen
+
+Ländernamen in den Daten; mit Werten nur für die EU zoomt `fit="auto"` die Weltkarte auf Europa. Vier Klassen
+mit Grenzen von Hand.
+
+<Example name="map-chart-europe" />
+
+### Die Bundesländer
+
+Die deutschen Namen der Länder reichen: Das Diagramm erkennt die Karte daran.
+
+<Example name="map-chart-germany" />
+
+### Punkte
+
+Echte Orte, erfundene Zahlen: Punkte nach Breite und Länge auf den Bundesländern.
+
+<Example name="map-chart-points" />
+
+## Projektionen
+
+Die Welt nutzt Equal Earth: Flächen stimmen, Afrika ist nicht kleiner als Grönland. Die USA nutzen Albers, mit
+Alaska und Hawaii unter den übrigen Staaten. Deutschland, Österreich und die Schweiz nutzen Mercator, das für so
+kleine Gebiete nahezu flächentreu ist.
+
+## Daten
+
+Umrisse: [Natural Earth](https://www.naturalearthdata.com), gemeinfrei; Länder im Maßstab 1:50 Millionen,
+Bundesländer 1:10 Millionen, für den Bildschirm vereinfacht (`scripts/build-geo.mjs` baut sie neu). Grenzen folgen
+der De-facto-Sicht von Natural Earth und sind keine Aussage zu Streitfällen. Lebenserwartung: Weltbank, World
+Development Indicators, Indikator `SP.DYN.LE00.IN`, 2023, CC BY 4.0. Die übrigen Beispiele nutzen erfundene Zahlen.

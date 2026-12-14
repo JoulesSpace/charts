@@ -1,0 +1,107 @@
+---
+title: Map Chart
+description: Choropleth and point maps with real shapes of the world, Germany, Austria, Switzerland and the US.
+---
+
+<Example name="map-chart-demo" open />
+
+## When to use
+
+- A value per country or state, where the place matters: a pattern across a continent, north against south.
+- Places with coordinates: where customers, stations or events are.
+
+## When to avoid
+
+- When the ranking matters more than the place: big regions look important on a map whatever their value. A
+  sorted bar chart answers "who is highest" better.
+- Counts that grow with the size of the population: map rates (per person, per cent), not totals.
+- Values over time: use the [map over time](/docs/motion/map-over-time).
+
+## Installation
+
+```npm
+npx shadcn@latest add https://joulesspace.github.io/charts/r/map-chart.json
+```
+
+This installs `d3-geo` and `topojson-client` and the shapes of the five maps (`lib/geo/*.json`). Each map is its
+own file and is loaded only when a chart draws it, so a page with a map of Germany never downloads the world.
+
+## Usage
+
+```tsx
+import { MapChart } from "@/components/charts/map-chart"
+
+// a choropleth: one row per region
+<MapChart data={rows} location="country" value="share" />
+
+// a point map: one row per place
+<MapChart data={places} map="germany" latitude="lat" longitude="lon" label="city" value="orders" />
+```
+
+**Joining rows to shapes.** `location` may hold names in English or German ("Germany", "Deutschland"), ISO codes
+(`DE`, `DEU`) or common short forms (`UK`, `EL`); for states the name or the short code (`BY`, `Bayern`,
+`Bavaria`, `CA`). Spelling is forgiving: "Thueringen" finds "Thüringen". With `map="auto"` (the default) the chart
+picks the map the names belong to: countries, or the states of Germany, Austria, Switzerland or the US. Names
+that match no shape are listed in the text alternative and in the `data-unmatched` attribute.
+
+**Colour.** Values fall into `classes` (default 5) with round limits, from a faint to the full colour of the
+value's `config` entry (default `chart-1`). `limits` sets the classes yourself. Regions without a value are grey
+and the legend says so. Colours are theme variables, so the map follows light and dark mode.
+
+**Size.** The map keeps its shape: the box is as high as the map at its width, up to `maxHeight` (default 520 px),
+and centred above that. Before the page is interactive and while the shapes load, a placeholder of exactly that
+size holds the room, so nothing below the map moves. `fit="auto"` zooms to the regions with data when they cover a
+small part of the map: EU data on the world map shows Europe.
+
+**Points.** `latitude` and `longitude` in degrees; the area of each dot follows `value` (so a dot with twice the
+value has twice the area, not twice the radius), up to `maxRadius`. Without `value` all dots are the same size.
+
+Hover or touch a region or a dot, or focus the map and use the arrow keys: the tooltip shows the name and value,
+the screen reader reads it. `onSelect` is called on click or Enter with the place as the data names it.
+
+| Prop | Default | What it does |
+|---|---|---|
+| `map` | `"auto"` | `world`, `germany`, `austria`, `switzerland`, `usa`, or detected from `location` |
+| `location` | | The place column of a choropleth |
+| `value` | | The number: colour of a region, area of a dot |
+| `latitude`, `longitude`, `label` | | The columns of a point map |
+| `classes` | `5` | Number of colour classes, 2 to 9 |
+| `limits` | | Your own class limits, ascending |
+| `fit` | `"auto"` | `map`, `data` or `auto` |
+| `maxRadius` | 2.5 % of the width (6 to 14 px) | Radius of the largest dot |
+| `maxHeight` | `520` | The highest the map gets in px |
+| `shapes`, `shapesInfo` | | Your own TopoJSON or GeoJSON, its projection and aspect |
+
+## Examples
+
+### Europe, by name
+
+Country names in the data; with values only for the EU, `fit="auto"` zooms the world map to Europe. Four
+classes with limits set by hand.
+
+<Example name="map-chart-europe" />
+
+### The states of Germany
+
+German state names are enough: the chart detects the map from them.
+
+<Example name="map-chart-germany" />
+
+### Points
+
+Real places, made-up numbers: dots by latitude and longitude on the states of Germany.
+
+<Example name="map-chart-points" />
+
+## Projections
+
+The world uses Equal Earth, so areas are true and Africa is not smaller than Greenland. The US uses Albers with
+Alaska and Hawaii moved below the other states. Germany, Austria and Switzerland use Mercator, which is close to
+true for areas that small.
+
+## Data
+
+Shapes: [Natural Earth](https://www.naturalearthdata.com), public domain; countries at 1:50 million, states at
+1:10 million, simplified for the screen (`scripts/build-geo.mjs` rebuilds them). Borders follow Natural Earth's
+de facto view and are not a statement about any dispute. Life expectancy: World Bank, World Development
+Indicators, indicator `SP.DYN.LE00.IN`, 2023, CC BY 4.0. The other examples use made-up numbers.

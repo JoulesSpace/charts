@@ -20,6 +20,7 @@ export type ChartSkeletonKind =
   | "dumbbell"
   | "pyramid"
   | "diverging"
+  | "map"
 
 export type ChartSkeletonProps = {
   /** The kind of chart that will appear, so the placeholder has its shape. */
@@ -111,6 +112,18 @@ function Dots() {
       {dots.map(([x, y]) => (
         <circle key={`${x}-${y}`} cx={`${x}%`} cy={`${y}%`} r="6" {...mark} fillOpacity={0.22} />
       ))}
+    </svg>
+  )
+}
+
+/** A few soft regions side by side: the placeholder of a map, stretched to its box. */
+function Regions() {
+  return (
+    <svg className="absolute inset-0 size-full" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
+      <path d="M8 30 L30 18 L46 26 L44 52 L24 60 L10 50 Z" {...mark} />
+      <path d="M46 26 L68 14 L90 26 L88 48 L64 56 L44 52 Z" {...mark} fillOpacity={0.24} />
+      <path d="M24 60 L44 52 L64 56 L60 84 L36 90 L20 78 Z" {...mark} fillOpacity={0.1} />
+      <path d="M64 56 L88 48 L92 72 L74 88 L60 84 Z" {...mark} fillOpacity={0.2} />
     </svg>
   )
 }
@@ -256,6 +269,7 @@ const shapes: Record<ChartSkeletonKind, { round?: boolean; draw: () => React.Rea
   dumbbell: { draw: () => <Dumbbells /> },
   pyramid: { draw: () => <Mirrored rows={[[22, 26], [38, 40], [52, 50], [66, 62], [80, 78], [92, 90]]} /> },
   diverging: { draw: () => <Mirrored rows={[[30, 70], [62, 38], [20, 84], [48, 50], [74, 22]]} /> },
+  map: { draw: () => <Regions /> },
 }
 
 // The shimmer is a mask on the marks themselves: soft bands where they fade, moving across without a pause.

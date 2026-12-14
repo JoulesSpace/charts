@@ -1238,6 +1238,128 @@
       ]
     },
     {
+      "name": "map-chart",
+      "type": "registry:component",
+      "title": "Map Chart",
+      "description": "Choropleth and point maps with real shapes: the world, the states of Germany, Austria, Switzerland and the US. Shapes load per map.",
+      "dependencies": [
+        "recharts",
+        "d3-geo",
+        "topojson-client",
+        "@types/d3-geo",
+        "@types/topojson-client"
+      ],
+      "registryDependencies": [
+        "chart",
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "components/charts/map-chart.tsx",
+          "type": "registry:component",
+          "target": "components/charts/map-chart.tsx"
+        },
+        {
+          "path": "components/charts/chart-svg.tsx",
+          "type": "registry:component",
+          "target": "components/charts/chart-svg.tsx"
+        },
+        {
+          "path": "components/charts/chart-frame.tsx",
+          "type": "registry:component",
+          "target": "components/charts/chart-frame.tsx"
+        },
+        {
+          "path": "components/charts/chart-style.ts",
+          "type": "registry:component",
+          "target": "components/charts/chart-style.ts"
+        },
+        {
+          "path": "components/charts/chart-skeleton.tsx",
+          "type": "registry:component",
+          "target": "components/charts/chart-skeleton.tsx"
+        },
+        {
+          "path": "components/charts/chart-messages.tsx",
+          "type": "registry:component",
+          "target": "components/charts/chart-messages.tsx"
+        },
+        {
+          "path": "lib/core/geo-map.ts",
+          "type": "registry:lib",
+          "target": "lib/core/geo-map.ts"
+        },
+        {
+          "path": "lib/core/geo-names.ts",
+          "type": "registry:lib",
+          "target": "lib/core/geo-names.ts"
+        },
+        {
+          "path": "lib/geo/load.ts",
+          "type": "registry:lib",
+          "target": "lib/geo/load.ts"
+        },
+        {
+          "path": "lib/geo/world.json",
+          "type": "registry:file",
+          "target": "lib/geo/world.json"
+        },
+        {
+          "path": "lib/geo/germany.json",
+          "type": "registry:file",
+          "target": "lib/geo/germany.json"
+        },
+        {
+          "path": "lib/geo/austria.json",
+          "type": "registry:file",
+          "target": "lib/geo/austria.json"
+        },
+        {
+          "path": "lib/geo/switzerland.json",
+          "type": "registry:file",
+          "target": "lib/geo/switzerland.json"
+        },
+        {
+          "path": "lib/geo/usa.json",
+          "type": "registry:file",
+          "target": "lib/geo/usa.json"
+        },
+        {
+          "path": "lib/core/catalogue.ts",
+          "type": "registry:lib",
+          "target": "lib/core/catalogue.ts"
+        },
+        {
+          "path": "lib/core/data-types.ts",
+          "type": "registry:lib",
+          "target": "lib/core/data-types.ts"
+        },
+        {
+          "path": "lib/core/define.ts",
+          "type": "registry:lib",
+          "target": "lib/core/define.ts"
+        },
+        {
+          "path": "lib/core/validate.ts",
+          "type": "registry:lib",
+          "target": "lib/core/validate.ts"
+        },
+        {
+          "path": "lib/core/contracts/shared.ts",
+          "type": "registry:lib",
+          "target": "lib/core/contracts/shared.ts"
+        },
+        {
+          "path": "lib/chart-explanation-report.ts",
+          "type": "registry:lib",
+          "target": "lib/chart-explanation-report.ts"
+        }
+      ],
+      "categories": [
+        "charts"
+      ]
+    },
+    {
       "name": "chart-skeleton",
       "type": "registry:component",
       "title": "Chart Skeleton",

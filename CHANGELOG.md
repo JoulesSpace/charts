@@ -194,6 +194,12 @@ All notable changes to this project are documented here. The format loosely foll
   `python/examples/`.
 - Docs page "Backend data" with a live demo of two million readings generated in the browser; the agent skill
   explains the backend path (`references/backend-data.md`).
+- `MapChart` (registry item `map-chart`): choropleth and point maps with real shapes of the world (Natural Earth
+  1:50m, small countries included) and the states of Germany, Austria, Switzerland and the US. Place names in
+  English or German, ISO codes and state codes join rows to shapes; the map is detected from the place column.
+  Equal Earth, Albers USA or Mercator fitted to the box, `fit="auto"` zooms to the data, sequential classes in
+  one theme colour, legend, hover and arrow-key tooltips, `onSelect`. Each map is its own file and loads only
+  when drawn; the placeholder has the map's height before it loads. Docs page "Map" (en, de), four examples.
 
 ### Changed
 - Default chart palette "Vivid" for the docs, checked for lightness, chroma, color-vision deficiency and contrast
