@@ -1,0 +1,112 @@
+---
+title: Scrollytelling
+description: Eine Geschichte in Schritten um ein Diagramm, das im Blick bleibt, mit Deep Links, Tastatur und Screenreader und einem Stepper für reduzierte Bewegung.
+---
+
+Ein Diagramm, das sich beim Scrollen ändert, wie in Nachrichtengrafiken. Das Diagramm bleibt im Blick; die Schritte
+der Geschichte ziehen daneben vorbei, auf einer Linie, die sich beim Lesen füllt. Der Schritt, den du liest, ist ganz
+da, seine Nachbarn blenden aus, so liest es sich wie Folien. Scroll nach unten und sieh zu, wie sich das Diagramm
+ändert.
+
+<ScrollytellingDemo />
+
+## Installation
+
+```npm
+npx shadcn@latest add https://joulesspace.github.io/charts/r/scrollytelling.json
+```
+
+Bringt `button` von shadcn/ui mit. Die Diagramme sind die dieser Bibliothek (oder jedes React-Element).
+
+## Verwendung
+
+Gib jedem Schritt ein kurzes `label`, ein paar Sätze `text` und das `chart` dieses Schritts. Ein Schritt ohne
+Diagramm behält das des Schritts davor.
+
+```tsx
+import { BarChart } from "@/components/charts/bar-chart"
+import { Scrollytelling } from "@/components/charts/scrollytelling"
+
+<Scrollytelling
+  title="Ein Jahr auf dem Solardach"
+  idPrefix="solar-"
+  steps={[
+    {
+      label: "Ein Dach, ein Jahr",
+      text: "Ein Dach mit 10 kWp erzeugt etwa 9.500 kWh im Jahr.",
+      chart: <BarChart data={rows} config={config} index="month" series={["production"]} />,
+    },
+    {
+      label: "Der Sommer arbeitet",
+      text: "Mai bis August bringen mehr als die Hälfte.",
+      chart: <BarChart data={rows} config={config} index="month" series={["production"]} selected={["Mai", "Jun", "Jul", "Aug"]} />,
+    },
+  ]}
+/>
+```
+
+- **Das Diagramm ändert sich je Schritt.** Nutzen zwei Schritte denselben Diagrammtyp mit anderen Props oder Daten,
+  bewegt sich das Diagramm vom einen Zustand zum nächsten (Balken wachsen, andere blenden aus). Ein anderer
+  Diagrammtyp tauscht das Diagramm.
+- **Selbst zeichnen:** `chart={(state) => ...}` bekommt den aktiven Schritt, wie weit er gelesen ist (`progress`, 0
+  bis 1), wie weit die ganze Geschichte ist (`overall`) und ob reduzierte Bewegung gewünscht ist.
+- **Die Seite scrollt wie immer.** Die Geschichte hört nur auf die Scrollposition; nichts wird gekapert.
+
+## Layouts
+
+Die Geschichte wählt ihr Layout nach ihrer eigenen Breite, nicht nach der des Fensters:
+
+- **Nebeneinander** (ab `breakpoint`, standardmäßig 600 px): links der Stepper, rechts das klebende Diagramm.
+- **Karten über dem Diagramm** (schmaler, etwa auf dem Handy): das Diagramm klebt oben, die Schritte scrollen als
+  Karten darüber. Aktiv ist die Karte, die gerade unter dem Diagramm angekommen ist.
+- **Stepper mit Knöpfen**, wenn im System reduzierte Bewegung eingestellt ist: zurück, weiter und ein Knopf je
+  Schritt; das Diagramm wechselt sofort. `motion="reduce"` erzwingt ihn, `motion="full"` nutzt ihn nie.
+
+`layout="side" | "overlay" | "stepper"` setzt ein Layout für alle Fälle. Hier der Stepper:
+
+<ScrollytellingDemo layout="stepper" idPrefix="stepper-" />
+
+## Deep Links, Tastatur und Screenreader
+
+- Jeder Schritt hat eine id, also öffnet `#solar-step-3` die Geschichte bei Schritt 3. `hash="sync"` schreibt den
+  Hash auch beim Scrollen; `hash="off"` ignoriert ihn. Gib jeder Geschichte auf einer Seite ihr eigenes `idPrefix`.
+- Jeder Schritt ist ein Halt für die Tab-Taste; ein fokussierter Schritt wird der aktive. Beim ersten Tab erscheint
+  ein Link "Zum Diagramm springen".
+- Eine höfliche Live-Region liest "Schritt 3 von 7: Der Winter zählt kaum", wenn der Schritt wechselt. Die Schritte
+  sind eine Liste, der aktive trägt `aria-current="step"`.
+- Im Stepper gehen die Pfeiltasten links und rechts zum vorherigen und nächsten Schritt.
+
+## Kleben braucht eine scrollende Seite
+
+Das Diagramm klebt mit CSS `position: sticky`. Das hört auf zu funktionieren, wenn ein Elternelement der Geschichte
+`overflow: hidden` (oder `auto`) hat: nimm dort `overflow: clip`, das schneidet genauso ab und lässt sticky
+funktionieren. `stickyTop` hält das Diagramm unter einem klebenden Seitenkopf (standardmäßig 72 px).
+
+## Deine Sprache
+
+Jeder Text lässt sich mit `labels` ersetzen; `{n}`, `{total}` und `{label}` werden eingesetzt. Die Demo oben nutzt
+deutsche Texte, wenn diese Seite auf Deutsch ist.
+
+## Die Daten
+
+Die Zahlen der Geschichte sind ein Modell für dieses Beispiel, keine Messung: ein Dach mit 10 kWp in Mitteleuropa mit
+950 kWh je kWp im Jahr, nach gerundeten typischen Anteilen auf die Monate verteilt, und ein Haushalt mit 4.000 kWh im
+Jahr. Die Anteile vom Dach (35 % ohne Speicher, 70 % mit einer Batterie von 10 kWh) sind gerundete typische Werte
+für so ein Haus. Frei verwendbar.
+
+## Props
+
+| Prop | Typ | Standard | Beschreibung |
+| --- | --- | --- | --- |
+| `steps` | `{ label, text, chart? }[]` |  | Die Schritte der Geschichte. |
+| `title` | `string` |  | Der Name der Geschichte, für Screenreader. |
+| `chart` | `(state) => ReactNode` |  | Das Diagramm selbst aus dem aktiven Schritt zeichnen. |
+| `layout` | `"auto" \| "side" \| "overlay" \| "stepper"` | `"auto"` | Ein Layout für alle Fälle. |
+| `breakpoint` | `number` | `600` | Breite der Geschichte in px, ab der Schritte und Diagramm nebeneinander stehen. |
+| `motion` | `"auto" \| "reduce" \| "full"` | `"auto"` | Der Einstellung für reduzierte Bewegung folgen oder eine erzwingen. |
+| `stickyTop` | `number` | `72` | Abstand in px über dem klebenden Diagramm. |
+| `idPrefix` | `string` | `""` | Präfix der Schritt-ids und Deep Links. |
+| `hash` | `"read" \| "sync" \| "off"` | `"read"` | Den Schritt im URL-Hash öffnen, auch schreiben oder ignorieren. |
+| `defaultStep` | `number` | `0` | Der erste Schritt, wenn der Hash keinen nennt. |
+| `onStepChange` | `(index) => void` |  | Wird aufgerufen, wenn ein anderer Schritt aktiv wird. |
+| `labels` | `Partial<ScrollytellingLabels>` |  | Eigene Texte. |

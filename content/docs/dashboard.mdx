@@ -1,0 +1,148 @@
+---
+title: Dashboard
+description: Chart cards on a grid you can arrange, a saved layout as JSON, cards that stack on phones, a presentation mode and linked filters.
+---
+
+Put [chart cards](/docs/chart-card) on a grid and let people arrange them: drag a card by its handle, resize it from
+its corner, or do both with the keyboard. The layout is plain JSON you store where you like. On a phone the cards
+stack in one column. Click a bar or a slice and the other cards filter to it.
+
+<DashboardDemo />
+
+Click "Edit layout" to move and resize the cards; the layout is kept in this browser. Click "South" in the first
+card, then "Online" in the second: the chips show both filters, and the link in the address bar opens the same view.
+
+## Installation
+
+```npm
+npx shadcn@latest add https://joulesspace.github.io/charts/r/chart-dashboard.json
+```
+
+Brings the grid, the layout functions and the [shared filter](#linked-charts), plus shadcn/ui's `button` and
+`dialog`. Add the cards you need, for example `chart-card` and `bar-chart`.
+
+## Usage
+
+```tsx
+import { BarChart } from "@/components/charts/bar-chart"
+import { ChartCard } from "@/components/charts/chart-card"
+import { ChartDashboard, ChartDashboardItem } from "@/components/charts/chart-dashboard"
+
+<ChartDashboard defaultLayout={saved} onLayoutChange={(layout) => localStorage.setItem("layout", JSON.stringify(layout))}>
+  <ChartDashboardItem id="regions" title="Sales by region" w={7} h={6} minW={4}>
+    <ChartCard title="South sells the most">
+      <BarChart data={byRegion} config={config} index="region" />
+    </ChartCard>
+  </ChartDashboardItem>
+  <ChartDashboardItem id="channels" title="Sales by channel" w={5} h={6}>
+    ...
+  </ChartDashboardItem>
+</ChartDashboard>
+```
+
+- **Grid:** 12 columns (`columns`), rows of 64 px (`rowHeight`), 16 px between cards (`gap`). A card fills its cell;
+  the chart grows with it.
+- **Places:** `w`, `h` (and `x`, `y`) on an item are its place before any layout is saved; `minW`, `minH`, `maxW`,
+  `maxH` limit resizing. Cards never overlap and float up, so there are no holes.
+- **Edit mode:** "Edit layout" shows a handle on top of every card and a resize button in its corner. "Reset
+  layout" goes back to `defaultLayout`. `editable={false}` hides the buttons.
+- **Presentation:** "Present" shows one card at a time over the whole screen; the arrow keys or the buttons go to
+  the previous and next card, Escape ends. `presentable={false}` hides it.
+
+## Saved layout
+
+The layout is versioned JSON, so a stored layout keeps working when the format changes:
+
+```json
+{
+  "version": 1,
+  "columns": 12,
+  "items": [
+    { "id": "regions", "x": 0, "y": 0, "w": 7, "h": 6 },
+    { "id": "channels", "x": 7, "y": 0, "w": 5, "h": 6 },
+    { "id": "quarters", "x": 0, "y": 6, "w": 12, "h": 5 }
+  ]
+}
+```
+
+`onLayoutChange` gets it after every move and resize. Read it back with `parseLayout(text)`: it takes the JSON text
+or an object, drops broken or duplicate cards, resolves overlaps and returns `null` for anything that is not a layout
+of this version. Cards that are new since the layout was saved are placed below; cards that are gone are dropped.
+Pass `layout` and `onLayoutChange` to control it, or `defaultLayout` to start from one.
+
+## Phones
+
+Below `breakpoint` (640 px of the dashboard's own width, not the window's) the cards stack in one column in reading
+order: top to bottom, left to right. Each card then keeps the natural height of its chart. Editing is off there; the
+layout of the wide grid is kept.
+
+## Keyboard
+
+In edit mode the handle and the resize button of each card are buttons. On the handle the arrow keys move the card
+one cell, Shift and the arrow keys change its size; on the resize button the arrow keys change its size. A polite
+live region reads the new place ("column 1, row 7, 12 columns wide, 5 rows high"). With the pointer, Escape during a
+drag puts the card back.
+
+## Linked charts
+
+`ChartFilterProvider` holds one filter for every chart inside it. Bar and pie charts take `onSelect` and `selected`:
+a click on a bar (anywhere in its column) or a slice, or Enter on the one the arrow keys point at, toggles the
+value; the others fade. `useChartFilterProps(field)` gives both props for a field. `useFilteredRows(rows, except)`
+gives the rows that pass the filter; leave out the chart's own field, so it highlights instead of filtering itself.
+
+```tsx
+import { BarChart } from "@/components/charts/bar-chart"
+import { ChartFilterChips, ChartFilterProvider, sumBy, useChartFilterProps, useFilteredRows } from "@/components/charts/chart-filter"
+
+function RegionsChart() {
+  const rows = useFilteredRows(sales, "region")
+  return <BarChart data={sumBy(rows, "region", "sales")} config={config} index="region" {...useChartFilterProps("region")} />
+}
+
+<ChartFilterProvider urlParam="filter" fieldLabels={{ region: "Region" }}>
+  <ChartFilterChips />
+  <RegionsChart />
+  <ChannelsChart />
+</ChartFilterProvider>
+```
+
+`ChartFilterChips` shows each active filter with a button to remove it, and one to reset all. With `urlParam` the
+filter lives in the URL (`?filter=region:South;channel:online`), so a link opens the same view. The provider is its
+own registry item too: `chart-filter`.
+
+## Props
+
+### ChartDashboard
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `children` | `ChartDashboardItem`s |  | The cards. |
+| `layout`, `onLayoutChange` | `DashboardLayout` |  | The layout, controlled. |
+| `defaultLayout` | `DashboardLayout` |  | The layout to start with; "Reset layout" goes back to it. |
+| `columns` | `number` | `12` | Columns of the grid. |
+| `rowHeight` | `number` | `64` | Height of one row in px. |
+| `gap` | `number` | `16` | Space between cards in px. |
+| `breakpoint` | `number` | `640` | Width in px below which the cards stack. |
+| `editable` | `boolean` | `true` | Show the buttons to edit the layout. |
+| `presentable` | `boolean` | `true` | Show the presentation button. |
+| `toolbar` | `ReactNode` |  | Content of the bar above the grid, for example `ChartFilterChips`. |
+| `labels` | `Partial<ChartDashboardLabels>` |  | Your own texts. |
+
+### ChartDashboardItem
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `id` | `string` |  | Names the card in the saved layout. |
+| `title` | `string` |  | Names the card for the buttons and in the presentation. |
+| `w`, `h`, `x`, `y` | `number` | half the width, 4 rows | Place before a layout is saved. |
+| `minW`, `minH`, `maxW`, `maxH` | `number` |  | Size limits in cells. |
+
+### ChartFilterProvider
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `filters`, `onFiltersChange` | `Record<string, string[]>` |  | The filters, controlled. |
+| `defaultFilters` | `Record<string, string[]>` | `{}` | The filters to start with. |
+| `urlParam` | `string` |  | Keep the filters in this URL parameter. |
+| `fieldLabels` | `Record<string, string>` |  | Names of fields in the chips. |
+| `valueLabels` | `Record<string, Record<string, string>>` |  | Names of values in the chips. |

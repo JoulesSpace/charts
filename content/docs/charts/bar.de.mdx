@@ -110,4 +110,5 @@ Die `config` ist die `ChartConfig` der Chart-Komponente von shadcn/ui: ein Eintr
 | `valueFormatter` | `(value: number) => string` |  | Formatiert Werte an der Achse, in Beschriftungen und im Tooltip. |
 | `indexFormatter` | `(value: string) => string` |  | Formatiert die Beschriftung der Index-Achse. Lange Beschriftungen werden standardmäßig gekürzt. |
 | `title`, `subtitle`, `source`, `note`, `description`, `loading`, `emptyMessage` | |  | Titel, Untertitel, Quelle, Anmerkung, Textalternative, Ladezustand und Text bei leeren Daten. Siehe [Titel und Quellen](/docs/chart-text) und [Laden](/docs/loading). |
+| `onSelect`, `selected` | `(value) => void`, `string[]` |  | Eine Kategorie mit Klick oder Enter wählen; `selected` blendet die anderen aus. Für [verknüpfte Diagramme](/docs/dashboard#verknüpfte-diagramme). |
 | `className` | `string` |  | Klassen für den Diagramm-Container, zum Beispiel eine Höhe. |

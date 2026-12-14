@@ -104,4 +104,5 @@ Die `config` ist die `ChartConfig` der Chart-Komponente von shadcn/ui: ein Eintr
 | `showLegend` | `boolean` | `false` | Die Legende unter dem Diagramm. |
 | `valueFormatter` | `(value: number) => string` |  | Formatiert Werte in Beschriftungen, in der Mitte und im Tooltip. |
 | `title`, `subtitle`, `source`, `note`, `description`, `loading`, `emptyMessage` | |  | Titel, Untertitel, Quelle, Anmerkung, Textalternative, Ladezustand und Text bei leeren Daten. Siehe [Titel und Quellen](/docs/chart-text) und [Laden](/docs/loading). |
+| `onSelect`, `selected` | `(value) => void`, `string[]` |  | Ein Segment mit Klick oder Enter wählen; `selected` blendet die anderen aus. Für [verknüpfte Diagramme](/docs/dashboard#verknüpfte-diagramme). |
 | `className` | `string` |  | Klassen für den Diagramm-Container, zum Beispiel eine Höhe. |

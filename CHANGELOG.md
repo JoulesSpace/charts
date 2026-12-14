@@ -75,6 +75,18 @@ All notable changes to this project are documented here. The format loosely foll
 - Twenty-two real open-data CSVs (statistics offices, city portals, US federal data; sources and licences in
   `tests/real-csv/SOURCES.md`) with the type an analyst expects per column; detection and ranking run on them in the
   tests (`node scripts/real-csv-report.mjs` prints precision per type).
+- `Scrollytelling` (registry item `scrollytelling`): a story in steps around a sticky chart. A vertical stepper
+  with numbers on a line that fills while reading, the step being read fully there and its neighbours fading;
+  cards over the chart below a width of its own box; a stepper with buttons and instant states for reduced motion;
+  deep links per step, every step one Tab stop, a live region for the active step. Each step switches the chart's
+  props or data, or `chart={(state) => ...}` draws it. Docs page "Scrollytelling" with a seven-step story.
+- `ChartDashboard` (registry item `chart-dashboard`): chart cards on a 12-column grid, drag by a handle and
+  resize from the corner with the pointer or the arrow keys, the layout as versioned JSON (`parseLayout` reads it
+  back), cards stacked in reading order below a width of its own box, a presentation mode with one card at a time.
+  Own CSS grid, no grid library. Docs page "Dashboard" with three linked cards.
+- Linked charts (registry item `chart-filter`): `ChartFilterProvider`, `useChartFilterProps`, `useFilteredRows`,
+  `ChartFilterChips` with remove and reset, filters in the URL. Bar and pie charts take `onSelect` and `selected`
+  (click, or Enter on the item the arrow keys point at; the rest fades).
 
 ### Changed
 - Default chart palette "Vivid" for the docs, checked for lightness, chroma, color-vision deficiency and contrast

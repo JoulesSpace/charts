@@ -1,0 +1,151 @@
+---
+title: Dashboard
+description: Diagrammkarten auf einem Raster, das sich anordnen lässt, ein gespeichertes Layout als JSON, Karten, die sich auf dem Handy stapeln, ein Präsentationsmodus und verknüpfte Filter.
+---
+
+Leg [Diagrammkarten](/docs/chart-card) auf ein Raster und lass sie anordnen: eine Karte am Griff ziehen, an der Ecke
+in der Größe ändern, oder beides mit der Tastatur. Das Layout ist schlichtes JSON, das du speicherst, wo du willst.
+Auf dem Handy stapeln sich die Karten in einer Spalte. Klick auf einen Balken oder ein Segment, und die anderen
+Karten filtern darauf.
+
+<DashboardDemo />
+
+Klick auf "Layout bearbeiten", um die Karten zu verschieben und in der Größe zu ändern; das Layout bleibt in diesem
+Browser. Klick in der ersten Karte auf "Süd", dann in der zweiten auf "Online": die Chips zeigen beide Filter, und
+der Link in der Adresszeile öffnet dieselbe Ansicht.
+
+## Installation
+
+```npm
+npx shadcn@latest add https://joulesspace.github.io/charts/r/chart-dashboard.json
+```
+
+Bringt das Raster, die Layout-Funktionen und den [gemeinsamen Filter](#verknüpfte-diagramme) mit, dazu `button` und
+`dialog` von shadcn/ui. Füg die Karten hinzu, die du brauchst, etwa `chart-card` und `bar-chart`.
+
+## Verwendung
+
+```tsx
+import { BarChart } from "@/components/charts/bar-chart"
+import { ChartCard } from "@/components/charts/chart-card"
+import { ChartDashboard, ChartDashboardItem } from "@/components/charts/chart-dashboard"
+
+<ChartDashboard defaultLayout={saved} onLayoutChange={(layout) => localStorage.setItem("layout", JSON.stringify(layout))}>
+  <ChartDashboardItem id="regions" title="Umsatz je Region" w={7} h={6} minW={4}>
+    <ChartCard title="Der Süden verkauft am meisten">
+      <BarChart data={byRegion} config={config} index="region" />
+    </ChartCard>
+  </ChartDashboardItem>
+  <ChartDashboardItem id="channels" title="Umsatz je Kanal" w={5} h={6}>
+    ...
+  </ChartDashboardItem>
+</ChartDashboard>
+```
+
+- **Raster:** 12 Spalten (`columns`), Zeilen zu 64 px (`rowHeight`), 16 px zwischen den Karten (`gap`). Eine Karte
+  füllt ihre Zelle; das Diagramm wächst mit.
+- **Plätze:** `w`, `h` (und `x`, `y`) an einem Eintrag sind sein Platz, bevor ein Layout gespeichert ist; `minW`,
+  `minH`, `maxW`, `maxH` begrenzen die Größe. Karten überlappen nie und rutschen nach oben, es bleiben keine Lücken.
+- **Bearbeiten:** "Layout bearbeiten" zeigt oben an jeder Karte einen Griff und in ihrer Ecke einen Knopf für die
+  Größe. "Layout zurücksetzen" geht zurück zu `defaultLayout`. `editable={false}` blendet die Knöpfe aus.
+- **Präsentation:** "Präsentieren" zeigt eine Karte nach der anderen über den ganzen Bildschirm; die Pfeiltasten oder
+  die Knöpfe gehen zur vorherigen und nächsten Karte, Escape beendet. `presentable={false}` blendet das aus.
+
+## Gespeichertes Layout
+
+Das Layout ist versioniertes JSON, so funktioniert ein gespeichertes Layout weiter, wenn sich das Format ändert:
+
+```json
+{
+  "version": 1,
+  "columns": 12,
+  "items": [
+    { "id": "regions", "x": 0, "y": 0, "w": 7, "h": 6 },
+    { "id": "channels", "x": 7, "y": 0, "w": 5, "h": 6 },
+    { "id": "quarters", "x": 0, "y": 6, "w": 12, "h": 5 }
+  ]
+}
+```
+
+`onLayoutChange` bekommt es nach jedem Verschieben und jeder Größenänderung. Lies es mit `parseLayout(text)` zurück:
+es nimmt den JSON-Text oder ein Objekt, lässt kaputte oder doppelte Karten weg, löst Überlappungen auf und gibt
+`null` für alles, was kein Layout dieser Version ist. Karten, die seit dem Speichern neu sind, kommen nach unten;
+verschwundene fallen weg. Gib `layout` und `onLayoutChange` an, um es zu steuern, oder `defaultLayout` als Start.
+
+## Handys
+
+Unter `breakpoint` (640 px der eigenen Breite des Dashboards, nicht des Fensters) stapeln sich die Karten in einer
+Spalte in Lesereihenfolge: von oben nach unten, von links nach rechts. Jede Karte behält dann die natürliche Höhe
+ihres Diagramms. Bearbeiten ist dort aus; das Layout des breiten Rasters bleibt erhalten.
+
+## Tastatur
+
+Im Bearbeiten-Modus sind Griff und Größen-Knopf jeder Karte Knöpfe. Auf dem Griff verschieben die Pfeiltasten die
+Karte um eine Zelle, Umschalt und Pfeiltasten ändern ihre Größe; auf dem Größen-Knopf ändern die Pfeiltasten die
+Größe. Eine höfliche Live-Region liest den neuen Platz vor ("Spalte 1, Zeile 7, 12 Spalten breit, 5 Zeilen hoch").
+Mit dem Zeiger setzt Escape während des Ziehens die Karte zurück.
+
+## Verknüpfte Diagramme
+
+`ChartFilterProvider` hält einen Filter für alle Diagramme darin. Balken- und Kreisdiagramme nehmen `onSelect` und
+`selected`: ein Klick auf einen Balken (irgendwo in seiner Spalte) oder ein Segment, oder Enter auf dem, auf das die
+Pfeiltasten zeigen, schaltet den Wert um; die anderen blenden aus. `useChartFilterProps(field)` gibt beide Props für
+ein Feld. `useFilteredRows(rows, except)` gibt die Zeilen, die den Filter passieren; lass das eigene Feld des
+Diagramms weg, damit es hervorhebt, statt sich selbst zu filtern.
+
+```tsx
+import { BarChart } from "@/components/charts/bar-chart"
+import { ChartFilterChips, ChartFilterProvider, sumBy, useChartFilterProps, useFilteredRows } from "@/components/charts/chart-filter"
+
+function RegionsChart() {
+  const rows = useFilteredRows(sales, "region")
+  return <BarChart data={sumBy(rows, "region", "sales")} config={config} index="region" {...useChartFilterProps("region")} />
+}
+
+<ChartFilterProvider urlParam="filter" fieldLabels={{ region: "Region" }}>
+  <ChartFilterChips />
+  <RegionsChart />
+  <ChannelsChart />
+</ChartFilterProvider>
+```
+
+`ChartFilterChips` zeigt jeden aktiven Filter mit einem Knopf zum Entfernen, und einen zum Zurücksetzen. Mit
+`urlParam` steht der Filter in der URL (`?filter=region:South;channel:online`), so öffnet ein Link dieselbe Ansicht.
+Der Provider ist auch ein eigener Registry-Eintrag: `chart-filter`.
+
+## Props
+
+### ChartDashboard
+
+| Prop | Typ | Standard | Beschreibung |
+| --- | --- | --- | --- |
+| `children` | `ChartDashboardItem`s |  | Die Karten. |
+| `layout`, `onLayoutChange` | `DashboardLayout` |  | Das Layout, gesteuert. |
+| `defaultLayout` | `DashboardLayout` |  | Das Start-Layout; "Layout zurücksetzen" geht dorthin zurück. |
+| `columns` | `number` | `12` | Spalten des Rasters. |
+| `rowHeight` | `number` | `64` | Höhe einer Zeile in px. |
+| `gap` | `number` | `16` | Abstand zwischen Karten in px. |
+| `breakpoint` | `number` | `640` | Breite in px, unter der sich die Karten stapeln. |
+| `editable` | `boolean` | `true` | Knöpfe zum Bearbeiten des Layouts zeigen. |
+| `presentable` | `boolean` | `true` | Knopf für die Präsentation zeigen. |
+| `toolbar` | `ReactNode` |  | Inhalt der Leiste über dem Raster, etwa `ChartFilterChips`. |
+| `labels` | `Partial<ChartDashboardLabels>` |  | Eigene Texte. |
+
+### ChartDashboardItem
+
+| Prop | Typ | Standard | Beschreibung |
+| --- | --- | --- | --- |
+| `id` | `string` |  | Benennt die Karte im gespeicherten Layout. |
+| `title` | `string` |  | Benennt die Karte für die Knöpfe und in der Präsentation. |
+| `w`, `h`, `x`, `y` | `number` | halbe Breite, 4 Zeilen | Platz, bevor ein Layout gespeichert ist. |
+| `minW`, `minH`, `maxW`, `maxH` | `number` |  | Größengrenzen in Zellen. |
+
+### ChartFilterProvider
+
+| Prop | Typ | Standard | Beschreibung |
+| --- | --- | --- | --- |
+| `filters`, `onFiltersChange` | `Record<string, string[]>` |  | Die Filter, gesteuert. |
+| `defaultFilters` | `Record<string, string[]>` | `{}` | Die Start-Filter. |
+| `urlParam` | `string` |  | Die Filter in diesem URL-Parameter halten. |
+| `fieldLabels` | `Record<string, string>` |  | Namen der Felder in den Chips. |
+| `valueLabels` | `Record<string, Record<string, string>>` |  | Namen der Werte in den Chips. |

@@ -110,4 +110,5 @@ The `config` is the `ChartConfig` of the shadcn/ui chart component: one entry pe
 | `valueFormatter` | `(value: number) => string` |  | Formats values on the axis, in labels and in the tooltip. |
 | `indexFormatter` | `(value: string) => string` |  | Formats the ticks of the index axis. Long labels are cut by default. |
 | `title`, `subtitle`, `source`, `note`, `description`, `loading`, `emptyMessage` | |  | Title, subtitle, source, note, text alternative, loading state and the text for empty data. See [Titles and sources](/docs/chart-text) and [Loading](/docs/loading). |
+| `onSelect`, `selected` | `(value) => void`, `string[]` |  | Select a category with a click or Enter; `selected` fades the others. For [linked charts](/docs/dashboard#linked-charts). |
 | `className` | `string` |  | Classes for the chart container, for example a height. |

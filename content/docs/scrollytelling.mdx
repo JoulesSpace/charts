@@ -1,0 +1,110 @@
+---
+title: Scrollytelling
+description: A story told in steps around a chart that stays in view, with deep links, keyboard and screen reader support and a stepper for reduced motion.
+---
+
+A chart that changes while the reader scrolls, the way news graphics do. The chart stays in view; the steps of the
+story pass beside it on a line that fills while you read. The step you read is fully there, its neighbours fade, so
+it reads like slides. Scroll down and watch the chart change.
+
+<ScrollytellingDemo />
+
+## Installation
+
+```npm
+npx shadcn@latest add https://joulesspace.github.io/charts/r/scrollytelling.json
+```
+
+Brings shadcn/ui's `button` along. The charts are the ones of this library (or any React element).
+
+## Usage
+
+Give every step a short `label`, a few sentences of `text` and the `chart` of that step. A step without a chart
+keeps the one before it.
+
+```tsx
+import { BarChart } from "@/components/charts/bar-chart"
+import { Scrollytelling } from "@/components/charts/scrollytelling"
+
+<Scrollytelling
+  title="A year on a solar roof"
+  idPrefix="solar-"
+  steps={[
+    {
+      label: "A roof, a year",
+      text: "A 10 kWp roof makes about 9,500 kWh a year.",
+      chart: <BarChart data={rows} config={config} index="month" series={["production"]} />,
+    },
+    {
+      label: "Summer does the work",
+      text: "May to August bring more than half of it.",
+      chart: <BarChart data={rows} config={config} index="month" series={["production"]} selected={["May", "Jun", "Jul", "Aug"]} />,
+    },
+  ]}
+/>
+```
+
+- **The chart changes per step.** When two steps use the same chart type with other props or data, the chart moves
+  from one state to the next (bars grow, other bars fade). Another chart type swaps the chart.
+- **Draw it yourself:** `chart={(state) => ...}` gets the active step, how far it is read (`progress`, 0 to 1), how
+  far the whole story is (`overall`) and whether the reader asked for reduced motion.
+- **The page scrolls as always.** The story only listens to the scroll position; nothing is hijacked.
+
+## Layouts
+
+The story picks its layout from its own width, not the window's:
+
+- **Side by side** (from `breakpoint`, 600 px by default): the stepper on the left, the sticky chart on the right.
+- **Cards over the chart** (narrower, for example on a phone): the chart sticks to the top, the steps scroll over it
+  as cards. The active step is the card that just passed below the chart.
+- **Stepper with buttons** when the reader asked their system for reduced motion: previous, next and one button per
+  step; the chart switches at once. `motion="reduce"` forces it, `motion="full"` never uses it.
+
+`layout="side" | "overlay" | "stepper"` sets one layout for every case. Here is the stepper:
+
+<ScrollytellingDemo layout="stepper" idPrefix="stepper-" />
+
+## Deep links, keyboard and screen readers
+
+- Every step has an id, so `#solar-step-3` opens the story at step 3. `hash="sync"` also writes the hash while the
+  reader scrolls; `hash="off"` ignores it. Give each story on a page its own `idPrefix`.
+- Every step is one stop for the Tab key; focusing a step makes it the active one. A "skip to the chart" link
+  appears on the first Tab.
+- A polite live region reads "Step 3 of 7: Winter barely counts" when the step changes. The steps are a list, and
+  the active one carries `aria-current="step"`.
+- In the stepper the left and right arrow keys go to the previous and next step.
+
+## Sticky needs a scrolling page
+
+The chart sticks with CSS `position: sticky`. It stops working when a parent of the story has `overflow: hidden`
+(or `auto`): use `overflow: clip` on such a parent instead, which clips the same way and keeps sticky working.
+`stickyTop` keeps the chart below a sticky page header (72 px by default).
+
+## Your own language
+
+Every text can be replaced with `labels`; `{n}`, `{total}` and `{label}` are filled in. The demo above uses German
+texts when this site is in German.
+
+## The data
+
+The numbers of the story are a model made for this example, not measurements: a 10 kWp roof in Central Europe with
+950 kWh per kWp a year, spread over the months by rounded typical shares, and a household using 4,000 kWh a year.
+The shares from the roof (35 % without storage, 70 % with a 10 kWh battery) are rounded typical values for such a
+house. Free to reuse.
+
+## Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `steps` | `{ label, text, chart? }[]` |  | The steps of the story. |
+| `title` | `string` |  | The name of the story, for screen readers. |
+| `chart` | `(state) => ReactNode` |  | Draw the chart yourself from the active step. |
+| `layout` | `"auto" \| "side" \| "overlay" \| "stepper"` | `"auto"` | One layout for every case. |
+| `breakpoint` | `number` | `600` | Width of the story in px from which steps and chart stand side by side. |
+| `motion` | `"auto" \| "reduce" \| "full"` | `"auto"` | Follow the reduced-motion setting, or force one. |
+| `stickyTop` | `number` | `72` | Space in px above the sticky chart. |
+| `idPrefix` | `string` | `""` | Prefix of the step ids and deep links. |
+| `hash` | `"read" \| "sync" \| "off"` | `"read"` | Open, also write, or ignore the step in the URL hash. |
+| `defaultStep` | `number` | `0` | The step shown first when the hash names none. |
+| `onStepChange` | `(index) => void` |  | Called when another step becomes active. |
+| `labels` | `Partial<ScrollytellingLabels>` |  | Your own texts. |

@@ -7,6 +7,8 @@ import { AgentPrompt } from '@/components/agent-prompt';
 import { Example } from '@/components/example';
 import { ChartCardStatesDemo } from '@/components/demos/chart-card-states-demo';
 import { AutoChartDemo } from '@/components/demos/auto-chart-demo';
+import { DashboardDemo } from '@/components/demos/dashboard-demo';
+import { ScrollytellingDemo } from '@/components/demos/scrollytelling-demo';
 import { EdgeCasesDemo, LoadingDemo } from '@/components/demos/chart-states-demo';
 import { Accepts, AvoidFor, DataTypesTable, ErrorCatalogue, UseFor, WhichChart } from '@/components/data-docs';
 import { DataGridDemo } from '@/components/demos/data-grid-demo';
@@ -40,6 +42,8 @@ export function getMDXComponents(components?: MDXComponents) {
     AgentPrompt,
     ChartCardStatesDemo,
     AutoChartDemo,
+    DashboardDemo,
+    ScrollytellingDemo,
     AvoidFor,
     DataTypesTable,
     ErrorCatalogue,
