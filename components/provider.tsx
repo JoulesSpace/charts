@@ -5,6 +5,7 @@ import { NuqsAdapter } from 'nuqs/adapters/next/app';
 import { type ReactNode, useEffect } from 'react';
 import { Toaster } from 'sonner';
 import { ChartMessagesProvider } from '@/components/charts/chart-messages';
+import { TimelinePlayerLabelsProvider } from '@/components/charts/timeline-player';
 import { ChartColorsStyle } from '@/components/theme-colors';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import {
@@ -16,6 +17,7 @@ import {
   useLanguage,
 } from '@/lib/i18n';
 import { uiTranslations } from '@/lib/translations';
+import { germanTimelinePlayerLabels } from '@/lib/chart-labels-german';
 
 const locales = languages.map((locale) => ({ locale, name: languageNames[locale] }));
 
@@ -63,9 +65,12 @@ export function Provider({ children }: { children: ReactNode }) {
     >
       {/* the data table keeps its sorting, filters and page in the URL */}
       <NuqsAdapter>
-        {/* every chart on the site speaks the language of the page: explanations, insight labels, screen-reader texts */}
+        {/* every chart on the site speaks the language of the page: explanations, insight labels, screen-reader texts,
+            the buttons of the timeline players */}
         <ChartMessagesProvider locale={language === 'de' ? 'de' : 'en'}>
-          <TooltipProvider>{children}</TooltipProvider>
+          <TimelinePlayerLabelsProvider labels={language === 'de' ? germanTimelinePlayerLabels : undefined}>
+            <TooltipProvider>{children}</TooltipProvider>
+          </TimelinePlayerLabelsProvider>
         </ChartMessagesProvider>
       </NuqsAdapter>
       {/* messages of the data grid (copied, pasted, ...) */}

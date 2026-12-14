@@ -63,6 +63,11 @@ function Chart() {
 Um ein Diagramm über die Scrollposition zu steuern, lass den Player weg und gib die Zeit selbst vor. Die
 fertigen Diagramme nehmen dafür die Prop `time` in Sekunden.
 
+Die Texte des Players (Abspielen, Pause, Noch einmal, Zeit, Tempo) lassen sich mit `labels` ersetzen. Um sie einmal
+für die ganze App festzulegen, auch für die Player in den Rennen und Kachelkarten, umschließe sie mit
+`TimelinePlayerLabelsProvider` aus derselben Datei: `<TimelinePlayerLabelsProvider labels={{ play: "Abspielen" }}>`.
+Eine `labels`-Prop gewinnt weiterhin.
+
 ## Bewegung der Stil-Presets
 
 Die [Stil-Presets](/docs/style-presets) legen fest, wie sich animierte Diagramme bewegen. Die Props `hold`,

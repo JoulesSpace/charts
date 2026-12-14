@@ -62,6 +62,10 @@ function Chart() {
 To drive a chart from a scroll position instead, skip the player and pass your own time. The ready-made charts
 take a `time` prop in seconds for this.
 
+The player's texts (play, pause, play again, time, speed) can be replaced with `labels`. To set them once for the
+whole app, also for the players inside the race charts and tile maps, wrap it in `TimelinePlayerLabelsProvider`
+from the same file: `<TimelinePlayerLabelsProvider labels={{ play: "Abspielen" }}>`. A `labels` prop still wins.
+
 ## Motion of the style presets
 
 The [style presets](/docs/style-presets) set how animated charts move. Props `hold`, `transition` and `easing`

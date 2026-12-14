@@ -2,11 +2,12 @@
  * The examples of the docs in German, laid over the English example files on German pages (see
  * lib/example-texts.ts). By file name in components/examples/. Made-up names (cities, teams) stay.
  */
+import { germanTimelinePlayerLabels } from "@/lib/chart-labels-german"
 import type { ExampleTexts } from "@/lib/example-texts"
 import { chartExamplesGerman } from "@/lib/examples-german-charts"
 
 /** The buttons of the timeline player. */
-export const germanPlayerLabels = { play: "Abspielen", pause: "Pause", replay: "Noch einmal", time: "Zeit", speed: "Tempo" }
+export const germanPlayerLabels = germanTimelinePlayerLabels
 
 const madeUpCities = "Quelle: erfundene Städte und Zahlen für dieses Beispiel"
 const madeUpTeams = "Quelle: erfundene Mannschaften und Ergebnisse für dieses Beispiel"

@@ -23,6 +23,16 @@ export const defaultTimelinePlayerLabels: TimelinePlayerLabels = {
   speed: "Speed",
 }
 
+const TimelinePlayerLabelsContext = React.createContext<Partial<TimelinePlayerLabels> | undefined>(undefined)
+
+/**
+ * Texts for every `TimelinePlayer` inside, also the ones of the race charts and tile maps: wrap the app once to
+ * show the buttons in its language. A `labels` prop on a player still wins.
+ */
+export function TimelinePlayerLabelsProvider({ labels, children }: { labels?: Partial<TimelinePlayerLabels>; children: React.ReactNode }) {
+  return <TimelinePlayerLabelsContext.Provider value={labels}>{children}</TimelinePlayerLabelsContext.Provider>
+}
+
 export type TimelinePlayerProps = {
   player: TimelineControls
   /** The text for the current time, such as the year on screen; default seconds. */
@@ -40,7 +50,8 @@ const seconds = (value: number) => `${value.toFixed(1)} s`
  * plays or pauses; arrow keys step a tenth of the length, Home and End jump to the ends.
  */
 export function TimelinePlayer({ player, label, speeds = [0.5, 1, 2], labels: own, className }: TimelinePlayerProps) {
-  const labels = { ...defaultTimelinePlayerLabels, ...own }
+  const shared = React.useContext(TimelinePlayerLabelsContext)
+  const labels = { ...defaultTimelinePlayerLabels, ...shared, ...own }
   const atEnd = player.time >= player.duration && player.duration > 0
   const text = label ?? seconds(player.time)
   const step = player.duration / 10 || 0.1

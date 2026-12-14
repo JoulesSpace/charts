@@ -1,6 +1,7 @@
-/** The chart card and toolbar in German, for the German pages of the site: every text of both can be replaced. */
+/** The chart card, toolbar and timeline player in German, for the German pages of the site: every text can be replaced. */
 import type { ChartCardLabels } from '@/components/charts/chart-card';
 import type { ChartToolbarLabels } from '@/components/charts/chart-toolbar';
+import type { TimelinePlayerLabels } from '@/components/charts/timeline-player';
 
 /** The toolbar in German. */
 export const germanToolbarLabels: ChartToolbarLabels = {
@@ -28,6 +29,15 @@ export const germanToolbarLabels: ChartToolbarLabels = {
   exitFullScreen: 'Vollbild beenden',
   reset: 'Zurücksetzen',
   more: 'Weitere Aktionen',
+};
+
+/** The buttons of the timeline player (races, maps over time, motion charts) in German. */
+export const germanTimelinePlayerLabels: TimelinePlayerLabels = {
+  play: 'Abspielen',
+  pause: 'Pause',
+  replay: 'Noch einmal',
+  time: 'Zeit',
+  speed: 'Tempo',
 };
 
 /** The card in German. */
