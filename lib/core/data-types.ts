@@ -134,6 +134,7 @@ export type TemporalFormat =
   | "unix-ms"
   | "excel"
   | "yyyymmdd"
+  | "yyyymm"
   | "year"
   | "year-quarter"
   | "year-month"

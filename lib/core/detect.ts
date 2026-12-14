@@ -154,13 +154,18 @@ export function toColumns(input: DetectInput): { columns: Record<string, unknown
 
 // ---- value parsing -----------------------------------------------------------------------------------------------
 
-const NULL_TOKENS = new Set(["", "na", "n/a", "n.a.", "nan", "null", "none", "nil", "undefined", "-", "--", "?", "#n/a", "#na", "k.a.", "k. a.", "keine angabe", "\u2013", "\u2014", "(leer)", "(empty)", "---", "??", "n.b.", "n. b.", "#null!", "#div/0!", "#value!", "#wert!"])
+const NULL_TOKENS = new Set(["", "na", "n/a", "n.a.", "nan", "null", "none", "nil", "undefined", "-", "--", "?", "#n/a", "#na", "k.a.", "k. a.", "keine angabe", "\u2013", "\u2014", "(leer)", "(empty)", "---", "??", "n.b.", "n. b.", "#null!", "#div/0!", "#value!", "#wert!", "not available", "not applicable", "nicht verfügbar", ":", "..", "..."])
+/** Eurostat writes a missing value as ":" with an optional flag letter (": c" confidential, ": z" not applicable) */
+const FLAGGED_NULL = /^:\s*[a-z]{1,3}$/
 
 /** an empty value: undefined, null, NaN, "" and the usual placeholders */
 export function isEmptyValue(v: unknown): boolean {
   if (v === null || v === undefined) return true
   if (typeof v === "number") return Number.isNaN(v)
-  if (typeof v === "string") return NULL_TOKENS.has(v.trim().toLowerCase())
+  if (typeof v === "string") {
+    const s = v.trim().toLowerCase()
+    return NULL_TOKENS.has(s) || FLAGGED_NULL.test(s)
+  }
   if (v instanceof Date) return Number.isNaN(v.getTime())
   return false
 }
@@ -206,6 +211,9 @@ function scanNumber(raw: unknown): NumScan | undefined {
   if (typeof raw !== "string") return undefined
   let s = raw.trim().replace(/−/g, "-")
   if (!s || s.length > 40) return undefined
+  // statistics offices flag values after a space: "1047148.0 p" (provisional), "12.5 e" (estimated), "3.1 bp"
+  const flagged = /^(.*\d)\s+[bcefnpruz]{1,3}$/.exec(s)
+  if (flagged) s = flagged[1]
   let negative = false
   // a limit such as "<0.5" or "≥ 10" (lab values): evidence for a number column, not a plottable value
   let censored = false
@@ -417,7 +425,7 @@ const HINTS: { hint: Hint; tokens: string[]; ends?: string[] }[] = [
   { hint: "lon", tokens: ["lon", "lng", "long", "longitude", "länge", "laenge", "längengrad", "laengengrad"] },
   { hint: "region", tokens: ["region", "bundesland", "state", "province", "provinz", "kanton", "county", "bezirk", "district"], ends: ["bundesland", "region"] },
   { hint: "country", tokens: ["country", "land", "staat", "nation", "länder", "laender", "countries", "iso2", "iso3"], ends: ["land"] },
-  { hint: "currency", tokens: ["price", "preis", "revenue", "umsatz", "sales", "cost", "costs", "kosten", "amount", "betrag", "gehalt", "salary", "income", "einkommen", "profit", "gewinn", "budget", "eur", "usd", "euro", "dollar", "gbp", "chf", "fee", "gebühr", "miete", "rent", "spend", "ausgaben", "erlös", "erloes", "€", "$"], ends: ["preis", "umsatz", "kosten", "betrag", "gehalt", "gewinn", "erlös", "erloes", "euro"] },
+  { hint: "currency", tokens: ["price", "preis", "revenue", "umsatz", "sales", "cost", "costs", "kosten", "amount", "betrag", "gehalt", "salary", "income", "einkommen", "profit", "gewinn", "budget", "eur", "usd", "euro", "dollar", "gbp", "chf", "fee", "gebühr", "miete", "rent", "spend", "ausgaben", "erlös", "erloes", "€", "$", "pence", "penny", "cent", "cents", "chf"], ends: ["preis", "umsatz", "kosten", "betrag", "gehalt", "gewinn", "erlös", "erloes", "euro"] },
   { hint: "percent", tokens: ["percent", "percentage", "pct", "prozent", "share", "anteil", "rate", "quote", "ratio", "proportion", "conversion", "ctr", "%"], ends: ["anteil", "quote", "rate"] },
   { hint: "quantity", tokens: ["count", "anzahl", "menge", "qty", "quantity", "total", "summe", "sum", "num", "visits", "besuche", "clicks", "klicks", "views", "users", "nutzer", "units", "stück", "stueck", "absatz", "value", "wert", "score", "gewicht", "weight", "height", "höhe", "temp", "temperature", "temperatur", "age", "alter", "distance", "entfernung", "population", "einwohner", "km", "kg", "steps", "schritte", "dose", "dosis"], ends: ["anzahl", "menge", "summe", "gewicht", "wert"] },
   { hint: "boolean", tokens: ["is", "has", "can", "ist", "hat", "flag", "active", "aktiv", "enabled", "aktiviert", "deleted", "gelöscht", "valid", "gültig", "bool", "done", "erledigt", "paid", "bezahlt", "churned", "converted"] },
@@ -434,6 +442,17 @@ export function nameTokens(key: string): string[] {
     .filter(Boolean)
 }
 
+/**
+ * A German compound that ends in a hint word ("Geburtenrate", "Kaufpreis"). For "rate" the stem must be a word of
+ * its own that does not end in a vowel, so "pirate", "corporate" or "moderate" are no rates.
+ */
+function endsWithWord(token: string, end: string): boolean {
+  if (token.length <= end.length || !token.endsWith(end)) return false
+  if (end !== "rate") return true
+  const stem = token.slice(0, -end.length)
+  return stem.length >= 4 && !/[aeiouy]$/.test(stem)
+}
+
 type NameInfo = { hints: Set<Hint>; word: Partial<Record<Hint, string>>; tokens: string[] }
 
 function nameInfo(key: string): NameInfo {
@@ -442,7 +461,7 @@ function nameInfo(key: string): NameInfo {
   const word: Partial<Record<Hint, string>> = {}
   const lower = key.toLowerCase()
   for (const h of HINTS) {
-    const t = tokens.find((x) => h.tokens.includes(x)) ?? h.ends?.find((e) => tokens.some((x) => x.length > e.length && x.endsWith(e))) ?? (lower.includes("%") && h.tokens.includes("%") ? "%" : undefined)
+    const t = tokens.find((x) => h.tokens.includes(x)) ?? h.ends?.find((e) => tokens.some((x) => endsWithWord(x, e))) ?? (lower.includes("%") && h.tokens.includes("%") ? "%" : undefined)
     if (t) {
       hints.add(h.hint)
       word[h.hint] = t
@@ -970,6 +989,10 @@ function guessNumeric(key: string, name: NameInfo, values: unknown[], scans: (Nu
       if (h.has("date")) r.unshift(nameReason("date", "temporal"))
       return { type: "temporal", facets: { granularity: granularityOf(ms, "yyyymmdd", [], false), temporalFormat: "yyyymmdd" }, confidence: conf(h.has("date") ? 0.95 : 0.8), reasons: r, decimal }
     }
+    // months written as YYYYMM (202601) in a column named month
+    if (h.has("month") && min >= 180001 && max <= 210012 && distinct.size >= 2 && nums.every((x) => x % 100 >= 1 && x % 100 <= 12)) {
+      return { type: "temporal", facets: { granularity: "month", temporalFormat: "yyyymm" }, confidence: conf(0.9), reasons: [nameReason("month", "temporal"), ["yyyymm"]], decimal }
+    }
     // years
     if (min >= 1800 && max <= 2100) {
       const sorted = sortednessOf(nums)
@@ -997,6 +1020,10 @@ function guessNumeric(key: string, name: NameInfo, values: unknown[], scans: (Nu
       if (h.has("date")) r.unshift(nameReason("date", "temporal"))
       return { type: "temporal", facets: { granularity: "day", temporalFormat: "excel" }, confidence: conf(h.has("date") ? 0.95 : 0.8), reasons: r, decimal }
     }
+    // footnote numbers point to a note: codes, never amounts
+    if (name.tokens.some((t) => ["footnote", "footnotes", "fußnote", "fussnote", "fn"].includes(t))) {
+      return { type: "nominal", facets: {}, confidence: conf(0.8), reasons: [["nameHint", { column: key, word: name.tokens.find((t) => t.includes("note") || t === "fn"), type: "nominal" }], ["fewValues", { count: distinct.size }]], decimal }
+    }
     // ids
     if (h.has("id")) {
       const r: Guess["reasons"] = [nameReason("id", "id")]
@@ -1019,6 +1046,12 @@ function guessNumeric(key: string, name: NameInfo, values: unknown[], scans: (Nu
     reasons.unshift(nameReason("currency", "currency"), ["currencyName"])
     mixed()
     return { type: "currency", facets: { ...facetsBase, currency }, confidence: conf(currency ? 0.88 : 0.8), reasons, decimal }
+  }
+  const explicitPercent = name.tokens.some((t) => ["percent", "percentage", "pct", "prozent", "prozentpunkte", "%"].includes(t)) || /prozent|percent/i.test(key)
+  if (h.has("percent") && explicitPercent && (min < 0 || max > 100)) {
+    reasons.unshift(nameReason("percent", "percent"))
+    mixed()
+    return { type: "percent", facets: { ...facetsBase, percentScale: "hundred" }, confidence: conf(0.8), reasons, decimal }
   }
   if (h.has("percent") && min >= 0) {
     if (max <= 1) {
@@ -1081,9 +1114,10 @@ export function temporalValue(raw: unknown, col: Pick<DetectedColumn, "facets">)
     const secs = clockSeconds(raw)
     return secs === undefined ? undefined : secs * 1000
   }
-  const num = typeof raw === "number" ? raw : f.temporalFormat === "year" || f.temporalFormat === "unix-s" || f.temporalFormat === "unix-ms" || f.temporalFormat === "excel" || f.temporalFormat === "yyyymmdd" ? scanNumber(raw)?.value : undefined
+  const num = typeof raw === "number" ? raw : f.temporalFormat === "year" || f.temporalFormat === "unix-s" || f.temporalFormat === "unix-ms" || f.temporalFormat === "excel" || f.temporalFormat === "yyyymmdd" || f.temporalFormat === "yyyymm" ? scanNumber(raw)?.value : undefined
   if (num !== undefined) {
     if (f.temporalFormat === "yyyymmdd") return isYyyymmdd(num) ? Date.UTC(Math.floor(num / 10000), (Math.floor(num / 100) % 100) - 1, num % 100) : undefined
+    if (f.temporalFormat === "yyyymm") return num % 100 >= 1 && num % 100 <= 12 ? Date.UTC(Math.floor(num / 100), (num % 100) - 1, 1) : undefined
     if (f.temporalFormat === "unix-s") return num * 1000
     if (f.temporalFormat === "excel") return Math.round((num - 25569) * 864e5)
     if (f.temporalFormat === "year" || (num >= 1000 && num <= 9999 && Number.isInteger(num))) return Date.UTC(num, 0, 1)

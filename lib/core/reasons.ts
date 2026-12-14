@@ -10,7 +10,7 @@ export const REASON_CODES = [
   "excelSerial", "uuid", "uniqueValues", "sequentialIntegers", "leadingZeros", "postalCode", "latRange", "lonRange",
   "countryValues", "regionCodes", "booleanTokens", "binaryNumbers", "ordinalScale", "ordinalNumbered", "ratingScale",
   "longText", "fewValues", "manyValues", "mixedValues", "durationClock", "durationUnit", "unitSuffix", "override",
-  "checkboxMarks", "timeOfDay", "durationIso", "yyyymmdd", "dateOrderAmbiguous", "decimalAmbiguous", "mixedUnits",
+  "checkboxMarks", "timeOfDay", "durationIso", "yyyymmdd", "yyyymm", "dateOrderAmbiguous", "decimalAmbiguous", "mixedUnits",
   "censoredValues", "ordinalRanges", "versionStrings", "emailValues", "urlValues", "jsonValues",
 ] as const
 export type ReasonCode = (typeof REASON_CODES)[number]
@@ -63,6 +63,7 @@ const en: ReasonTexts = {
   timeOfDay: "The values are times of day without a date.",
   durationIso: "The values are ISO 8601 durations (such as PT1H30M).",
   yyyymmdd: "Eight-digit numbers are valid dates written as YYYYMMDD.",
+  yyyymm: "Six-digit numbers are months written as YYYYMM.",
   dateOrderAmbiguous: "No value tells day and month apart (such as {example}); read as {order}. Set it with the dayFirst option.",
   decimalAmbiguous: "“{example}” can be a whole number with a thousands point or a decimal fraction; read with decimal separator “{decimal}”.",
   mixedUnits: "The values carry different units ({units}); make them uniform before plotting.",
@@ -118,6 +119,7 @@ const de: ReasonTexts = {
   timeOfDay: "Die Werte sind Uhrzeiten ohne Datum.",
   durationIso: "Die Werte sind Zeitdauern nach ISO 8601 (etwa PT1H30M).",
   yyyymmdd: "Achtstellige Zahlen sind gültige Daten der Form JJJJMMTT.",
+  yyyymm: "Sechsstellige Zahlen sind Monate der Form JJJJMM.",
   dateOrderAmbiguous: "Kein Wert trennt Tag und Monat (etwa {example}); gelesen als {order}. Mit der Option dayFirst festlegen.",
   decimalAmbiguous: "„{example}“ kann eine ganze Zahl mit Tausenderpunkt oder ein Dezimalbruch sein; gelesen mit Dezimalzeichen „{decimal}“.",
   mixedUnits: "Die Werte tragen verschiedene Einheiten ({units}); vor dem Zeichnen vereinheitlichen.",

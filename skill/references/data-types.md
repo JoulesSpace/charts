@@ -75,6 +75,7 @@ table. Per column it returns `type`, `facets`, `confidence` (0 to 1), `cardinali
 - `timeOfDay`: The values are times of day without a date.
 - `durationIso`: The values are ISO 8601 durations (such as PT1H30M).
 - `yyyymmdd`: Eight-digit numbers are valid dates written as YYYYMMDD.
+- `yyyymm`: Six-digit numbers are months written as YYYYMM.
 - `dateOrderAmbiguous`: No value tells day and month apart (such as {example}); read as {order}. Set it with the dayFirst option.
 - `decimalAmbiguous`: “{example}” can be a whole number with a thousands point or a decimal fraction; read with decimal separator “{decimal}”.
 - `mixedUnits`: The values carry different units ({units}); make them uniform before plotting.

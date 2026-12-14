@@ -171,3 +171,47 @@ describe("detectColumns: input forms, empties and schema", () => {
     ])
   })
 })
+
+// found on real open-data files (tests/real-csv/)
+describe("detectColumns: real-file quirks", () => {
+  it("treats Not Available and Eurostat's ':' as empty", () => {
+    const t = typeOf(["$28,502", "Not Available", "$20,602", "$22,404", "not applicable"])
+    assert.equal(t.type, "currency")
+    assert.equal(typeOf(["8", "Not Available", "6", "4", "5", "2", "9", "12", "14", "3", "1", "7", "15"], "Count of Measures").type, "quantitative")
+    assert.equal(typeOf(["123.4", ": c", "130.2", ":", "128.9"]).type, "quantitative")
+  })
+
+  it("reads numbers with a statistics flag after a space", () => {
+    const t = typeOf(["123560.0", "1087616.0 p", "392280.0 p", "728356.8", "98613.9 e"])
+    assert.equal(t.type, "quantitative")
+  })
+
+  it("reads YYYYMM in a month column as months", () => {
+    const t = typeOf(["202601", "202602", "202603", "Summe", "202604"], "MONAT")
+    assert.equal(t.type, "temporal")
+    assert.equal(t.facets.granularity, "month")
+    assert.ok(t.reasons.includes("yyyymm"))
+    const rows = coerceRows({ MONAT: ["202601", "202612"] }, detectColumns({ MONAT: ["202601", "202612"] }))
+    assert.equal(rows[1].MONAT, "2026-12-01")
+  })
+
+  it("does not read pirate or corporate as a rate, but Geburtenrate", () => {
+    assert.equal(typeOf(["1", "2", "3", "0", "6"], "PARTI PIRATE").type, "quantitative")
+    assert.equal(typeOf(["1", "2", "3", "0", "6"], "corporate").type, "quantitative")
+    assert.equal(typeOf(["1.2", "1.4", "1.5"], "Geburtenrate").type, "percent")
+  })
+
+  it("reads a change in percent as percent, also below zero", () => {
+    const t = typeOf(["17.24", "-29.41", "16.67", "-7.14", "65.38"], "VERAEND_VORMONAT_PROZENT")
+    assert.equal(t.type, "percent")
+    assert.equal(typeOf(["-1,08", "6,89", "-13,35"], "DiffProzent").type, "percent")
+  })
+
+  it("reads pence per litre as money, not as a rate", () => {
+    assert.equal(typeOf(["57.95", "57.95", "52.95"], "Duty rate in pence/litre").type, "currency")
+  })
+
+  it("reads footnote numbers as codes", () => {
+    assert.equal(typeOf(["29", "16", "19", "5", "22"], "Hospital overall rating footnote").type, "nominal")
+  })
+})

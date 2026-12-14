@@ -225,6 +225,15 @@ warning, csv, outside a chart (CSV, schema, auto-select).
 - Fix: Give every column its own name in the header line.
 - Docs: https://joulesspace.github.io/charts/docs/data/errors#data-w-csv-header-renamed
 
+## DATA_I_CSV_LINES_SKIPPED
+
+info, csv, outside a chart (CSV, schema, auto-select).
+
+- Developer: Lines 1 to {count} hold titles, notes or comments above the table; the header was read from line {line}.
+- User sees: The first {count} lines are notes above the table and were left out.
+- Fix: Nothing to do if line {line} is the header. If not, remove the lines above the header from the file.
+- Docs: https://joulesspace.github.io/charts/docs/data/errors#data-i-csv-lines-skipped
+
 ## DATA_W_CSV_STRAY_QUOTE
 
 warning, csv, outside a chart (CSV, schema, auto-select).

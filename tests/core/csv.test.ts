@@ -74,3 +74,26 @@ describe("parseCsv", () => {
     assert.equal(counts[4].params.more, 25)
   })
 })
+
+// found on real open-data files (tests/real-csv/)
+describe("parseCsv: notes above the table", () => {
+  it("skips title and licence lines of a statistics office export and says so", () => {
+    const text = "(c) Office 2025;;;\nLicence: dl-de/by-2-0;;;\n;;;\nStatus:;final;;\nregion;party;votes;share\nNorth;A;120;40,0\nSouth;B;180;60,0\n"
+    const r = parseCsv(text)
+    assert.deepEqual(r.header, ["region", "party", "votes", "share"])
+    assert.equal(r.records.length, 2)
+    assert.partialDeepStrictEqual(r.issues[0], { code: "DATA_I_CSV_LINES_SKIPPED", line: 5, params: { count: 4, line: 5 } })
+  })
+
+  it("skips a block of # comments, empty comment lines included", () => {
+    const r = parseCsv("# ----\n# Source: a lab\n#\n# Note, with a comma\n#\nyear,month,average\n1975,1,330.7\n1975,2,331.5\n")
+    assert.deepEqual(r.header, ["year", "month", "average"])
+    assert.equal(r.records.length, 2)
+  })
+
+  it("keeps a lone # as a header cell and a header with one empty name", () => {
+    assert.deepEqual(parseCsv("#,name,score\n1,Ada,9\n2,Bo,7\n").header, ["#", "name", "score"])
+    assert.equal(parseCsv(",a,b\n1,2,3\n4,5,6\n").header[1], "a")
+    assert.ok(!parseCsv("a,b,c\n1,2,3\n").issues.some((issue) => issue.code === "DATA_I_CSV_LINES_SKIPPED"))
+  })
+})

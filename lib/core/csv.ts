@@ -17,6 +17,7 @@ export type CsvIssueCode =
   | "DATA_W_CSV_FIELD_COUNT"
   | "DATA_W_CSV_HEADER_RENAMED"
   | "DATA_W_CSV_STRAY_QUOTE"
+  | "DATA_I_CSV_LINES_SKIPPED"
 
 export type CsvIssue = {
   code: CsvIssueCode
@@ -54,7 +55,8 @@ export function guessDelimiter(text: string): CsvDelimiter {
     const ch = text[i]
     if (ch === '"') inQuote = !inQuote
     if (!inQuote && (ch === "\n" || ch === "\r")) {
-      if (current.trim()) lines.push(current)
+      // comment lines above the table ("# source: ...") say nothing about the delimiter
+      if (current.trim() && !isCommentLine(current)) lines.push(current)
       current = ""
       continue
     }
@@ -74,6 +76,31 @@ export function guessDelimiter(text: string): CsvDelimiter {
     }
   }
   return best
+}
+
+/** A comment line above a table: "# text" or "#---". A lone "#" can be a header cell (rank), so it is not. */
+const isCommentLine = (line: string) => /^\s*#[\s#-]/.test(line)
+
+const filledCells = (cells: string[]) => cells.filter((cell) => cell.trim() !== "").length
+
+/**
+ * How many rows above the header are titles, notes or licence lines, as statistics offices put them on top of
+ * their exports: comment lines, then rows that fill at most half the cells the table usually fills.
+ */
+function preambleRows(rows: { cells: string[] }[]): number {
+  let skip = 0
+  // a lone "#" inside a block of comments is an empty comment line
+  const comment = (cells: string[]) => isCommentLine(cells.join(",")) || (skip > 0 && cells.length === 1 && cells[0].trim() === "#")
+  while (skip < rows.length - 1 && comment(rows[skip].cells)) skip++
+  const sample = rows.slice(skip, skip + 60).map((row) => filledCells(row.cells))
+  const counts = new Map<number, number>()
+  for (const filled of sample) counts.set(filled, (counts.get(filled) ?? 0) + 1)
+  // the width most rows have: the body of the table
+  const width = [...counts.entries()].sort((a, b) => b[1] - a[1] || b[0] - a[0])[0]?.[0] ?? 0
+  if (width < 3) return skip
+  const limit = Math.min(rows.length - 2, skip + 30)
+  while (skip < limit && filledCells(rows[skip].cells) <= Math.floor(width / 2)) skip++
+  return skip
 }
 
 /** Parses CSV text. The delimiter is detected when not given. */
@@ -148,6 +175,12 @@ export function parseCsv(input: string, options: CsvOptions = {}): CsvResult {
     report({ code: "DATA_E_CSV_UNCLOSED_QUOTE", line: quoteLine, params: { line: quoteLine } })
   }
   if (field !== "" || row.length) endRow()
+
+  const skipped = preambleRows(rows)
+  if (skipped) {
+    report({ code: "DATA_I_CSV_LINES_SKIPPED", line: rows[skipped].line, params: { count: rows[skipped].line - 1, line: rows[skipped].line } })
+    rows.splice(0, skipped)
+  }
 
   const first = rows.shift()
   if (!first) {

@@ -237,6 +237,15 @@ export const CATALOGUE = {
     dev: { en: "Header cell {column} (\"{name}\") is empty or repeated; renamed to \"{renamed}\" so every field has a unique key.", de: "Kopfzelle {column} („{name}“) ist leer oder doppelt; umbenannt in „{renamed}“, damit jedes Feld einen eindeutigen Schlüssel hat." },
     fix: { en: "Give every column its own name in the header line.", de: "Jeder Spalte in der Kopfzeile einen eigenen Namen geben." },
   },
+  DATA_I_CSV_LINES_SKIPPED: {
+    severity: "info",
+    area: "csv",
+    charts: [],
+    params: ["count", "line"],
+    user: { en: "The first {count} lines are notes above the table and were left out.", de: "Die ersten {count} Zeilen sind Anmerkungen über der Tabelle und wurden weggelassen." },
+    dev: { en: "Lines 1 to {count} hold titles, notes or comments above the table; the header was read from line {line}.", de: "Die Zeilen 1 bis {count} enthalten Titel, Anmerkungen oder Kommentare über der Tabelle; die Kopfzeile wurde aus Zeile {line} gelesen." },
+    fix: { en: "Nothing to do if line {line} is the header. If not, remove the lines above the header from the file.", de: "Nichts zu tun, wenn Zeile {line} die Kopfzeile ist. Sonst die Zeilen über der Kopfzeile aus der Datei entfernen." },
+  },
   DATA_W_CSV_STRAY_QUOTE: {
     severity: "warning",
     area: "csv",
