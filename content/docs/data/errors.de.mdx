@@ -1,0 +1,58 @@
+---
+title: Fehler
+description: Jede Meldung, die die Diagramme zeigen können, mit Code, Lösung und wie man den Text ändert.
+---
+
+Kein „Hoppla, etwas ist schiefgelaufen“. Kann ein Diagramm nicht zeichnen, was du verlangst, sagt es im selben
+Kasten wie der Leerzustand in klaren Worten warum, und die Entwicklerkonsole sagt genau, was zu ändern ist. Jede
+Meldung hat einen festen Code: hier nachschlagen, in Tests prüfen oder den Text ersetzen.
+
+## Was man sieht
+
+- **Im Diagramm:** die Meldung für Nutzer, etwa „Dieses Diagramm findet die Daten nicht, die es braucht.“ Der Kasten
+  trägt den Code in `data-error-code`. Warnungen ersetzen das Diagramm nicht.
+- **In der Konsole** (nur in der Entwicklung): `[charts] CHART_E_FIELD_MISSING: ...` mit Lösung, „Meinten Sie“ und
+  einem Link auf den Code auf dieser Seite.
+
+## Texte ändern
+
+Je Diagramm, mit der Prop `messages`:
+
+```tsx
+<LineChart
+  data={data}
+  config={config}
+  index="monat"
+  messages={{ CHART_I_NO_ROWS: { user: "Diesen Monat noch keine Verkäufe" } }}
+/>
+```
+
+Für die ganze App, und die Sprache der eingebauten Texte (Englisch oder Deutsch):
+
+```tsx
+import { ChartMessagesProvider } from "@/components/charts/chart-messages"
+
+<ChartMessagesProvider
+  locale="de"
+  messages={{ CHART_E_FIELD_MISSING: { user: { en: "Data is on its way", de: "Daten folgen" } } }}
+  onIssue={(issue) => meinLogger.warn(issue.code, issue.dev)}
+>
+  {children}
+</ChartMessagesProvider>
+```
+
+`emptyMessage` gewinnt weiterhin beim Leerzustand. Der Katalog selbst ist `lib/core/catalogue.ts`;
+`errorsFor("pie")` nennt die Codes, die ein Diagramm auslösen kann.
+
+## Randfälle, für dich getestet
+
+Jede schwierige Eingabe, die wir kennen, ist ein Testfall in
+[`tests/edge-cases/`](https://github.com/JoulesSpace/charts/tree/main/tests/edge-cases), mit den Codes, die sie
+auslösen muss, bei jeder Änderung in der CI geprüft. Einen übersehen?
+[Issue „Edge case found“ öffnen](https://github.com/JoulesSpace/charts/issues/new?template=edge-case.yml).
+
+## Alle Codes
+
+`E` Fehler verhindern das Zeichnen, `W` Warnungen zeichnen trotzdem, `I` ist ein Hinweis.
+
+<ErrorCatalogue lang="de" />

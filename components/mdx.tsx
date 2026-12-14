@@ -6,7 +6,9 @@ import type { ComponentProps } from 'react';
 import { AgentPrompt } from '@/components/agent-prompt';
 import { Example } from '@/components/example';
 import { ChartCardStatesDemo } from '@/components/demos/chart-card-states-demo';
+import { AutoChartDemo } from '@/components/demos/auto-chart-demo';
 import { EdgeCasesDemo, LoadingDemo } from '@/components/demos/chart-states-demo';
+import { Accepts, AvoidFor, DataTypesTable, ErrorCatalogue, UseFor, WhichChart } from '@/components/data-docs';
 import { DataGridDemo } from '@/components/demos/data-grid-demo';
 import { DataTableDemo } from '@/components/demos/data-table-demo';
 import { LiveGridDemo } from '@/components/demos/live-grid-demo';
@@ -34,8 +36,13 @@ function Tab(props: ComponentProps<typeof BaseTab>) {
 export function getMDXComponents(components?: MDXComponents) {
   return {
     ...defaultMdxComponents,
+    Accepts,
     AgentPrompt,
     ChartCardStatesDemo,
+    AutoChartDemo,
+    AvoidFor,
+    DataTypesTable,
+    ErrorCatalogue,
     Example,
     DataGridDemo,
     DataTableDemo,
@@ -53,6 +60,8 @@ export function getMDXComponents(components?: MDXComponents) {
     Tabs,
     PaletteImporter,
     ThemeColors,
+    UseFor,
+    WhichChart,
     ...components,
   } satisfies MDXComponents;
 }

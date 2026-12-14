@@ -46,7 +46,7 @@ describe("error catalogue", () => {
   it("formats messages with params, did-you-mean and the docs link", () => {
     const f = formatIssue({ code: "CHART_E_FIELD_MISSING", severity: "error", params: { chart: "line", prop: "index", field: "montth", fields: "month, sales", suggestion: "month" } })
     assert.equal(f.dev, '`index` of the line chart is "montth", but no row has a field "montth". Fields in the data: month, sales. Did you mean "month"?')
-    assert.equal(f.docs, "https://joulesspace.github.io/charts/docs/errors#chart-e-field-missing")
+    assert.equal(f.docs, "https://joulesspace.github.io/charts/docs/data/errors#chart-e-field-missing")
   })
 
   it("applies overrides by code, as one string or per language", () => {

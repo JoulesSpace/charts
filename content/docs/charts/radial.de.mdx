@@ -5,6 +5,14 @@ description: Werte als Ringe, für Fortschritt und Anteile an einem Ganzen.
 
 <Example name="radial-chart-demo" open />
 
+## Wann verwenden
+
+<UseFor chart="radial" lang="de" />
+
+## Wann nicht
+
+<AvoidFor chart="radial" lang="de" />
+
 ## Installation
 
 <Tabs items={['CLI', 'Manuell']}>
@@ -35,6 +43,8 @@ Kopiere das Diagramm und die zwei gemeinsamen Dateien, die es nutzt, in dein Pro
 <include lang="tsx" meta='title="components/charts/chart-frame.tsx"'>../../../components/charts/chart-frame.tsx</include>
 
 <include lang="tsx" meta='title="components/charts/chart-skeleton.tsx"'>../../../components/charts/chart-skeleton.tsx</include>
+
+Dazu kommen die Dateien der Prüfung: `components/charts/chart-messages.tsx` (Meldungen und Sprache) und aus dem Datenkern `lib/core/catalogue.ts`, `data-types.ts`, `define.ts`, `validate.ts`, `contracts/shared.ts` und `contracts/radial.ts`. Kopiere sie aus dem [Repository](https://github.com/JoulesSpace/charts/tree/main/lib/core); die CLI erledigt das für dich.
 
 </Step>
 <Step>
@@ -75,6 +85,10 @@ Die `config` ist die `ChartConfig` der Chart-Komponente von shadcn/ui: ein Eintr
 `showLegend` benennt die Ringe; `showTrack={false}` entfernt den blassen vollen Ring hinter jedem Balken.
 
 <Example name="radial-chart-legend" />
+
+## Welche Daten es nimmt
+
+<Accepts chart="radial" lang="de" />
 
 ## Props
 

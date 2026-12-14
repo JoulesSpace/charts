@@ -1,0 +1,63 @@
+---
+title: Auto-Diagramm
+description: Daten hinein, das beste Diagramm heraus, mit Begründung.
+---
+
+Füge unten eine Tabelle ein. Die Bibliothek erkennt den Typ jeder Spalte, ordnet die Diagramme nach ihren Regeln und
+zeichnet das beste mit Begründung. Wechsle mit einem Klick zu einer anderen Wahl, oder wähle selbst. Alle Beispiele
+sind ausgedacht.
+
+<AutoChartDemo lang="de" />
+
+## Installation
+
+```npm
+npx shadcn@latest add https://joulesspace.github.io/charts/r/auto-chart.json
+```
+
+Das installiert alle Diagramme und den Datenkern in `lib/core/`.
+
+## Verwendung
+
+```tsx
+import { AutoChart } from "@/components/charts/auto-chart"
+
+<AutoChart data={zeilenOderCsvText} locale="de" />
+```
+
+Jede Wahl lässt sich überschreiben:
+
+```tsx
+<AutoChart
+  data={csvText}
+  schema={{ code: "nominal" }}          // ein falsch erkannter Spaltentyp
+  chart="bar"                           // dieses Diagramm statt der besten Wahl
+  chartProps={{ orientation: "vertical" }}  // Props, die die gewählten ersetzen
+  intent="share"                        // was das Diagramm zeigen soll
+  showReason={false}
+/>
+```
+
+Ohne die Komponente sind es drei Aufrufe:
+
+```ts
+import { coerceRows, detectColumns } from "@/lib/core/detect"
+import { suggestCharts } from "@/lib/core/rank"
+
+const detection = detectColumns(csvText, { locale: "de" })
+const { suggestions, rejected } = suggestCharts(detection, { locale: "de" })
+// suggestions[0]: { chart: "line", props: { index: "monat", series: ["besucher"] },
+//   reasons: ["index: monat (Zeitpunkt nach Monat)", "Reihen: besucher (Zahl)", "Wie sich ein Wert ..."] }
+const rows = coerceRows(csvText, detection)
+```
+
+`rejected` nennt die ausgeschlossenen Diagramme, jeweils mit der Regel aus
+[Welches Diagramm wann](/docs/data/which-chart), etwa „Kreisdiagramm: Mehr als sechs Teile.“
+
+## So wird gewählt
+
+Deterministisch: dieselben Daten bekommen immer dasselbe Diagramm. Ein Zeitpunkt mit Zahlen ergibt eine Linie (oder
+Balken bei wenigen Zeiträumen, oder Balken plus Linie auf zweiter Achse bei zwei Einheiten wie Geld und Prozent);
+Kategorien mit Zahlen ergeben Balken, liegend bei langen Namen; zwei bis sechs Anteile eines Ganzen ergeben einen
+Kreis; zwei Zahlen ein Streudiagramm, mit einer dritten als Punktgröße und einer Kategorie als Farbe. Zahlen in
+verschiedenen Einheiten teilen sich nie eine Achse.

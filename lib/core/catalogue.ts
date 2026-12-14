@@ -328,7 +328,7 @@ export type MessageOverride = { user?: string | Partial<Localized>; dev?: string
 export type ErrorOverrides = Partial<Record<ErrorCode, MessageOverride>>
 
 /** Where every code is explained; the anchor is the code in lower case with hyphens. */
-export const DOCS_URL = "https://joulesspace.github.io/charts/docs/errors"
+export const DOCS_URL = "https://joulesspace.github.io/charts/docs/data/errors"
 export const docsAnchor = (code: ErrorCode) => code.toLowerCase().replace(/_/g, "-")
 export const docsLink = (code: ErrorCode) => `${DOCS_URL}#${docsAnchor(code)}`
 

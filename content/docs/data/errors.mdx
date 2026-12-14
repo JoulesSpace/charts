@@ -1,0 +1,59 @@
+---
+title: Errors
+description: Every message the charts can show, with the code, the fix and how to change the text.
+---
+
+No "oops, something went wrong". When a chart cannot draw what you asked for, it says why in the same box as the
+empty state, in plain words, and the developer console says exactly what to change. Every message has a stable code,
+so you can look it up here, match it in tests, or replace its text.
+
+## What you see
+
+- **In the chart:** the user message, such as "This chart cannot find the data it needs." The box carries the code
+  in `data-error-code`. Warnings do not replace the chart.
+- **In the console** (development only): `[charts] CHART_E_FIELD_MISSING: index of the line chart is "monht", but no
+  row has a field "monht". Fields in the data: month, visitors. Did you mean "month"? Fix: ... ` and a link to the
+  code on this page.
+
+## Change the texts
+
+Per chart, with the `messages` prop:
+
+```tsx
+<LineChart
+  data={data}
+  config={config}
+  index="month"
+  messages={{ CHART_I_NO_ROWS: { user: "No sales yet this month" } }}
+/>
+```
+
+For the whole app, and the language of the built-in texts (English or German):
+
+```tsx
+import { ChartMessagesProvider } from "@/components/charts/chart-messages"
+
+<ChartMessagesProvider
+  locale="de"
+  messages={{ CHART_E_FIELD_MISSING: { user: { en: "Data is on its way", de: "Daten folgen" } } }}
+  onIssue={(issue) => myLogger.warn(issue.code, issue.dev)}
+>
+  {children}
+</ChartMessagesProvider>
+```
+
+`emptyMessage` still wins for the empty state. The catalogue itself is `lib/core/catalogue.ts`; `errorsFor("pie")`
+lists the codes one chart can raise.
+
+## Edge cases, tested for you
+
+Every awkward input we know of is a fixture in
+[`tests/edge-cases/`](https://github.com/JoulesSpace/charts/tree/main/tests/edge-cases), with the codes it must
+raise, run in CI on every change. Found one we miss?
+[Open an "Edge case found" issue](https://github.com/JoulesSpace/charts/issues/new?template=edge-case.yml).
+
+## All codes
+
+`E` errors keep the chart from drawing, `W` warnings draw it anyway, `I` is information.
+
+<ErrorCatalogue />

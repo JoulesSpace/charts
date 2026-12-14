@@ -5,6 +5,14 @@ description: Values as rings, for progress and parts of a whole.
 
 <Example name="radial-chart-demo" open />
 
+## When to use
+
+<UseFor chart="radial" />
+
+## When to avoid
+
+<AvoidFor chart="radial" />
+
 ## Installation
 
 <Tabs items={['CLI', 'Manual']}>
@@ -35,6 +43,8 @@ Copy the chart and the two shared files it uses into your project: `chart-frame.
 <include lang="tsx" meta='title="components/charts/chart-frame.tsx"'>../../../components/charts/chart-frame.tsx</include>
 
 <include lang="tsx" meta='title="components/charts/chart-skeleton.tsx"'>../../../components/charts/chart-skeleton.tsx</include>
+
+It also needs the validation files: `components/charts/chart-messages.tsx` (messages and language) and, from the data core, `lib/core/catalogue.ts`, `data-types.ts`, `define.ts`, `validate.ts`, `contracts/shared.ts` and `contracts/radial.ts`. Copy them from the [repository](https://github.com/JoulesSpace/charts/tree/main/lib/core); the CLI does this for you.
 
 </Step>
 <Step>
@@ -75,6 +85,10 @@ The `config` is the `ChartConfig` of the shadcn/ui chart component: one entry pe
 `showLegend` names the rings; `showTrack={false}` removes the faint full ring behind every bar.
 
 <Example name="radial-chart-legend" />
+
+## Data it accepts
+
+<Accepts chart="radial" />
 
 ## Props
 

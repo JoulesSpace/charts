@@ -5,6 +5,14 @@ description: Bars, lines and areas in one chart.
 
 <Example name="composed-chart-demo" open />
 
+## When to use
+
+<UseFor chart="composed" />
+
+## When to avoid
+
+<AvoidFor chart="composed" />
+
 ## Installation
 
 <Tabs items={['CLI', 'Manual']}>
@@ -35,6 +43,8 @@ Copy the chart and the two shared files it uses into your project: `chart-frame.
 <include lang="tsx" meta='title="components/charts/chart-frame.tsx"'>../../../components/charts/chart-frame.tsx</include>
 
 <include lang="tsx" meta='title="components/charts/chart-skeleton.tsx"'>../../../components/charts/chart-skeleton.tsx</include>
+
+It also needs the validation files: `components/charts/chart-messages.tsx` (messages and language) and, from the data core, `lib/core/catalogue.ts`, `data-types.ts`, `define.ts`, `validate.ts`, `contracts/shared.ts` and `contracts/composed.ts`. Copy them from the [repository](https://github.com/JoulesSpace/charts/tree/main/lib/core); the CLI does this for you.
 
 </Step>
 <Step>
@@ -75,6 +85,10 @@ Series with the same `stack` are put on top of each other.
 An area for the volume and a line for the comparison.
 
 <Example name="composed-chart-area" />
+
+## Data it accepts
+
+<Accepts chart="composed" />
 
 ## Props
 

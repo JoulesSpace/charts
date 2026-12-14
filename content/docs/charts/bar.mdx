@@ -5,6 +5,14 @@ description: Compare values across categories.
 
 <Example name="bar-chart-demo" open />
 
+## When to use
+
+<UseFor chart="bar" />
+
+## When to avoid
+
+<AvoidFor chart="bar" />
+
 ## Installation
 
 <Tabs items={['CLI', 'Manual']}>
@@ -35,6 +43,8 @@ Copy the chart and the two shared files it uses into your project: `chart-frame.
 <include lang="tsx" meta='title="components/charts/chart-frame.tsx"'>../../../components/charts/chart-frame.tsx</include>
 
 <include lang="tsx" meta='title="components/charts/chart-skeleton.tsx"'>../../../components/charts/chart-skeleton.tsx</include>
+
+It also needs the validation files: `components/charts/chart-messages.tsx` (messages and language) and, from the data core, `lib/core/catalogue.ts`, `data-types.ts`, `define.ts`, `validate.ts`, `contracts/shared.ts` and `contracts/bar.ts`. Copy them from the [repository](https://github.com/JoulesSpace/charts/tree/main/lib/core); the CLI does this for you.
 
 </Step>
 <Step>
@@ -75,6 +85,10 @@ The `config` is the `ChartConfig` of the shadcn/ui chart component: one entry pe
 `errors` names the field with the uncertainty of a series: a number for plus and minus the same amount, or a `[below, above]` pair.
 
 <Example name="bar-chart-errors" />
+
+## Data it accepts
+
+<Accepts chart="bar" />
 
 ## Props
 

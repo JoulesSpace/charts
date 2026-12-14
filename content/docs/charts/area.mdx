@@ -5,6 +5,14 @@ description: A trend over time, with the volume filled.
 
 <Example name="area-chart-demo" open />
 
+## When to use
+
+<UseFor chart="area" />
+
+## When to avoid
+
+<AvoidFor chart="area" />
+
 ## Installation
 
 <Tabs items={['CLI', 'Manual']}>
@@ -35,6 +43,8 @@ Copy the chart and the two shared files it uses into your project: `chart-frame.
 <include lang="tsx" meta='title="components/charts/chart-frame.tsx"'>../../../components/charts/chart-frame.tsx</include>
 
 <include lang="tsx" meta='title="components/charts/chart-skeleton.tsx"'>../../../components/charts/chart-skeleton.tsx</include>
+
+It also needs the validation files: `components/charts/chart-messages.tsx` (messages and language) and, from the data core, `lib/core/catalogue.ts`, `data-types.ts`, `define.ts`, `validate.ts`, `contracts/shared.ts` and `contracts/area.ts`. Copy them from the [repository](https://github.com/JoulesSpace/charts/tree/main/lib/core); the CLI does this for you.
 
 </Step>
 <Step>
@@ -81,6 +91,10 @@ The `config` is the `ChartConfig` of the shadcn/ui chart component: one entry pe
 `curve="step"` suits values that change at fixed moments, like prices or stock levels.
 
 <Example name="area-chart-step" />
+
+## Data it accepts
+
+<Accepts chart="area" />
 
 ## Props
 

@@ -1,0 +1,59 @@
+---
+title: Data types
+description: The types every chart understands, how they are detected from messy data, and how to override them.
+---
+
+Every column of your data has a type. The charts say which types each prop accepts (the "Data it accepts" table on
+every chart page), the detection finds the types in your data, and the auto chart matches the two.
+
+<DataTypesTable />
+
+## Detection from messy data
+
+`detectColumns` reads rows, columns or CSV text and returns, per column, the type with details (granularity,
+currency, unit, order of levels), a confidence and the reasons in plain words. It is built for real files:
+
+- numbers written as text, with German (`1.234,5`) or English (`1,234.5`) separators, accounting negatives `(12)`
+- currencies by sign or code, before or after the number; percentages as `12 %` or as shares by column name
+- dates in ISO, German (`31.01.2026`) and US formats, quarters (`2026-Q1`), calendar weeks (`KW 9/2026`), month names
+  in German and English, Unix timestamps and `YYYYMMDD`; it says when day and month cannot be told apart
+- ids and running numbers, postal codes with leading zeros, latitude and longitude, countries (names in German and
+  English, ISO codes), German, Austrian, Swiss and US states
+- yes/no words in both languages and checkbox columns, ordinal scales (`S, M, L`, `niedrig, mittel, hoch`, ranges)
+- empty placeholders such as `n/a`, `-`, `k. A.`, `#N/A`
+
+```ts
+import { coerceRows, detectColumns } from "@/lib/core/detect"
+
+const detection = detectColumns(csvText, { locale: "en" })
+detection.columns[1]
+// { key: "Umsatz", type: "currency", facets: { currency: "EUR", decimal: "," }, confidence: 0.96,
+//   reasons: [{ code: "currencySymbol", text: "The values carry a currency sign (EUR)." }, ...] }
+
+const rows = coerceRows(csvText, detection) // numbers as numbers, dates as ISO strings
+```
+
+`parseCsv` reads the file on its own: quoted fields, line breaks inside quotes, `,` `;` tab or `|` as delimiter.
+It never throws; problems come back with the line number ("line 14 has 5 values instead of 4").
+
+## Override a type
+
+When a guess is wrong, set the type in one line: a type, or `type:detail`.
+
+```ts
+detectColumns(data, { schema: { code: "nominal", revenue: "currency:EUR", month: "temporal:month" } })
+```
+
+Details: `temporal:year|quarter|month|week|day|hour|minute|second`, `currency:EUR`, `percent:0-1` or
+`percent:0-100`, `geo:lat|lon|country|region|postal`, `duration:ms|s|min|h|d`, `quantitative:kg`,
+`ordinal:low|medium|high`.
+
+## As JSON
+
+- [`/schema/contracts.json`](/schema/contracts.json): data types, every chart contract with its rules, channels
+  and settings, and the error catalogue.
+- [`/schema/chart-props.schema.json`](/schema/chart-props.schema.json): a JSON Schema of the props of every chart,
+  to check a chart spec on a server before it reaches the browser.
+
+The data core lives in `lib/core/` of the repository: plain TypeScript without React, installable with
+`npx shadcn@latest add https://joulesspace.github.io/charts/r/chart-core.json`.

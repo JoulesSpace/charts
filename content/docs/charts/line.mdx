@@ -5,6 +5,14 @@ description: A trend over time.
 
 <Example name="line-chart-demo" open />
 
+## When to use
+
+<UseFor chart="line" />
+
+## When to avoid
+
+<AvoidFor chart="line" />
+
 ## Installation
 
 <Tabs items={['CLI', 'Manual']}>
@@ -35,6 +43,8 @@ Copy the chart and the two shared files it uses into your project: `chart-frame.
 <include lang="tsx" meta='title="components/charts/chart-frame.tsx"'>../../../components/charts/chart-frame.tsx</include>
 
 <include lang="tsx" meta='title="components/charts/chart-skeleton.tsx"'>../../../components/charts/chart-skeleton.tsx</include>
+
+It also needs the validation files: `components/charts/chart-messages.tsx` (messages and language) and, from the data core, `lib/core/catalogue.ts`, `data-types.ts`, `define.ts`, `validate.ts`, `contracts/shared.ts` and `contracts/line.ts`. Copy them from the [repository](https://github.com/JoulesSpace/charts/tree/main/lib/core); the CLI does this for you.
 
 </Step>
 <Step>
@@ -81,6 +91,10 @@ The `config` is the `ChartConfig` of the shadcn/ui chart component: one entry pe
 `errorStyle="band"` draws the same uncertainty as a shaded band around the line.
 
 <Example name="line-chart-error-band" />
+
+## Data it accepts
+
+<Accepts chart="line" />
 
 ## Props
 

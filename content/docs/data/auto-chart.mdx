@@ -1,0 +1,61 @@
+---
+title: Auto chart
+description: Drop your data in and get the best chart, with the reason why.
+---
+
+Paste a table below. The library detects the type of every column, ranks the charts against their rules, and draws
+the best one with the reason. Switch to another fit with one click, or pick a chart yourself. All samples are made up.
+
+<AutoChartDemo />
+
+## Installation
+
+```npm
+npx shadcn@latest add https://joulesspace.github.io/charts/r/auto-chart.json
+```
+
+This installs every chart and the data core in `lib/core/`.
+
+## Usage
+
+```tsx
+import { AutoChart } from "@/components/charts/auto-chart"
+
+<AutoChart data={rowsOrCsvText} />
+```
+
+Every choice can be overridden:
+
+```tsx
+<AutoChart
+  data={csvText}
+  schema={{ code: "nominal" }}          // a column type the detection got wrong
+  chart="bar"                           // this chart instead of the best fit
+  chartProps={{ orientation: "vertical" }}  // props that replace the picked ones
+  intent="share"                        // what the chart should show
+  showReason={false}
+/>
+```
+
+Without the component, the same steps are three calls:
+
+```ts
+import { coerceRows, detectColumns } from "@/lib/core/detect"
+import { suggestCharts } from "@/lib/core/rank"
+
+const detection = detectColumns(csvText)
+const { suggestions, rejected } = suggestCharts(detection)
+// suggestions[0]: { chart: "line", props: { index: "month", series: ["visitors"] },
+//   reasons: ["index: month (point in time by month)", "series: visitors (number)", "How a value develops over time: ..."] }
+const rows = coerceRows(csvText, detection)
+```
+
+`rejected` lists the charts that were ruled out, each with the rule from [Which chart when](/docs/data/which-chart),
+such as "Pie chart: More than six parts."
+
+## How the ranking works
+
+It is deterministic: the same data always gets the same chart. A point in time with numbers gets a line (or bars for
+a few periods, or bars plus a line on a second axis for two units such as money and percent); categories with
+numbers get bars, lying when the names are long; two to six parts of a whole get a pie; two numbers get a scatter
+chart, with a third as the point size and a category as color. Numbers in different units never share one axis.

@@ -47,8 +47,23 @@ All notable changes to this project are documented here. The format loosely foll
 - `ChartToolbar` (registry item `chart-toolbar`): download, copy, data view, full screen and reset, a keyboard
   toolbar (arrow keys, Home, End), `actions` to add or remove actions, every text replaceable. Docs page
   "Chart Toolbar".
+- Data core in `lib/core/` (plain TypeScript, registry item `chart-core`): shared data types, a contract per chart
+  (channels with accepted types and limits, settings, when to use and when to avoid with the alternative chart),
+  JSON exports at `/schema/contracts.json` and `/schema/chart-props.schema.json`.
+- Type detection for messy data: numbers as text with German or English separators, currencies, percentages,
+  durations, many date formats, ids, postal codes, coordinates, countries and German states, yes/no words, ordinal
+  scales; reasons in English and German. A CSV reader that never throws and names the broken line.
+- Error catalogue: every problem has a code, a message for users, one for developers with a fix hint and a docs
+  link, in English and German. Charts validate their props: an error replaces the chart with a plain message in
+  the empty-state box, warnings go to the console in development. `ChartMessagesProvider` (language, app-wide
+  overrides) and the `messages` prop per chart.
+- Auto chart (`auto-chart` registry item): data or CSV in, the best chart out, with the reason and the other fits.
+- Docs section "Data": Which chart when, Data types, Auto chart with a paste-your-CSV demo, Errors. Every chart
+  page has "When to use", "When to avoid" and "Data it accepts", generated from the contracts.
+- Public edge-case suite (`tests/edge-cases/`, run in CI) and the issue template "Edge case found".
 
 ### Changed
+- Pie and radial charts refuse values below zero with a message instead of drawing nonsense.
 - Default chart palette "Vivid" for the docs, checked for lightness, chroma, color-vision deficiency and contrast
   in light and dark mode.
 - Chart registry items now also install `chart-frame.tsx` and `chart-skeleton.tsx`, and depend on `utils`.

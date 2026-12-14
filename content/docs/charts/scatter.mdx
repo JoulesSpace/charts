@@ -5,6 +5,14 @@ description: The relation between two numbers.
 
 <Example name="scatter-chart-demo" open />
 
+## When to use
+
+<UseFor chart="scatter" />
+
+## When to avoid
+
+<AvoidFor chart="scatter" />
+
 ## Installation
 
 <Tabs items={['CLI', 'Manual']}>
@@ -35,6 +43,8 @@ Copy the chart and the two shared files it uses into your project: `chart-frame.
 <include lang="tsx" meta='title="components/charts/chart-frame.tsx"'>../../../components/charts/chart-frame.tsx</include>
 
 <include lang="tsx" meta='title="components/charts/chart-skeleton.tsx"'>../../../components/charts/chart-skeleton.tsx</include>
+
+It also needs the validation files: `components/charts/chart-messages.tsx` (messages and language) and, from the data core, `lib/core/catalogue.ts`, `data-types.ts`, `define.ts`, `validate.ts`, `contracts/shared.ts` and `contracts/scatter.ts`. Copy them from the [repository](https://github.com/JoulesSpace/charts/tree/main/lib/core); the CLI does this for you.
 
 </Step>
 <Step>
@@ -75,6 +85,10 @@ The `config` is the `ChartConfig` of the shadcn/ui chart component: one entry pe
 `xError` and `yError` name the fields with the uncertainty in each direction.
 
 <Example name="scatter-chart-errors" />
+
+## Data it accepts
+
+<Accepts chart="scatter" />
 
 ## Props
 

@@ -1,0 +1,61 @@
+---
+title: Datentypen
+description: Die Typen, die jedes Diagramm versteht, wie sie aus unordentlichen Daten erkannt werden und wie man sie überschreibt.
+---
+
+Jede Spalte deiner Daten hat einen Typ. Die Diagramme sagen, welche Typen jede Prop nimmt (die Tabelle „Welche Daten
+es nimmt“ auf jeder Diagrammseite), die Erkennung findet die Typen in deinen Daten, und das Auto-Diagramm bringt
+beides zusammen.
+
+<DataTypesTable lang="de" />
+
+## Erkennung aus unordentlichen Daten
+
+`detectColumns` liest Zeilen, Spalten oder CSV-Text und liefert je Spalte den Typ mit Details (Zeitstufe, Währung,
+Einheit, Reihenfolge der Stufen), eine Sicherheit und die Gründe in klaren Worten. Gebaut für echte Dateien:
+
+- Zahlen als Text, mit deutschen (`1.234,5`) oder englischen (`1,234.5`) Trennzeichen, negative Werte in Klammern `(12)`
+- Währungen an Zeichen oder Code, vor oder hinter der Zahl; Prozent als `12 %` oder als Anteil nach Spaltenname
+- Daten in ISO, deutsch (`31.01.2026`) und US-Format, Quartale (`2026-Q1`), Kalenderwochen (`KW 9/2026`),
+  Monatsnamen deutsch und englisch, Unix-Zeitstempel und `JJJJMMTT`; sie sagt, wenn Tag und Monat nicht zu
+  unterscheiden sind
+- Kennungen und laufende Nummern, Postleitzahlen mit führender Null, Breiten- und Längengrad, Länder (deutsche und
+  englische Namen, ISO-Codes), deutsche, österreichische, Schweizer und US-Bundesstaaten
+- Ja/Nein-Wörter in beiden Sprachen und Ankreuzspalten, geordnete Stufen (`S, M, L`, `niedrig, mittel, hoch`, Bereiche)
+- Platzhalter für leer wie `n/a`, `-`, `k. A.`, `#NV`
+
+```ts
+import { coerceRows, detectColumns } from "@/lib/core/detect"
+
+const detection = detectColumns(csvText, { locale: "de" })
+detection.columns[1]
+// { key: "Umsatz", type: "currency", facets: { currency: "EUR", decimal: "," }, confidence: 0.96,
+//   reasons: [{ code: "currencySymbol", text: "Die Werte tragen ein Währungszeichen (EUR)." }, ...] }
+
+const rows = coerceRows(csvText, detection) // Zahlen als Zahlen, Daten als ISO-Text
+```
+
+`parseCsv` liest die Datei allein: Felder in Anführungszeichen, Zeilenumbrüche darin, `,` `;` Tab oder `|` als
+Trennzeichen. Es wirft nie; Probleme kommen mit Zeilennummer zurück („Zeile 14 hat 5 Werte statt 4“).
+
+## Einen Typ überschreiben
+
+Liegt die Erkennung falsch, setze den Typ in einer Zeile: ein Typ, oder `typ:detail`.
+
+```ts
+detectColumns(data, { schema: { code: "nominal", umsatz: "currency:EUR", monat: "temporal:month" } })
+```
+
+Details: `temporal:year|quarter|month|week|day|hour|minute|second`, `currency:EUR`, `percent:0-1` oder
+`percent:0-100`, `geo:lat|lon|country|region|postal`, `duration:ms|s|min|h|d`, `quantitative:kg`,
+`ordinal:niedrig|mittel|hoch`.
+
+## Als JSON
+
+- [`/schema/contracts.json`](/schema/contracts.json): Datentypen, jeder Diagrammvertrag mit Regeln, Kanälen und
+  Einstellungen, und der Fehlerkatalog.
+- [`/schema/chart-props.schema.json`](/schema/chart-props.schema.json): ein JSON Schema der Props jedes Diagramms,
+  um eine Diagramm-Spec auf dem Server zu prüfen, bevor sie den Browser erreicht.
+
+Der Datenkern liegt in `lib/core/` des Repositorys: reines TypeScript ohne React, installierbar mit
+`npx shadcn@latest add https://joulesspace.github.io/charts/r/chart-core.json`.

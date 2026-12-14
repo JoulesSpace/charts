@@ -5,6 +5,14 @@ description: Werte über Kategorien vergleichen.
 
 <Example name="bar-chart-demo" open />
 
+## Wann verwenden
+
+<UseFor chart="bar" lang="de" />
+
+## Wann nicht
+
+<AvoidFor chart="bar" lang="de" />
+
 ## Installation
 
 <Tabs items={['CLI', 'Manuell']}>
@@ -35,6 +43,8 @@ Kopiere das Diagramm und die zwei gemeinsamen Dateien, die es nutzt, in dein Pro
 <include lang="tsx" meta='title="components/charts/chart-frame.tsx"'>../../../components/charts/chart-frame.tsx</include>
 
 <include lang="tsx" meta='title="components/charts/chart-skeleton.tsx"'>../../../components/charts/chart-skeleton.tsx</include>
+
+Dazu kommen die Dateien der Prüfung: `components/charts/chart-messages.tsx` (Meldungen und Sprache) und aus dem Datenkern `lib/core/catalogue.ts`, `data-types.ts`, `define.ts`, `validate.ts`, `contracts/shared.ts` und `contracts/bar.ts`. Kopiere sie aus dem [Repository](https://github.com/JoulesSpace/charts/tree/main/lib/core); die CLI erledigt das für dich.
 
 </Step>
 <Step>
@@ -75,6 +85,10 @@ Die `config` ist die `ChartConfig` der Chart-Komponente von shadcn/ui: ein Eintr
 `errors` nennt das Feld mit der Unsicherheit einer Datenreihe: eine Zahl für gleich viel nach oben und unten, oder ein Paar `[darunter, darüber]`.
 
 <Example name="bar-chart-errors" />
+
+## Welche Daten es nimmt
+
+<Accepts chart="bar" lang="de" />
 
 ## Props
 
