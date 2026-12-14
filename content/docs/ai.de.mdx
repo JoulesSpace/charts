@@ -3,6 +3,42 @@ title: KI
 description: Die Diagramme mit deinem Coding-Agenten nutzen.
 ---
 
+Die Bibliothek ist halb Diagramm-Bibliothek, halb Diagramm-Skill: Die Regeln, welches Diagramm zu welchen Daten
+passt, stehen in den Diagramm-Verträgen, und dein Coding-Agent bekommt dieselben Regeln wie die Doku, die
+Prop-Prüfung und das Auto-Diagramm.
+
+## Diagramm-Skill
+
+Ein installierbarer [Agent Skill](https://agentskills.io), der deinem Agenten beibringt, wann welches Diagramm passt,
+welche Datentypen es gibt und wie sie erkannt werden, welche ehrlichen Voreinstellungen gelten, wie die Stil-Presets
+wirken, wie jedes Diagramm aufgerufen wird und wie man jeden Fehlercode liest und behebt. Er wird aus den
+Diagramm-Verträgen erzeugt und weicht deshalb nie von der Bibliothek ab. Der Skill ist auf Englisch, damit jeder
+Agent ihn gleich gut versteht.
+
+- [`charts-skill.zip` herunterladen](/skill.zip)
+- Einzelne Dateien: [`SKILL.md`](/skill/SKILL.md) und die verlinkten Referenzen, etwa
+  [`which-chart.md`](/skill/references/which-chart.md), [`components.md`](/skill/references/components.md) und
+  [`errors.md`](/skill/references/errors.md)
+
+### Claude Code
+
+Mit der shadcn-CLI ins Projekt installieren; sie schreibt die Dateien nach `.claude/skills/charts/`:
+
+```npm
+npx shadcn@latest add https://joulesspace.github.io/charts/r/chart-skill.json
+```
+
+Oder den Download nach `.claude/skills/` im Projekt entpacken (für alle Projekte: `~/.claude/skills/`), sodass
+`.claude/skills/charts/SKILL.md` existiert. Claude Code nutzt ihn, sobald du nach einem Diagramm fragst oder danach,
+welches Diagramm zu deinen Daten passt.
+
+### Andere Agenten
+
+Agenten, die Agent Skills lesen (Codex, Gemini CLI, Cursor und andere), nehmen denselben Ordner in ihrem eigenen
+Skill-Verzeichnis. Jedem anderen Agenten eine Zeile in seine Regeldatei schreiben (`AGENTS.md`, `.cursor/rules`,
+`.github/copilot-instructions.md`): "Before building a chart, read `.claude/skills/charts/SKILL.md`", oder ihm die
+[`/llms.txt`](/llms.txt) geben, die dieselben Regeln enthält.
+
 ## Prompt
 
 Füge diesen Prompt in deinen Coding-Agenten ein (Claude Code, Cursor, v0 und andere) und sag ihm, welche Daten er
@@ -14,7 +50,31 @@ darstellen soll. Der Prompt ist auf Englisch, damit jeder Agent ihn gleich gut v
 
 Die Doku gibt es als reinen Text für Agenten (auf Englisch):
 
-- [`/llms.txt`](/llms.txt) - Verzeichnis aller Seiten
-- [`/llms-full.txt`](/llms-full.txt) - alle Seiten in einer Datei
+- [`/llms.txt`](/llms.txt) - Verzeichnis aller Seiten, dazu die Entscheidungsregeln des Diagramm-Skills
+- [`/llms-full.txt`](/llms-full.txt) - alle Seiten und jede Datei des Diagramm-Skills in einer Datei
 
 Jede Seite der Doku hat oben außerdem den Knopf "Seite kopieren".
+
+## JSON für Werkzeuge
+
+- [`/schema/contracts.json`](/schema/contracts.json) - Datentypen, jedes Diagramm mit Regeln, Kanälen und
+  Einstellungen, und der Fehlerkatalog
+- [`/schema/chart-props.schema.json`](/schema/chart-props.schema.json) - JSON Schema einer Diagramm-Angabe
+  `{ chart, props }`, um sie zu prüfen, bevor sie den Browser erreicht
+
+## Lokale CLI
+
+In einem Checkout des [Repositorys](https://github.com/JoulesSpace/charts) prüft eine kleine Kommandozeile deine
+Dateien mit der Typerkennung, der Rangfolge und der Prop-Prüfung. Kein Netz, kein Schlüssel; Node 22.18 oder neuer.
+
+```bash
+node scripts/chart.mjs suggest data.csv              # passende Diagramme mit Props und Begründung
+node scripts/chart.mjs detect data.csv               # der Typ jeder Spalte, und warum
+node scripts/chart.mjs validate spec.json            # { "chart": "bar", "props": { ... } } prüfen
+node scripts/chart.mjs validate spec.json --data data.csv
+node scripts/chart.mjs errors CHART_E_FIELD_MISSING  # was ein Code bedeutet und wie man ihn behebt
+```
+
+`--json` gibt eine Ausgabe für Werkzeuge, `--locale de` deutsche Texte, `--intent share` oder
+`--schema "code: nominal"` lenken die Rangfolge. `validate` endet mit 1, wenn das Diagramm nicht gezeichnet werden
+kann.

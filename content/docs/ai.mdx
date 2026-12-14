@@ -3,6 +3,39 @@ title: AI
 description: Use the charts with your coding agent.
 ---
 
+The library is part chart library, part chart skill: the rules for which chart fits which data live in the chart
+contracts, and your coding agent gets the same rules as the docs, the prop checks and the auto chart.
+
+## Chart skill
+
+An installable [agent skill](https://agentskills.io) that teaches your agent which chart to use when, the data types
+and how they are detected, the honest defaults, the style presets, how to call every chart and how to read and fix
+every error code. It is generated from the chart contracts, so it never drifts from the library.
+
+- [Download `charts-skill.zip`](/skill.zip)
+- Raw files: [`SKILL.md`](/skill/SKILL.md) and the references it links, such as
+  [`which-chart.md`](/skill/references/which-chart.md), [`components.md`](/skill/references/components.md) and
+  [`errors.md`](/skill/references/errors.md)
+
+### Claude Code
+
+Install it into the project with the shadcn CLI, which writes the files to `.claude/skills/charts/`:
+
+```npm
+npx shadcn@latest add https://joulesspace.github.io/charts/r/chart-skill.json
+```
+
+Or unzip the download into `.claude/skills/` of your project (for every project: `~/.claude/skills/`), so that
+`.claude/skills/charts/SKILL.md` exists. Claude Code picks it up when you ask for a chart, a plot or which chart
+fits your data.
+
+### Other agents
+
+Agents that read Agent Skills (Codex, Gemini CLI, Cursor and others) take the same folder in their own skills
+directory. For any other agent, put a line into its rules file (`AGENTS.md`, `.cursor/rules`,
+`.github/copilot-instructions.md`): "Before building a chart, read `.claude/skills/charts/SKILL.md`", or give it the
+[`/llms.txt`](/llms.txt) below, which carries the same rules.
+
 ## Prompt
 
 Paste this prompt into your coding agent (Claude Code, Cursor, v0 and others) and tell it which data to chart.
@@ -13,7 +46,30 @@ Paste this prompt into your coding agent (Claude Code, Cursor, v0 and others) an
 
 The docs are available as plain text for agents:
 
-- [`/llms.txt`](/llms.txt) - index of all pages
-- [`/llms-full.txt`](/llms-full.txt) - all pages in one file
+- [`/llms.txt`](/llms.txt) - index of all pages, plus the decision rules of the chart skill
+- [`/llms-full.txt`](/llms-full.txt) - all pages and every file of the chart skill in one file
 
 Every docs page also has a "Copy Page" button at the top.
+
+## JSON for tools
+
+- [`/schema/contracts.json`](/schema/contracts.json) - data types, every chart with its rules, channels and settings,
+  and the error catalogue
+- [`/schema/chart-props.schema.json`](/schema/chart-props.schema.json) - JSON Schema of a chart spec
+  `{ chart, props }`, to check it before it reaches the browser
+
+## Local CLI
+
+In a checkout of the [repository](https://github.com/JoulesSpace/charts), a small command line runs the type detection,
+the ranking and the prop checks on your files. No network, no key; Node 22.18 or newer.
+
+```bash
+node scripts/chart.mjs suggest data.csv              # the charts that fit, with props and reasons
+node scripts/chart.mjs detect data.csv               # the type of every column, and why
+node scripts/chart.mjs validate spec.json            # check { "chart": "bar", "props": { ... } }
+node scripts/chart.mjs validate spec.json --data data.csv
+node scripts/chart.mjs errors CHART_E_FIELD_MISSING  # what a code means and how to fix it
+```
+
+Add `--json` for output a tool can read, `--locale de` for German, `--intent share` or `--schema "code: nominal"` to
+steer the ranking. `validate` exits with 1 when the chart cannot be drawn.
