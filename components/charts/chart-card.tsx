@@ -12,6 +12,7 @@ import {
   chartArea,
   chartPicture,
   chartSvg,
+  chartText,
   type ChartExportOptions,
   type ChartPicture,
   type CsvColumn,
@@ -67,7 +68,14 @@ export type ChartCardProps = {
   defaultView?: ChartView
   onViewChange?: (view: ChartView) => void
   labels?: Partial<ChartCardLabels>
+  /** Gets `picture(options)`: the card's chart as a picture, the same one the toolbar downloads. */
+  exportRef?: React.Ref<ChartCardExport>
   className?: string
+}
+
+/** What `exportRef` gives: make pictures of the card's chart from your own buttons. One at a time. */
+export type ChartCardExport = {
+  picture: (options?: ChartExportOptions) => Promise<ChartPicture>
 }
 
 type ChartElementProps = {
@@ -225,6 +233,7 @@ export function ChartCard({
   defaultView = "chart",
   onViewChange,
   labels: ownLabels,
+  exportRef,
   className,
 }: ChartCardProps) {
   const labels = { ...defaultCardLabels, ...ownLabels }
@@ -263,6 +272,13 @@ export function ChartCard({
         : { width: element?.clientWidth || 600, height: Math.round((element?.clientWidth || 600) * 0.5625) }
     return new Promise((resolve, reject) => setStage({ ...area, options, resolve, reject }))
   }
+
+  React.useImperativeHandle(exportRef, () => ({
+    picture: async (options = {}) => {
+      const text = { ...(card.current ? chartText(card.current) : {}), ...options.text }
+      return renderPicture({ ...options, text })
+    },
+  }))
 
   const hasError = error !== undefined && error !== false && error !== null
   const showToolbar = toolbar !== false && !loading && !hasError

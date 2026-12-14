@@ -166,11 +166,25 @@ function resolveColor(element: Element, expression: string) {
 }
 
 /**
- * Runs `task` while `element` shows `theme`: the theme's custom properties are set on the element and its `dark`
- * class switched, then everything is put back. Synchronous, so nothing flickers on screen.
+ * Runs `task` while `element` shows `theme`, then puts everything back. The page's root switches its `light` /
+ * `dark` class (the way shadcn and next-themes set the theme), and the theme's custom properties are set on the
+ * element, for pages that switch the theme some other way. Synchronous: the browser paints nothing in between, so
+ * nothing flickers on screen.
  */
 export function withTheme<T>(element: HTMLElement, theme: ChartExportTheme, task: () => T): T {
   if (theme === "auto" || themeOnScreen(element) === theme) return task()
+
+  // colour transitions would report the old theme's colours for a moment: switch them off while the theme flips
+  const still = document.createElement("style")
+  still.textContent = "*,*::before,*::after{transition:none!important;animation-play-state:paused!important}"
+  document.head.appendChild(still)
+
+  const root = document.documentElement
+  const rootClass = root.className
+  const rootScheme = root.style.colorScheme
+  root.classList.remove("light", "dark")
+  root.classList.add(theme)
+  root.style.colorScheme = theme
 
   const tokens = themeTokens(theme)
   const before = new Map<string, string>()
@@ -178,10 +192,6 @@ export function withTheme<T>(element: HTMLElement, theme: ChartExportTheme, task
     before.set(name, element.style.getPropertyValue(name))
     element.style.setProperty(name, value)
   }
-  const hadDark = element.classList.contains("dark")
-  const scheme = element.style.colorScheme
-  element.classList.toggle("dark", theme === "dark")
-  element.style.colorScheme = theme
 
   try {
     return task()
@@ -190,8 +200,11 @@ export function withTheme<T>(element: HTMLElement, theme: ChartExportTheme, task
       if (value) element.style.setProperty(name, value)
       else element.style.removeProperty(name)
     }
-    element.classList.toggle("dark", hadDark)
-    element.style.colorScheme = scheme
+    root.className = rootClass
+    root.style.colorScheme = rootScheme
+    // style once more without transitions, so the way back does not animate either
+    void getComputedStyle(document.body).color
+    setTimeout(() => still.remove(), 1)
   }
 }
 
@@ -230,13 +243,13 @@ function chartLegend(root: Element): LegendItem[] {
   const wrapper = root.querySelector(".recharts-legend-wrapper")
   if (!wrapper) return []
   const items: LegendItem[] = []
-  for (const item of Array.from(wrapper.querySelectorAll<HTMLElement>("div > div, li"))) {
-    const swatch = Array.from(item.querySelectorAll<HTMLElement>("*")).find((element) => {
-      const background = getComputedStyle(element).backgroundColor
-      return background && background !== "rgba(0, 0, 0, 0)" && background !== "transparent"
-    })
-    const label = item.textContent?.trim()
-    if (swatch && label) items.push({ label, color: toRgb(getComputedStyle(swatch).backgroundColor) })
+  // an entry is the parent of a small coloured swatch; its text is the label
+  for (const swatch of Array.from(wrapper.querySelectorAll<HTMLElement>("*"))) {
+    const background = getComputedStyle(swatch).backgroundColor
+    const box = swatch.getBoundingClientRect()
+    if (!background || background === "rgba(0, 0, 0, 0)" || background === "transparent" || box.width > 20) continue
+    const label = swatch.parentElement?.textContent?.trim()
+    if (label) items.push({ label, color: toRgb(background) })
   }
   return items
 }
@@ -276,6 +289,8 @@ function inlineSvg(svg: SVGSVGElement): { markup: string; width: number; height:
   clone.removeAttribute("style")
   clone.removeAttribute("tabindex")
   clone.removeAttribute("role")
+  // placed and sized by the picture around it
+  for (const attribute of ["width", "height", "x", "y"]) clone.removeAttribute(attribute)
   clone.setAttribute("viewBox", `0 0 ${width} ${height}`)
   return { markup: new XMLSerializer().serializeToString(clone), width, height }
 }
