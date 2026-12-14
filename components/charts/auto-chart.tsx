@@ -66,6 +66,28 @@ function configFor(suggestion: Pick<Suggestion, "chart" | "props">, rows: Record
   return config
 }
 
+/** A point in time from `coerceRows` (ISO text) as a short label of its granularity: "2026", "2026 Q1", "Mar 2026". */
+function timeLabel(granularity: string | undefined, locale: Locale) {
+  return (value: string) => {
+    const date = new Date(value)
+    if (!/^\d{4}-\d{2}/.test(value) || Number.isNaN(date.getTime())) return value
+    const tag = locale === "de" ? "de-DE" : "en-US"
+    switch (granularity) {
+      case "year":
+        return value.slice(0, 4)
+      case "quarter":
+        return `${value.slice(0, 4)} Q${Math.floor(date.getUTCMonth() / 3) + 1}`
+      case "month":
+        return date.toLocaleDateString(tag, { month: "short", year: "numeric", timeZone: "UTC" })
+      case "week":
+      case "day":
+        return date.toLocaleDateString(tag, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" })
+      default:
+        return value
+    }
+  }
+}
+
 function renderChart(name: ChartName, props: Record<string, unknown>) {
   // the contracts guarantee the props fit; the components are generic over the row type
   const p = props as any
@@ -134,6 +156,9 @@ export function AutoChart({
   ]
 
   const reason = best ? `${best.title}: ${best.reasons.join(" · ")}` : undefined
+  // a time axis shows "2026" or "Mar 2026", not the ISO text the rows carry
+  const indexColumn = best && typeof best.props.index === "string" ? detection.columns.find((column) => column.key === best.props.index) : undefined
+  const indexFormatter = indexColumn?.type === "temporal" ? timeLabel(indexColumn.facets.granularity, locale) : undefined
   const noFit = ranking.issues.find((issue) => isNoFitCode(issue.code))
 
   return (
@@ -149,6 +174,7 @@ export function AutoChart({
       {best ? (
         renderChart(best.chart, {
           ...frame,
+          ...(indexFormatter ? { indexFormatter } : {}),
           ...safe.props,
           data: rows,
           config: configFor({ chart: best.chart, props: safe.props }, rows, safe.labels),
