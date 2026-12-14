@@ -64,7 +64,7 @@ describe("German texts of the gallery", () => {
       }
       for (const text of allTexts(texts)) {
         assert.doesNotMatch(text, /\b(the|and|of|from|Source)\b/, `${file}: ${text}`)
-        assert.doesNotMatch(text, /[–—]/, `${file}: long dash in ${text}`)
+        assert.doesNotMatch(text, /[\u2013\u2014]/, `${file}: long dash in ${text}`)
       }
     }
   })
