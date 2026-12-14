@@ -18,6 +18,11 @@ The charts are shadcn/ui registry items: the CLI copies their source into the pr
 | `radial-chart` | Values as rings, for progress and parts of a whole. | https://joulesspace.github.io/charts/r/radial-chart.json |
 | `composed-chart` | Bars, lines and areas in one chart. | https://joulesspace.github.io/charts/r/composed-chart.json |
 | `scatter-chart` | The relation between two numbers. | https://joulesspace.github.io/charts/r/scatter-chart.json |
+| `pictogram-chart` | Counts as rows of icons, one icon per unit. | https://joulesspace.github.io/charts/r/pictogram-chart.json |
+| `slope-chart` | The change between two points for many items, one line each. | https://joulesspace.github.io/charts/r/slope-chart.json |
+| `dumbbell-chart` | The gap between two values per item: two dots joined by a line. | https://joulesspace.github.io/charts/r/dumbbell-chart.json |
+| `pyramid-chart` | Two groups back to back over ordered bands, such as women and men by age. | https://joulesspace.github.io/charts/r/pyramid-chart.json |
+| `diverging-chart` | Bars that grow both ways from a centre line: answers on a scale, or gains and losses. | https://joulesspace.github.io/charts/r/diverging-chart.json |
 | `chart-skeleton` | A loading placeholder in the shape of the chart that is about to appear. | https://joulesspace.github.io/charts/r/chart-skeleton.json |
 | `chart-export` | Export a chart as PNG or SVG in four sizes, its data as CSV, or copy it to the clipboard. | https://joulesspace.github.io/charts/r/chart-export.json |
 | `chart-toolbar` | Download, copy, data view, full screen and reset for a chart, reachable with the keyboard. | https://joulesspace.github.io/charts/r/chart-toolbar.json |

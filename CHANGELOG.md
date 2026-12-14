@@ -153,6 +153,22 @@ All notable changes to this project are documented here. The format loosely foll
   series leads the text. `ChartExplanation` shows it anywhere. Registry item `chart-annotations`; `chart-core` exports
   both modules. Docs page "Explain this chart" (en, de); the chart skill knows annotations,
   `highlight`, `insights` and `showExplanation`, and the JSON Schema of the props describes them.
+- Five new chart types, each with a contract, validation, skeleton shape, legend, export, keyboard and screen
+  reader support, docs page with examples (en, de), edge-case fixtures and a gallery entry:
+  `PictogramChart` (counts as icons, one icon per `unit`, rows in the manner of Isotype or one block for "3 in
+  10", built-in or lucide icons), `SlopeChart` (two points per item, coloured by rise and fall, `highlight`,
+  labels that never overlap), `DumbbellChart` (two dots per row, `sort`, `arrow`), `PyramidChart` (two groups
+  back to back over ordered bands, `percent`, `order`) and `DivergingChart` (Likert scales around a centre line
+  with a neutral level split in two, or one signed value coloured by sign). Pictogram, slope and dumbbell are
+  plain SVG with a shared `chart-svg.tsx` (size, tooltip, arrow keys, live region); pyramid and diverging build
+  on the Recharts bar chart.
+- Auto-select suggests the new types on their own signals, with reasons: age bands with women and men (pyramid),
+  two year or before/after columns (slope; dumbbell above 20 items), levels of an answer scale in English or
+  German (diverging), one value with both signs (diverging), a few counts of people (pictogram, with a unit that
+  keeps the icons countable). Classic data keeps its chart; the real-CSV report is unchanged.
+- Error codes `CHART_E_TOO_FEW_SERIES` (a slope, dumbbell or pyramid with one value field) and
+  `CHART_W_TOO_MANY_ICONS` (a pictogram over 200 icons); contracts can declare `minFields`, `positive` number
+  settings and `maxUnits`.
 
 ### Changed
 - Default chart palette "Vivid" for the docs, checked for lightness, chroma, color-vision deficiency and contrast

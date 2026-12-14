@@ -7,7 +7,7 @@ library want the skill in `skill/` instead.
 ## What this is
 
 A chart library delivered as a shadcn/ui registry, plus its docs site (Next.js, Fumadocs, static export to GitHub
-Pages). Charts: `AreaChart`, `BarChart`, `LineChart`, `PieChart`, `RadarChart`, `RadialChart`, `ComposedChart`, `ScatterChart`.
+Pages). Charts: `AreaChart`, `BarChart`, `LineChart`, `PieChart`, `RadarChart`, `RadialChart`, `ComposedChart`, `ScatterChart`, `PictogramChart`, `SlopeChart`, `DumbbellChart`, `PyramidChart`, `DivergingChart`.
 
 ## Layout
 

@@ -9,6 +9,11 @@
     "radar",
     "radial",
     "composed",
-    "scatter"
+    "scatter",
+    "pictogram",
+    "slope",
+    "dumbbell",
+    "pyramid",
+    "diverging"
   ]
 }

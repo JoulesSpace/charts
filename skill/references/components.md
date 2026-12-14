@@ -486,6 +486,286 @@ const config = {
 
 Error codes it can raise: `CHART_E_DATA_NOT_ARRAY`, `CHART_I_NO_ROWS`, `CHART_E_PROP_MISSING`, `CHART_E_FIELD_MISSING`, `CHART_E_CHANNEL_TYPE`, `CHART_E_NUMBERS_AS_TEXT`, `CHART_W_MIXED_VALUES`, `CHART_W_TOO_MANY_CATEGORIES`, `CHART_W_NEGATIVE_SHARE`, `CHART_W_SERIES_EMPTY`, `CHART_E_SETTING_VALUE`, `CHART_W_ERROR_VALUE`.
 
+## PictogramChart
+
+Counts as rows of icons, one icon per unit.
+
+```bash
+npx shadcn@latest add https://joulesspace.github.io/charts/r/pictogram-chart.json
+```
+
+```tsx
+import { PictogramChart } from "@/components/charts/pictogram-chart"
+
+const data = [
+  { role: "Engineers", answers: 120 },
+  { role: "Designers", answers: 70 },
+  { role: "Managers", answers: 45 },
+]
+
+const config = {
+  Engineers: { label: "Engineers", color: "var(--chart-1)" },
+  Designers: { label: "Designers", color: "var(--chart-2)" },
+  Managers: { label: "Managers", color: "var(--chart-3)" },
+}
+
+<PictogramChart
+  data={data}
+  config={config}
+  nameKey="role"
+  valueKey="answers"
+  unit={10}
+  unitLabel="10 answers"
+  title="Engineers sent more answers than everyone else together"
+  className="h-72"
+/>
+```
+
+**Data props** (plus `data` and `config`)
+
+| Prop | Takes | Rules |
+| --- | --- | --- |
+| `nameKey` | the categories, one row of icons each (nominal, ordinal, boolean) | required, at most 8 distinct values, each value once |
+| `valueKey` | the count of each category (quantitative, currency, percent, duration) | required, no values below zero |
+
+**Settings**
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `unit` | number | `1` | How much one icon stands for (1 icon = unit). |
+| `icon` | `"person"` \| `"circle"` \| `"square"` | `"person"` | The built-in icon; a category's `icon` in `config` (any lucide icon) replaces it. |
+| `layout` | `"rows"` \| `"stack"` | `"rows"` | One row of icons per category, or all categories in one block (for "3 in 10"). |
+| `columns` | number | `10` | Icons per line before they wrap. |
+| `unitLabel` | string |  | What one icon stands for, in the key: "1 million people". Defaults to the unit. |
+| `showLabels` | boolean | `true` | Write the value at the end of every row. |
+| `showLegend` | boolean | `true` | Show the key (what one icon stands for) and, when stacked, the categories. |
+| `valueFormatter` | function |  | Formats values on the axis, in labels and in the tooltip. |
+
+Error codes it can raise: `CHART_E_DATA_NOT_ARRAY`, `CHART_I_NO_ROWS`, `CHART_E_PROP_MISSING`, `CHART_E_FIELD_MISSING`, `CHART_E_CHANNEL_TYPE`, `CHART_E_NUMBERS_AS_TEXT`, `CHART_W_MIXED_VALUES`, `CHART_W_TOO_MANY_ICONS`, `CHART_W_TOO_MANY_CATEGORIES`, `CHART_W_NEGATIVE_SHARE`, `CHART_W_DUPLICATE_INDEX`, `CHART_W_SERIES_EMPTY`, `CHART_E_SETTING_VALUE`.
+
+## SlopeChart
+
+The change between two points for many items, one line each.
+
+```bash
+npx shadcn@latest add https://joulesspace.github.io/charts/r/slope-chart.json
+```
+
+```tsx
+import { SlopeChart } from "@/components/charts/slope-chart"
+
+const data = [
+  { store: "Berlin", y2025: 42, y2026: 51 },
+  { store: "Hamburg", y2025: 38, y2026: 35 },
+  { store: "Munich", y2025: 30, y2026: 44 },
+  { store: "Cologne", y2025: 25, y2026: 27 },
+]
+
+const config = {
+  y2025: { label: "2025" },
+  y2026: { label: "2026" },
+}
+
+<SlopeChart
+  data={data}
+  config={config}
+  index="store"
+  title="Munich overtook Hamburg in one year"
+  className="h-72"
+/>
+```
+
+**Data props** (plus `data` and `config`)
+
+| Prop | Takes | Rules |
+| --- | --- | --- |
+| `index` | the items, one line each (nominal, ordinal, boolean) | required, at most 20 distinct values, each value once |
+| `series` | the two points: start and end, one field each (quantitative, currency, percent, duration) | defaults to the keys of `config`, a list of field names, at most 2 fields read well |
+
+**Settings**
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `colorBy` | `"direction"` \| `"item"` \| `"none"` | `"direction"` | Colour the lines by rise and fall, give every item its own colour, or draw them all alike. |
+| `highlight` | object |  | Items to stand out; every other line turns grey. |
+| `showLabels` | boolean | `true` | Write the item and its value at both ends. |
+| `showDots` | boolean | `true` | Draw a dot on every point. |
+| `strokeWidth` | number | `2` | Width of the lines in pixels. |
+| `valueFormatter` | function |  | Formats values on the axis, in labels and in the tooltip. |
+| `indexFormatter` | function |  | Formats the ticks of the index axis. |
+
+Error codes it can raise: `CHART_E_DATA_NOT_ARRAY`, `CHART_I_NO_ROWS`, `CHART_E_PROP_MISSING`, `CHART_E_FIELD_MISSING`, `CHART_E_CHANNEL_TYPE`, `CHART_E_NUMBERS_AS_TEXT`, `CHART_W_MIXED_VALUES`, `CHART_E_NO_SERIES`, `CHART_W_CONFIG_MISSING`, `CHART_W_TOO_MANY_SERIES`, `CHART_E_TOO_FEW_SERIES`, `CHART_W_TOO_MANY_CATEGORIES`, `CHART_W_DUPLICATE_INDEX`, `CHART_W_SERIES_EMPTY`, `CHART_E_SETTING_VALUE`.
+
+## DumbbellChart
+
+The gap between two values per item: two dots joined by a line.
+
+```bash
+npx shadcn@latest add https://joulesspace.github.io/charts/r/dumbbell-chart.json
+```
+
+```tsx
+import { DumbbellChart } from "@/components/charts/dumbbell-chart"
+
+const data = [
+  { screen: "Checkout", before: 3.1, after: 4.4 },
+  { screen: "Search", before: 3.6, after: 4.1 },
+  { screen: "Profile", before: 3.9, after: 3.8 },
+  { screen: "Home", before: 4.2, after: 4.5 },
+]
+
+const config = {
+  before: { label: "Before", color: "var(--chart-5)" },
+  after: { label: "After", color: "var(--chart-1)" },
+}
+
+<DumbbellChart
+  data={data}
+  config={config}
+  index="screen"
+  sort="gap"
+  arrow
+  title="The redesign helped checkout most"
+  className="h-72"
+/>
+```
+
+**Data props** (plus `data` and `config`)
+
+| Prop | Takes | Rules |
+| --- | --- | --- |
+| `index` | the categories, one row each (nominal, ordinal, boolean) | required, at most 30 distinct values, each value once |
+| `series` | the two values per row, one dot each (quantitative, currency, percent, duration) | defaults to the keys of `config`, a list of field names, at most 2 fields read well |
+
+**Settings**
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `sort` | `"none"` \| `"gap"` \| `"start"` \| `"end"` | `"none"` | Keep the order of the rows, or sort by the gap, the first or the second value (largest first). |
+| `arrow` | boolean | `false` | Point from the first to the second value, for a change. |
+| `dotSize` | number | `6` | Radius of the dots in pixels. |
+| `showLabels` | boolean | `false` | Write both values next to their dots. |
+| `showLegend` | boolean | `true` | Show the legend. |
+| `showGrid` | boolean | `true` | Show grid lines. |
+| `showValueAxis` | boolean | `true` | Show the axis with the values. |
+| `valueFormatter` | function |  | Formats values on the axis, in labels and in the tooltip. |
+| `indexFormatter` | function |  | Formats the ticks of the index axis. |
+
+Error codes it can raise: `CHART_E_DATA_NOT_ARRAY`, `CHART_I_NO_ROWS`, `CHART_E_PROP_MISSING`, `CHART_E_FIELD_MISSING`, `CHART_E_CHANNEL_TYPE`, `CHART_E_NUMBERS_AS_TEXT`, `CHART_W_MIXED_VALUES`, `CHART_E_NO_SERIES`, `CHART_W_CONFIG_MISSING`, `CHART_W_TOO_MANY_SERIES`, `CHART_E_TOO_FEW_SERIES`, `CHART_W_TOO_MANY_CATEGORIES`, `CHART_W_DUPLICATE_INDEX`, `CHART_W_SERIES_EMPTY`, `CHART_E_SETTING_VALUE`.
+
+## PyramidChart
+
+Two groups back to back over ordered bands, such as women and men by age.
+
+```bash
+npx shadcn@latest add https://joulesspace.github.io/charts/r/pyramid-chart.json
+```
+
+```tsx
+import { PyramidChart } from "@/components/charts/pyramid-chart"
+
+const data = [
+  { age: "0-19", women: 18, men: 19 },
+  { age: "20-39", women: 24, men: 25 },
+  { age: "40-59", women: 27, men: 27 },
+  { age: "60-79", women: 22, men: 20 },
+  { age: "80+", women: 9, men: 6 },
+]
+
+const config = {
+  women: { label: "Women", color: "var(--chart-1)" },
+  men: { label: "Men", color: "var(--chart-2)" },
+}
+
+<PyramidChart
+  data={data}
+  config={config}
+  index="age"
+  title="Women outnumber men from 60 on"
+  source="Made-up figures, in thousands"
+  className="h-72"
+/>
+```
+
+**Data props** (plus `data` and `config`)
+
+| Prop | Takes | Rules |
+| --- | --- | --- |
+| `index` | the ordered bands, such as age groups (ordinal, nominal) | required, at most 25 distinct values, each value once |
+| `series` | the two groups: the first grows left, the second right (quantitative, currency, percent, duration) | defaults to the keys of `config`, a list of field names, at most 2 fields read well |
+
+**Settings**
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `order` | `"bottom-up"` \| `"top-down"` | `"bottom-up"` | The first row at the bottom (youngest at the base) or at the top. |
+| `percent` | boolean | `false` | Show every value as a share of the total of both groups, so pyramids of different sizes compare. |
+| `showLabels` | boolean | `false` | Write the value at the end of every bar. |
+| `showLegend` | boolean | `true` | Show the legend. |
+| `radius` | number | `2` | Corner radius of the bars. |
+| `showGrid` | boolean | `true` | Show grid lines. |
+| `showValueAxis` | boolean | `true` | Show the axis with the values. |
+| `valueFormatter` | function |  | Formats values on the axis, in labels and in the tooltip. |
+| `indexFormatter` | function |  | Formats the ticks of the index axis. |
+
+Error codes it can raise: `CHART_E_DATA_NOT_ARRAY`, `CHART_I_NO_ROWS`, `CHART_E_PROP_MISSING`, `CHART_E_FIELD_MISSING`, `CHART_E_CHANNEL_TYPE`, `CHART_E_NUMBERS_AS_TEXT`, `CHART_W_MIXED_VALUES`, `CHART_E_NO_SERIES`, `CHART_W_CONFIG_MISSING`, `CHART_W_TOO_MANY_SERIES`, `CHART_E_TOO_FEW_SERIES`, `CHART_W_TOO_MANY_CATEGORIES`, `CHART_W_DUPLICATE_INDEX`, `CHART_W_SERIES_EMPTY`, `CHART_E_SETTING_VALUE`.
+
+## DivergingChart
+
+Bars that grow both ways from a centre line: answers on a scale, or gains and losses.
+
+```bash
+npx shadcn@latest add https://joulesspace.github.io/charts/r/diverging-chart.json
+```
+
+```tsx
+import { DivergingChart } from "@/components/charts/diverging-chart"
+
+const data = [
+  { question: "Easy to start", disagree: 8, neutral: 12, agree: 80 },
+  { question: "Good docs", disagree: 15, neutral: 25, agree: 60 },
+  { question: "Fast enough", disagree: 30, neutral: 30, agree: 40 },
+]
+
+const config = {
+  disagree: { label: "Disagree" },
+  neutral: { label: "Neutral" },
+  agree: { label: "Agree" },
+}
+
+<DivergingChart
+  data={data}
+  config={config}
+  index="question"
+  title="Most find it easy to start; speed splits opinion"
+  className="h-72"
+/>
+```
+
+**Data props** (plus `data` and `config`)
+
+| Prop | Takes | Rules |
+| --- | --- | --- |
+| `index` | the items or questions, one bar each (nominal, ordinal, boolean) | required, at most 20 distinct values, each value once |
+| `series` | the levels from most negative to most positive, or one field with signed values (quantitative, currency, percent, duration) | defaults to the keys of `config`, a list of field names, at most 7 fields read well |
+
+**Settings**
+
+| Prop | Type | Default | What it does |
+| --- | --- | --- | --- |
+| `neutral` | string |  | The level that sits on the centre line, half on each side; by default the middle one of an odd number of levels. |
+| `percent` | boolean |  | Show every row as shares of its total (default with several levels), so questions with different numbers of answers compare. |
+| `negativeColor` | string | `"var(--chart-2)"` | Colour of the bars below zero when there is only one value field. |
+| `showLabels` | boolean | `false` | Write the value inside every segment that is wide enough. |
+| `showLegend` | boolean | `true` | Show the legend (with several levels). |
+| `radius` | number | `2` | Corner radius of the outer ends. |
+| `showGrid` | boolean | `true` | Show grid lines. |
+| `showValueAxis` | boolean | `true` | Show the axis with the values. |
+| `valueFormatter` | function |  | Formats values on the axis, in labels and in the tooltip. |
+| `indexFormatter` | function |  | Formats the ticks of the index axis. |
+
+Error codes it can raise: `CHART_E_DATA_NOT_ARRAY`, `CHART_I_NO_ROWS`, `CHART_E_PROP_MISSING`, `CHART_E_FIELD_MISSING`, `CHART_E_CHANNEL_TYPE`, `CHART_E_NUMBERS_AS_TEXT`, `CHART_W_MIXED_VALUES`, `CHART_E_NO_SERIES`, `CHART_W_CONFIG_MISSING`, `CHART_W_TOO_MANY_SERIES`, `CHART_W_TOO_MANY_CATEGORIES`, `CHART_W_DUPLICATE_INDEX`, `CHART_W_SERIES_EMPTY`, `CHART_E_SETTING_VALUE`.
+
 ## AutoChart
 
 `AutoChart` (registry item `auto-chart`) takes rows or CSV text, detects the types, picks the best chart and

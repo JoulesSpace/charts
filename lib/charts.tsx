@@ -81,6 +81,46 @@ export const charts: ChartEntry[] = [
     href: "/docs/charts/scatter",
     demo: examples["scatter-chart-demo"].component,
   },
+  {
+    name: "pictogram-chart",
+    component: "PictogramChart",
+    title: { en: "Pictogram Chart", de: "Piktogrammdiagramm" },
+    description: { en: "Counts as rows of icons, one icon per unit.", de: "Anzahlen als Reihen von Symbolen, ein Symbol je Einheit." },
+    href: "/docs/charts/pictogram",
+    demo: examples["pictogram-chart-demo"].component,
+  },
+  {
+    name: "slope-chart",
+    component: "SlopeChart",
+    title: { en: "Slope Chart", de: "Steigungsdiagramm" },
+    description: { en: "Then and now for many items, one line each.", de: "Damals und heute für viele Elemente, je eine Linie." },
+    href: "/docs/charts/slope",
+    demo: examples["slope-chart-demo"].component,
+  },
+  {
+    name: "dumbbell-chart",
+    component: "DumbbellChart",
+    title: { en: "Dumbbell Chart", de: "Hanteldiagramm" },
+    description: { en: "The gap between two values per item.", de: "Der Abstand zweier Werte je Element." },
+    href: "/docs/charts/dumbbell",
+    demo: examples["dumbbell-chart-demo"].component,
+  },
+  {
+    name: "pyramid-chart",
+    component: "PyramidChart",
+    title: { en: "Population Pyramid", de: "Bevölkerungspyramide" },
+    description: { en: "Two groups back to back over ordered bands.", de: "Zwei Gruppen Rücken an Rücken über geordnete Stufen." },
+    href: "/docs/charts/pyramid",
+    demo: examples["pyramid-chart-demo"].component,
+  },
+  {
+    name: "diverging-chart",
+    component: "DivergingChart",
+    title: { en: "Diverging Bar Chart", de: "Divergierendes Balkendiagramm" },
+    description: { en: "Survey scales and gains and losses around a centre line.", de: "Umfrageskalen sowie Gewinne und Verluste um eine Mittellinie." },
+    href: "/docs/charts/diverging",
+    demo: examples["diverging-chart-demo"].component,
+  },
 ]
 
 export function getChart(name: string) {

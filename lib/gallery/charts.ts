@@ -30,6 +30,11 @@ import { RadialChartFreshWaterShare, sample as radialChartFreshWaterShare } from
 import { ScatterChartCo2AndTemperature, sample as scatterChartCo2AndTemperature } from "@/components/gallery/scatter-chart-co2-and-temperature"
 import { ScatterChartOrbits, sample as scatterChartOrbits } from "@/components/gallery/scatter-chart-orbits"
 import { ScatterChartWealthAndHealth, sample as scatterChartWealthAndHealth } from "@/components/gallery/scatter-chart-wealth-and-health"
+import { PictogramChartPeopleByRegion, sample as pictogramChartPeopleByRegion } from "@/components/gallery/pictogram-chart-people-by-region"
+import { SlopeChartCoalPower, sample as slopeChartCoalPower } from "@/components/gallery/slope-chart-coal-power"
+import { DumbbellChartLifeExpectancyGains, sample as dumbbellChartLifeExpectancyGains } from "@/components/gallery/dumbbell-chart-life-expectancy-gains"
+import { PyramidChartEuPopulation, sample as pyramidChartEuPopulation } from "@/components/gallery/pyramid-chart-eu-population"
+import { DivergingChartEuRenewablesGap, sample as divergingChartEuRenewablesGap } from "@/components/gallery/diverging-chart-eu-renewables-gap"
 
 export type GalleryRow = Record<string, unknown>
 
@@ -65,4 +70,9 @@ export const galleryCharts = {
   "scatter-chart-co2-and-temperature": { component: ScatterChartCo2AndTemperature, sample: scatterChartCo2AndTemperature },
   "scatter-chart-orbits": { component: ScatterChartOrbits, sample: scatterChartOrbits },
   "scatter-chart-wealth-and-health": { component: ScatterChartWealthAndHealth, sample: scatterChartWealthAndHealth },
+  "pictogram-chart-people-by-region": { component: PictogramChartPeopleByRegion, sample: pictogramChartPeopleByRegion },
+  "slope-chart-coal-power": { component: SlopeChartCoalPower, sample: slopeChartCoalPower },
+  "dumbbell-chart-life-expectancy-gains": { component: DumbbellChartLifeExpectancyGains, sample: dumbbellChartLifeExpectancyGains },
+  "pyramid-chart-eu-population": { component: PyramidChartEuPopulation, sample: pyramidChartEuPopulation },
+  "diverging-chart-eu-renewables-gap": { component: DivergingChartEuRenewablesGap, sample: divergingChartEuRenewablesGap },
 } as unknown as Record<string, { component: ComponentType<Record<string, unknown>>; sample: GalleryRow[] }>

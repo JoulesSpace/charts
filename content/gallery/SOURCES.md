@@ -24,6 +24,7 @@ rest of the library. Numbers were read on the date given and rounded as shown in
 | [Our World in Data, Solar PV module prices (IRENA, Nemet 2009, Farmer and Lafond 2016)](https://ourworldindata.org/grapher/solar-pv-prices) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | 2026-12-14 |
 | [Our World in Data, Share of electricity by source (Ember 2026, Energy Institute)](https://ourworldindata.org/grapher/share-elec-by-source) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | 2026-12-14 |
 | [Eurostat, Share of energy from renewable sources (nrg_ind_ren)](https://ec.europa.eu/eurostat/databrowser/view/nrg_ind_ren/default/table) | [CC BY 4.0 (Eurostat reuse policy)](https://creativecommons.org/licenses/by/4.0/) | 2026-12-14 |
+| [Eurostat, Population on 1 January by age group and sex (demo_pjangroup)](https://ec.europa.eu/eurostat/databrowser/view/demo_pjangroup/default/table) | [CC BY 4.0 (Eurostat reuse policy)](https://creativecommons.org/licenses/by/4.0/) | 2026-12-14 |
 | [Wikipedia, List of tallest buildings](https://en.wikipedia.org/wiki/List_of_tallest_buildings) | [Facts; Wikipedia text CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | 2026-12-14 |
 | [Wikipedia, Seven Summits](https://en.wikipedia.org/wiki/Seven_Summits) | [Facts; Wikipedia text CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | 2026-12-14 |
 
@@ -49,7 +50,6 @@ rest of the library. Numbers were read on the date given and rounded as shown in
 | [Where does Germany's electricity come from?](/gallery/germany-power-mix) | `components/gallery/area-chart-germany-power-mix.tsx` | Our World in Data, Share of electricity by source (Ember 2026, Energy Institute), CC BY 4.0 |
 | [What powered Germany in 2025?](/gallery/germany-power-2025) | `components/gallery/pie-chart-germany-power-2025.tsx` | Our World in Data, Share of electricity by source (Ember 2026, Energy Institute), CC BY 4.0 |
 | [Who moved away from coal power?](/gallery/coal-then-now) | `components/gallery/bar-chart-coal-then-now.tsx` | Our World in Data, Share of electricity by source (Ember 2026, Energy Institute), CC BY 4.0 |
-| [Is the world population still growing fast?](/gallery/world-population) | `components/gallery/composed-chart-world-population.tsx` | Our World in Data, Population and growth rate (HYDE 2023, Gapminder 2022, UN WPP 2024), CC BY 4.0 |
 | [Where is Earth's fresh water?](/gallery/fresh-water) | `components/gallery/pie-chart-fresh-water.tsx` | USGS Water Science School, Where is Earth's water? (after Gleick, 1996), Public domain (US government work) |
 | [How much of Earth's water is fresh?](/gallery/fresh-water-share) | `components/gallery/radial-chart-fresh-water-share.tsx` | USGS Water Science School, Where is Earth's water? (after Gleick, 1996), Public domain (US government work) |
 | [How close is the EU to its renewables goal?](/gallery/eu-renewables-target) | `components/gallery/radial-chart-eu-renewables-target.tsx` | Eurostat, Share of energy from renewable sources (nrg_ind_ren), CC BY 4.0 (Eurostat reuse policy) |
@@ -61,6 +61,12 @@ rest of the library. Numbers were read on the date given and rounded as shown in
 | [Where do the world's people live?](/gallery/population-by-region) | `components/gallery/pie-chart-population-by-region.tsx` | Our World in Data, Population and growth rate (HYDE 2023, Gapminder 2022, UN WPP 2024), CC BY 4.0 |
 | [How is life expectancy spread across countries?](/gallery/life-expectancy-spread) | `components/gallery/bar-chart-life-expectancy-spread.tsx` | Our World in Data, Life expectancy (UN WPP 2024, HMD and others), CC BY 4.0 |
 | [Can a day be longer than a year?](/gallery/day-and-year) | `components/gallery/bar-chart-day-and-year.tsx` | NASA NSSDCA, Planetary Fact Sheet (updated 13 November 2026), Public domain (US government work) |
+| [Is the world population still growing fast?](/gallery/world-population) | `components/gallery/composed-chart-world-population.tsx` | Our World in Data, Population and growth rate (HYDE 2023, Gapminder 2022, UN WPP 2024), CC BY 4.0 |
+| [Where do the world's 8 billion people live?](/gallery/people-by-region) | `components/gallery/pictogram-chart-people-by-region.tsx` | Our World in Data, Population and growth rate (HYDE 2023, Gapminder 2022, UN WPP 2024), CC BY 4.0 |
+| [Who quit coal power since 2000?](/gallery/coal-power) | `components/gallery/slope-chart-coal-power.tsx` | Our World in Data, Share of electricity by source (Ember 2026, Energy Institute), CC BY 4.0 |
+| [Which region gained the most years of life?](/gallery/life-expectancy-gains) | `components/gallery/dumbbell-chart-life-expectancy-gains.tsx` | Our World in Data, Life expectancy (UN WPP 2024, HMD and others), CC BY 4.0 |
+| [Is the EU still a population pyramid?](/gallery/eu-population) | `components/gallery/pyramid-chart-eu-population.tsx` | Eurostat, Population on 1 January by age group and sex (demo_pjangroup), CC BY 4.0 (Eurostat reuse policy) |
+| [Which EU countries are ahead on renewables?](/gallery/eu-renewables-gap) | `components/gallery/diverging-chart-eu-renewables-gap.tsx` | Eurostat, Share of energy from renewable sources (nrg_ind_ren), CC BY 4.0 (Eurostat reuse policy) |
 
 ## How the numbers were prepared
 
@@ -71,5 +77,8 @@ rest of the library. Numbers were read on the date given and rounded as shown in
 - Wealth and health: the 30 most populous countries in 2022, GDP per person in international dollars of 2011 (Maddison Project Database 2023).
 - Electricity: shares of generation. Germany's "other" is bioenergy, hydro, oil and other renewables; the 2025 donut merges hydro, oil and other.
 - EU renewables: Eurostat indicator nrg_ind_ren, share of renewables in gross final energy consumption, latest year (2025), EU 27 members and the EU average.
+- EU renewables gap: the same Eurostat shares minus the EU average (26.7 %), the ten highest and ten lowest countries, in percentage points rounded to one decimal.
+- EU population by age: Eurostat demo_pjangroup, EU 27 (from 2020), 1 January 2024, women and men per five-year band, in millions rounded to two decimals (read through the Eurostat dissemination API).
+- World population by region: the 2023 values in millions from the same Our World in Data table as the pie chart; one figure stands for 100 million people.
 - World population milestones: the years given by the UN Population Division (1 billion around 1804, then 1927, 1960, 1974, 1987, 1999, 2011, 2022).
 - Towers and mountains: heights as listed on Wikipedia (architectural height for towers), rounded to whole metres.

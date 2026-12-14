@@ -52,6 +52,11 @@ describe("shared fixtures draw without errors", () => {
     pie: (set) => ({ data: sliceFixtures[set], config: {}, nameKey: "name", valueKey: "value" }),
     radial: (set) => ({ data: sliceFixtures[set], config: {}, nameKey: "name", valueKey: "value" }),
     scatter: (set) => ({ data: pointFixtures[set], config: {}, x: "x", y: "y" }),
+    pictogram: (set) => ({ data: sliceFixtures[set], config: {}, nameKey: "name", valueKey: "value", unit: 5 }),
+    slope: (set) => ({ data: seriesFixtures[set], config: { a: { label: "A" }, b: { label: "B" } }, index: "label" }),
+    dumbbell: (set) => ({ data: seriesFixtures[set], config: { a: { label: "A" }, b: { label: "B" } }, index: "label" }),
+    pyramid: (set) => ({ data: seriesFixtures[set], config: { a: { label: "A" }, b: { label: "B" } }, index: "label" }),
+    diverging: (set) => ({ data: seriesFixtures[set], config: { a: { label: "A" }, b: { label: "B" } }, index: "label" }),
   }
   for (const chart of CHART_NAMES) {
     for (const set of ["regular", ...fixtureCases.map((c) => c.id)] as const) {

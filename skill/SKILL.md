@@ -35,12 +35,12 @@ problems with a stable code (`CHART_E_FIELD_MISSING`, `DATA_W_CSV_FIELD_COUNT`) 
 
 | The chart should show | intent | Made for it | Also works |
 | --- | --- | --- | --- |
-| trend over time | `trend` | `area`, `line`, `composed` | `bar` |
-| comparison | `compare` | `bar` | `line`, `radar`, `composed` |
-| ranking | `ranking` | - | `bar` |
-| parts of a whole | `share` | `pie` | `area`, `bar`, `radial` |
+| trend over time | `trend` | `area`, `line`, `composed` | `bar`, `slope` |
+| comparison | `compare` | `bar`, `pictogram`, `slope`, `dumbbell`, `diverging` | `line`, `radar`, `composed`, `pyramid` |
+| ranking | `ranking` | - | `bar`, `pictogram`, `slope`, `dumbbell`, `diverging` |
+| parts of a whole | `share` | `pie` | `area`, `bar`, `radial`, `pictogram`, `diverging` |
 | relationship | `relationship` | `scatter` | - |
-| distribution | `distribution` | - | `scatter` |
+| distribution | `distribution` | `pyramid` | `scatter` |
 | profile | `profile` | `radar` | - |
 | progress towards a goal | `progress` | `radial` | - |
 
@@ -52,6 +52,11 @@ problems with a stable code (`CHART_E_FIELD_MISSING`, `DATA_W_CSV_FIELD_COUNT`) 
 - **`radial` Radial chart** (`RadialChart`): Progress towards a goal: 72 % of the budget used, 8 of 10 tasks done. Not for: Comparing many values: outer rings look larger than inner ones for the same value -> `bar`; Values without a natural maximum (counts, revenue) -> `bar`; Parts of one whole -> `pie`; Change over time -> `line`.
 - **`composed` Composed chart** (`ComposedChart`): Two related measures over the same axis: an amount as bars and a rate or target as a line. Not for: Measures in the same unit: one chart type and one axis read more clearly -> `bar`; A simple trend -> `line`.
 - **`scatter` Scatter chart** (`ScatterChart`): The relationship between two measures: does one rise with the other? Not for: Change over time -> `line`; Comparing totals between categories -> `bar`.
+- **`pictogram` Pictogram chart** (`PictogramChart`): Counts of people or things that should feel tangible: every icon stands for the same fixed number. Not for: Close values that must be compared precisely: icons round to the unit -> `bar`; Many categories, or values that would need hundreds of icons -> `bar`; Change over time -> `line`; Values below zero or values that are no counts (temperatures, rates, indices) -> `bar`.
+- **`slope` Slope chart** (`SlopeChart`): Then and now for each item: two years, two surveys, before and after a change. Not for: More than two points in time: the path in between gets lost -> `line`; More than about 20 items: the lines and labels tangle -> `dumbbell`; The gap between two groups at one moment, not a change -> `dumbbell`.
+- **`dumbbell` Dumbbell chart** (`DumbbellChart`): The gap between two groups in each category: women and men, city and country, plan and actual. Not for: One value per category -> `bar`; A path over many points in time -> `line`; When the size of each value from zero matters more than the gap: dots have no baseline -> `bar`; More than two values per category -> `bar`.
+- **`pyramid` Population pyramid** (`PyramidChart`): The age structure of a population by sex: the shape tells young, stable and ageing societies apart. Not for: Categories without an order (countries, products) -> `bar`; More than two groups -> `bar`; Change over time -> `line`; Gains and losses around zero -> `diverging`.
+- **`diverging` Diverging bar chart** (`DivergingChart`): Survey answers on an agree-disagree scale (Likert) per question: the negative levels go left, the positive ones right. Not for: Answer options without a natural middle or order (favourite colour) -> `bar`; When the exact share of each single level matters: only the outer levels start at a common line -> `bar`; A trend over time -> `line`.
 
 Beyond this library: one measure's distribution needs a histogram or a box plot; more than about 30 categories
 need a top N plus "Other", or a table.
@@ -113,6 +118,11 @@ data it draws (trend, extremes, shares, crossings), in the language of `ChartMes
 | `radial` `RadialChart` | `nameKey`*: nominal, ordinal; `valueKey`*: percent, quantitative, currency, duration | 1+ |
 | `composed` `ComposedChart` | `index`*: temporal, ordinal, nominal; `series[].key`*: quantitative, currency, percent, duration | 2+ |
 | `scatter` `ScatterChart` | `x`*: quantitative, currency, percent, duration; `y`*: quantitative, currency, percent, duration; `size`: quantitative, currency, percent, duration; `group`: nominal, ordinal, boolean | 3+ |
+| `pictogram` `PictogramChart` | `nameKey`*: nominal, ordinal, boolean; `valueKey`*: quantitative, currency, percent, duration | 1+ |
+| `slope` `SlopeChart` | `index`*: nominal, ordinal, boolean; `series`: quantitative, currency, percent, duration | 1+ |
+| `dumbbell` `DumbbellChart` | `index`*: nominal, ordinal, boolean; `series`: quantitative, currency, percent, duration | 1+ |
+| `pyramid` `PyramidChart` | `index`*: ordinal, nominal; `series`: quantitative, currency, percent, duration | 2+ |
+| `diverging` `DivergingChart` | `index`*: nominal, ordinal, boolean; `series`: quantitative, currency, percent, duration | 1+ |
 
 \* required. Series props default to the keys of `config`.
 

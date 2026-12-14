@@ -6,12 +6,12 @@ Generated from the chart contracts; the same rules drive the docs, the prop chec
 
 | The chart should show | intent | Made for it | Also works |
 | --- | --- | --- | --- |
-| trend over time | `trend` | `area`, `line`, `composed` | `bar` |
-| comparison | `compare` | `bar` | `line`, `radar`, `composed` |
-| ranking | `ranking` | - | `bar` |
-| parts of a whole | `share` | `pie` | `area`, `bar`, `radial` |
+| trend over time | `trend` | `area`, `line`, `composed` | `bar`, `slope` |
+| comparison | `compare` | `bar`, `pictogram`, `slope`, `dumbbell`, `diverging` | `line`, `radar`, `composed`, `pyramid` |
+| ranking | `ranking` | - | `bar`, `pictogram`, `slope`, `dumbbell`, `diverging` |
+| parts of a whole | `share` | `pie` | `area`, `bar`, `radial`, `pictogram`, `diverging` |
 | relationship | `relationship` | `scatter` | - |
-| distribution | `distribution` | - | `scatter` |
+| distribution | `distribution` | `pyramid` | `scatter` |
 | profile | `profile` | `radar` | - |
 | progress towards a goal | `progress` | `radial` | - |
 
@@ -203,3 +203,113 @@ The relationship between two measures. Component `ScatterChart`, registry item `
 - `group`: colored groups. Accepts nominal, ordinal, boolean; at most 8 distinct values.
 - `xError`: horizontal uncertainty. Accepts quantitative, currency, percent, duration; a number or `[below, above]` per row.
 - `yError`: vertical uncertainty. Accepts quantitative, currency, percent, duration; a number or `[below, above]` per row.
+
+## Pictogram chart (`pictogram`)
+
+Counts as rows of icons, one icon per unit. Component `PictogramChart`, registry item `pictogram-chart`. Made for: comparison, parts of a whole, ranking. Needs at least 1 rows.
+
+**Use for**
+
+- Counts of people or things that should feel tangible: every icon stands for the same fixed number.
+- A handful of categories (up to about eight) where the rough size matters more than the exact value.
+- Shares told as "3 in 10" for a general audience: stack the categories into one block of 10 or 100 icons.
+
+**Avoid for**
+
+- Close values that must be compared precisely: icons round to the unit. Instead: use the bar chart (`bar`).
+- Many categories, or values that would need hundreds of icons. Instead: use the bar chart (`bar`); a bar chart, or a larger unit per icon.
+- Change over time. Instead: use the line chart (`line`).
+- Values below zero or values that are no counts (temperatures, rates, indices). Instead: use the bar chart (`bar`).
+
+**Data**
+
+- `nameKey`: the categories, one row of icons each. Accepts nominal, ordinal, boolean; required, at most 8 distinct values, each value once.
+- `valueKey`: the count of each category. Accepts quantitative, currency, percent, duration; required, no values below zero.
+
+## Slope chart (`slope`)
+
+The change between two points for many items, one line each. Component `SlopeChart`, registry item `slope-chart`. Made for: comparison, trend over time, ranking. Needs at least 1 rows.
+
+**Use for**
+
+- Then and now for each item: two years, two surveys, before and after a change.
+- Seeing which items rose and which fell: the lines are coloured by direction.
+- Rank swaps: crossing lines show where one item overtook another.
+
+**Avoid for**
+
+- More than two points in time: the path in between gets lost. Instead: use the line chart (`line`).
+- More than about 20 items: the lines and labels tangle. Instead: use the dumbbell chart (`dumbbell`); highlight a few with `highlight` and grey the rest, or use a dumbbell chart.
+- The gap between two groups at one moment, not a change. Instead: use the dumbbell chart (`dumbbell`).
+- Items on very different scales: small ones look flat. Instead: index both points to 100 at the start, or show the change in percent as bars.
+
+**Data**
+
+- `index`: the items, one line each. Accepts nominal, ordinal, boolean; required, at most 20 distinct values, each value once.
+- `series`: the two points: start and end, one field each. Accepts quantitative, currency, percent, duration; defaults to the keys of `config`, a list of field names, at most 2 fields read well.
+
+## Dumbbell chart (`dumbbell`)
+
+The gap between two values per item: two dots joined by a line. Component `DumbbellChart`, registry item `dumbbell-chart`. Made for: comparison, ranking. Needs at least 1 rows.
+
+**Use for**
+
+- The gap between two groups in each category: women and men, city and country, plan and actual.
+- Before and after for many categories, sorted by the size of the change.
+- Many categories where grouped bars would be crowded: two dots take less room than two bars.
+
+**Avoid for**
+
+- One value per category. Instead: use the bar chart (`bar`).
+- A path over many points in time. Instead: use the line chart (`line`).
+- When the size of each value from zero matters more than the gap: dots have no baseline. Instead: use the bar chart (`bar`); grouped bars.
+- More than two values per category. Instead: use the bar chart (`bar`).
+
+**Data**
+
+- `index`: the categories, one row each. Accepts nominal, ordinal, boolean; required, at most 30 distinct values, each value once.
+- `series`: the two values per row, one dot each. Accepts quantitative, currency, percent, duration; defaults to the keys of `config`, a list of field names, at most 2 fields read well.
+
+## Population pyramid (`pyramid`)
+
+Two groups back to back over ordered bands, such as women and men by age. Component `PyramidChart`, registry item `pyramid-chart`. Made for: distribution, comparison. Needs at least 2 rows.
+
+**Use for**
+
+- The age structure of a population by sex: the shape tells young, stable and ageing societies apart.
+- Any two groups across ordered bands: staff by tenure, customers by income band, patients by age.
+- Where one group outweighs the other in some bands: the two sides share one scale.
+
+**Avoid for**
+
+- Categories without an order (countries, products). Instead: use the bar chart (`bar`); grouped bars.
+- More than two groups. Instead: use the bar chart (`bar`); stacked bars.
+- Change over time. Instead: use the line chart (`line`); a line per band, or one pyramid per year side by side.
+- Gains and losses around zero. Instead: use the diverging bar chart (`diverging`).
+
+**Data**
+
+- `index`: the ordered bands, such as age groups. Accepts ordinal, nominal; required, at most 25 distinct values, each value once.
+- `series`: the two groups: the first grows left, the second right. Accepts quantitative, currency, percent, duration; defaults to the keys of `config`, a list of field names, at most 2 fields read well.
+
+## Diverging bar chart (`diverging`)
+
+Bars that grow both ways from a centre line: answers on a scale, or gains and losses. Component `DivergingChart`, registry item `diverging-chart`. Made for: comparison, parts of a whole, ranking. Needs at least 1 rows.
+
+**Use for**
+
+- Survey answers on an agree-disagree scale (Likert) per question: the negative levels go left, the positive ones right.
+- Comparing the net mood of many items at a glance: the longer side wins.
+- One value per item that can lie above or below a reference, such as a change or a deviation, coloured by sign.
+
+**Avoid for**
+
+- Answer options without a natural middle or order (favourite colour). Instead: use the bar chart (`bar`); stacked bars at 100 %.
+- When the exact share of each single level matters: only the outer levels start at a common line. Instead: use the bar chart (`bar`); grouped bars, one per level.
+- A trend over time. Instead: use the line chart (`line`).
+- More than seven levels. Instead: merge levels ("strongly agree" and "agree" into "agree").
+
+**Data**
+
+- `index`: the items or questions, one bar each. Accepts nominal, ordinal, boolean; required, at most 20 distinct values, each value once.
+- `series`: the levels from most negative to most positive, or one field with signed values. Accepts quantitative, currency, percent, duration; defaults to the keys of `config`, a list of field names, at most 7 fields read well.

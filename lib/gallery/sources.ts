@@ -97,6 +97,13 @@ export const gallerySources = {
     licenceUrl: ccBy,
     retrieved,
   },
+  eurostatPopulation: {
+    name: "Eurostat, Population on 1 January by age group and sex (demo_pjangroup)",
+    url: "https://ec.europa.eu/eurostat/databrowser/view/demo_pjangroup/default/table",
+    licence: "CC BY 4.0 (Eurostat reuse policy)",
+    licenceUrl: ccBy,
+    retrieved,
+  },
   wikipediaBuildings: {
     name: "Wikipedia, List of tallest buildings",
     url: "https://en.wikipedia.org/wiki/List_of_tallest_buildings",

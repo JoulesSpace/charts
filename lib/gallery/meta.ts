@@ -521,6 +521,78 @@ const entries: Omit<GalleryMeta, "slug" | "chart">[] = [
       { en: "Values too small to see (Earth's 1 day) stay honest; explain them in `note` if needed.", de: "Zu kleine Werte (der Erdtag mit 1) bleiben ehrlich; bei Bedarf in `note` erklären." },
     ],
   },
+  {
+    file: "pictogram-chart-people-by-region",
+    title: { en: "Where do the world's 8 billion people live?", de: "Wo leben die 8 Milliarden Menschen der Welt?" },
+    description: {
+      en: "One figure for every 100 million people: Asia fills almost five rows of ten, Oceania not even half a figure. Counts you can see as people.",
+      de: "Eine Figur je 100 Millionen Menschen: Asien füllt fast fünf Zehnerreihen, Ozeanien nicht einmal eine halbe Figur. Anzahlen, die man als Menschen sieht.",
+    },
+    formats: ["comparison", "share"],
+    source: "owidPopulation",
+    steps: [
+      { en: "Give the counts in millions and set `unit={100}`: one icon is 100 million, the last icon of a row is cut to the rest.", de: "Die Anzahlen in Millionen angeben und `unit={100}` setzen: ein Symbol sind 100 Millionen, das letzte Symbol einer Reihe wird auf den Rest gekürzt." },
+      { en: "Say what one figure means in `unitLabel` and in the subtitle, so a screenshot still explains it.", de: "Was eine Figur bedeutet, in `unitLabel` und im Untertitel sagen, damit es auch ein Screenshot erklärt." },
+    ],
+  },
+  {
+    file: "slope-chart-coal-power",
+    title: { en: "Who quit coal power since 2000?", de: "Wer ist seit 2000 aus dem Kohlestrom ausgestiegen?" },
+    description: {
+      en: "Two years, one line per country: the steep ones are the story, so they keep their colour and the rest turns grey.",
+      de: "Zwei Jahre, eine Linie je Land: die steilen sind die Geschichte, sie behalten ihre Farbe, der Rest wird grau.",
+    },
+    formats: ["before-after", "comparison"],
+    source: "owidElectricity",
+    steps: [
+      { en: "One row per country with a column per year; the first two keys of `config` are the start and the end.", de: "Eine Zeile je Land mit einer Spalte je Jahr; die ersten zwei Schlüssel der `config` sind Anfang und Ende." },
+      { en: "`highlight={[\"Poland\", \"Germany\"]}` keeps the two countries the title talks about in colour.", de: "`highlight={[\"Poland\", \"Germany\"]}` lässt die zwei Länder farbig, von denen der Titel spricht." },
+    ],
+  },
+  {
+    file: "dumbbell-chart-life-expectancy-gains",
+    title: { en: "Which region gained the most years of life?", de: "Welche Region hat die meisten Lebensjahre gewonnen?" },
+    description: {
+      en: "An arrow from 1950 to 2023 per region, sorted by the gain: the regions that started lowest moved furthest.",
+      de: "Ein Pfeil von 1950 bis 2023 je Region, nach dem Zugewinn sortiert: die Regionen mit dem niedrigsten Start sind am weitesten gekommen.",
+    },
+    formats: ["before-after", "ranking"],
+    source: "owidLifeExpectancy",
+    steps: [
+      { en: "`sort=\"gap\"` orders the rows by the distance between the two values, largest first.", de: "`sort=\"gap\"` ordnet die Zeilen nach dem Abstand der zwei Werte, größter zuerst." },
+      { en: "`arrow` points from the first to the second value, so the direction of the change is clear without a legend.", de: "`arrow` zeigt vom ersten zum zweiten Wert, so ist die Richtung der Veränderung auch ohne Legende klar." },
+    ],
+  },
+  {
+    file: "pyramid-chart-eu-population",
+    title: { en: "Is the EU still a population pyramid?", de: "Ist die EU noch eine Bevölkerungspyramide?" },
+    description: {
+      en: "No: the widest bands are people in their fifties, and over 85 there are twice as many women as men.",
+      de: "Nein: die breitesten Stufen sind Menschen in ihren Fünfzigern, und über 85 gibt es doppelt so viele Frauen wie Männer.",
+    },
+    formats: ["distribution", "comparison"],
+    source: "eurostatPopulation",
+    steps: [
+      { en: "One row per five-year band, youngest first; the chart puts the first row at the base.", de: "Eine Zeile je Fünfjahresstufe, die Jüngsten zuerst; das Diagramm setzt die erste Zeile an die Basis." },
+      { en: "The two groups go into `series`: women grow left, men right, on one shared scale.", de: "Die zwei Gruppen kommen in `series`: Frauen wachsen nach links, Männer nach rechts, auf einer gemeinsamen Skala." },
+      { en: "A taller box (`aspect-[4/5]` on a phone) gives 18 bands room to breathe.", de: "Ein höherer Kasten (`aspect-[4/5]` auf dem Handy) gibt 18 Stufen Luft." },
+    ],
+  },
+  {
+    file: "diverging-chart-eu-renewables-gap",
+    title: { en: "Which EU countries are ahead on renewables?", de: "Welche EU-Länder liegen bei erneuerbaren Energien vorn?" },
+    description: {
+      en: "The same Eurostat shares, measured from the EU average: the centre line makes ahead and behind visible at once.",
+      de: "Dieselben Anteile von Eurostat, gemessen am EU-Durchschnitt: die Mittellinie zeigt vorn und hinten auf einen Blick.",
+    },
+    formats: ["comparison", "ranking"],
+    source: "eurostatRenewables",
+    steps: [
+      { en: "Subtract the EU share (26.7 %) from every country's share and keep one signed value per country.", de: "Den EU-Anteil (26,7 %) vom Anteil jedes Landes abziehen und einen Wert mit Vorzeichen je Land behalten." },
+      { en: "With one value field the chart colours by sign; `negativeColor` sets the colour below the line.", de: "Mit einem Wertefeld färbt das Diagramm nach Vorzeichen; `negativeColor` setzt die Farbe unter der Linie." },
+      { en: "Say how the value was calculated in `note`.", de: "In `note` sagen, wie der Wert berechnet wurde." },
+    ],
+  },
 ]
 
 /** Every gallery entry, in the order of the gallery page. */

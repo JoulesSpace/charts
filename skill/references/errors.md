@@ -83,7 +83,7 @@ warning, data, all charts.
 
 ## CHART_E_NO_SERIES
 
-error, props, area, bar, line, radar, composed.
+error, props, area, bar, line, radar, composed, slope, dumbbell, pyramid, diverging.
 
 - Developer: The {chart} chart has no series: `series` is empty and `config` has no keys.
 - User sees: This chart has nothing to draw yet.
@@ -92,7 +92,7 @@ error, props, area, bar, line, radar, composed.
 
 ## CHART_W_CONFIG_MISSING
 
-warning, props, area, bar, line, radar, composed.
+warning, props, area, bar, line, radar, composed, slope, dumbbell, pyramid, diverging.
 
 - Developer: The series "{field}" of the {chart} chart has no entry in `config`, so it has no label and no color.
 - User sees: Some series have no name or color.
@@ -101,16 +101,34 @@ warning, props, area, bar, line, radar, composed.
 
 ## CHART_W_TOO_MANY_SERIES
 
-warning, props, area, bar, line, radar, composed.
+warning, props, area, bar, line, radar, composed, slope, dumbbell, pyramid, diverging.
 
 - Developer: The {chart} chart draws {count} series; it reads well up to {max}.
 - User sees: This chart shows many series and may be hard to read.
 - Fix: Show the most important series and group the rest, or split them into several small charts.
 - Docs: https://joulesspace.github.io/charts/docs/data/errors#chart-w-too-many-series
 
+## CHART_E_TOO_FEW_SERIES
+
+error, props, slope, dumbbell, pyramid.
+
+- Developer: The {chart} chart needs {min} series (such as a start and an end), but it got {count}.
+- User sees: This chart needs one more column of values.
+- Fix: Name {min} number fields in `series`, or give `config` one key per field; for a single series use a bar chart.
+- Docs: https://joulesspace.github.io/charts/docs/data/errors#chart-e-too-few-series
+
+## CHART_W_TOO_MANY_ICONS
+
+warning, data, pictogram.
+
+- Developer: The {chart} chart draws {count} icons at one icon per {unit}; it reads well up to {max}.
+- User sees: This chart has too many symbols to count.
+- Fix: Raise `unit`, so one icon stands for more, and say so in the subtitle ("1 icon = 1 million people").
+- Docs: https://joulesspace.github.io/charts/docs/data/errors#chart-w-too-many-icons
+
 ## CHART_W_TOO_MANY_CATEGORIES
 
-warning, data, bar, pie, radar, radial, scatter.
+warning, data, bar, pie, radar, radial, scatter, pictogram, slope, dumbbell, pyramid, diverging.
 
 - Developer: "{field}" (`{prop}` of the {chart} chart) has {count} different values; the chart reads well up to {max}.
 - User sees: This chart has many parts and may be hard to read.
@@ -128,9 +146,9 @@ warning, data, pie, radar.
 
 ## CHART_W_NEGATIVE_SHARE
 
-warning, data, pie, radial, scatter.
+warning, data, pie, radial, scatter, pictogram.
 
-- Developer: "{field}" (`{prop}` of the {chart} chart) has {count} values below zero, such as {example}. They are left out: a part of a whole, a ring or a point size cannot be negative.
+- Developer: "{field}" (`{prop}` of the {chart} chart) has {count} values below zero, such as {example}. They are left out: a part of a whole, a ring, a point size or a count of icons cannot be negative.
 - User sees: Values below zero are left out of this chart.
 - Fix: Use a bar chart, which has a zero line for negative values; for point sizes, use the absolute value or another field.
 - Docs: https://joulesspace.github.io/charts/docs/data/errors#chart-w-negative-share
@@ -155,7 +173,7 @@ warning, data, line, area.
 
 ## CHART_W_DUPLICATE_INDEX
 
-warning, data, area, bar, line, radar, composed, pie, radial.
+warning, data, area, bar, line, radar, composed, pie, radial, pictogram, slope, dumbbell, pyramid, diverging.
 
 - Developer: "{value}" occurs {count} times in "{field}" (`{prop}` of the {chart} chart); each one gets its own mark with the same label.
 - User sees: Some labels appear more than once.

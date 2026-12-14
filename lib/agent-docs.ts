@@ -118,6 +118,65 @@ export const CHART_SAMPLES: Record<ChartName, ChartSample> = {
     props: { x: "spend", y: "revenue", group: "channel" },
     title: "More ad spend, more revenue, with returns flattening above 30",
   },
+  pictogram: {
+    data: [
+      { role: "Engineers", answers: 120 },
+      { role: "Designers", answers: 70 },
+      { role: "Managers", answers: 45 },
+    ],
+    config: { Engineers: { label: "Engineers", color: "var(--chart-1)" }, Designers: { label: "Designers", color: "var(--chart-2)" }, Managers: { label: "Managers", color: "var(--chart-3)" } },
+    props: { nameKey: "role", valueKey: "answers", unit: 10, unitLabel: "10 answers" },
+    title: "Engineers sent more answers than everyone else together",
+  },
+  slope: {
+    data: [
+      { store: "Berlin", y2025: 42, y2026: 51 },
+      { store: "Hamburg", y2025: 38, y2026: 35 },
+      { store: "Munich", y2025: 30, y2026: 44 },
+      { store: "Cologne", y2025: 25, y2026: 27 },
+    ],
+    config: { y2025: { label: "2025" }, y2026: { label: "2026" } },
+    props: { index: "store" },
+    title: "Munich overtook Hamburg in one year",
+  },
+  dumbbell: {
+    data: [
+      { screen: "Checkout", before: 3.1, after: 4.4 },
+      { screen: "Search", before: 3.6, after: 4.1 },
+      { screen: "Profile", before: 3.9, after: 3.8 },
+      { screen: "Home", before: 4.2, after: 4.5 },
+    ],
+    config: { before: { label: "Before", color: "var(--chart-5)" }, after: { label: "After", color: "var(--chart-1)" } },
+    props: { index: "screen", sort: "gap", arrow: true },
+    title: "The redesign helped checkout most",
+  },
+  pyramid: {
+    data: [
+      { age: "0-19", women: 18, men: 19 },
+      { age: "20-39", women: 24, men: 25 },
+      { age: "40-59", women: 27, men: 27 },
+      { age: "60-79", women: 22, men: 20 },
+      { age: "80+", women: 9, men: 6 },
+    ],
+    config: { women: { label: "Women", color: "var(--chart-1)" }, men: { label: "Men", color: "var(--chart-2)" } },
+    props: { index: "age" },
+    title: "Women outnumber men from 60 on",
+    source: "Made-up figures, in thousands",
+  },
+  diverging: {
+    data: [
+      { question: "Easy to start", disagree: 8, neutral: 12, agree: 80 },
+      { question: "Good docs", disagree: 15, neutral: 25, agree: 60 },
+      { question: "Fast enough", disagree: 30, neutral: 30, agree: 40 },
+    ],
+    config: {
+      disagree: { label: "Disagree" },
+      neutral: { label: "Neutral" },
+      agree: { label: "Agree" },
+    },
+    props: { index: "question" },
+    title: "Most find it easy to start; speed splits opinion",
+  },
 }
 
 /** Checks every sample against its contract; returns one line per problem. */

@@ -708,6 +708,396 @@
       ]
     },
     {
+      "name": "pictogram-chart",
+      "type": "registry:component",
+      "title": "Pictogram Chart",
+      "description": "Counts as rows of icons, one icon per unit.",
+      "dependencies": [
+        "recharts"
+      ],
+      "registryDependencies": [
+        "chart",
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "components/charts/pictogram-chart.tsx",
+          "type": "registry:component",
+          "target": "components/charts/pictogram-chart.tsx"
+        },
+        {
+          "path": "components/charts/chart-svg.tsx",
+          "type": "registry:component",
+          "target": "components/charts/chart-svg.tsx"
+        },
+        {
+          "path": "components/charts/chart-frame.tsx",
+          "type": "registry:component",
+          "target": "components/charts/chart-frame.tsx"
+        },
+        {
+          "path": "components/charts/chart-style.ts",
+          "type": "registry:component",
+          "target": "components/charts/chart-style.ts"
+        },
+        {
+          "path": "components/charts/chart-skeleton.tsx",
+          "type": "registry:component",
+          "target": "components/charts/chart-skeleton.tsx"
+        },
+        {
+          "path": "components/charts/chart-messages.tsx",
+          "type": "registry:component",
+          "target": "components/charts/chart-messages.tsx"
+        },
+        {
+          "path": "lib/core/catalogue.ts",
+          "type": "registry:lib",
+          "target": "lib/core/catalogue.ts"
+        },
+        {
+          "path": "lib/core/data-types.ts",
+          "type": "registry:lib",
+          "target": "lib/core/data-types.ts"
+        },
+        {
+          "path": "lib/core/define.ts",
+          "type": "registry:lib",
+          "target": "lib/core/define.ts"
+        },
+        {
+          "path": "lib/core/validate.ts",
+          "type": "registry:lib",
+          "target": "lib/core/validate.ts"
+        },
+        {
+          "path": "lib/core/contracts/shared.ts",
+          "type": "registry:lib",
+          "target": "lib/core/contracts/shared.ts"
+        },
+        {
+          "path": "lib/core/contracts/pictogram.ts",
+          "type": "registry:lib",
+          "target": "lib/core/contracts/pictogram.ts"
+        }
+      ],
+      "categories": [
+        "charts"
+      ]
+    },
+    {
+      "name": "slope-chart",
+      "type": "registry:component",
+      "title": "Slope Chart",
+      "description": "The change between two points for many items, one line each.",
+      "dependencies": [
+        "recharts"
+      ],
+      "registryDependencies": [
+        "chart",
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "components/charts/slope-chart.tsx",
+          "type": "registry:component",
+          "target": "components/charts/slope-chart.tsx"
+        },
+        {
+          "path": "components/charts/chart-svg.tsx",
+          "type": "registry:component",
+          "target": "components/charts/chart-svg.tsx"
+        },
+        {
+          "path": "components/charts/chart-frame.tsx",
+          "type": "registry:component",
+          "target": "components/charts/chart-frame.tsx"
+        },
+        {
+          "path": "components/charts/chart-style.ts",
+          "type": "registry:component",
+          "target": "components/charts/chart-style.ts"
+        },
+        {
+          "path": "components/charts/chart-skeleton.tsx",
+          "type": "registry:component",
+          "target": "components/charts/chart-skeleton.tsx"
+        },
+        {
+          "path": "components/charts/chart-messages.tsx",
+          "type": "registry:component",
+          "target": "components/charts/chart-messages.tsx"
+        },
+        {
+          "path": "lib/core/catalogue.ts",
+          "type": "registry:lib",
+          "target": "lib/core/catalogue.ts"
+        },
+        {
+          "path": "lib/core/data-types.ts",
+          "type": "registry:lib",
+          "target": "lib/core/data-types.ts"
+        },
+        {
+          "path": "lib/core/define.ts",
+          "type": "registry:lib",
+          "target": "lib/core/define.ts"
+        },
+        {
+          "path": "lib/core/validate.ts",
+          "type": "registry:lib",
+          "target": "lib/core/validate.ts"
+        },
+        {
+          "path": "lib/core/contracts/shared.ts",
+          "type": "registry:lib",
+          "target": "lib/core/contracts/shared.ts"
+        },
+        {
+          "path": "lib/core/contracts/slope.ts",
+          "type": "registry:lib",
+          "target": "lib/core/contracts/slope.ts"
+        }
+      ],
+      "categories": [
+        "charts"
+      ]
+    },
+    {
+      "name": "dumbbell-chart",
+      "type": "registry:component",
+      "title": "Dumbbell Chart",
+      "description": "The gap between two values per item: two dots joined by a line.",
+      "dependencies": [
+        "recharts"
+      ],
+      "registryDependencies": [
+        "chart",
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "components/charts/dumbbell-chart.tsx",
+          "type": "registry:component",
+          "target": "components/charts/dumbbell-chart.tsx"
+        },
+        {
+          "path": "components/charts/chart-svg.tsx",
+          "type": "registry:component",
+          "target": "components/charts/chart-svg.tsx"
+        },
+        {
+          "path": "components/charts/chart-frame.tsx",
+          "type": "registry:component",
+          "target": "components/charts/chart-frame.tsx"
+        },
+        {
+          "path": "components/charts/chart-style.ts",
+          "type": "registry:component",
+          "target": "components/charts/chart-style.ts"
+        },
+        {
+          "path": "components/charts/chart-skeleton.tsx",
+          "type": "registry:component",
+          "target": "components/charts/chart-skeleton.tsx"
+        },
+        {
+          "path": "components/charts/chart-messages.tsx",
+          "type": "registry:component",
+          "target": "components/charts/chart-messages.tsx"
+        },
+        {
+          "path": "lib/core/catalogue.ts",
+          "type": "registry:lib",
+          "target": "lib/core/catalogue.ts"
+        },
+        {
+          "path": "lib/core/data-types.ts",
+          "type": "registry:lib",
+          "target": "lib/core/data-types.ts"
+        },
+        {
+          "path": "lib/core/define.ts",
+          "type": "registry:lib",
+          "target": "lib/core/define.ts"
+        },
+        {
+          "path": "lib/core/validate.ts",
+          "type": "registry:lib",
+          "target": "lib/core/validate.ts"
+        },
+        {
+          "path": "lib/core/contracts/shared.ts",
+          "type": "registry:lib",
+          "target": "lib/core/contracts/shared.ts"
+        },
+        {
+          "path": "lib/core/contracts/dumbbell.ts",
+          "type": "registry:lib",
+          "target": "lib/core/contracts/dumbbell.ts"
+        }
+      ],
+      "categories": [
+        "charts"
+      ]
+    },
+    {
+      "name": "pyramid-chart",
+      "type": "registry:component",
+      "title": "Population Pyramid",
+      "description": "Two groups back to back over ordered bands, such as women and men by age.",
+      "dependencies": [
+        "recharts"
+      ],
+      "registryDependencies": [
+        "chart",
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "components/charts/pyramid-chart.tsx",
+          "type": "registry:component",
+          "target": "components/charts/pyramid-chart.tsx"
+        },
+        {
+          "path": "components/charts/chart-svg.tsx",
+          "type": "registry:component",
+          "target": "components/charts/chart-svg.tsx"
+        },
+        {
+          "path": "components/charts/chart-frame.tsx",
+          "type": "registry:component",
+          "target": "components/charts/chart-frame.tsx"
+        },
+        {
+          "path": "components/charts/chart-style.ts",
+          "type": "registry:component",
+          "target": "components/charts/chart-style.ts"
+        },
+        {
+          "path": "components/charts/chart-skeleton.tsx",
+          "type": "registry:component",
+          "target": "components/charts/chart-skeleton.tsx"
+        },
+        {
+          "path": "components/charts/chart-messages.tsx",
+          "type": "registry:component",
+          "target": "components/charts/chart-messages.tsx"
+        },
+        {
+          "path": "lib/core/catalogue.ts",
+          "type": "registry:lib",
+          "target": "lib/core/catalogue.ts"
+        },
+        {
+          "path": "lib/core/data-types.ts",
+          "type": "registry:lib",
+          "target": "lib/core/data-types.ts"
+        },
+        {
+          "path": "lib/core/define.ts",
+          "type": "registry:lib",
+          "target": "lib/core/define.ts"
+        },
+        {
+          "path": "lib/core/validate.ts",
+          "type": "registry:lib",
+          "target": "lib/core/validate.ts"
+        },
+        {
+          "path": "lib/core/contracts/shared.ts",
+          "type": "registry:lib",
+          "target": "lib/core/contracts/shared.ts"
+        },
+        {
+          "path": "lib/core/contracts/pyramid.ts",
+          "type": "registry:lib",
+          "target": "lib/core/contracts/pyramid.ts"
+        }
+      ],
+      "categories": [
+        "charts"
+      ]
+    },
+    {
+      "name": "diverging-chart",
+      "type": "registry:component",
+      "title": "Diverging Bar Chart",
+      "description": "Bars that grow both ways from a centre line: answers on a scale, or gains and losses.",
+      "dependencies": [
+        "recharts"
+      ],
+      "registryDependencies": [
+        "chart",
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "components/charts/diverging-chart.tsx",
+          "type": "registry:component",
+          "target": "components/charts/diverging-chart.tsx"
+        },
+        {
+          "path": "components/charts/chart-svg.tsx",
+          "type": "registry:component",
+          "target": "components/charts/chart-svg.tsx"
+        },
+        {
+          "path": "components/charts/chart-frame.tsx",
+          "type": "registry:component",
+          "target": "components/charts/chart-frame.tsx"
+        },
+        {
+          "path": "components/charts/chart-style.ts",
+          "type": "registry:component",
+          "target": "components/charts/chart-style.ts"
+        },
+        {
+          "path": "components/charts/chart-skeleton.tsx",
+          "type": "registry:component",
+          "target": "components/charts/chart-skeleton.tsx"
+        },
+        {
+          "path": "components/charts/chart-messages.tsx",
+          "type": "registry:component",
+          "target": "components/charts/chart-messages.tsx"
+        },
+        {
+          "path": "lib/core/catalogue.ts",
+          "type": "registry:lib",
+          "target": "lib/core/catalogue.ts"
+        },
+        {
+          "path": "lib/core/data-types.ts",
+          "type": "registry:lib",
+          "target": "lib/core/data-types.ts"
+        },
+        {
+          "path": "lib/core/define.ts",
+          "type": "registry:lib",
+          "target": "lib/core/define.ts"
+        },
+        {
+          "path": "lib/core/validate.ts",
+          "type": "registry:lib",
+          "target": "lib/core/validate.ts"
+        },
+        {
+          "path": "lib/core/contracts/shared.ts",
+          "type": "registry:lib",
+          "target": "lib/core/contracts/shared.ts"
+        },
+        {
+          "path": "lib/core/contracts/diverging.ts",
+          "type": "registry:lib",
+          "target": "lib/core/contracts/diverging.ts"
+        }
+      ],
+      "categories": [
+        "charts"
+      ]
+    },
+    {
       "name": "chart-skeleton",
       "type": "registry:component",
       "title": "Chart Skeleton",
@@ -965,6 +1355,36 @@
           "target": "components/charts/scatter-chart.tsx"
         },
         {
+          "path": "components/charts/pictogram-chart.tsx",
+          "type": "registry:component",
+          "target": "components/charts/pictogram-chart.tsx"
+        },
+        {
+          "path": "components/charts/slope-chart.tsx",
+          "type": "registry:component",
+          "target": "components/charts/slope-chart.tsx"
+        },
+        {
+          "path": "components/charts/dumbbell-chart.tsx",
+          "type": "registry:component",
+          "target": "components/charts/dumbbell-chart.tsx"
+        },
+        {
+          "path": "components/charts/pyramid-chart.tsx",
+          "type": "registry:component",
+          "target": "components/charts/pyramid-chart.tsx"
+        },
+        {
+          "path": "components/charts/diverging-chart.tsx",
+          "type": "registry:component",
+          "target": "components/charts/diverging-chart.tsx"
+        },
+        {
+          "path": "components/charts/chart-svg.tsx",
+          "type": "registry:component",
+          "target": "components/charts/chart-svg.tsx"
+        },
+        {
           "path": "components/charts/chart-frame.tsx",
           "type": "registry:component",
           "target": "components/charts/chart-frame.tsx"
@@ -1048,6 +1468,31 @@
           "path": "lib/core/contracts/scatter.ts",
           "type": "registry:lib",
           "target": "lib/core/contracts/scatter.ts"
+        },
+        {
+          "path": "lib/core/contracts/pictogram.ts",
+          "type": "registry:lib",
+          "target": "lib/core/contracts/pictogram.ts"
+        },
+        {
+          "path": "lib/core/contracts/slope.ts",
+          "type": "registry:lib",
+          "target": "lib/core/contracts/slope.ts"
+        },
+        {
+          "path": "lib/core/contracts/dumbbell.ts",
+          "type": "registry:lib",
+          "target": "lib/core/contracts/dumbbell.ts"
+        },
+        {
+          "path": "lib/core/contracts/pyramid.ts",
+          "type": "registry:lib",
+          "target": "lib/core/contracts/pyramid.ts"
+        },
+        {
+          "path": "lib/core/contracts/diverging.ts",
+          "type": "registry:lib",
+          "target": "lib/core/contracts/diverging.ts"
         },
         {
           "path": "components/charts/chart-annotations.tsx",
@@ -1316,6 +1761,31 @@
           "path": "lib/core/contracts/scatter.ts",
           "type": "registry:lib",
           "target": "lib/core/contracts/scatter.ts"
+        },
+        {
+          "path": "lib/core/contracts/pictogram.ts",
+          "type": "registry:lib",
+          "target": "lib/core/contracts/pictogram.ts"
+        },
+        {
+          "path": "lib/core/contracts/slope.ts",
+          "type": "registry:lib",
+          "target": "lib/core/contracts/slope.ts"
+        },
+        {
+          "path": "lib/core/contracts/dumbbell.ts",
+          "type": "registry:lib",
+          "target": "lib/core/contracts/dumbbell.ts"
+        },
+        {
+          "path": "lib/core/contracts/pyramid.ts",
+          "type": "registry:lib",
+          "target": "lib/core/contracts/pyramid.ts"
+        },
+        {
+          "path": "lib/core/contracts/diverging.ts",
+          "type": "registry:lib",
+          "target": "lib/core/contracts/diverging.ts"
         }
       ],
       "categories": [
@@ -1379,6 +1849,36 @@
           "path": "components/charts/scatter-chart.tsx",
           "type": "registry:component",
           "target": "components/charts/scatter-chart.tsx"
+        },
+        {
+          "path": "components/charts/pictogram-chart.tsx",
+          "type": "registry:component",
+          "target": "components/charts/pictogram-chart.tsx"
+        },
+        {
+          "path": "components/charts/slope-chart.tsx",
+          "type": "registry:component",
+          "target": "components/charts/slope-chart.tsx"
+        },
+        {
+          "path": "components/charts/dumbbell-chart.tsx",
+          "type": "registry:component",
+          "target": "components/charts/dumbbell-chart.tsx"
+        },
+        {
+          "path": "components/charts/pyramid-chart.tsx",
+          "type": "registry:component",
+          "target": "components/charts/pyramid-chart.tsx"
+        },
+        {
+          "path": "components/charts/diverging-chart.tsx",
+          "type": "registry:component",
+          "target": "components/charts/diverging-chart.tsx"
+        },
+        {
+          "path": "components/charts/chart-svg.tsx",
+          "type": "registry:component",
+          "target": "components/charts/chart-svg.tsx"
         },
         {
           "path": "components/charts/chart-frame.tsx",
@@ -1504,6 +2004,31 @@
           "path": "lib/core/contracts/scatter.ts",
           "type": "registry:lib",
           "target": "lib/core/contracts/scatter.ts"
+        },
+        {
+          "path": "lib/core/contracts/pictogram.ts",
+          "type": "registry:lib",
+          "target": "lib/core/contracts/pictogram.ts"
+        },
+        {
+          "path": "lib/core/contracts/slope.ts",
+          "type": "registry:lib",
+          "target": "lib/core/contracts/slope.ts"
+        },
+        {
+          "path": "lib/core/contracts/dumbbell.ts",
+          "type": "registry:lib",
+          "target": "lib/core/contracts/dumbbell.ts"
+        },
+        {
+          "path": "lib/core/contracts/pyramid.ts",
+          "type": "registry:lib",
+          "target": "lib/core/contracts/pyramid.ts"
+        },
+        {
+          "path": "lib/core/contracts/diverging.ts",
+          "type": "registry:lib",
+          "target": "lib/core/contracts/diverging.ts"
         },
         {
           "path": "components/charts/chart-style.ts",
