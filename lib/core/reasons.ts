@@ -11,7 +11,7 @@ export const REASON_CODES = [
   "countryValues", "regionCodes", "booleanTokens", "binaryNumbers", "ordinalScale", "ordinalNumbered", "ratingScale",
   "longText", "fewValues", "manyValues", "mixedValues", "durationClock", "durationUnit", "unitSuffix", "override",
   "checkboxMarks", "timeOfDay", "durationIso", "yyyymmdd", "yyyymm", "dateOrderAmbiguous", "decimalAmbiguous", "mixedUnits",
-  "censoredValues", "ordinalRanges", "versionStrings", "emailValues", "urlValues", "jsonValues",
+  "censoredValues", "ordinalRanges", "decades", "versionStrings", "emailValues", "urlValues", "jsonValues",
 ] as const
 export type ReasonCode = (typeof REASON_CODES)[number]
 
@@ -69,6 +69,7 @@ const en: ReasonTexts = {
   mixedUnits: "The values carry different units ({units}); make them uniform before plotting.",
   censoredValues: "{count} values are limits such as “<0.5”; they count as numbers but are not plotted.",
   ordinalRanges: "The values are ranges, ordered by their lower bound: {order}.",
+  decades: "The values are decades, ordered in time: {order}.",
   versionStrings: "The values are version numbers (such as {example}).",
   emailValues: "The values are e-mail addresses.",
   urlValues: "The values are web addresses.",
@@ -125,6 +126,7 @@ const de: ReasonTexts = {
   mixedUnits: "Die Werte tragen verschiedene Einheiten ({units}); vor dem Zeichnen vereinheitlichen.",
   censoredValues: "{count} Werte sind Grenzangaben wie „<0,5“; sie zählen zur Zahl, werden aber nicht gezeichnet.",
   ordinalRanges: "Die Werte sind Bereiche, geordnet nach ihrer Untergrenze: {order}.",
+  decades: "Die Werte sind Jahrzehnte, zeitlich geordnet: {order}.",
   versionStrings: "Die Werte sind Versionsnummern (etwa {example}).",
   emailValues: "Die Werte sind E-Mail-Adressen.",
   urlValues: "Die Werte sind Webadressen.",

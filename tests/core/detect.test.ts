@@ -215,3 +215,37 @@ describe("detectColumns: real-file quirks", () => {
     assert.equal(typeOf(["29", "16", "19", "5", "22"], "Hospital overall rating footnote").type, "nominal")
   })
 })
+
+describe("detectColumns: German thousands and decades", () => {
+  it("reads German thousands with two or more dots as numbers, not version numbers", () => {
+    const t = typeOf(["3.685.265", "1.892.122", "1.512.491"])
+    assert.equal(t.type, "quantitative")
+    assert.equal(t.facets.decimal, ",")
+    const rows = coerceRows({ value: ["3.685.265", "1.892.122"] }, detectColumns({ value: ["3.685.265", "1.892.122"] }))
+    assert.equal(rows[0].value, 3685265)
+    assert.equal(typeOf(["3.685.265"]).type, "quantitative")
+  })
+  it("reads German numbers with thousands dots and a decimal comma", () => {
+    const t = typeOf(["1.234.567,89", "2.345.678,10", "3.456.789,00"])
+    assert.equal(t.type, "quantitative")
+    const rows = coerceRows({ value: ["1.234.567,89"] }, detectColumns({ value: ["1.234.567,89"] }))
+    assert.equal(rows[0].value, 1234567.89)
+  })
+  it("keeps real version numbers ordinal", () => {
+    assert.equal(typeOf(["1.2.0", "1.10.3", "2.0.1"]).type, "ordinal")
+  })
+  it("reads English decades as ordered decades, not durations", () => {
+    const t = typeOf(["1890s", "1880s", "1900s", "1910s"], "Decade")
+    assert.equal(t.type, "ordinal")
+    assert.deepEqual(t.facets.order, ["1880s", "1890s", "1900s", "1910s"])
+    assert.ok(t.reasons.includes("decades"))
+  })
+  it("reads German decades (1990er, 1990er Jahre) as ordered decades", () => {
+    const t = typeOf(["2000er", "1990er Jahre", "2010er"], "Jahrzehnt")
+    assert.equal(t.type, "ordinal")
+    assert.deepEqual(t.facets.order, ["1990er Jahre", "2000er", "2010er"])
+  })
+  it("still reads seconds as durations", () => {
+    assert.equal(typeOf(["12 s", "30 s", "45 s"]).type, "duration")
+  })
+})

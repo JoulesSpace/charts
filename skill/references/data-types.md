@@ -81,6 +81,7 @@ table. Per column it returns `type`, `facets`, `confidence` (0 to 1), `cardinali
 - `mixedUnits`: The values carry different units ({units}); make them uniform before plotting.
 - `censoredValues`: {count} values are limits such as “<0.5”; they count as numbers but are not plotted.
 - `ordinalRanges`: The values are ranges, ordered by their lower bound: {order}.
+- `decades`: The values are decades, ordered in time: {order}.
 - `versionStrings`: The values are version numbers (such as {example}).
 - `emailValues`: The values are e-mail addresses.
 - `urlValues`: The values are web addresses.

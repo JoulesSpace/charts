@@ -397,6 +397,10 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 const CLOCK_RE = /^(\d{1,3}):([0-5]\d)(?::([0-5]\d))?(?:\s*(am|pm|a\.m\.|p\.m\.|uhr))?$/i
 const ISO_DURATION_RE = /^P(?:(\d+(?:[.,]\d+)?)W)?(?:(\d+(?:[.,]\d+)?)D)?(?:T(?:(\d+(?:[.,]\d+)?)H)?(?:(\d+(?:[.,]\d+)?)M)?(?:(\d+(?:[.,]\d+)?)S)?)?$/i
 const VERSION_RE = /^(v)?(\d{1,3})\.(\d{1,3})\.(\d{1,4})([-+][\w.]+)?$/i
+/** "3.685.265": a number with German thousands separators, not version 3.685.265 */
+const THOUSANDS_DOTS_RE = /^\d{1,3}(?:\.\d{3}){2,}$/
+/** decades: "1880s", "1880's", "the 1990s", "1990er", "1990er Jahre", "1990er-Jahre" */
+const DECADE_RE = /^(?:the\s+)?(\d{3}0)\s*(?:['’]?s|er(?:[\s-]?jahre)?)$/i
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i
 const URL_RE = /^(?:https?:\/\/|www\.)\S+$/i
 const NUM = "(\\d+(?:[.,]\\d+)?)"
@@ -676,12 +680,21 @@ function guessColumn(key: string, raw: unknown[], opts: GuessOptions): Guess & {
 
   // version numbers ("1.2.0", "v2.10.3"): never dates or codes; ordered like releases
   // (a dotted value that reads as a date, such as "1.2.26" or "10.05.2026", stays a date)
-  const versions = strings.filter((s) => VERSION_RE.test(s) && !scanDate(s))
+  const versions = strings.filter((s) => VERSION_RE.test(s) && !THOUSANDS_DOTS_RE.test(s) && !scanDate(s))
   if (versions.length / n >= 0.8) {
     const distinct = [...new Set(strings)]
     const order = [...distinct].sort(compareVersions)
     const reasons: Guess["reasons"] = [["versionStrings", { example: order[order.length - 1] }]]
     return distinct.length <= 50 && versions.length === n ? { type: "ordinal", facets: { order }, confidence: 0.85, reasons } : { type: "nominal", facets: {}, confidence: 0.8, reasons }
+  }
+
+  // decades ("1880s", "1990er"): ordered by their first year, never durations in seconds
+  const decades = strings.map((s) => DECADE_RE.exec(s))
+  if (decades.filter(Boolean).length === n && strings.length === n) {
+    const order = [...new Set(strings)].sort((a, b) => Number(DECADE_RE.exec(a)![1]) - Number(DECADE_RE.exec(b)![1]) || (a < b ? -1 : 1))
+    const reasons: Guess["reasons"] = [["decades", { order: order.length > 4 ? `${order.slice(0, 3).join(" < ")} < …` : order.join(" < ") }]]
+    if (h.has("year") || h.has("date")) reasons.unshift(nameReason(h.has("year") ? "year" : "date", "ordinal"))
+    return { type: "ordinal", facets: { order }, confidence: 0.9, reasons }
   }
 
   // dates (text or Date objects)
