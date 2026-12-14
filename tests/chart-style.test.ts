@@ -3,6 +3,8 @@ import { describe, test } from "node:test"
 
 import {
   axisProps,
+  chartMinHeight,
+  MIN_PLOT_HEIGHT,
   indexLabel,
   legendEntry,
   chartPresets,
@@ -133,5 +135,13 @@ describe("tooltip titles and legend labels", () => {
     assert.equal(legendEntry({ chrome: { label: "Chrome" } }, { value: "chrome", payload: { browser: "chrome" } }, "browser").label, "Chrome")
     assert.equal(legendEntry({}, { value: "Hydro, oil, other", payload: { name: "Hydro, oil, other" } }, "name").label, "Hydro, oil, other")
     assert.equal(legendEntry({}, { dataKey: "a" }).label, "a")
+  })
+})
+
+describe("room for the plot next to a legend", () => {
+  test("the chart is at least the legend plus the least plot height", () => {
+    assert.equal(chartMinHeight(0), MIN_PLOT_HEIGHT)
+    assert.equal(chartMinHeight(71.2), 72 + MIN_PLOT_HEIGHT)
+    assert.ok(MIN_PLOT_HEIGHT >= 140)
   })
 })

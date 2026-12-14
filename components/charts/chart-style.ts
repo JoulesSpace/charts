@@ -568,3 +568,13 @@ export function legendEntry(config: LabelConfig, entry: LegendEntry, nameKey?: s
   const item = config[named ?? key] ?? config[key]
   return { key, item, label: item?.label ?? named ?? String(entry.value ?? key) }
 }
+
+/** The least height left for the plot and its axes next to a legend, in px (about half the width of a phone screen). */
+export const MIN_PLOT_HEIGHT = 160
+
+/**
+ * The least height of a chart whose legend is `legendHeight` px tall: the legend plus room for the plot. A chart
+ * with a fixed aspect ratio keeps it while that is taller; in a narrow card, where the legend wraps onto more lines,
+ * the chart grows instead of squeezing the plot flat.
+ */
+export const chartMinHeight = (legendHeight: number) => Math.ceil(legendHeight) + MIN_PLOT_HEIGHT

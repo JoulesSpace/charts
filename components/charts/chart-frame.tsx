@@ -5,7 +5,7 @@ import { useActiveTooltipDataPoints } from "recharts"
 
 import { useChartProblem, useEmptyMessage } from "@/components/charts/chart-messages"
 import { ChartSkeleton, type ChartSkeletonKind } from "@/components/charts/chart-skeleton"
-import { legendEntry, type LegendEntry } from "@/components/charts/chart-style"
+import { chartMinHeight, legendEntry, type LegendEntry } from "@/components/charts/chart-style"
 import type { ChartConfig } from "@/components/ui/chart"
 import type { ErrorOverrides, Issue } from "@/lib/core/catalogue"
 import { cn } from "@/lib/utils"
@@ -176,6 +176,29 @@ export function ChartFrame({
 }
 
 /**
+ * Keeps room for the plot next to the legend: sets the least height of the chart box around the legend to
+ * `chartMinHeight` of its current height, and updates it when the legend wraps onto more or fewer lines.
+ */
+function useLegendRoom() {
+  const [list, setList] = React.useState<HTMLUListElement | null>(null)
+  React.useLayoutEffect(() => {
+    const box = list?.closest<HTMLElement>("[data-slot=chart]")
+    if (!list || !box) return
+    const update = () => {
+      box.style.minHeight = `${chartMinHeight(list.getBoundingClientRect().height)}px`
+    }
+    update()
+    const observer = new ResizeObserver(update)
+    observer.observe(list)
+    return () => {
+      observer.disconnect()
+      box.style.minHeight = ""
+    }
+  }, [list])
+  return setList
+}
+
+/**
  * The legend of every chart: entries wrap onto more lines instead of overflowing a narrow card, and a long label
  * is cut with an ellipsis, with the full text in its title. Pass it as `content` of the Recharts `Legend`; Recharts
  * fills in `payload`. `nameKey` names the field whose value labels an entry (slices of a pie, rings of a radial).
@@ -194,10 +217,12 @@ export function ChartLegendList({
   className?: string
 }) {
   const entries = (payload ?? []).filter((entry) => entry.type !== "none")
+  const list = useLegendRoom()
   if (!entries.length) return null
 
   return (
     <ul
+      ref={list}
       data-slot="chart-legend"
       className={cn(
         "flex w-full min-w-0 flex-wrap items-center justify-center gap-x-4 gap-y-1 px-1",
