@@ -19,6 +19,8 @@ import {
   useKeyboardTooltip,
   type ChartFrameProps,
 } from "@/components/charts/chart-frame"
+import { useChartIssues } from "@/components/charts/chart-messages"
+import { pieContract } from "@/lib/core/contracts/pie"
 
 type Key<TData> = Extract<keyof TData, string>
 
@@ -89,8 +91,11 @@ export function PieChart<TData extends object>({
     slices.map((row) => config[String(row[nameKey])]?.label ?? String(row[nameKey]))
   )
 
+  const issues = useChartIssues(pieContract, { data, config, nameKey, valueKey })
+
   return (
     <ChartFrame
+      issues={issues}
       kind={donut ? "donut" : "pie"}
       label={label}
       empty={!hasValues(slices, [valueKey])}

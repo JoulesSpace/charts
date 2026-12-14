@@ -31,6 +31,8 @@ import {
   shorten,
   type ChartFrameProps,
 } from "@/components/charts/chart-frame"
+import { useChartIssues } from "@/components/charts/chart-messages"
+import { barContract } from "@/lib/core/contracts/bar"
 
 type Key<TData> = Extract<keyof TData, string>
 
@@ -143,8 +145,11 @@ export function BarChart<TData extends object>({
     tickFormatter: valueFormatter,
   }
 
+  const issues = useChartIssues(barContract, { data, config, index, series, errors, orientation, radius })
+
   return (
     <ChartFrame
+      issues={issues}
       kind={horizontal ? "bar-horizontal" : "bar"}
       label={label}
       empty={!hasValues(rows, series)}

@@ -26,6 +26,8 @@ import {
   shorten,
   type ChartFrameProps,
 } from "@/components/charts/chart-frame"
+import { useChartIssues } from "@/components/charts/chart-messages"
+import { radarContract } from "@/lib/core/contracts/radar"
 
 type Key<TData> = Extract<keyof TData, string>
 
@@ -101,8 +103,11 @@ export function RadarChart<TData extends object>({
   const rows = React.useMemo(() => cleanRows(data, series), [data, series])
   const label = chartLabel("Radar chart", series.map((key) => config[key]?.label ?? key))
 
+  const issues = useChartIssues(radarContract, { data, config, index, series, grid, strokeWidth, fillOpacity })
+
   return (
     <ChartFrame
+      issues={issues}
       kind="radar"
       label={label}
       empty={!hasValues(rows, series)}

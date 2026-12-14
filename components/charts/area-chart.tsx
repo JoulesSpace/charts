@@ -30,6 +30,8 @@ import {
   shorten,
   type ChartFrameProps,
 } from "@/components/charts/chart-frame"
+import { useChartIssues } from "@/components/charts/chart-messages"
+import { areaContract } from "@/lib/core/contracts/area"
 
 type Key<TData> = Extract<keyof TData, string>
 
@@ -120,8 +122,11 @@ export function AreaChart<TData extends object>({
   const id = React.useId().replace(/[^a-zA-Z0-9]/g, "")
   const percent = stack === "percent"
 
+  const issues = useChartIssues(areaContract, { data, config, index, series, stack, curve, strokeWidth, fillOpacity })
+
   return (
     <ChartFrame
+      issues={issues}
       kind="area"
       label={label}
       empty={!hasValues(rows, series)}

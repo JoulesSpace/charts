@@ -25,6 +25,8 @@ import {
   useKeyboardTooltip,
   type ChartFrameProps,
 } from "@/components/charts/chart-frame"
+import { useChartIssues } from "@/components/charts/chart-messages"
+import { scatterContract } from "@/lib/core/contracts/scatter"
 
 type Key<TData> = Extract<keyof TData, string>
 
@@ -112,8 +114,11 @@ export function ScatterChart<TData extends object>({
     [x, y].map((key) => config[key]?.label ?? key)
   )
 
+  const issues = useChartIssues(scatterContract, { data, config, x, y, size, group, xError, yError })
+
   return (
     <ChartFrame
+      issues={issues}
       kind="scatter"
       label={name}
       empty={points.length === 0}

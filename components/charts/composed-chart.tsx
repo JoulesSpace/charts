@@ -31,6 +31,8 @@ import {
   shorten,
   type ChartFrameProps,
 } from "@/components/charts/chart-frame"
+import { useChartIssues } from "@/components/charts/chart-messages"
+import { composedContract } from "@/lib/core/contracts/composed"
 
 type Key<TData> = Extract<keyof TData, string>
 
@@ -94,8 +96,11 @@ export function ComposedChart<TData extends object>({
       ? rightValueFormatter
       : valueFormatter
 
+  const issues = useChartIssues(composedContract, { data, config, index, series, curve, strokeWidth })
+
   return (
     <ChartFrame
+      issues={issues}
       kind="composed"
       label={label}
       empty={!hasValues(rows, keys)}

@@ -105,7 +105,7 @@ export const FRAME_SETTINGS: Record<string, SettingContract> = {
   description: { type: "string", description: { en: "A text alternative for screen readers.", de: "Ein Alternativtext für Screenreader." } },
   loading: { type: "boolean", default: false, description: { en: "Show a placeholder while the data loads.", de: "Platzhalter zeigen, solange die Daten laden." } },
   emptyMessage: { type: "string", description: { en: "Shown when there is nothing to draw.", de: "Erscheint, wenn es nichts zu zeichnen gibt." } },
-  errors: {
+  messages: {
     type: "object",
     description: {
       en: "Replace the message of any error code for this chart.",

@@ -33,6 +33,8 @@ import {
   shorten,
   type ChartFrameProps,
 } from "@/components/charts/chart-frame"
+import { useChartIssues } from "@/components/charts/chart-messages"
+import { lineContract } from "@/lib/core/contracts/line"
 
 type Key<TData> = Extract<keyof TData, string>
 
@@ -135,8 +137,11 @@ export function LineChart<TData extends object>({
   // a single point, or one between two gaps, draws no line, so the points get dots
   const dots = showDots || rows.length === 1 || hasGaps(rows, series)
 
+  const issues = useChartIssues(lineContract, { data, config, index, series, errors, curve, errorStyle, strokeWidth })
+
   return (
     <ChartFrame
+      issues={issues}
       kind="line"
       label={label}
       empty={!hasValues(rows, series)}

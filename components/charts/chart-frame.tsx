@@ -2,7 +2,9 @@
 
 import * as React from "react"
 
+import { useChartProblem, useEmptyMessage } from "@/components/charts/chart-messages"
 import { ChartSkeleton, type ChartSkeletonKind } from "@/components/charts/chart-skeleton"
+import type { ErrorOverrides, Issue } from "@/lib/core/catalogue"
 import { cn } from "@/lib/utils"
 
 /** Text around a chart and its states, shared by every chart. */
@@ -21,6 +23,11 @@ export type ChartFrameProps = {
   loading?: boolean
   /** Shown instead of the chart when there is nothing to draw. */
   emptyMessage?: React.ReactNode
+  /**
+   * Replace the message of an error code for this chart, such as `{ CHART_E_FIELD_MISSING: { user: "Data is on its way" } }`.
+   * Codes and texts: docs page "Errors".
+   */
+  messages?: ErrorOverrides
 }
 
 type FrameProps = ChartFrameProps & {
@@ -30,12 +37,16 @@ type FrameProps = ChartFrameProps & {
   label: string
   /** True when the data holds nothing to draw. */
   empty: boolean
+  /** What the validation of the props found; an error replaces the chart with its message. */
+  issues?: readonly Issue[]
   /** Whether the chart shows a legend, so the placeholder can leave room for it. */
   legend?: boolean
   /** Size classes of the chart; the placeholder and the empty state take them too. */
   className?: string
   children: React.ReactNode
 }
+
+const noIssues: readonly Issue[] = []
 
 /** Nothing to subscribe to: the value only differs between the server render and the browser. */
 const noSubscription = () => () => {}
@@ -55,7 +66,9 @@ export function ChartFrame({
   note,
   description,
   loading = false,
-  emptyMessage = "No data to show",
+  emptyMessage,
+  messages,
+  issues = noIssues,
   className,
   children,
 }: FrameProps) {
@@ -72,21 +85,40 @@ export function ChartFrame({
     () => false
   )
   const pending = loading || !inBrowser
+  const problem = useChartProblem(issues, messages)
+  const defaultEmpty = useEmptyMessage(messages)
+  const emptyText = emptyMessage ?? defaultEmpty
 
   let body: React.ReactNode = children
   if (pending) {
     body = <ChartSkeleton kind={kind} legend={legend} className={className} />
-  } else if (empty) {
+  } else if (problem && problem.code !== "CHART_I_NO_ROWS") {
+    // the same box as the empty state, with the message of the error; the code is there for tests and support
     body = (
       <div
         role="img"
-        aria-label={`${name}: ${typeof emptyMessage === "string" ? emptyMessage : "no data"}`}
+        aria-label={`${name}: ${problem.user}`}
+        data-error-code={problem.code}
+        title={problem.code}
         className={cn(
           "flex aspect-video w-full items-center justify-center rounded-lg border border-dashed p-4 text-center text-sm text-muted-foreground",
           className
         )}
       >
-        {emptyMessage}
+        {problem.user}
+      </div>
+    )
+  } else if (empty) {
+    body = (
+      <div
+        role="img"
+        aria-label={`${name}: ${typeof emptyText === "string" ? emptyText : "no data"}`}
+        className={cn(
+          "flex aspect-video w-full items-center justify-center rounded-lg border border-dashed p-4 text-center text-sm text-muted-foreground",
+          className
+        )}
+      >
+        {emptyText}
       </div>
     )
   }

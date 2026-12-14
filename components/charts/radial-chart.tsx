@@ -25,6 +25,8 @@ import {
   hasValues,
   type ChartFrameProps,
 } from "@/components/charts/chart-frame"
+import { useChartIssues } from "@/components/charts/chart-messages"
+import { radialContract } from "@/lib/core/contracts/radial"
 
 type Key<TData> = Extract<keyof TData, string>
 
@@ -96,8 +98,11 @@ export function RadialChart<TData extends object>({
   )
   const hasCenter = centerValue !== undefined || centerLabel !== undefined
 
+  const issues = useChartIssues(radialContract, { data, config, nameKey, valueKey, max })
+
   return (
     <ChartFrame
+      issues={issues}
       kind="radial"
       label={label}
       empty={!hasValues(rings, [valueKey])}
