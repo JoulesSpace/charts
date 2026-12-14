@@ -1,12 +1,16 @@
 /**
- * Bar races and size ladders as frames: one frame per state, so a timeline morphs from one to the next.
- * - `barRaceFrames`: values of several series over time, ranked at every step, the leader on top.
+ * Bar races and size ladders.
+ * - `barRaceModel` + `barRaceFrameAt`: a continuous race at any position between two steps, values and ranks
+ *   interpolated, bars overtaking smoothly; a timeline with or without holds maps time to the position.
+ * - `barRaceFrames`: values of several series over time, ranked at every step, one frame per step to morph.
  * - `ladderFrames`: items revealed smallest first, the biggest last.
  * Both use one zero-based scale for every frame (bars stay comparable across time) and colour only the leader;
  * the rest stay grey.
  */
-import type { MarkColor } from "@/lib/core/motion/color"
+import { mixColor, type MarkColor } from "@/lib/core/motion/color"
+import { backOut, clamp01 } from "@/lib/core/motion/ease"
 import type { Frame, Mark } from "@/lib/core/motion/frame"
+import { gridResolution, overshootAt, sampleGrid, smoothAt, type GridSignal } from "@/lib/core/motion/smooth"
 import { defaultNumberFormat, labelsAreNumbers, niceMax, niceTicks, textWidth } from "@/lib/core/motion/scale"
 
 export type RaceSeries = {
@@ -272,4 +276,187 @@ export function ladderFrames(items: readonly LadderItem[], options: RankedBarsOp
     }
     return { width: layout.width, height: layout.height, marks: [...timeMark(layout, newest.label ?? newest.key, false), ...axis, ...marks] }
   })
+}
+
+// ---- continuous races ----------------------------------------------------------------------------------------------
+
+export type BarRaceMotion = {
+  /**
+   * How many steps a swap of two bars takes, centred on the moment their values cross (default 0.5). 0 swaps at
+   * once; 1 takes as long as one step of the data.
+   */
+  rankTransition?: number
+  /** How far a bar runs past its new place before it settles, 0..1 (default 0): 0.3 is about 10 %. */
+  rankOvershoot?: number
+  /**
+   * Ranks exactly on the data at every step (default false): swaps happen between two steps and never across
+   * one. Use it with holds, so a held step never shows bars half-way between two places.
+   */
+  rankSnap?: boolean
+}
+
+export type BarRaceModel = {
+  steps: readonly RaceStep[]
+  series: readonly RaceSeries[]
+  options: RankedBarsOptions & BarRaceMotion
+  layout: Layout
+  axis: Mark[]
+  numeric: boolean
+  /** The rank of every series on a fine grid of positions (`top` when out of the race). */
+  ranks: GridSignal[]
+  /** The rank of every series at every step, for `rankSnap`. */
+  stepRanks: number[][]
+}
+
+/** The value of a series at a position: linear between two steps; one side missing takes the other. */
+export function raceValueAt(steps: readonly RaceStep[], key: string, position: number): number | undefined {
+  const last = steps.length - 1
+  if (last < 0) return undefined
+  const p = Math.max(0, Math.min(last, position))
+  const low = Math.floor(p)
+  const k = p - low
+  const a = steps[low]?.values[key]
+  const b = steps[Math.min(last, low + 1)]?.values[key]
+  const hasA = Number.isFinite(a)
+  const hasB = Number.isFinite(b)
+  if (hasA && hasB) return (a as number) + ((b as number) - (a as number)) * k
+  if (hasA) return a as number
+  return hasB && k > 0 ? (b as number) : undefined
+}
+
+/** The rank of each series (0 = leader) by its value at a position; `top` for missing ones and ranks below. */
+function ranksAt(steps: readonly RaceStep[], series: readonly RaceSeries[], top: number, position: number, exact: boolean) {
+  const value = (key: string) => {
+    if (!exact) return raceValueAt(steps, key, position)
+    const v = steps[Math.round(position)]?.values[key]
+    return Number.isFinite(v) ? (v as number) : undefined
+  }
+  // equal values are ordered by where they go next, so a tie (all at 0 at the start) does not swap right away
+  const later = (key: string) => (exact ? 0 : (raceValueAt(steps, key, position + 0.5) ?? 0))
+  const order = series
+    .map((item, index) => ({ index, value: value(item.key), next: later(item.key) }))
+    .filter((entry): entry is { index: number; value: number; next: number } => entry.value !== undefined)
+    .sort((a, b) => b.value - a.value || b.next - a.next || a.index - b.index)
+  const ranks = new Array<number>(series.length).fill(top)
+  order.forEach((entry, rank) => (ranks[entry.index] = Math.min(top, rank)))
+  return ranks
+}
+
+/**
+ * Lays out a continuous bar race once, for `barRaceFrameAt`: the scale, the axis and the rank of every series on
+ * a fine grid of positions. Values and ranks then interpolate at any position, with no pause at the steps.
+ */
+export function barRaceModel(steps: readonly RaceStep[], series: readonly RaceSeries[], options: RankedBarsOptions & BarRaceMotion): BarRaceModel {
+  const values = steps.flatMap((step) => series.map((item) => step.values[item.key]).filter((value): value is number => Number.isFinite(value)))
+  const layout = layoutOf(
+    options,
+    series.map((item) => item.label ?? item.key),
+    values,
+    options.timeLabel ?? true,
+    Math.max(1, ...steps.map((step) => series.filter((item) => Number.isFinite(step.values[item.key])).length))
+  )
+  const last = Math.max(0, steps.length - 1)
+  const perStep = gridResolution(last, series.length)
+  const grid = sampleGrid(last, perStep, () => 0)
+  const rows = Array.from(grid.samples, (_, index) => ranksAt(steps, series, layout.top, index / perStep, false))
+  const ranks = series.map((_, order) => ({ perStep, samples: Float64Array.from(rows, (row) => row[order]) }))
+  const stepRanks = steps.map((_, index) => ranksAt(steps, series, layout.top, index, true))
+  return { steps, series, options, layout, axis: axisMarks(layout), numeric: labelsAreNumbers(steps.map((step) => step.label)), ranks, stepRanks }
+}
+
+/** The shown rank of series `order` at a position: smoothed, or between the two steps with `rankSnap`. */
+function shownRank(model: BarRaceModel, order: number, p: number) {
+  const width = Math.max(0, model.options.rankTransition ?? 0.5)
+  const overshoot = Math.max(0, model.options.rankOvershoot ?? 0)
+  if (!model.options.rankSnap) {
+    return { rank: overshootAt(model.ranks[order], p, width, overshoot), plain: smoothAt(model.ranks[order], p, width) }
+  }
+  const last = model.steps.length - 1
+  const low = Math.min(Math.max(0, last - 1), Math.floor(p))
+  const from = model.stepRanks[low]?.[order] ?? model.layout.top
+  const to = model.stepRanks[Math.min(last, low + 1)]?.[order] ?? from
+  const span = Math.min(1, Math.max(1e-6, width))
+  const share = clamp01((p - low - (1 - span) / 2) / span)
+  const eased = overshoot > 0 ? backOut((1.70158 * overshoot) / 0.3)(share) : share
+  return { rank: from + (to - from) * eased, plain: from + (to - from) * share }
+}
+
+/** The time label at a position: a year counts along (rounded), other labels show the nearest step. */
+export function raceTimeLabel(steps: readonly RaceStep[], position: number, numeric = labelsAreNumbers(steps.map((step) => step.label))) {
+  const last = steps.length - 1
+  if (last < 0) return ""
+  const p = Math.max(0, Math.min(last, position))
+  if (!numeric) return steps[Math.round(p)].label
+  const low = Math.floor(p)
+  const a = Number(steps[low].label)
+  const b = Number(steps[Math.min(last, low + 1)].label)
+  return String(Math.round(a + (b - a) * (p - low)))
+}
+
+/**
+ * The bar race at a continuous position (2.4 is 40 % of the way from step 2 to step 3): values interpolate, bars
+ * overtake each other smoothly when their values cross, value labels count, the leader's colour passes on as it
+ * is overtaken. A pure function of the position: no holds, no clock.
+ */
+export function barRaceFrameAt(model: BarRaceModel, position: number): Frame {
+  const { steps, series, layout, options } = model
+  const last = Math.max(0, steps.length - 1)
+  const p = Math.max(0, Math.min(last, Number.isFinite(position) ? position : 0))
+  const top = layout.top
+  const entries = series.map((item, order) => {
+    const { rank, plain } = shownRank(model, order, p)
+    const lead = clamp01(1 - plain)
+    const value = Math.max(0, raceValueAt(steps, item.key, p) ?? 0)
+    return { item, order, rank, plain, lead, value }
+  })
+  const marks: Mark[] = []
+  if (layout.showTime) {
+    marks.push({ ...timeMark(layout, steps[Math.round(p)]?.label ?? "", false)[0], text: raceTimeLabel(steps, p, model.numeric) } as Mark)
+  }
+  marks.push(...model.axis)
+  // the bars further down first, the leader last, so it is drawn on top while bars pass each other
+  const order = [...entries].sort((a, b) => Number(a.lead > 0.5) - Number(b.lead > 0.5) || b.plain - a.plain || b.order - a.order)
+  for (const entry of order) {
+    const opacity = clamp01((top - 0.5 - entry.rank) * 2)
+    if (opacity <= 0.001) continue
+    const y = layout.plotTop + entry.rank * layout.band + (layout.band - layout.barHeight) / 2
+    const middle = y + layout.barHeight / 2
+    const end = scaleX(layout, entry.value)
+    const leader = entry.item.color ?? "chart-1"
+    const fill = options.highlight === "all" ? seriesColor(entry.item, entry.order) : mixColor(contextFill, leader, entry.lead)
+    const strong = entry.lead > 0.5
+    const label = entry.item.label ?? entry.item.key
+    marks.push(
+      { kind: "rect", key: `bar:${entry.item.key}`, x: layout.x0, y, width: end - layout.x0, height: layout.barHeight, radius: layout.radius, fill, opacity },
+      {
+        kind: "text",
+        key: `name:${entry.item.key}`,
+        x: layout.x0 - 8,
+        y: middle,
+        baseline: "middle",
+        text: label,
+        size: layout.labelSize,
+        weight: strong ? 600 : 400,
+        anchor: "end",
+        fill: mixColor("muted-foreground", "foreground", entry.lead),
+        opacity,
+      },
+      {
+        kind: "text",
+        key: `value:${entry.item.key}`,
+        x: end + 6,
+        y: middle,
+        baseline: "middle",
+        text: layout.format(entry.value),
+        value: entry.value,
+        format: layout.format,
+        size: layout.labelSize,
+        weight: strong ? 600 : 400,
+        fill: mixColor("muted-foreground", "foreground", entry.lead),
+        tabular: true,
+        opacity,
+      }
+    )
+  }
+  return { width: layout.width, height: layout.height, marks }
 }

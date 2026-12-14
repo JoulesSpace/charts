@@ -293,7 +293,7 @@ describe("line race", () => {
   const options = { width: 600, height: 300 }
 
   test("lines grow with the position and end at an interpolated head", () => {
-    const frame = lineRaceFrame(steps, series, options, 1.5)
+    const frame = lineRaceFrame(steps, series, { ...options, curve: "linear" }, 1.5)
     const line = frame.marks.find((mark) => mark.key === "line:a")
     assert.ok(line && line.kind === "path")
     assert.equal(line.points.length, 3)

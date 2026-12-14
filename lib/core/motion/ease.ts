@@ -111,6 +111,8 @@ export function spring(options: SpringOptions = {}): Easing {
 /** Named easings. */
 export const easings = {
   linear: (t: number) => t,
+  /** The CSS `ease` curve: a quick start and a soft landing, the classic stepped feel. */
+  ease: cubicBezier(0.25, 0.1, 0.25, 1),
   "cubic-in": (t: number) => t * t * t,
   "cubic-out": (t: number) => 1 - (1 - t) ** 3,
   "cubic-in-out": (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2),
