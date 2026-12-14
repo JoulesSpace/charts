@@ -42,6 +42,7 @@ import {
   containerProps,
   errorBarProps,
   gridProps,
+  indexLabel,
   showLegendFor,
   styledConfig,
   styleFormatter,
@@ -81,7 +82,7 @@ export type LineChartProps<TData extends object> = {
   showValueAxis?: boolean
   /** Formats values on the value axis, in labels and in the tooltip. */
   valueFormatter?: (value: number) => string
-  /** Formats the ticks of the index axis. */
+  /** Formats the ticks of the index axis and, when the config has no label for the category, the tooltip title. */
   indexFormatter?: (value: string) => string
   className?: string
 } & ChartFrameProps &
@@ -211,6 +212,7 @@ export function LineChart<TData extends object>({
           <ChartTooltip
             content={
               <ChartTooltipContent
+                labelFormatter={indexLabel(config, index, indexFormatter)}
                 indicator="line"
                 formatter={
                   valueFormatter ? tooltipRow(shown, valueFormatter) : undefined

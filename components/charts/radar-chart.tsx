@@ -31,6 +31,7 @@ import { radarContract } from "@/lib/core/contracts/radar"
 import {
   animationProps,
   containerProps,
+  indexLabel,
   showLegendFor,
   styledConfig,
   styleFormatter,
@@ -61,7 +62,7 @@ export type RadarChartProps<TData extends object> = {
   showLegend?: boolean
   /** Formats values in the tooltip. */
   valueFormatter?: (value: number) => string
-  /** Formats the axis names. */
+  /** Formats the axis names and, when the config has no label for the axis, the tooltip title. */
   indexFormatter?: (value: string) => string
   className?: string
 } & ChartFrameProps &
@@ -156,6 +157,7 @@ export function RadarChart<TData extends object>({
             cursor={false}
             content={
               <ChartTooltipContent
+                labelFormatter={indexLabel(config, index, indexFormatter)}
                 indicator="line"
                 formatter={
                   valueFormatter ? tooltipRow(shown, valueFormatter) : undefined

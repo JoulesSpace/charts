@@ -39,6 +39,7 @@ import {
   chartMargin,
   containerProps,
   gridProps,
+  indexLabel,
   showLegendFor,
   styledConfig,
   styleFormatter,
@@ -77,6 +78,7 @@ export type ComposedChartProps<TData extends object> = {
   valueFormatter?: (value: number) => string
   /** Formats values of the right axis. Defaults to `valueFormatter`. */
   rightValueFormatter?: (value: number) => string
+  /** Formats the ticks of the index axis and, when the config has no label for the category, the tooltip title. */
   indexFormatter?: (value: string) => string
   className?: string
 } & ChartFrameProps &
@@ -179,6 +181,7 @@ export function ComposedChart<TData extends object>({
           <ChartTooltip
             content={
               <ChartTooltipContent
+                labelFormatter={indexLabel(config, index, indexFormatter)}
                 formatter={(value, name, item) => (
                   <>
                     <span
