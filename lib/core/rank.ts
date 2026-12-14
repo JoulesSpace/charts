@@ -1,0 +1,241 @@
+/**
+ * Auto-select: matches the detected columns against the chart contracts and ranks the charts that fit, each with
+ * the props to draw it and the reasons in plain words ("index: month (point in time by month)"). Charts that were
+ * considered and dropped come back too, with the rule from the contract that ruled them out.
+ *
+ * Deterministic and explainable on purpose: the same data always gets the same chart, and every choice can be
+ * overridden with `chart`, `props` or a type schema in the detection.
+ */
+import { formatIssue, type Issue } from "@/lib/core/catalogue"
+import { CHART_CONTRACTS } from "@/lib/core/all-contracts"
+import { closest, isCategory, isMeasure, type Locale } from "@/lib/core/data-types"
+import { CHART_NAMES, INTENT_NAMES, type ChartName, type Intent } from "@/lib/core/define"
+import { describeColumn, type DetectedColumn, type DetectionResult } from "@/lib/core/detect"
+
+export type Suggestion = {
+  chart: ChartName
+  title: string
+  /** 0 to 1; higher fits better. */
+  score: number
+  /** Props for the chart component, without `data` and `config`. */
+  props: Record<string, unknown>
+  /** The fields the chart draws, in the order of `props`. */
+  fields: string[]
+  /** One sentence per reason, the most important first. */
+  reasons: string[]
+  /** The reasons in one line, for a caption. */
+  summary: string
+}
+
+export type Rejection = { chart: ChartName; title: string; reason: string }
+
+export type SuggestResult = {
+  suggestions: Suggestion[]
+  rejected: Rejection[]
+  issues: (Issue & { text: string })[]
+}
+
+export type SuggestOptions = {
+  locale?: Locale
+  /** How many suggestions to return (default 3). */
+  limit?: number
+  /** What the chart should show; boosts charts made for it. */
+  intent?: Intent
+  /** Put this chart first, whatever the score. */
+  chart?: ChartName | string
+  /** Props that replace the chosen ones, such as `{ index: "region" }`. */
+  props?: Record<string, unknown>
+  /** Charts to leave out. */
+  exclude?: ChartName[]
+}
+
+type Draft = { chart: ChartName; score: number; props: Record<string, unknown>; fields: string[]; reasons: string[] }
+
+const T = (locale: Locale, en: string, de: string) => (locale === "de" ? de : en)
+
+const measuresOf = (columns: DetectedColumn[]) => columns.filter((c) => isMeasure(c.type) && c.cardinality > 0)
+const groupsOf = (columns: DetectedColumn[], max = 50) =>
+  columns.filter((c) => (isCategory(c.type) || (c.type === "geo" && (c.facets.geo === "country" || c.facets.geo === "region"))) && c.cardinality >= 2 && c.cardinality <= max)
+
+/** The values add up to about 1 or 100: shares of a whole. */
+const isShareLike = (c: DetectedColumn) => (c.negatives ?? 0) === 0 && c.sum !== undefined && (Math.abs(c.sum - 1) < 0.02 || Math.abs(c.sum - 100) < 2)
+
+function line(locale: Locale, channel: string, column: DetectedColumn) {
+  return `${channel}: ${column.key} (${describeColumn(column, locale)})`
+}
+
+function seriesLine(locale: Locale, columns: DetectedColumn[]) {
+  const names = columns.map((c) => `${c.key} (${describeColumn(c, locale)})`).join(", ")
+  return `${T(locale, "series", "Reihen")}: ${names}`
+}
+
+/** Draft encodings per chart; undefined when the chart cannot be built from the columns. */
+function drafts(d: DetectionResult, locale: Locale): { drafts: Draft[]; rejected: Rejection[] } {
+  const columns = d.columns
+  const measures = measuresOf(columns)
+  const temporal = columns.filter((c) => c.type === "temporal")
+  const groups = groupsOf(columns)
+  const out: Draft[] = []
+  const rejected: Rejection[] = []
+  const contract = (name: ChartName) => CHART_CONTRACTS[name]
+  const rule = (name: ChartName, i: number) => contract(name).useFor[i][locale]
+  const avoid = (name: ChartName, i: number) => contract(name).avoidFor[i].when[locale]
+  const reject = (name: ChartName, reason: string) => rejected.push({ chart: name, title: contract(name).title[locale], reason })
+
+  // a time axis: line and area
+  const time = temporal.find((c) => c.isUnique) ?? temporal[0]
+  const ordered = time ?? columns.find((c) => c.type === "ordinal" && c.isUnique)
+  if (ordered && measures.length) {
+    const series = measures.filter((m) => m.key !== ordered.key).slice(0, 8)
+    if (series.length) {
+      const isTime = ordered.type === "temporal"
+      const reasons = [line(locale, "index", ordered), seriesLine(locale, series), rule("line", isTime ? 0 : 2)]
+      if (!ordered.isUnique) reasons.push(T(locale, "Points in time repeat; sum them per period first.", "Zeitpunkte wiederholen sich; vorher je Zeitraum summieren."))
+      const many = d.rows > 24
+      out.push({ chart: "line", score: (isTime ? 0.9 : 0.7) + (many ? 0.06 : 0) - (series.length > 5 ? 0.15 : 0), props: { index: ordered.key, series: series.map((s) => s.key) }, fields: [ordered.key, ...series.map((s) => s.key)], reasons })
+
+      const negatives = series.some((s) => (s.negatives ?? 0) > 0)
+      const areaSeries = series.slice(0, 6)
+      const stacked = areaSeries.length >= 2 && !negatives
+      const areaReasons = [line(locale, "index", ordered), seriesLine(locale, areaSeries), rule("area", stacked ? 1 : 0)]
+      if (negatives) areaReasons.push(avoid("area", 1))
+      out.push({ chart: "area", score: negatives ? 0.3 : (isTime ? 0.84 : 0.62) + (stacked ? 0.02 : 0), props: { index: ordered.key, series: areaSeries.map((s) => s.key), ...(stacked ? { stack: "stacked" } : {}) }, fields: [ordered.key, ...areaSeries.map((s) => s.key)], reasons: areaReasons })
+    }
+  } else if (measures.length) {
+    reject("line", avoid("line", 0))
+  }
+
+  // categories: bar, pie, radial, radar
+  const group = groups.find((g) => g.isUnique) ?? groups[0]
+  if (group && measures.length) {
+    const series = measures.slice(0, 6)
+    const avgLength = group.samples.reduce((sum, s) => sum + s.length, 0) / Math.max(1, group.samples.length)
+    const horizontal = avgLength > 12 || group.cardinality > 10
+    const reasons = [line(locale, "index", group), seriesLine(locale, series), rule("bar", horizontal ? 1 : 0)]
+    if (horizontal) reasons.push(T(locale, `${group.cardinality} categories with long names: lying bars keep them readable.`, `${group.cardinality} Kategorien mit langen Namen: liegende Balken halten sie lesbar.`))
+    if (group.cardinality > 30) reasons.push(avoid("bar", 1))
+    out.push({ chart: "bar", score: (group.cardinality <= 30 ? 0.88 : 0.55) + (group.isUnique ? 0.02 : -0.2), props: { index: group.key, series: series.map((s) => s.key), ...(horizontal ? { orientation: "horizontal" } : {}) }, fields: [group.key, ...series.map((s) => s.key)], reasons })
+
+    const value = measures.find((m) => m.type === "percent") ?? measures.find(isShareLike) ?? measures[0]
+    const negative = (value.negatives ?? 0) > 0
+    if (group.isUnique && group.cardinality <= 6 && !negative) {
+      const share = value.type === "percent" || isShareLike(value)
+      const pieReasons = [line(locale, "nameKey", group), line(locale, "valueKey", value), rule("pie", 0)]
+      if (share) pieReasons.push(T(locale, `The values of ${value.key} add up to a whole.`, `Die Werte von ${value.key} ergeben ein Ganzes.`))
+      out.push({ chart: "pie", score: share ? 0.93 : measures.length === 1 ? 0.62 : 0.5, props: { nameKey: group.key, valueKey: value.key }, fields: [group.key, value.key], reasons: pieReasons })
+    } else if (group.cardinality > 6) reject("pie", avoid("pie", 1))
+    else if (negative) reject("pie", avoid("pie", 3))
+
+    if (group.isUnique && group.cardinality <= 5 && !negative) {
+      const progress = value.type === "percent" && (typeof value.max !== "number" || value.max <= 100)
+      if (progress) {
+        out.push({ chart: "radial", score: 0.7, props: { nameKey: group.key, valueKey: value.key, ...(typeof value.max === "number" && value.max <= 1 ? { max: 1 } : {}) }, fields: [group.key, value.key], reasons: [line(locale, "nameKey", group), line(locale, "valueKey", value), rule("radial", 0)] })
+      }
+    }
+
+    if (group.isUnique && group.cardinality >= 3 && group.cardinality <= 12) {
+      const profiles = measures.slice(0, 3)
+      const maxes = profiles.map((p) => (typeof p.max === "number" ? Math.abs(p.max) : 0)).filter((m) => m > 0)
+      const sameScale = maxes.length > 0 && Math.max(...maxes) / Math.min(...maxes) < 5
+      out.push({ chart: "radar", score: profiles.length >= 2 && sameScale ? 0.6 : 0.4, props: { index: group.key, series: profiles.map((p) => p.key) }, fields: [group.key, ...profiles.map((p) => p.key)], reasons: [line(locale, "index", group), seriesLine(locale, profiles), rule("radar", 0)] })
+    }
+  }
+
+  // a few points in time, each counting on its own: bars too
+  if (!group && time && measures.length && time.cardinality <= 24) {
+    const series = measures.filter((m) => m.key !== time.key).slice(0, 6)
+    if (series.length) {
+      out.push({ chart: "bar", score: 0.66, props: { index: time.key, series: series.map((s) => s.key) }, fields: [time.key, ...series.map((s) => s.key)], reasons: [line(locale, "index", time), seriesLine(locale, series), rule("bar", 3)] })
+    }
+  }
+
+  // two measures in different units over the same axis: composed
+  const axis = ordered ?? group
+  if (axis && measures.length >= 2) {
+    const [first, second] = measures.filter((m) => m.key !== axis.key)
+    const unit = (c?: DetectedColumn) => (c ? `${c.type}:${c.facets.currency ?? c.facets.unit ?? c.facets.percentScale ?? ""}` : "")
+    if (first && second && unit(first) !== unit(second)) {
+      out.push({
+        chart: "composed",
+        score: 0.8,
+        props: { index: axis.key, series: [{ key: first.key, type: "bar" }, { key: second.key, type: "line", axis: "right" }] },
+        fields: [axis.key, first.key, second.key],
+        reasons: [line(locale, "index", axis), line(locale, T(locale, "bars", "Balken"), first), line(locale, T(locale, "line, right axis", "Linie, rechte Achse"), second), rule("composed", 2)],
+      })
+    }
+  }
+
+  // two measures: scatter
+  if (measures.length >= 2) {
+    const [x, y, size] = measures
+    const color = groupsOf(columns, 8).find((g) => g.key !== group?.key || !group?.isUnique)
+    const reasons = [line(locale, "x", x), line(locale, "y", y)]
+    if (size) reasons.push(line(locale, T(locale, "size", "Größe"), size))
+    if (color) reasons.push(line(locale, T(locale, "group", "Gruppe"), color))
+    reasons.push(rule("scatter", 0))
+    const many = d.rows >= 12
+    out.push({ chart: "scatter", score: (temporal.length ? 0.5 : 0.72) + (many ? 0.12 : 0) - (d.rows < 3 ? 0.4 : 0), props: { x: x.key, y: y.key, ...(size ? { size: size.key } : {}), ...(color ? { group: color.key } : {}) }, fields: [x.key, y.key, ...(size ? [size.key] : []), ...(color ? [color.key] : [])], reasons })
+  } else if (measures.length === 1) reject("scatter", avoid("scatter", 2))
+
+  return { drafts: out, rejected }
+}
+
+/** Ranks the charts for a detected data set. */
+export function suggestCharts(detection: DetectionResult, options: SuggestOptions = {}): SuggestResult {
+  const locale = options.locale ?? "en"
+  const limit = options.limit ?? 3
+  const issues: SuggestResult["issues"] = []
+  const addIssue = (item: Issue) => issues.push({ ...item, text: formatIssue(item, { locale }).dev })
+  const { drafts: list, rejected } = drafts(detection, locale)
+  let ranked = list.filter((d) => !options.exclude?.includes(d.chart))
+
+  if (options.intent) {
+    for (const d of ranked) {
+      const at = CHART_CONTRACTS[d.chart].intents.indexOf(options.intent)
+      if (at >= 0) {
+        d.score += at === 0 ? 0.15 : 0.08
+        d.reasons.push(T(locale, `Fits the intent “${INTENT_NAMES[options.intent].en}”.`, `Passt zur Absicht „${INTENT_NAMES[options.intent].de}“.`))
+      } else d.score -= 0.1
+    }
+  }
+  // one draft per chart, the best
+  const best = new Map<ChartName, Draft>()
+  for (const d of ranked) if (!best.has(d.chart) || best.get(d.chart)!.score < d.score) best.set(d.chart, d)
+  ranked = [...best.values()].sort((a, b) => b.score - a.score || CHART_NAMES.indexOf(a.chart) - CHART_NAMES.indexOf(b.chart))
+
+  if (options.chart) {
+    const wanted = options.chart
+    if (!(CHART_NAMES as readonly string[]).includes(wanted)) {
+      addIssue({ code: "DATA_E_UNKNOWN_CHART", severity: "error", params: { chart: wanted, allowed: CHART_NAMES.join(", "), suggestion: closest(wanted, CHART_NAMES) } })
+    } else {
+      const found = ranked.find((d) => d.chart === wanted)
+      if (found) {
+        ranked = [found, ...ranked.filter((d) => d !== found)]
+        found.reasons.unshift(T(locale, "Chosen by you.", "Von Ihnen gewählt."))
+      } else {
+        addIssue({ code: "DATA_W_CHART_UNFIT", severity: "warning", params: { chart: wanted, best: ranked[0]?.chart ?? "-" } })
+      }
+    }
+  }
+
+  if (options.props && ranked[0]) {
+    ranked[0].props = { ...ranked[0].props, ...options.props }
+    ranked[0].reasons.unshift(T(locale, "Fields set by you.", "Felder von Ihnen gesetzt."))
+  }
+
+  if (!ranked.length) {
+    const columns = detection.columns.map((c) => `${c.key}: ${c.type}`).join(", ") || "-"
+    addIssue({ code: "DATA_E_NO_CHART_FITS", severity: "error", params: { columns } })
+  }
+
+  const suggestions = ranked.slice(0, limit).map((d) => ({
+    chart: d.chart,
+    title: CHART_CONTRACTS[d.chart].title[locale],
+    score: Math.max(0, Math.min(1, Math.round(d.score * 100) / 100)),
+    props: d.props,
+    fields: d.fields,
+    reasons: d.reasons,
+    summary: d.reasons.join(" · "),
+  }))
+  return { suggestions, rejected: rejected.filter((r) => !best.has(r.chart)), issues }
+}
