@@ -12,8 +12,8 @@ on every screen size.
 
 <p align="center"><img src=".github/assets/home-loop.gif" alt="The charts home page in a loop: example data and colour theme change, dark mode and back" width="880"></p>
 
-> Status: early work in progress, built in public. APIs will change, and the working name may change before the
-> first release. Changes: [CHANGELOG.md](CHANGELOG.md).
+> Status: early work in progress, built in public. APIs will change before the first release.
+> Changes: [CHANGELOG.md](CHANGELOG.md).
 
 ## Why
 
