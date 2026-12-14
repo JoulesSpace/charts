@@ -1,0 +1,201 @@
+﻿"StichtagDatJahr","StichtagDatMonat","RaumeinheitSort","RaumeinheitLang","GliederungSort","GliederungLang","ZimmerSort","ZimmerLang","GemeinnuetzigSort","GemeinnuetzigLang","EinheitSort","EinheitLang","PreisartSort","PreisartLang","mean","meanl","meanu","qu25","qu25l","qu25u","qu50","qu50l","qu50u","qu75","qu75l","qu75u","Domain","Sample1","Sample2"
+2022,"2022.04",1,"Ganze Stadt",0,"Ganze Stadt",2,"2 Zimmer",1,"Gemeinnützig",1,"Wohnung",1,"netto",925,917,933,706,700,716,868,862,880,1065,1057,1083,11106,7152,504
+2024,"2024.04",1,"Ganze Stadt",0,"Ganze Stadt",2,"2 Zimmer",1,"Gemeinnützig",1,"Wohnung",1,"netto",987,978,996,766,759,776,932,925,943,1139,1132,1156,11437,7430,461
+2026,"2026.04",1,"Ganze Stadt",0,"Ganze Stadt",2,"2 Zimmer",1,"Gemeinnützig",1,"Wohnung",1,"netto",1026,1014,1039,805,793,820,964,953,982,1185,1162,1204,11774,7029,431
+2022,"2022.04",1,"Ganze Stadt",0,"Ganze Stadt",3,"3 Zimmer",1,"Gemeinnützig",1,"Wohnung",1,"netto",1027,1018,1035,773,766,782,964,953,974,1198,1186,1211,22955,14593,605
+2024,"2024.04",1,"Ganze Stadt",0,"Ganze Stadt",3,"3 Zimmer",1,"Gemeinnützig",1,"Wohnung",1,"netto",1095,1089,1102,841,832,850,1022,1014,1035,1280,1269,1288,23071,15107,620
+2026,"2026.04",1,"Ganze Stadt",0,"Ganze Stadt",3,"3 Zimmer",1,"Gemeinnützig",1,"Wohnung",1,"netto",1152,1143,1162,881,869,891,1066,1049,1076,1347,1329,1370,23917,14327,494
+2022,"2022.04",1,"Ganze Stadt",0,"Ganze Stadt",4,"4 Zimmer",1,"Gemeinnützig",1,"Wohnung",1,"netto",1342,1334,1350,1043,1030,1057,1295,1286,1312,1578,1565,1599,14925,9246,604
+2024,"2024.04",1,"Ganze Stadt",0,"Ganze Stadt",4,"4 Zimmer",1,"Gemeinnützig",1,"Wohnung",1,"netto",1441,1431,1452,1133,1120,1147,1403,1390,1418,1696,1682,1715,14957,9478,580
+2026,"2026.04",1,"Ganze Stadt",0,"Ganze Stadt",4,"4 Zimmer",1,"Gemeinnützig",1,"Wohnung",1,"netto",1497,1483,1510,1196,1177,1209,1449,1436,1471,1728,1715,1746,15726,9536,456
+2022,"2022.04",1,"Ganze Stadt",0,"Ganze Stadt",2,"2 Zimmer",2,"Nicht gemeinnützig",1,"Wohnung",1,"netto",1579,1560,1598,1225,1210,1245,1466,1450,1500,1858,1820,1900,35586,6336,1210
+2024,"2024.04",1,"Ganze Stadt",0,"Ganze Stadt",2,"2 Zimmer",2,"Nicht gemeinnützig",1,"Wohnung",1,"netto",1692,1678,1706,1300,1281,1325,1578,1559,1600,1992,1966,2022,35728,7237,1786
+2026,"2026.04",1,"Ganze Stadt",0,"Ganze Stadt",2,"2 Zimmer",2,"Nicht gemeinnützig",1,"Wohnung",1,"netto",1774,1756,1792,1366,1345,1390,1670,1650,1700,2130,2091,2171,35740,3473,1794
+2022,"2022.04",1,"Ganze Stadt",0,"Ganze Stadt",3,"3 Zimmer",2,"Nicht gemeinnützig",1,"Wohnung",1,"netto",1856,1833,1878,1392,1369,1410,1713,1691,1741,2206,2169,2245,51225,8700,1260
+2024,"2024.04",1,"Ganze Stadt",0,"Ganze Stadt",3,"3 Zimmer",2,"Nicht gemeinnützig",1,"Wohnung",1,"netto",2006,1989,2024,1492,1467,1516,1875,1850,1900,2400,2363,2437,50539,9132,1836
+2026,"2026.04",1,"Ganze Stadt",0,"Ganze Stadt",3,"3 Zimmer",2,"Nicht gemeinnützig",1,"Wohnung",1,"netto",2091,2068,2114,1550,1521,1583,1950,1920,1979,2525,2473,2574,49828,4612,1831
+2022,"2022.04",1,"Ganze Stadt",0,"Ganze Stadt",4,"4 Zimmer",2,"Nicht gemeinnützig",1,"Wohnung",1,"netto",2321,2291,2352,1714,1669,1754,2171,2128,2200,2750,2700,2820,25972,4545,1053
+2024,"2024.04",1,"Ganze Stadt",0,"Ganze Stadt",4,"4 Zimmer",2,"Nicht gemeinnützig",1,"Wohnung",1,"netto",2450,2424,2476,1798,1759,1837,2300,2272,2350,2948,2898,3010,25502,4670,1514
+2026,"2026.04",1,"Ganze Stadt",0,"Ganze Stadt",4,"4 Zimmer",2,"Nicht gemeinnützig",1,"Wohnung",1,"netto",2595,2566,2624,1910,1886,1955,2434,2383,2474,3126,3072,3174,25513,2788,1526
+2022,"2022.04",1,"Ganze Stadt",1,"Neubau bis 2 Jahre",2,"2 Zimmer",1,"Gemeinnützig",1,"Wohnung",1,"netto",1211,1172,1251,1045,954,1098,1146,1122,1185,1313,1250,1355,420,280,24
+2024,"2024.04",1,"Ganze Stadt",1,"Neubau bis 2 Jahre",2,"2 Zimmer",1,"Gemeinnützig",1,"Wohnung",1,"netto",1232,1189,1275,1090,1061,1110,1160,1120,1203,1316,1204,1475,372,159,13
+2026,"2026.04",1,"Ganze Stadt",1,"Neubau bis 2 Jahre",2,"2 Zimmer",1,"Gemeinnützig",1,"Wohnung",1,"netto",1311,1183,1440,927,818,1089,1210,1102,1408,1490,1369,1644,554,244,41
+2022,"2022.04",1,"Ganze Stadt",1,"Neubau bis 2 Jahre",3,"3 Zimmer",1,"Gemeinnützig",1,"Wohnung",1,"netto",1387,1323,1451,1182,1171,1292,1305,1285,1439,1537,1464,1575,607,360,13
+2024,"2024.04",1,"Ganze Stadt",1,"Neubau bis 2 Jahre",3,"3 Zimmer",1,"Gemeinnützig",1,"Wohnung",1,"netto",1505,1467,1542,1350,1327,1372,1455,1410,1500,1650,1500,1707,446,234,15
+2026,"2026.04",1,"Ganze Stadt",1,"Neubau bis 2 Jahre",3,"3 Zimmer",1,"Gemeinnützig",1,"Wohnung",1,"netto",1626,1571,1680,1409,1342,1550,1598,1533,1669,1694,1671,1777,783,352,40
+2022,"2022.04",1,"Ganze Stadt",1,"Neubau bis 2 Jahre",4,"4 Zimmer",1,"Gemeinnützig",1,"Wohnung",1,"netto",1635,1572,1698,1372,1275,1460,1530,1490,1628,1768,1729,1806,532,304,12
+2024,"2024.04",1,"Ganze Stadt",1,"Neubau bis 2 Jahre",4,"4 Zimmer",1,"Gemeinnützig",1,"Wohnung",1,"netto",1777,1739,1814,1504,1494,1606,1744,1720,1797,1960,1855,1980,372,234,4
+2026,"2026.04",1,"Ganze Stadt",1,"Neubau bis 2 Jahre",4,"4 Zimmer",1,"Gemeinnützig",1,"Wohnung",1,"netto",1901,1825,1976,1598,1430,1685,1803,1686,1947,2177,2007,2284,696,393,24
+2022,"2022.04",1,"Ganze Stadt",1,"Neubau bis 2 Jahre",2,"2 Zimmer",2,"Nicht gemeinnützig",1,"Wohnung",1,"netto",2095,2004,2186,1869,1750,1988,2060,1950,2180,2312,2179,2490,1078,208,36
+2024,"2024.04",1,"Ganze Stadt",1,"Neubau bis 2 Jahre",2,"2 Zimmer",2,"Nicht gemeinnützig",1,"Wohnung",1,"netto",2377,2272,2483,2100,2008,2202,2302,2202,2490,2693,2549,2849,1123,193,39
+2026,"2026.04",1,"Ganze Stadt",1,"Neubau bis 2 Jahre",2,"2 Zimmer",2,"Nicht gemeinnützig",1,"Wohnung",1,"netto",2486,2389,2584,2172,2041,2300,2460,2303,2512,2702,2512,2922,1222,89,64
+2022,"2022.04",1,"Ganze Stadt",1,"Neubau bis 2 Jahre",3,"3 Zimmer",2,"Nicht gemeinnützig",1,"Wohnung",1,"netto",2823,2626,3021,2534,2132,2685,2799,2634,3017,3130,2960,3287,1055,133,26
+2024,"2024.04",1,"Ganze Stadt",1,"Neubau bis 2 Jahre",3,"3 Zimmer",2,"Nicht gemeinnützig",1,"Wohnung",1,"netto",2854,2725,2984,2609,2469,2677,2755,2686,2950,3091,2908,3289,1248,259,44
+2026,"2026.04",1,"Ganze Stadt",1,"Neubau bis 2 Jahre",3,"3 Zimmer",2,"Nicht gemeinnützig",1,"Wohnung",1,"netto",3136,3043,3230,2811,2640,3093,3183,2893,3450,3470,3354,3608,999,73,34
+2022,"2022.04",1,"Ganze Stadt",1,"Neubau bis 2 Jahre",4,"4 Zimmer",2,"Nicht gemeinnützig",1,"Wohnung",1,"netto",3383,3252,3514,3071,2829,3314,3354,3165,3510,3543,3506,3629,617,144,21
+2024,"2024.04",1,"Ganze Stadt",1,"Neubau bis 2 Jahre",4,"4 Zimmer",2,"Nicht gemeinnützig",1,"Wohnung",1,"netto",3523,3342,3704,3318,2813,3481,3481,3402,3579,3861,3500,4510,508,61,26
+2026,"2026.04",1,"Ganze Stadt",1,"Neubau bis 2 Jahre",4,"4 Zimmer",2,"Nicht gemeinnützig",1,"Wohnung",1,"netto",3988,3721,4255,3331,2874,3838,4032,3492,4318,4353,4076,4744,496,32,20
+2022,"2022.04",1,"Ganze Stadt",2,"Neubezug bis 2 Jahre",2,"2 Zimmer",1,"Gemeinnützig",1,"Wohnung",1,"netto",930,913,947,695,679,715,859,837,894,1083,1051,1121,1924,1174,103
+2024,"2024.04",1,"Ganze Stadt",2,"Neubezug bis 2 Jahre",2,"2 Zimmer",1,"Gemeinnützig",1,"Wohnung",1,"netto",980,960,999,728,714,751,891,874,925,1137,1108,1172,1976,1258,82
+2026,"2026.04",1,"Ganze Stadt",2,"Neubezug bis 2 Jahre",2,"2 Zimmer",1,"Gemeinnützig",1,"Wohnung",1,"netto",1025,1004,1045,810,770,832,960,928,1004,1192,1161,1214,1902,1076,81
+2022,"2022.04",1,"Ganze Stadt",2,"Neubezug bis 2 Jahre",3,"3 Zimmer",1,"Gemeinnützig",1,"Wohnung",1,"netto",1018,989,1048,742,723,763,918,893,945,1187,1150,1218,3520,2205,74
+2024,"2024.04",1,"Ganze Stadt",2,"Neubezug bis 2 Jahre",3,"3 Zimmer",1,"Gemeinnützig",1,"Wohnung",1,"netto",1076,1057,1094,779,762,812,970,946,996,1308,1251,1351,3779,2504,95
+2026,"2026.04",1,"Ganze Stadt",2,"Neubezug bis 2 Jahre",3,"3 Zimmer",1,"Gemeinnützig",1,"Wohnung",1,"netto",1152,1126,1179,866,852,885,1050,1017,1101,1335,1294,1402,3650,2114,70
+2022,"2022.04",1,"Ganze Stadt",2,"Neubezug bis 2 Jahre",4,"4 Zimmer",1,"Gemeinnützig",1,"Wohnung",1,"netto",1333,1311,1355,995,927,1025,1236,1217,1270,1592,1544,1644,1567,937,49
+2024,"2024.04",1,"Ganze Stadt",2,"Neubezug bis 2 Jahre",4,"4 Zimmer",1,"Gemeinnützig",1,"Wohnung",1,"netto",1433,1399,1468,1081,1050,1123,1357,1300,1402,1731,1625,1826,1665,1014,66
+2026,"2026.04",1,"Ganze Stadt",2,"Neubezug bis 2 Jahre",4,"4 Zimmer",1,"Gemeinnützig",1,"Wohnung",1,"netto",1487,1460,1515,1184,1129,1233,1422,1404,1448,1728,1677,1833,1627,935,33
+2022,"2022.04",1,"Ganze Stadt",2,"Neubezug bis 2 Jahre",2,"2 Zimmer",2,"Nicht gemeinnützig",1,"Wohnung",1,"netto",1729,1696,1762,1400,1382,1430,1600,1560,1690,2050,1974,2116,11258,1892,370
+2024,"2024.04",1,"Ganze Stadt",2,"Neubezug bis 2 Jahre",2,"2 Zimmer",2,"Nicht gemeinnützig",1,"Wohnung",1,"netto",1824,1796,1851,1428,1395,1459,1732,1684,1769,2112,2052,2187,10824,2203,560
+2026,"2026.04",1,"Ganze Stadt",2,"Neubezug bis 2 Jahre",2,"2 Zimmer",2,"Nicht gemeinnützig",1,"Wohnung",1,"netto",1947,1912,1983,1533,1480,1580,1834,1795,1884,2261,2212,2350,10586,1008,545
+2022,"2022.04",1,"Ganze Stadt",2,"Neubezug bis 2 Jahre",3,"3 Zimmer",2,"Nicht gemeinnützig",1,"Wohnung",1,"netto",2037,1989,2086,1572,1518,1610,1943,1870,2000,2360,2300,2450,13397,2104,347
+2024,"2024.04",1,"Ganze Stadt",2,"Neubezug bis 2 Jahre",3,"3 Zimmer",2,"Nicht gemeinnützig",1,"Wohnung",1,"netto",2205,2168,2242,1716,1650,1757,2090,2028,2123,2550,2460,2620,12682,2242,471
+2026,"2026.04",1,"Ganze Stadt",2,"Neubezug bis 2 Jahre",3,"3 Zimmer",2,"Nicht gemeinnützig",1,"Wohnung",1,"netto",2345,2285,2406,1808,1765,1840,2250,2154,2308,2791,2674,2868,12485,1097,471
+2022,"2022.04",1,"Ganze Stadt",2,"Neubezug bis 2 Jahre",4,"4 Zimmer",2,"Nicht gemeinnützig",1,"Wohnung",1,"netto",2570,2499,2640,1920,1870,1980,2421,2317,2590,3070,2950,3189,5418,908,239
+2024,"2024.04",1,"Ganze Stadt",2,"Neubezug bis 2 Jahre",4,"4 Zimmer",2,"Nicht gemeinnützig",1,"Wohnung",1,"netto",2706,2641,2772,2024,1979,2117,2560,2500,2690,3213,3084,3350,5142,898,348
+2026,"2026.04",1,"Ganze Stadt",2,"Neubezug bis 2 Jahre",4,"4 Zimmer",2,"Nicht gemeinnützig",1,"Wohnung",1,"netto",2850,2778,2921,2140,2012,2250,2690,2608,2800,3446,3320,3553,5185,552,348
+2022,"2022.04",1,"Ganze Stadt",3,"Bestand Mietverträge 3-10 Jahre",2,"2 Zimmer",1,"Gemeinnützig",1,"Wohnung",1,"netto",962,948,977,737,724,750,903,885,913,1125,1111,1155,4894,3127,218
+2024,"2024.04",1,"Ganze Stadt",3,"Bestand Mietverträge 3-10 Jahre",2,"2 Zimmer",1,"Gemeinnützig",1,"Wohnung",1,"netto",1030,1015,1045,801,785,816,974,961,991,1192,1165,1221,5113,3320,217
+2026,"2026.04",1,"Ganze Stadt",3,"Bestand Mietverträge 3-10 Jahre",2,"2 Zimmer",1,"Gemeinnützig",1,"Wohnung",1,"netto",1059,1040,1079,846,828,860,1004,982,1034,1226,1185,1267,5237,3121,168
+2022,"2022.04",1,"Ganze Stadt",3,"Bestand Mietverträge 3-10 Jahre",3,"3 Zimmer",1,"Gemeinnützig",1,"Wohnung",1,"netto",1079,1066,1093,790,781,808,998,990,1024,1288,1262,1311,9305,5902,269
+2024,"2024.04",1,"Ganze Stadt",3,"Bestand Mietverträge 3-10 Jahre",3,"3 Zimmer",1,"Gemeinnützig",1,"Wohnung",1,"netto",1148,1138,1159,867,853,886,1081,1062,1105,1338,1313,1380,9363,6111,261
+2026,"2026.04",1,"Ganze Stadt",3,"Bestand Mietverträge 3-10 Jahre",3,"3 Zimmer",1,"Gemeinnützig",1,"Wohnung",1,"netto",1176,1161,1191,881,862,896,1090,1060,1124,1388,1373,1425,9669,5826,197
+2022,"2022.04",1,"Ganze Stadt",3,"Bestand Mietverträge 3-10 Jahre",4,"4 Zimmer",1,"Gemeinnützig",1,"Wohnung",1,"netto",1427,1412,1442,1087,1067,1116,1425,1400,1449,1711,1693,1733,6042,3709,243
+2024,"2024.04",1,"Ganze Stadt",3,"Bestand Mietverträge 3-10 Jahre",4,"4 Zimmer",1,"Gemeinnützig",1,"Wohnung",1,"netto",1515,1500,1530,1196,1177,1220,1488,1470,1509,1775,1751,1803,5895,3653,228
+2026,"2026.04",1,"Ganze Stadt",3,"Bestand Mietverträge 3-10 Jahre",4,"4 Zimmer",1,"Gemeinnützig",1,"Wohnung",1,"netto",1538,1513,1563,1209,1188,1250,1504,1470,1530,1815,1777,1871,5907,3475,172
+2022,"2022.04",1,"Ganze Stadt",3,"Bestand Mietverträge 3-10 Jahre",2,"2 Zimmer",2,"Nicht gemeinnützig",1,"Wohnung",1,"netto",1600,1572,1628,1261,1230,1300,1500,1466,1544,1819,1770,1884,15161,2775,535
+2024,"2024.04",1,"Ganze Stadt",3,"Bestand Mietverträge 3-10 Jahre",2,"2 Zimmer",2,"Nicht gemeinnützig",1,"Wohnung",1,"netto",1746,1726,1767,1370,1351,1400,1630,1600,1675,2032,1990,2090,16066,3290,812
+2026,"2026.04",1,"Ganze Stadt",3,"Bestand Mietverträge 3-10 Jahre",2,"2 Zimmer",2,"Nicht gemeinnützig",1,"Wohnung",1,"netto",1808,1782,1835,1438,1410,1460,1715,1680,1760,2151,2084,2191,16395,1584,808
+2022,"2022.04",1,"Ganze Stadt",3,"Bestand Mietverträge 3-10 Jahre",3,"3 Zimmer",2,"Nicht gemeinnützig",1,"Wohnung",1,"netto",1963,1929,1997,1500,1469,1546,1800,1761,1850,2292,2240,2360,22161,3828,515
+2024,"2024.04",1,"Ganze Stadt",3,"Bestand Mietverträge 3-10 Jahre",3,"3 Zimmer",2,"Nicht gemeinnützig",1,"Wohnung",1,"netto",2122,2095,2149,1620,1585,1655,1972,1940,2026,2490,2442,2528,22671,4061,817
+2026,"2026.04",1,"Ganze Stadt",3,"Bestand Mietverträge 3-10 Jahre",3,"3 Zimmer",2,"Nicht gemeinnützig",1,"Wohnung",1,"netto",2169,2140,2199,1648,1607,1700,2018,1997,2070,2590,2523,2630,22841,2030,842
+2022,"2022.04",1,"Ganze Stadt",3,"Bestand Mietverträge 3-10 Jahre",4,"4 Zimmer",2,"Nicht gemeinnützig",1,"Wohnung",1,"netto",2480,2429,2531,1900,1850,1950,2310,2271,2373,2870,2750,2942,10940,1893,432
+2024,"2024.04",1,"Ganze Stadt",3,"Bestand Mietverträge 3-10 Jahre",4,"4 Zimmer",2,"Nicht gemeinnützig",1,"Wohnung",1,"netto",2646,2607,2686,2068,2003,2112,2517,2453,2579,3123,3051,3200,11081,2088,653
+2026,"2026.04",1,"Ganze Stadt",3,"Bestand Mietverträge 3-10 Jahre",4,"4 Zimmer",2,"Nicht gemeinnützig",1,"Wohnung",1,"netto",2791,2746,2837,2169,2100,2218,2632,2560,2699,3284,3200,3392,11042,1237,653
+2022,"2022.04",1,"Ganze Stadt",4,"Bestand Mietverträge 11-20 Jahre",2,"2 Zimmer",1,"Gemeinnützig",1,"Wohnung",1,"netto",864,850,877,681,674,696,828,807,848,985,959,1018,2294,1550,107
+2024,"2024.04",1,"Ganze Stadt",4,"Bestand Mietverträge 11-20 Jahre",2,"2 Zimmer",1,"Gemeinnützig",1,"Wohnung",1,"netto",942,921,963,757,737,776,910,890,925,1086,1058,1108,2381,1626,89
+2026,"2026.04",1,"Ganze Stadt",4,"Bestand Mietverträge 11-20 Jahre",2,"2 Zimmer",1,"Gemeinnützig",1,"Wohnung",1,"netto",990,964,1016,781,760,800,934,924,981,1137,1079,1166,2443,1560,79
+2022,"2022.04",1,"Ganze Stadt",4,"Bestand Mietverträge 11-20 Jahre",3,"3 Zimmer",1,"Gemeinnützig",1,"Wohnung",1,"netto",1001,986,1016,765,747,785,942,916,971,1172,1148,1200,4946,3236,152
+2024,"2024.04",1,"Ganze Stadt",4,"Bestand Mietverträge 11-20 Jahre",3,"3 Zimmer",1,"Gemeinnützig",1,"Wohnung",1,"netto",1084,1072,1097,856,845,880,1027,1013,1057,1282,1267,1303,5073,3394,132
+2026,"2026.04",1,"Ganze Stadt",4,"Bestand Mietverträge 11-20 Jahre",3,"3 Zimmer",1,"Gemeinnützig",1,"Wohnung",1,"netto",1156,1132,1179,906,879,934,1073,1049,1097,1329,1295,1372,5282,3338,99
+2022,"2022.04",1,"Ganze Stadt",4,"Bestand Mietverträge 11-20 Jahre",4,"4 Zimmer",1,"Gemeinnützig",1,"Wohnung",1,"netto",1321,1306,1335,1073,1045,1105,1302,1285,1323,1529,1511,1551,3935,2596,145
+2024,"2024.04",1,"Ganze Stadt",4,"Bestand Mietverträge 11-20 Jahre",4,"4 Zimmer",1,"Gemeinnützig",1,"Wohnung",1,"netto",1446,1426,1466,1164,1137,1191,1427,1402,1448,1662,1635,1693,4218,2837,154
+2026,"2026.04",1,"Ganze Stadt",4,"Bestand Mietverträge 11-20 Jahre",4,"4 Zimmer",1,"Gemeinnützig",1,"Wohnung",1,"netto",1509,1488,1531,1239,1226,1265,1495,1473,1507,1705,1675,1717,4510,2966,114
+2022,"2022.04",1,"Ganze Stadt",4,"Bestand Mietverträge 11-20 Jahre",2,"2 Zimmer",2,"Nicht gemeinnützig",1,"Wohnung",1,"netto",1318,1250,1387,1096,1050,1149,1221,1195,1268,1418,1348,1511,4488,793,142
+2024,"2024.04",1,"Ganze Stadt",4,"Bestand Mietverträge 11-20 Jahre",2,"2 Zimmer",2,"Nicht gemeinnützig",1,"Wohnung",1,"netto",1372,1340,1403,1130,1088,1186,1325,1279,1369,1543,1484,1600,4342,887,207
+2026,"2026.04",1,"Ganze Stadt",4,"Bestand Mietverträge 11-20 Jahre",2,"2 Zimmer",2,"Nicht gemeinnützig",1,"Wohnung",1,"netto",1464,1421,1508,1200,1171,1247,1381,1331,1426,1702,1650,1802,4275,449,212
+2022,"2022.04",1,"Ganze Stadt",4,"Bestand Mietverträge 11-20 Jahre",3,"3 Zimmer",2,"Nicht gemeinnützig",1,"Wohnung",1,"netto",1571,1528,1614,1270,1236,1328,1463,1418,1525,1781,1729,1840,7756,1401,194
+2024,"2024.04",1,"Ganze Stadt",4,"Bestand Mietverträge 11-20 Jahre",3,"3 Zimmer",2,"Nicht gemeinnützig",1,"Wohnung",1,"netto",1715,1673,1757,1340,1315,1415,1601,1562,1652,1960,1883,2005,7525,1396,266
+2026,"2026.04",1,"Ganze Stadt",4,"Bestand Mietverträge 11-20 Jahre",3,"3 Zimmer",2,"Nicht gemeinnützig",1,"Wohnung",1,"netto",1786,1736,1835,1417,1373,1466,1699,1599,1746,2023,1966,2100,7264,775,261
+2022,"2022.04",1,"Ganze Stadt",4,"Bestand Mietverträge 11-20 Jahre",4,"4 Zimmer",2,"Nicht gemeinnützig",1,"Wohnung",1,"netto",2068,2010,2126,1610,1556,1693,1961,1884,2044,2280,2205,2470,4670,894,182
+2024,"2024.04",1,"Ganze Stadt",4,"Bestand Mietverträge 11-20 Jahre",4,"4 Zimmer",2,"Nicht gemeinnützig",1,"Wohnung",1,"netto",2162,2112,2212,1660,1614,1698,2049,1956,2161,2527,2435,2572,4719,943,249
+2026,"2026.04",1,"Ganze Stadt",4,"Bestand Mietverträge 11-20 Jahre",4,"4 Zimmer",2,"Nicht gemeinnützig",1,"Wohnung",1,"netto",2310,2246,2374,1749,1700,1842,2149,2086,2230,2600,2519,2727,4750,585,282
+2022,"2022.04",1,"Ganze Stadt",5,"Bestand Mietverträge über 20 Jahre",2,"2 Zimmer",1,"Gemeinnützig",1,"Wohnung",1,"netto",816,799,833,652,638,677,786,779,806,935,915,969,1574,1021,52
+2024,"2024.04",1,"Ganze Stadt",5,"Bestand Mietverträge über 20 Jahre",2,"2 Zimmer",1,"Gemeinnützig",1,"Wohnung",1,"netto",869,848,890,717,709,732,846,825,869,984,950,1030,1595,1067,60
+2026,"2026.04",1,"Ganze Stadt",5,"Bestand Mietverträge über 20 Jahre",2,"2 Zimmer",1,"Gemeinnützig",1,"Wohnung",1,"netto",880,859,900,722,693,744,868,828,873,1007,965,1053,1638,1028,62
+2022,"2022.04",1,"Ganze Stadt",5,"Bestand Mietverträge über 20 Jahre",3,"3 Zimmer",1,"Gemeinnützig",1,"Wohnung",1,"netto",906,892,919,745,733,760,893,884,910,1027,1010,1051,4577,2890,97
+2024,"2024.04",1,"Ganze Stadt",5,"Bestand Mietverträge über 20 Jahre",3,"3 Zimmer",1,"Gemeinnützig",1,"Wohnung",1,"netto",970,956,985,812,798,819,955,941,976,1104,1070,1124,4410,2864,117
+2026,"2026.04",1,"Ganze Stadt",5,"Bestand Mietverträge über 20 Jahre",3,"3 Zimmer",1,"Gemeinnützig",1,"Wohnung",1,"netto",1018,1003,1032,850,832,869,990,964,1004,1128,1121,1160,4533,2697,88
+2022,"2022.04",1,"Ganze Stadt",5,"Bestand Mietverträge über 20 Jahre",4,"4 Zimmer",1,"Gemeinnützig",1,"Wohnung",1,"netto",1141,1124,1158,919,893,960,1120,1100,1136,1295,1267,1336,2849,1700,155
+2024,"2024.04",1,"Ganze Stadt",5,"Bestand Mietverträge über 20 Jahre",4,"4 Zimmer",1,"Gemeinnützig",1,"Wohnung",1,"netto",1240,1214,1266,998,977,1042,1205,1186,1221,1419,1398,1450,2807,1740,128
+2026,"2026.04",1,"Ganze Stadt",5,"Bestand Mietverträge über 20 Jahre",4,"4 Zimmer",1,"Gemeinnützig",1,"Wohnung",1,"netto",1306,1276,1335,1053,1014,1087,1238,1219,1286,1484,1447,1509,2986,1767,113
+2022,"2022.04",1,"Ganze Stadt",5,"Bestand Mietverträge über 20 Jahre",2,"2 Zimmer",2,"Nicht gemeinnützig",1,"Wohnung",1,"netto",1194,1134,1254,915,851,962,1117,1065,1150,1256,1230,1316,3601,668,127
+2024,"2024.04",1,"Ganze Stadt",5,"Bestand Mietverträge über 20 Jahre",2,"2 Zimmer",2,"Nicht gemeinnützig",1,"Wohnung",1,"netto",1194,1143,1244,962,927,995,1187,1094,1222,1374,1323,1435,3373,664,168
+2026,"2026.04",1,"Ganze Stadt",5,"Bestand Mietverträge über 20 Jahre",2,"2 Zimmer",2,"Nicht gemeinnützig",1,"Wohnung",1,"netto",1178,1118,1239,1000,952,1050,1186,1134,1240,1373,1299,1460,3262,343,165
+2022,"2022.04",1,"Ganze Stadt",5,"Bestand Mietverträge über 20 Jahre",3,"3 Zimmer",2,"Nicht gemeinnützig",1,"Wohnung",1,"netto",1326,1266,1386,1046,996,1072,1259,1150,1325,1500,1450,1610,6856,1234,178
+2024,"2024.04",1,"Ganze Stadt",5,"Bestand Mietverträge über 20 Jahre",3,"3 Zimmer",2,"Nicht gemeinnützig",1,"Wohnung",1,"netto",1383,1341,1424,1123,1076,1185,1343,1280,1400,1590,1541,1668,6413,1174,238
+2026,"2026.04",1,"Ganze Stadt",5,"Bestand Mietverträge über 20 Jahre",3,"3 Zimmer",2,"Nicht gemeinnützig",1,"Wohnung",1,"netto",1484,1421,1547,1133,1076,1183,1397,1323,1442,1656,1602,1725,6239,637,223
+2022,"2022.04",1,"Ganze Stadt",5,"Bestand Mietverträge über 20 Jahre",4,"4 Zimmer",2,"Nicht gemeinnützig",1,"Wohnung",1,"netto",1731,1668,1793,1272,1235,1378,1591,1537,1657,1988,1880,2149,4327,706,179
+2024,"2024.04",1,"Ganze Stadt",5,"Bestand Mietverträge über 20 Jahre",4,"4 Zimmer",2,"Nicht gemeinnützig",1,"Wohnung",1,"netto",1788,1731,1845,1382,1315,1436,1672,1621,1715,2083,1971,2142,4052,680,238
+2026,"2026.04",1,"Ganze Stadt",5,"Bestand Mietverträge über 20 Jahre",4,"4 Zimmer",2,"Nicht gemeinnützig",1,"Wohnung",1,"netto",1895,1831,1958,1462,1401,1554,1788,1722,1886,2178,2115,2250,4040,382,223
+2022,"2022.04",1,"Ganze Stadt",0,"Ganze Stadt",2,"2 Zimmer",1,"Gemeinnützig",2,"Quadratmeter",1,"netto",16.14,16,16.27,13.07,12.97,13.2,15.34,15.15,15.56,18.11,17.87,18.39,11106,7152,504
+2024,"2024.04",1,"Ganze Stadt",0,"Ganze Stadt",2,"2 Zimmer",1,"Gemeinnützig",2,"Quadratmeter",1,"netto",17.22,17.07,17.37,14.04,13.87,14.2,16.54,16.32,16.7,19.58,19.39,19.71,11437,7430,461
+2026,"2026.04",1,"Ganze Stadt",0,"Ganze Stadt",2,"2 Zimmer",1,"Gemeinnützig",2,"Quadratmeter",1,"netto",17.92,17.7,18.13,14.54,14.33,14.74,16.85,16.6,17.09,20.15,19.72,20.42,11774,7029,431
+2022,"2022.04",1,"Ganze Stadt",0,"Ganze Stadt",3,"3 Zimmer",1,"Gemeinnützig",2,"Quadratmeter",1,"netto",14.14,14.04,14.25,11.69,11.6,11.79,13.48,13.38,13.59,15.97,15.81,16.11,22955,14593,605
+2024,"2024.04",1,"Ganze Stadt",0,"Ganze Stadt",3,"3 Zimmer",1,"Gemeinnützig",2,"Quadratmeter",1,"netto",15.07,14.98,15.15,12.58,12.47,12.68,14.53,14.44,14.62,16.94,16.82,17.07,23071,15107,620
+2026,"2026.04",1,"Ganze Stadt",0,"Ganze Stadt",3,"3 Zimmer",1,"Gemeinnützig",2,"Quadratmeter",1,"netto",15.76,15.63,15.88,13.23,13.08,13.35,15,14.87,15.16,17.42,17.28,17.61,23917,14327,494
+2022,"2022.04",1,"Ganze Stadt",0,"Ganze Stadt",4,"4 Zimmer",1,"Gemeinnützig",2,"Quadratmeter",1,"netto",13.98,13.89,14.07,11.83,11.74,11.96,13.72,13.63,13.82,15.67,15.53,15.79,14925,9246,604
+2024,"2024.04",1,"Ganze Stadt",0,"Ganze Stadt",4,"4 Zimmer",1,"Gemeinnützig",2,"Quadratmeter",1,"netto",14.99,14.88,15.09,12.69,12.58,12.81,14.52,14.45,14.62,16.83,16.67,17,14957,9478,580
+2026,"2026.04",1,"Ganze Stadt",0,"Ganze Stadt",4,"4 Zimmer",1,"Gemeinnützig",2,"Quadratmeter",1,"netto",15.52,15.38,15.66,13.33,13.18,13.47,15.02,14.85,15.09,17.27,17.11,17.43,15726,9536,456
+2022,"2022.04",1,"Ganze Stadt",0,"Ganze Stadt",9,"2 , 3  und 4 Zimmer",1,"Gemeinnützig",2,"Quadratmeter",1,"netto",14.54,14.48,14.61,12,11.96,12.06,13.93,13.84,13.99,16.36,16.29,16.48,48986,30991,1713
+2024,"2024.04",1,"Ganze Stadt",0,"Ganze Stadt",9,"2 , 3  und 4 Zimmer",1,"Gemeinnützig",2,"Quadratmeter",1,"netto",15.54,15.47,15.61,12.89,12.83,12.95,14.88,14.8,14.95,17.48,17.37,17.6,49465,32015,1661
+2026,"2026.04",1,"Ganze Stadt",0,"Ganze Stadt",9,"2 , 3  und 4 Zimmer",1,"Gemeinnützig",2,"Quadratmeter",1,"netto",16.18,16.1,16.27,13.5,13.44,13.61,15.32,15.26,15.42,18,17.84,18.18,51417,30892,1381
+2022,"2022.04",1,"Ganze Stadt",0,"Ganze Stadt",2,"2 Zimmer",2,"Nicht gemeinnützig",2,"Quadratmeter",1,"netto",27.59,27.28,27.91,21.82,21.48,22.22,26.39,26.09,26.7,32.06,31.51,32.77,35586,6336,1210
+2024,"2024.04",1,"Ganze Stadt",0,"Ganze Stadt",2,"2 Zimmer",2,"Nicht gemeinnützig",2,"Quadratmeter",1,"netto",29.48,29.25,29.72,23.07,22.82,23.38,28.45,28.13,28.75,34.42,33.88,34.85,35728,7237,1786
+2026,"2026.04",1,"Ganze Stadt",0,"Ganze Stadt",2,"2 Zimmer",2,"Nicht gemeinnützig",2,"Quadratmeter",1,"netto",30.98,30.68,31.27,24.14,23.67,24.52,30,29.48,30.36,37.05,36.42,37.51,35740,3473,1794
+2022,"2022.04",1,"Ganze Stadt",0,"Ganze Stadt",3,"3 Zimmer",2,"Nicht gemeinnützig",2,"Quadratmeter",1,"netto",23.94,23.66,24.22,19.11,18.67,19.36,22.89,22.57,23.17,27.8,27.45,28.25,51225,8700,1260
+2024,"2024.04",1,"Ganze Stadt",0,"Ganze Stadt",3,"3 Zimmer",2,"Nicht gemeinnützig",2,"Quadratmeter",1,"netto",25.79,25.56,26.02,20.21,20,20.61,25,24.76,25.36,30,29.69,30.49,50539,9132,1836
+2026,"2026.04",1,"Ganze Stadt",0,"Ganze Stadt",3,"3 Zimmer",2,"Nicht gemeinnützig",2,"Quadratmeter",1,"netto",26.83,26.56,27.1,21.03,20.69,21.39,25.75,25.39,26.1,31.81,31.32,32.24,49828,4612,1831
+2022,"2022.04",1,"Ganze Stadt",0,"Ganze Stadt",4,"4 Zimmer",2,"Nicht gemeinnützig",2,"Quadratmeter",1,"netto",22.66,22.37,22.95,17.79,17.46,18.05,21.46,21.1,21.92,26.61,26.09,27.25,25972,4545,1053
+2024,"2024.04",1,"Ganze Stadt",0,"Ganze Stadt",4,"4 Zimmer",2,"Nicht gemeinnützig",2,"Quadratmeter",1,"netto",23.87,23.62,24.12,18.71,18.45,19.03,22.78,22.57,23.11,28.19,27.85,28.62,25502,4670,1514
+2026,"2026.04",1,"Ganze Stadt",0,"Ganze Stadt",4,"4 Zimmer",2,"Nicht gemeinnützig",2,"Quadratmeter",1,"netto",25.2,24.93,25.47,19.75,19.41,20.1,24.1,23.7,24.43,30.36,29.83,30.79,25513,2788,1526
+2022,"2022.04",1,"Ganze Stadt",0,"Ganze Stadt",9,"2 , 3  und 4 Zimmer",2,"Nicht gemeinnützig",2,"Quadratmeter",1,"netto",24.8,24.62,24.97,19.4,19.25,19.6,23.58,23.37,23.78,28.98,28.64,29.29,112783,19581,3523
+2024,"2024.04",1,"Ganze Stadt",0,"Ganze Stadt",9,"2 , 3  und 4 Zimmer",2,"Nicht gemeinnützig",2,"Quadratmeter",1,"netto",26.53,26.39,26.67,20.57,20.34,20.76,25.53,25.34,25.69,31.31,31.06,31.59,111769,21039,5136
+2026,"2026.04",1,"Ganze Stadt",0,"Ganze Stadt",9,"2 , 3  und 4 Zimmer",2,"Nicht gemeinnützig",2,"Quadratmeter",1,"netto",27.79,27.62,27.96,21.44,21.23,21.69,26.5,26.3,26.75,32.98,32.68,33.31,111081,10873,5151
+2022,"2022.04",1,"Ganze Stadt",1,"Neubau bis 2 Jahre",2,"2 Zimmer",1,"Gemeinnützig",2,"Quadratmeter",1,"netto",19.4,18.73,20.07,16.89,14.9,17.43,18.78,18.45,19.6,21.29,20.38,22,420,280,24
+2024,"2024.04",1,"Ganze Stadt",1,"Neubau bis 2 Jahre",2,"2 Zimmer",1,"Gemeinnützig",2,"Quadratmeter",1,"netto",20.53,19.85,21.21,18.66,17.93,18.72,19.64,19.5,21.64,21.86,21.5,23.76,372,159,13
+2026,"2026.04",1,"Ganze Stadt",1,"Neubau bis 2 Jahre",2,"2 Zimmer",1,"Gemeinnützig",2,"Quadratmeter",1,"netto",23.09,20.76,25.41,16.31,14.85,19.92,20.49,19.17,24.03,26.38,26.05,29.22,554,244,41
+2022,"2022.04",1,"Ganze Stadt",1,"Neubau bis 2 Jahre",3,"3 Zimmer",1,"Gemeinnützig",2,"Quadratmeter",1,"netto",16.41,15.64,17.18,13.59,13.18,15.8,16.09,15.79,16.48,17.17,16.89,17.88,607,360,13
+2024,"2024.04",1,"Ganze Stadt",1,"Neubau bis 2 Jahre",3,"3 Zimmer",1,"Gemeinnützig",2,"Quadratmeter",1,"netto",19.07,18.59,19.54,17.32,17.09,17.86,18.78,18.66,19.81,20.14,19.9,21.49,446,234,15
+2026,"2026.04",1,"Ganze Stadt",1,"Neubau bis 2 Jahre",3,"3 Zimmer",1,"Gemeinnützig",2,"Quadratmeter",1,"netto",20.72,19.98,21.47,18.09,16.92,19.79,20.3,18.9,21.51,21.86,21.51,22.89,783,352,40
+2022,"2022.04",1,"Ganze Stadt",1,"Neubau bis 2 Jahre",4,"4 Zimmer",1,"Gemeinnützig",2,"Quadratmeter",1,"netto",15.8,15.14,16.45,13.07,12.6,13.69,15.35,14.99,15.67,16.76,16.37,17.34,532,304,12
+2024,"2024.04",1,"Ganze Stadt",1,"Neubau bis 2 Jahre",4,"4 Zimmer",1,"Gemeinnützig",2,"Quadratmeter",1,"netto",18.07,17.61,18.54,15.69,15.08,16.7,17.7,17.26,18.66,19.93,19.69,21.46,372,234,4
+2026,"2026.04",1,"Ganze Stadt",1,"Neubau bis 2 Jahre",4,"4 Zimmer",1,"Gemeinnützig",2,"Quadratmeter",1,"netto",18.95,18.2,19.71,16.68,14.95,17.17,17.58,17.31,18.28,20.29,19.35,22.22,696,393,24
+2022,"2022.04",1,"Ganze Stadt",1,"Neubau bis 2 Jahre",9,"2 , 3  und 4 Zimmer",1,"Gemeinnützig",2,"Quadratmeter",1,"netto",17.01,16.59,17.42,13.74,13.18,14.6,16.32,16.08,16.57,18.73,18.19,19.6,1559,944,49
+2024,"2024.04",1,"Ganze Stadt",1,"Neubau bis 2 Jahre",9,"2 , 3  und 4 Zimmer",1,"Gemeinnützig",2,"Quadratmeter",1,"netto",19.21,18.82,19.61,17.28,16.97,17.64,18.77,18.66,19.57,21.35,19.94,21.83,1190,627,32
+2026,"2026.04",1,"Ganze Stadt",1,"Neubau bis 2 Jahre",9,"2 , 3  und 4 Zimmer",1,"Gemeinnützig",2,"Quadratmeter",1,"netto",20.83,20.3,21.37,17.13,16.57,17.56,19.83,19.12,20.18,22.35,21.75,22.94,2033,989,105
+2022,"2022.04",1,"Ganze Stadt",1,"Neubau bis 2 Jahre",2,"2 Zimmer",2,"Nicht gemeinnützig",2,"Quadratmeter",1,"netto",33.83,32.58,35.08,30.55,29,32.74,34.33,32.7,35.86,37.37,35.34,39.44,1078,208,36
+2024,"2024.04",1,"Ganze Stadt",1,"Neubau bis 2 Jahre",2,"2 Zimmer",2,"Nicht gemeinnützig",2,"Quadratmeter",1,"netto",38.28,36.47,40.08,34.16,32.04,36.69,37.97,37.13,38.93,43.46,40.06,45.2,1123,193,39
+2026,"2026.04",1,"Ganze Stadt",1,"Neubau bis 2 Jahre",2,"2 Zimmer",2,"Nicht gemeinnützig",2,"Quadratmeter",1,"netto",41.27,39.87,42.68,37.17,34.45,38.76,40.9,38.72,42.58,44.46,42.54,46.97,1222,89,64
+2022,"2022.04",1,"Ganze Stadt",1,"Neubau bis 2 Jahre",3,"3 Zimmer",2,"Nicht gemeinnützig",2,"Quadratmeter",1,"netto",31.9,29.9,33.9,27.8,26.06,30.08,30.62,28.61,33.78,36.04,30.74,36.36,1055,133,26
+2024,"2024.04",1,"Ganze Stadt",1,"Neubau bis 2 Jahre",3,"3 Zimmer",2,"Nicht gemeinnützig",2,"Quadratmeter",1,"netto",34.16,32.58,35.75,31.42,29.95,33.13,34.74,32.85,36.85,37.74,36.72,38.68,1248,259,44
+2026,"2026.04",1,"Ganze Stadt",1,"Neubau bis 2 Jahre",3,"3 Zimmer",2,"Nicht gemeinnützig",2,"Quadratmeter",1,"netto",37.43,36.32,38.55,35.07,32.24,36.33,38.37,36.29,39.27,41.18,38.89,42.31,999,73,34
+2022,"2022.04",1,"Ganze Stadt",1,"Neubau bis 2 Jahre",4,"4 Zimmer",2,"Nicht gemeinnützig",2,"Quadratmeter",1,"netto",30.36,29.11,31.6,27.43,26.79,28.37,29.83,28.25,31.26,33.07,30.51,35.61,617,144,21
+2024,"2024.04",1,"Ganze Stadt",1,"Neubau bis 2 Jahre",4,"4 Zimmer",2,"Nicht gemeinnützig",2,"Quadratmeter",1,"netto",31.28,29.59,32.97,29.15,27.11,30.3,30.74,29.83,32.6,34.7,31.94,36.66,508,61,26
+2026,"2026.04",1,"Ganze Stadt",1,"Neubau bis 2 Jahre",4,"4 Zimmer",2,"Nicht gemeinnützig",2,"Quadratmeter",1,"netto",36.61,34.65,38.57,34.85,31.26,37.1,37.6,36.22,39.04,40.15,37.9,41.24,496,32,20
+2022,"2022.04",1,"Ganze Stadt",1,"Neubau bis 2 Jahre",9,"2 , 3  und 4 Zimmer",2,"Nicht gemeinnützig",2,"Quadratmeter",1,"netto",32.32,31.37,33.26,28.14,27.29,29.09,31.28,30.55,33.09,35.87,35.18,37.08,2750,485,83
+2024,"2024.04",1,"Ganze Stadt",1,"Neubau bis 2 Jahre",9,"2 , 3  und 4 Zimmer",2,"Nicht gemeinnützig",2,"Quadratmeter",1,"netto",35.26,34.21,36.32,31.26,30.02,32.08,34.93,34.26,37.02,38.8,37.76,40.35,2879,513,109
+2026,"2026.04",1,"Ganze Stadt",1,"Neubau bis 2 Jahre",9,"2 , 3  und 4 Zimmer",2,"Nicht gemeinnützig",2,"Quadratmeter",1,"netto",39.01,38.17,39.84,36.26,34.35,37.1,38.76,37.85,39.79,42.31,41.18,43.78,2717,194,118
+2022,"2022.04",1,"Ganze Stadt",2,"Neubezug bis 2 Jahre",2,"2 Zimmer",1,"Gemeinnützig",2,"Quadratmeter",1,"netto",16.51,16.23,16.79,13,12.78,13.35,15.7,15.21,16.05,18.39,18.14,19.18,1924,1174,103
+2024,"2024.04",1,"Ganze Stadt",2,"Neubezug bis 2 Jahre",2,"2 Zimmer",1,"Gemeinnützig",2,"Quadratmeter",1,"netto",17.42,17.06,17.77,13.7,13.33,14.14,16.17,15.85,16.65,19.58,18.62,20.11,1976,1258,82
+2026,"2026.04",1,"Ganze Stadt",2,"Neubezug bis 2 Jahre",2,"2 Zimmer",1,"Gemeinnützig",2,"Quadratmeter",1,"netto",18.3,17.95,18.65,14.5,13.99,14.83,17.2,16.87,17.78,20.96,20.1,21.36,1902,1076,81
+2022,"2022.04",1,"Ganze Stadt",2,"Neubezug bis 2 Jahre",3,"3 Zimmer",1,"Gemeinnützig",2,"Quadratmeter",1,"netto",14.41,14.02,14.8,11.37,11.19,11.77,13.51,13.22,13.84,16.54,16,17.06,3520,2205,74
+2024,"2024.04",1,"Ganze Stadt",2,"Neubezug bis 2 Jahre",3,"3 Zimmer",1,"Gemeinnützig",2,"Quadratmeter",1,"netto",15.12,14.87,15.38,12.03,11.8,12.28,14.34,13.98,14.59,17.21,16.89,17.73,3779,2504,95
+2026,"2026.04",1,"Ganze Stadt",2,"Neubezug bis 2 Jahre",3,"3 Zimmer",1,"Gemeinnützig",2,"Quadratmeter",1,"netto",16.16,15.81,16.52,13.3,13,13.5,15.26,14.75,15.62,17.91,17.44,18.66,3650,2114,70
+2022,"2022.04",1,"Ganze Stadt",2,"Neubezug bis 2 Jahre",4,"4 Zimmer",1,"Gemeinnützig",2,"Quadratmeter",1,"netto",14.09,13.84,14.34,11.76,11.57,12.09,13.83,13.49,14.2,15.58,15.36,15.92,1567,937,49
+2024,"2024.04",1,"Ganze Stadt",2,"Neubezug bis 2 Jahre",4,"4 Zimmer",1,"Gemeinnützig",2,"Quadratmeter",1,"netto",15.28,14.91,15.66,12.43,12.1,12.59,14.48,14.05,14.97,17.13,16.93,18.11,1665,1014,66
+2026,"2026.04",1,"Ganze Stadt",2,"Neubezug bis 2 Jahre",4,"4 Zimmer",1,"Gemeinnützig",2,"Quadratmeter",1,"netto",15.84,15.51,16.17,13.4,13,13.61,15.27,15.2,15.83,17.78,17.19,18.21,1627,935,33
+2022,"2022.04",1,"Ganze Stadt",2,"Neubezug bis 2 Jahre",9,"2 , 3  und 4 Zimmer",1,"Gemeinnützig",2,"Quadratmeter",1,"netto",14.91,14.67,15.15,11.95,11.76,12.17,14.12,13.84,14.31,16.92,16.56,17.28,7011,4316,226
+2024,"2024.04",1,"Ganze Stadt",2,"Neubezug bis 2 Jahre",9,"2 , 3  und 4 Zimmer",1,"Gemeinnützig",2,"Quadratmeter",1,"netto",15.77,15.59,15.95,12.45,12.3,12.67,14.84,14.59,15.04,17.84,17.5,18.1,7420,4776,243
+2026,"2026.04",1,"Ganze Stadt",2,"Neubezug bis 2 Jahre",9,"2 , 3  und 4 Zimmer",1,"Gemeinnützig",2,"Quadratmeter",1,"netto",16.66,16.4,16.92,13.47,13.32,13.69,15.65,15.29,16.06,18.66,18.18,19.14,7179,4125,184
+2022,"2022.04",1,"Ganze Stadt",2,"Neubezug bis 2 Jahre",2,"2 Zimmer",2,"Nicht gemeinnützig",2,"Quadratmeter",1,"netto",30.6,30.01,31.18,25.32,24.55,25.95,28.63,28.26,29.33,35.09,33.9,36.09,11258,1892,370
+2024,"2024.04",1,"Ganze Stadt",2,"Neubezug bis 2 Jahre",2,"2 Zimmer",2,"Nicht gemeinnützig",2,"Quadratmeter",1,"netto",32.23,31.75,32.71,25.61,24.96,26.39,31.02,30.36,31.57,37.59,36.76,38.54,10824,2203,560
+2026,"2026.04",1,"Ganze Stadt",2,"Neubezug bis 2 Jahre",2,"2 Zimmer",2,"Nicht gemeinnützig",2,"Quadratmeter",1,"netto",34.31,33.7,34.91,27.2,26.32,28.17,33.2,32.34,34.34,39.74,38.79,40.86,10586,1008,545
+2022,"2022.04",1,"Ganze Stadt",2,"Neubezug bis 2 Jahre",3,"3 Zimmer",2,"Nicht gemeinnützig",2,"Quadratmeter",1,"netto",26.47,25.83,27.11,21.82,21.25,22.31,25.28,24.69,26.36,30.52,29.2,32.02,13397,2104,347
+2024,"2024.04",1,"Ganze Stadt",2,"Neubezug bis 2 Jahre",3,"3 Zimmer",2,"Nicht gemeinnützig",2,"Quadratmeter",1,"netto",28.64,28.15,29.14,23.46,22.97,23.98,27.63,26.95,28.13,33.38,32.36,34.19,12682,2242,471
+2026,"2026.04",1,"Ganze Stadt",2,"Neubezug bis 2 Jahre",3,"3 Zimmer",2,"Nicht gemeinnützig",2,"Quadratmeter",1,"netto",30.3,29.62,30.98,24.24,23.56,25,29.38,28.15,30.14,35.28,34.52,36.14,12485,1097,471
+2022,"2022.04",1,"Ganze Stadt",2,"Neubezug bis 2 Jahre",4,"4 Zimmer",2,"Nicht gemeinnützig",2,"Quadratmeter",1,"netto",25.3,24.64,25.97,20.46,19.55,21.2,24.28,23.33,25.31,29.16,27.98,30.61,5418,908,239
+2024,"2024.04",1,"Ganze Stadt",2,"Neubezug bis 2 Jahre",4,"4 Zimmer",2,"Nicht gemeinnützig",2,"Quadratmeter",1,"netto",26.69,26.08,27.3,20.98,20.43,22.1,25.6,25,26.58,31.31,30.54,31.87,5142,898,348
+2026,"2026.04",1,"Ganze Stadt",2,"Neubezug bis 2 Jahre",4,"4 Zimmer",2,"Nicht gemeinnützig",2,"Quadratmeter",1,"netto",27.98,27.31,28.65,22.45,21.47,23.4,27.26,26.02,28.06,32.67,31.92,34,5185,552,348
+2022,"2022.04",1,"Ganze Stadt",2,"Neubezug bis 2 Jahre",9,"2 , 3  und 4 Zimmer",2,"Nicht gemeinnützig",2,"Quadratmeter",1,"netto",27.81,27.42,28.19,22.31,22,22.78,26.73,26.39,27.29,32.14,31.58,32.72,30073,4904,956
+2024,"2024.04",1,"Ganze Stadt",2,"Neubezug bis 2 Jahre",9,"2 , 3  und 4 Zimmer",2,"Nicht gemeinnützig",2,"Quadratmeter",1,"netto",29.65,29.34,29.95,23.7,23.33,24.06,28.38,28.03,28.76,34.29,33.8,34.89,28648,5343,1379
+2026,"2026.04",1,"Ganze Stadt",2,"Neubezug bis 2 Jahre",9,"2 , 3  und 4 Zimmer",2,"Nicht gemeinnützig",2,"Quadratmeter",1,"netto",31.38,30.98,31.77,24.59,24.25,25.15,30.49,30,30.95,36.66,36.16,37.37,28256,2657,1364
+2022,"2022.04",1,"Ganze Stadt",3,"Bestand Mietverträge 3-10 Jahre",2,"2 Zimmer",1,"Gemeinnützig",2,"Quadratmeter",1,"netto",16.57,16.31,16.82,13.33,13.13,13.51,15.63,15.44,15.84,18.69,18.37,19.25,4894,3127,218
+2024,"2024.04",1,"Ganze Stadt",3,"Bestand Mietverträge 3-10 Jahre",2,"2 Zimmer",1,"Gemeinnützig",2,"Quadratmeter",1,"netto",17.7,17.47,17.94,14.35,14.1,14.57,16.94,16.65,17.26,19.93,19.74,20.35,5113,3320,217
+2026,"2026.04",1,"Ganze Stadt",3,"Bestand Mietverträge 3-10 Jahre",2,"2 Zimmer",1,"Gemeinnützig",2,"Quadratmeter",1,"netto",18.28,17.96,18.6,15.03,14.74,15.22,17.18,16.79,17.54,20.69,20.16,21.38,5237,3121,168
+2022,"2022.04",1,"Ganze Stadt",3,"Bestand Mietverträge 3-10 Jahre",3,"3 Zimmer",1,"Gemeinnützig",2,"Quadratmeter",1,"netto",14.63,14.47,14.79,11.95,11.8,12.12,14.08,13.89,14.26,16.58,16.36,16.8,9305,5902,269
+2024,"2024.04",1,"Ganze Stadt",3,"Bestand Mietverträge 3-10 Jahre",3,"3 Zimmer",1,"Gemeinnützig",2,"Quadratmeter",1,"netto",15.53,15.39,15.66,12.87,12.73,13.13,14.93,14.77,15.07,17.3,17.16,17.58,9363,6111,261
+2026,"2026.04",1,"Ganze Stadt",3,"Bestand Mietverträge 3-10 Jahre",3,"3 Zimmer",1,"Gemeinnützig",2,"Quadratmeter",1,"netto",15.92,15.72,16.13,13.23,12.98,13.45,15,14.81,15.32,17.79,17.4,18.27,9669,5826,197
+2022,"2022.04",1,"Ganze Stadt",3,"Bestand Mietverträge 3-10 Jahre",4,"4 Zimmer",1,"Gemeinnützig",2,"Quadratmeter",1,"netto",14.57,14.41,14.73,12.15,11.99,12.44,14.35,14.25,14.52,16.6,16.26,16.91,6042,3709,243
+2024,"2024.04",1,"Ganze Stadt",3,"Bestand Mietverträge 3-10 Jahre",4,"4 Zimmer",1,"Gemeinnützig",2,"Quadratmeter",1,"netto",15.44,15.28,15.59,13,12.92,13.25,15.05,14.87,15.26,17.42,17.22,17.79,5895,3653,228
+2026,"2026.04",1,"Ganze Stadt",3,"Bestand Mietverträge 3-10 Jahre",4,"4 Zimmer",1,"Gemeinnützig",2,"Quadratmeter",1,"netto",15.75,15.49,16.02,13.49,13.3,13.78,15.16,15.04,15.36,17.79,17.41,18.07,5907,3475,172
+2022,"2022.04",1,"Ganze Stadt",3,"Bestand Mietverträge 3-10 Jahre",9,"2 , 3  und 4 Zimmer",1,"Gemeinnützig",2,"Quadratmeter",1,"netto",15.08,14.97,15.19,12.37,12.25,12.49,14.49,14.37,14.59,17.03,16.92,17.16,20241,12738,730
+2024,"2024.04",1,"Ganze Stadt",3,"Bestand Mietverträge 3-10 Jahre",9,"2 , 3  und 4 Zimmer",1,"Gemeinnützig",2,"Quadratmeter",1,"netto",16.05,15.95,16.15,13.28,13.16,13.36,15.35,15.26,15.51,18.1,17.92,18.25,20371,13084,706
+2026,"2026.04",1,"Ganze Stadt",3,"Bestand Mietverträge 3-10 Jahre",9,"2 , 3  und 4 Zimmer",1,"Gemeinnützig",2,"Quadratmeter",1,"netto",16.47,16.33,16.62,13.69,13.55,13.87,15.64,15.4,15.79,18.72,18.3,19.08,20813,12422,537
+2022,"2022.04",1,"Ganze Stadt",3,"Bestand Mietverträge 3-10 Jahre",2,"2 Zimmer",2,"Nicht gemeinnützig",2,"Quadratmeter",1,"netto",27.82,27.37,28.27,22.68,21.96,23.21,26.7,26.2,27.5,32.17,31.31,33.11,15161,2775,535
+2024,"2024.04",1,"Ganze Stadt",3,"Bestand Mietverträge 3-10 Jahre",2,"2 Zimmer",2,"Nicht gemeinnützig",2,"Quadratmeter",1,"netto",30.19,29.83,30.54,24.73,24.04,25.32,29.36,28.89,29.83,34.59,33.86,35.16,16066,3290,812
+2026,"2026.04",1,"Ganze Stadt",3,"Bestand Mietverträge 3-10 Jahre",2,"2 Zimmer",2,"Nicht gemeinnützig",2,"Quadratmeter",1,"netto",31.34,30.89,31.8,25.46,25,26.04,30.36,29.7,30.84,36.42,35.61,37.51,16395,1584,808
+2022,"2022.04",1,"Ganze Stadt",3,"Bestand Mietverträge 3-10 Jahre",3,"3 Zimmer",2,"Nicht gemeinnützig",2,"Quadratmeter",1,"netto",25.1,24.67,25.53,20.36,19.75,20.91,23.79,23.23,24.65,28.72,28.08,29.48,22161,3828,515
+2024,"2024.04",1,"Ganze Stadt",3,"Bestand Mietverträge 3-10 Jahre",3,"3 Zimmer",2,"Nicht gemeinnützig",2,"Quadratmeter",1,"netto",27.05,26.71,27.39,22.27,21.85,22.66,26.29,25.88,26.63,30.81,30.21,31.54,22671,4061,817
+2026,"2026.04",1,"Ganze Stadt",3,"Bestand Mietverträge 3-10 Jahre",3,"3 Zimmer",2,"Nicht gemeinnützig",2,"Quadratmeter",1,"netto",27.59,27.23,27.96,22.78,22.38,23.35,26.68,26.36,27.35,31.82,30.93,32.43,22841,2030,842
+2022,"2022.04",1,"Ganze Stadt",3,"Bestand Mietverträge 3-10 Jahre",4,"4 Zimmer",2,"Nicht gemeinnützig",2,"Quadratmeter",1,"netto",23.98,23.53,24.43,19.57,18.95,20.06,22.87,22.38,23.48,27.92,27.11,28.57,10940,1893,432
+2024,"2024.04",1,"Ganze Stadt",3,"Bestand Mietverträge 3-10 Jahre",4,"4 Zimmer",2,"Nicht gemeinnützig",2,"Quadratmeter",1,"netto",25.57,25.17,25.96,20.98,20.49,21.36,24.65,24.06,25.13,29.52,29.17,30.11,11081,2088,653

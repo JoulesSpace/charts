@@ -1,0 +1,3 @@
+# real files as published: keep their bytes (line endings, BOM, encoding) exactly
+*.csv -text
+*.tsv -text

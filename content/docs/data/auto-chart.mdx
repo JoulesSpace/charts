@@ -59,3 +59,8 @@ It is deterministic: the same data always gets the same chart. A point in time w
 a few periods, or bars plus a line on a second axis for two units such as money and percent); categories with
 numbers get bars, lying when the names are long; two to six parts of a whole get a pie; two numbers get a scatter
 chart, with a third as the point size and a category as color. Numbers in different units never share one axis.
+
+Real files are messy, so the reader and the ranking are checked against twenty-two public open-data CSVs from
+statistics offices and city portals (`tests/real-csv/`): notes and licence lines above the header are skipped, codes,
+sort keys and footnotes written as numbers are not drawn as amounts, a table with one column per year shows the latest
+year as bars, and a date that repeats in every row is no time axis.

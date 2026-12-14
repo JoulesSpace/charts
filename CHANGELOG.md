@@ -72,6 +72,9 @@ All notable changes to this project are documented here. The format loosely foll
   ranked charts with props and reasons, `validate spec.json [--data data.csv]` checks a `{ chart, props }` spec and
   prints the catalogue errors (exit 1 when the chart cannot be drawn), `errors [CODE]` explains a code; `--json`,
   `--locale de`, `--intent`, `--schema`.
+- Twenty-two real open-data CSVs (statistics offices, city portals, US federal data; sources and licences in
+  `tests/real-csv/SOURCES.md`) with the type an analyst expects per column; detection and ranking run on them in the
+  tests (`node scripts/real-csv-report.mjs` prints precision per type).
 
 ### Changed
 - Default chart palette "Vivid" for the docs, checked for lightness, chroma, color-vision deficiency and contrast
@@ -80,3 +83,14 @@ All notable changes to this project are documented here. The format loosely foll
 - Deploy workflow on the current major versions of its actions.
 - An example is declared once, by its file in `components/examples/`: the list of examples is generated
   (`scripts/generate-examples.mjs`) and a docs page writes `<Example name="..." />` without an include.
+
+### Fixed
+- CSV reader: title, licence and `#` comment lines above the header (as statistics offices write them) are skipped
+  and reported as `DATA_I_CSV_LINES_SKIPPED`, instead of becoming the header.
+- Type detection on real files: "Not Available", "not applicable" and Eurostat's `:` count as empty; values with a
+  statistics flag (`1047148.0 p`) are numbers; `202601` in a month column is a month; "pirate" or "corporate" in a
+  name no longer means a rate; a change in percent below zero stays percent; pence and cents are money; footnote
+  numbers are codes.
+- Auto-select: the series are the amounts, not codes, sort keys or date parts written as numbers; a table with one
+  column per year or quarter gets bars of the latest instead of a scatter of two years; no line over a single date;
+  bars plus a line only for two different units, and lower for repeated points in time.

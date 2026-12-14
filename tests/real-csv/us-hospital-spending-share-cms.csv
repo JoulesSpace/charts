@@ -1,0 +1,201 @@
+"Facility Name","Facility ID",State,Period,"Claim Type","Avg Spndg Per EP Hospital","Avg Spndg Per EP State","Avg Spndg Per EP National","Percent of Spndg Hospital","Percent of Spndg State","Percent of Spndg National","Start Date","End Date"
+"SOUTHEAST HEALTH MEDICAL CENTER",010001,AL,"1 to 3 days Prior to Index Hospital Admission","Home Health Agency",25,22,19,0.09%,0.08%,0.07%,01/01/2024,12/31/2024
+"SOUTHEAST HEALTH MEDICAL CENTER",010001,AL,"1 to 3 days Prior to Index Hospital Admission",Hospice,2,2,1,0.01%,0.01%,0.00%,01/01/2024,12/31/2024
+"SOUTHEAST HEALTH MEDICAL CENTER",010001,AL,"1 to 3 days Prior to Index Hospital Admission",Inpatient,28,45,46,0.10%,0.17%,0.17%,01/01/2024,12/31/2024
+"SOUTHEAST HEALTH MEDICAL CENTER",010001,AL,"1 to 3 days Prior to Index Hospital Admission",Outpatient,116,135,208,0.43%,0.52%,0.76%,01/01/2024,12/31/2024
+"SOUTHEAST HEALTH MEDICAL CENTER",010001,AL,"1 to 3 days Prior to Index Hospital Admission","Skilled Nursing Facility",9,14,17,0.03%,0.05%,0.06%,01/01/2024,12/31/2024
+"SOUTHEAST HEALTH MEDICAL CENTER",010001,AL,"1 to 3 days Prior to Index Hospital Admission","Durable Medical Equipment",6,11,12,0.02%,0.04%,0.04%,01/01/2024,12/31/2024
+"SOUTHEAST HEALTH MEDICAL CENTER",010001,AL,"1 to 3 days Prior to Index Hospital Admission",Carrier,878,760,785,3.25%,2.90%,2.86%,01/01/2024,12/31/2024
+"SOUTHEAST HEALTH MEDICAL CENTER",010001,AL,"During Index Hospital Admission","Home Health Agency",0,0,0,0.00%,0.00%,0.00%,01/01/2024,12/31/2024
+"SOUTHEAST HEALTH MEDICAL CENTER",010001,AL,"During Index Hospital Admission",Hospice,0,0,0,0.00%,0.00%,0.00%,01/01/2024,12/31/2024
+"SOUTHEAST HEALTH MEDICAL CENTER",010001,AL,"During Index Hospital Admission",Inpatient,12086,12072,12477,44.80%,46.07%,45.41%,01/01/2024,12/31/2024
+"SOUTHEAST HEALTH MEDICAL CENTER",010001,AL,"During Index Hospital Admission",Outpatient,0,0,0,0.00%,0.00%,0.00%,01/01/2024,12/31/2024
+"SOUTHEAST HEALTH MEDICAL CENTER",010001,AL,"During Index Hospital Admission","Skilled Nursing Facility",0,0,0,0.00%,0.00%,0.00%,01/01/2024,12/31/2024
+"SOUTHEAST HEALTH MEDICAL CENTER",010001,AL,"During Index Hospital Admission","Durable Medical Equipment",30,23,23,0.11%,0.09%,0.08%,01/01/2024,12/31/2024
+"SOUTHEAST HEALTH MEDICAL CENTER",010001,AL,"During Index Hospital Admission",Carrier,1446,1507,1546,5.36%,5.75%,5.63%,01/01/2024,12/31/2024
+"SOUTHEAST HEALTH MEDICAL CENTER",010001,AL,"1 through 30 days After Discharge from Index Hospital Admission","Home Health Agency",979,932,758,3.63%,3.55%,2.76%,01/01/2024,12/31/2024
+"SOUTHEAST HEALTH MEDICAL CENTER",010001,AL,"1 through 30 days After Discharge from Index Hospital Admission",Hospice,267,292,220,0.99%,1.11%,0.80%,01/01/2024,12/31/2024
+"SOUTHEAST HEALTH MEDICAL CENTER",010001,AL,"1 through 30 days After Discharge from Index Hospital Admission",Inpatient,5754,4559,4316,21.33%,17.40%,15.71%,01/01/2024,12/31/2024
+"SOUTHEAST HEALTH MEDICAL CENTER",010001,AL,"1 through 30 days After Discharge from Index Hospital Admission",Outpatient,809,945,1061,3.00%,3.61%,3.86%,01/01/2024,12/31/2024
+"SOUTHEAST HEALTH MEDICAL CENTER",010001,AL,"1 through 30 days After Discharge from Index Hospital Admission","Skilled Nursing Facility",2834,3156,4194,10.50%,12.04%,15.26%,01/01/2024,12/31/2024
+"SOUTHEAST HEALTH MEDICAL CENTER",010001,AL,"1 through 30 days After Discharge from Index Hospital Admission","Durable Medical Equipment",160,137,139,0.59%,0.52%,0.51%,01/01/2024,12/31/2024
+"SOUTHEAST HEALTH MEDICAL CENTER",010001,AL,"1 through 30 days After Discharge from Index Hospital Admission",Carrier,1548,1593,1653,5.74%,6.08%,6.01%,01/01/2024,12/31/2024
+"SOUTHEAST HEALTH MEDICAL CENTER",010001,AL,"Complete Episode",Total,26979,26206,27477,100.0%,100.0%,100.0%,01/01/2024,12/31/2024
+"MARSHALL MEDICAL CENTERS",010005,AL,"1 to 3 days Prior to Index Hospital Admission","Home Health Agency",23,22,19,0.10%,0.08%,0.07%,01/01/2024,12/31/2024
+"MARSHALL MEDICAL CENTERS",010005,AL,"1 to 3 days Prior to Index Hospital Admission",Hospice,0,2,1,0.00%,0.01%,0.00%,01/01/2024,12/31/2024
+"MARSHALL MEDICAL CENTERS",010005,AL,"1 to 3 days Prior to Index Hospital Admission",Inpatient,7,45,46,0.03%,0.17%,0.17%,01/01/2024,12/31/2024
+"MARSHALL MEDICAL CENTERS",010005,AL,"1 to 3 days Prior to Index Hospital Admission",Outpatient,26,135,208,0.11%,0.52%,0.76%,01/01/2024,12/31/2024
+"MARSHALL MEDICAL CENTERS",010005,AL,"1 to 3 days Prior to Index Hospital Admission","Skilled Nursing Facility",14,14,17,0.06%,0.05%,0.06%,01/01/2024,12/31/2024
+"MARSHALL MEDICAL CENTERS",010005,AL,"1 to 3 days Prior to Index Hospital Admission","Durable Medical Equipment",8,11,12,0.03%,0.04%,0.04%,01/01/2024,12/31/2024
+"MARSHALL MEDICAL CENTERS",010005,AL,"1 to 3 days Prior to Index Hospital Admission",Carrier,630,760,785,2.66%,2.90%,2.86%,01/01/2024,12/31/2024
+"MARSHALL MEDICAL CENTERS",010005,AL,"During Index Hospital Admission","Home Health Agency",0,0,0,0.00%,0.00%,0.00%,01/01/2024,12/31/2024
+"MARSHALL MEDICAL CENTERS",010005,AL,"During Index Hospital Admission",Hospice,0,0,0,0.00%,0.00%,0.00%,01/01/2024,12/31/2024
+"MARSHALL MEDICAL CENTERS",010005,AL,"During Index Hospital Admission",Inpatient,9821,12072,12477,41.43%,46.07%,45.41%,01/01/2024,12/31/2024
+"MARSHALL MEDICAL CENTERS",010005,AL,"During Index Hospital Admission",Outpatient,0,0,0,0.00%,0.00%,0.00%,01/01/2024,12/31/2024
+"MARSHALL MEDICAL CENTERS",010005,AL,"During Index Hospital Admission","Skilled Nursing Facility",0,0,0,0.00%,0.00%,0.00%,01/01/2024,12/31/2024
+"MARSHALL MEDICAL CENTERS",010005,AL,"During Index Hospital Admission","Durable Medical Equipment",7,23,23,0.03%,0.09%,0.08%,01/01/2024,12/31/2024
+"MARSHALL MEDICAL CENTERS",010005,AL,"During Index Hospital Admission",Carrier,1079,1507,1546,4.55%,5.75%,5.63%,01/01/2024,12/31/2024
+"MARSHALL MEDICAL CENTERS",010005,AL,"1 through 30 days After Discharge from Index Hospital Admission","Home Health Agency",800,932,758,3.38%,3.55%,2.76%,01/01/2024,12/31/2024
+"MARSHALL MEDICAL CENTERS",010005,AL,"1 through 30 days After Discharge from Index Hospital Admission",Hospice,298,292,220,1.26%,1.11%,0.80%,01/01/2024,12/31/2024
+"MARSHALL MEDICAL CENTERS",010005,AL,"1 through 30 days After Discharge from Index Hospital Admission",Inpatient,2679,4559,4316,11.30%,17.40%,15.71%,01/01/2024,12/31/2024
+"MARSHALL MEDICAL CENTERS",010005,AL,"1 through 30 days After Discharge from Index Hospital Admission",Outpatient,1051,945,1061,4.43%,3.61%,3.86%,01/01/2024,12/31/2024
+"MARSHALL MEDICAL CENTERS",010005,AL,"1 through 30 days After Discharge from Index Hospital Admission","Skilled Nursing Facility",5697,3156,4194,24.03%,12.04%,15.26%,01/01/2024,12/31/2024
+"MARSHALL MEDICAL CENTERS",010005,AL,"1 through 30 days After Discharge from Index Hospital Admission","Durable Medical Equipment",170,137,139,0.72%,0.52%,0.51%,01/01/2024,12/31/2024
+"MARSHALL MEDICAL CENTERS",010005,AL,"1 through 30 days After Discharge from Index Hospital Admission",Carrier,1394,1593,1653,5.88%,6.08%,6.01%,01/01/2024,12/31/2024
+"MARSHALL MEDICAL CENTERS",010005,AL,"Complete Episode",Total,23705,26206,27477,100.0%,100.0%,100.0%,01/01/2024,12/31/2024
+"NORTH ALABAMA MEDICAL CENTER",010006,AL,"1 to 3 days Prior to Index Hospital Admission","Home Health Agency",26,22,19,0.10%,0.08%,0.07%,01/01/2024,12/31/2024
+"NORTH ALABAMA MEDICAL CENTER",010006,AL,"1 to 3 days Prior to Index Hospital Admission",Hospice,1,2,1,0.00%,0.01%,0.00%,01/01/2024,12/31/2024
+"NORTH ALABAMA MEDICAL CENTER",010006,AL,"1 to 3 days Prior to Index Hospital Admission",Inpatient,36,45,46,0.14%,0.17%,0.17%,01/01/2024,12/31/2024
+"NORTH ALABAMA MEDICAL CENTER",010006,AL,"1 to 3 days Prior to Index Hospital Admission",Outpatient,181,135,208,0.70%,0.52%,0.76%,01/01/2024,12/31/2024
+"NORTH ALABAMA MEDICAL CENTER",010006,AL,"1 to 3 days Prior to Index Hospital Admission","Skilled Nursing Facility",17,14,17,0.07%,0.05%,0.06%,01/01/2024,12/31/2024
+"NORTH ALABAMA MEDICAL CENTER",010006,AL,"1 to 3 days Prior to Index Hospital Admission","Durable Medical Equipment",9,11,12,0.04%,0.04%,0.04%,01/01/2024,12/31/2024
+"NORTH ALABAMA MEDICAL CENTER",010006,AL,"1 to 3 days Prior to Index Hospital Admission",Carrier,770,760,785,2.99%,2.90%,2.86%,01/01/2024,12/31/2024
+"NORTH ALABAMA MEDICAL CENTER",010006,AL,"During Index Hospital Admission","Home Health Agency",0,0,0,0.00%,0.00%,0.00%,01/01/2024,12/31/2024
+"NORTH ALABAMA MEDICAL CENTER",010006,AL,"During Index Hospital Admission",Hospice,0,0,0,0.00%,0.00%,0.00%,01/01/2024,12/31/2024
+"NORTH ALABAMA MEDICAL CENTER",010006,AL,"During Index Hospital Admission",Inpatient,11093,12072,12477,43.09%,46.07%,45.41%,01/01/2024,12/31/2024
+"NORTH ALABAMA MEDICAL CENTER",010006,AL,"During Index Hospital Admission",Outpatient,0,0,0,0.00%,0.00%,0.00%,01/01/2024,12/31/2024
+"NORTH ALABAMA MEDICAL CENTER",010006,AL,"During Index Hospital Admission","Skilled Nursing Facility",0,0,0,0.00%,0.00%,0.00%,01/01/2024,12/31/2024
+"NORTH ALABAMA MEDICAL CENTER",010006,AL,"During Index Hospital Admission","Durable Medical Equipment",19,23,23,0.08%,0.09%,0.08%,01/01/2024,12/31/2024
+"NORTH ALABAMA MEDICAL CENTER",010006,AL,"During Index Hospital Admission",Carrier,1277,1507,1546,4.96%,5.75%,5.63%,01/01/2024,12/31/2024
+"NORTH ALABAMA MEDICAL CENTER",010006,AL,"1 through 30 days After Discharge from Index Hospital Admission","Home Health Agency",924,932,758,3.59%,3.55%,2.76%,01/01/2024,12/31/2024
+"NORTH ALABAMA MEDICAL CENTER",010006,AL,"1 through 30 days After Discharge from Index Hospital Admission",Hospice,274,292,220,1.06%,1.11%,0.80%,01/01/2024,12/31/2024
+"NORTH ALABAMA MEDICAL CENTER",010006,AL,"1 through 30 days After Discharge from Index Hospital Admission",Inpatient,4677,4559,4316,18.17%,17.40%,15.71%,01/01/2024,12/31/2024
+"NORTH ALABAMA MEDICAL CENTER",010006,AL,"1 through 30 days After Discharge from Index Hospital Admission",Outpatient,792,945,1061,3.08%,3.61%,3.86%,01/01/2024,12/31/2024
+"NORTH ALABAMA MEDICAL CENTER",010006,AL,"1 through 30 days After Discharge from Index Hospital Admission","Skilled Nursing Facility",4009,3156,4194,15.57%,12.04%,15.26%,01/01/2024,12/31/2024
+"NORTH ALABAMA MEDICAL CENTER",010006,AL,"1 through 30 days After Discharge from Index Hospital Admission","Durable Medical Equipment",117,137,139,0.46%,0.52%,0.51%,01/01/2024,12/31/2024
+"NORTH ALABAMA MEDICAL CENTER",010006,AL,"1 through 30 days After Discharge from Index Hospital Admission",Carrier,1522,1593,1653,5.91%,6.08%,6.01%,01/01/2024,12/31/2024
+"NORTH ALABAMA MEDICAL CENTER",010006,AL,"Complete Episode",Total,25745,26206,27477,100.0%,100.0%,100.0%,01/01/2024,12/31/2024
+"MIZELL MEMORIAL HOSPITAL",010007,AL,"1 to 3 days Prior to Index Hospital Admission","Home Health Agency",21,22,19,0.10%,0.08%,0.07%,01/01/2024,12/31/2024
+"MIZELL MEMORIAL HOSPITAL",010007,AL,"1 to 3 days Prior to Index Hospital Admission",Hospice,0,2,1,0.00%,0.01%,0.00%,01/01/2024,12/31/2024
+"MIZELL MEMORIAL HOSPITAL",010007,AL,"1 to 3 days Prior to Index Hospital Admission",Inpatient,26,45,46,0.13%,0.17%,0.17%,01/01/2024,12/31/2024
+"MIZELL MEMORIAL HOSPITAL",010007,AL,"1 to 3 days Prior to Index Hospital Admission",Outpatient,43,135,208,0.21%,0.52%,0.76%,01/01/2024,12/31/2024
+"MIZELL MEMORIAL HOSPITAL",010007,AL,"1 to 3 days Prior to Index Hospital Admission","Skilled Nursing Facility",13,14,17,0.06%,0.05%,0.06%,01/01/2024,12/31/2024
+"MIZELL MEMORIAL HOSPITAL",010007,AL,"1 to 3 days Prior to Index Hospital Admission","Durable Medical Equipment",14,11,12,0.07%,0.04%,0.04%,01/01/2024,12/31/2024
+"MIZELL MEMORIAL HOSPITAL",010007,AL,"1 to 3 days Prior to Index Hospital Admission",Carrier,553,760,785,2.71%,2.90%,2.86%,01/01/2024,12/31/2024
+"MIZELL MEMORIAL HOSPITAL",010007,AL,"During Index Hospital Admission","Home Health Agency",0,0,0,0.00%,0.00%,0.00%,01/01/2024,12/31/2024
+"MIZELL MEMORIAL HOSPITAL",010007,AL,"During Index Hospital Admission",Hospice,0,0,0,0.00%,0.00%,0.00%,01/01/2024,12/31/2024
+"MIZELL MEMORIAL HOSPITAL",010007,AL,"During Index Hospital Admission",Inpatient,7345,12072,12477,36.01%,46.07%,45.41%,01/01/2024,12/31/2024
+"MIZELL MEMORIAL HOSPITAL",010007,AL,"During Index Hospital Admission",Outpatient,0,0,0,0.00%,0.00%,0.00%,01/01/2024,12/31/2024
+"MIZELL MEMORIAL HOSPITAL",010007,AL,"During Index Hospital Admission","Skilled Nursing Facility",0,0,0,0.00%,0.00%,0.00%,01/01/2024,12/31/2024
+"MIZELL MEMORIAL HOSPITAL",010007,AL,"During Index Hospital Admission","Durable Medical Equipment",9,23,23,0.05%,0.09%,0.08%,01/01/2024,12/31/2024
+"MIZELL MEMORIAL HOSPITAL",010007,AL,"During Index Hospital Admission",Carrier,465,1507,1546,2.28%,5.75%,5.63%,01/01/2024,12/31/2024
+"MIZELL MEMORIAL HOSPITAL",010007,AL,"1 through 30 days After Discharge from Index Hospital Admission","Home Health Agency",959,932,758,4.70%,3.55%,2.76%,01/01/2024,12/31/2024
+"MIZELL MEMORIAL HOSPITAL",010007,AL,"1 through 30 days After Discharge from Index Hospital Admission",Hospice,293,292,220,1.44%,1.11%,0.80%,01/01/2024,12/31/2024
+"MIZELL MEMORIAL HOSPITAL",010007,AL,"1 through 30 days After Discharge from Index Hospital Admission",Inpatient,3614,4559,4316,17.72%,17.40%,15.71%,01/01/2024,12/31/2024
+"MIZELL MEMORIAL HOSPITAL",010007,AL,"1 through 30 days After Discharge from Index Hospital Admission",Outpatient,577,945,1061,2.83%,3.61%,3.86%,01/01/2024,12/31/2024
+"MIZELL MEMORIAL HOSPITAL",010007,AL,"1 through 30 days After Discharge from Index Hospital Admission","Skilled Nursing Facility",5112,3156,4194,25.06%,12.04%,15.26%,01/01/2024,12/31/2024
+"MIZELL MEMORIAL HOSPITAL",010007,AL,"1 through 30 days After Discharge from Index Hospital Admission","Durable Medical Equipment",82,137,139,0.40%,0.52%,0.51%,01/01/2024,12/31/2024
+"MIZELL MEMORIAL HOSPITAL",010007,AL,"1 through 30 days After Discharge from Index Hospital Admission",Carrier,1270,1593,1653,6.23%,6.08%,6.01%,01/01/2024,12/31/2024
+"MIZELL MEMORIAL HOSPITAL",010007,AL,"Complete Episode",Total,20397,26206,27477,100.0%,100.0%,100.0%,01/01/2024,12/31/2024
+"CRENSHAW COMMUNITY HOSPITAL",010008,AL,"1 to 3 days Prior to Index Hospital Admission","Home Health Agency",23,22,19,0.11%,0.08%,0.07%,01/01/2024,12/31/2024
+"CRENSHAW COMMUNITY HOSPITAL",010008,AL,"1 to 3 days Prior to Index Hospital Admission",Hospice,0,2,1,0.00%,0.01%,0.00%,01/01/2024,12/31/2024
+"CRENSHAW COMMUNITY HOSPITAL",010008,AL,"1 to 3 days Prior to Index Hospital Admission",Inpatient,75,45,46,0.35%,0.17%,0.17%,01/01/2024,12/31/2024
+"CRENSHAW COMMUNITY HOSPITAL",010008,AL,"1 to 3 days Prior to Index Hospital Admission",Outpatient,201,135,208,0.94%,0.52%,0.76%,01/01/2024,12/31/2024
+"CRENSHAW COMMUNITY HOSPITAL",010008,AL,"1 to 3 days Prior to Index Hospital Admission","Skilled Nursing Facility",0,14,17,0.00%,0.05%,0.06%,01/01/2024,12/31/2024
+"CRENSHAW COMMUNITY HOSPITAL",010008,AL,"1 to 3 days Prior to Index Hospital Admission","Durable Medical Equipment",6,11,12,0.03%,0.04%,0.04%,01/01/2024,12/31/2024
+"CRENSHAW COMMUNITY HOSPITAL",010008,AL,"1 to 3 days Prior to Index Hospital Admission",Carrier,480,760,785,2.24%,2.90%,2.86%,01/01/2024,12/31/2024
+"CRENSHAW COMMUNITY HOSPITAL",010008,AL,"During Index Hospital Admission","Home Health Agency",0,0,0,0.00%,0.00%,0.00%,01/01/2024,12/31/2024
+"CRENSHAW COMMUNITY HOSPITAL",010008,AL,"During Index Hospital Admission",Hospice,0,0,0,0.00%,0.00%,0.00%,01/01/2024,12/31/2024
+"CRENSHAW COMMUNITY HOSPITAL",010008,AL,"During Index Hospital Admission",Inpatient,7043,12072,12477,32.83%,46.07%,45.41%,01/01/2024,12/31/2024
+"CRENSHAW COMMUNITY HOSPITAL",010008,AL,"During Index Hospital Admission",Outpatient,0,0,0,0.00%,0.00%,0.00%,01/01/2024,12/31/2024
+"CRENSHAW COMMUNITY HOSPITAL",010008,AL,"During Index Hospital Admission","Skilled Nursing Facility",0,0,0,0.00%,0.00%,0.00%,01/01/2024,12/31/2024
+"CRENSHAW COMMUNITY HOSPITAL",010008,AL,"During Index Hospital Admission","Durable Medical Equipment",40,23,23,0.18%,0.09%,0.08%,01/01/2024,12/31/2024
+"CRENSHAW COMMUNITY HOSPITAL",010008,AL,"During Index Hospital Admission",Carrier,387,1507,1546,1.81%,5.75%,5.63%,01/01/2024,12/31/2024
+"CRENSHAW COMMUNITY HOSPITAL",010008,AL,"1 through 30 days After Discharge from Index Hospital Admission","Home Health Agency",1063,932,758,4.96%,3.55%,2.76%,01/01/2024,12/31/2024
+"CRENSHAW COMMUNITY HOSPITAL",010008,AL,"1 through 30 days After Discharge from Index Hospital Admission",Hospice,643,292,220,2.99%,1.11%,0.80%,01/01/2024,12/31/2024
+"CRENSHAW COMMUNITY HOSPITAL",010008,AL,"1 through 30 days After Discharge from Index Hospital Admission",Inpatient,2180,4559,4316,10.16%,17.40%,15.71%,01/01/2024,12/31/2024
+"CRENSHAW COMMUNITY HOSPITAL",010008,AL,"1 through 30 days After Discharge from Index Hospital Admission",Outpatient,1203,945,1061,5.61%,3.61%,3.86%,01/01/2024,12/31/2024
+"CRENSHAW COMMUNITY HOSPITAL",010008,AL,"1 through 30 days After Discharge from Index Hospital Admission","Skilled Nursing Facility",6772,3156,4194,31.57%,12.04%,15.26%,01/01/2024,12/31/2024
+"CRENSHAW COMMUNITY HOSPITAL",010008,AL,"1 through 30 days After Discharge from Index Hospital Admission","Durable Medical Equipment",63,137,139,0.29%,0.52%,0.51%,01/01/2024,12/31/2024
+"CRENSHAW COMMUNITY HOSPITAL",010008,AL,"1 through 30 days After Discharge from Index Hospital Admission",Carrier,1275,1593,1653,5.94%,6.08%,6.01%,01/01/2024,12/31/2024
+"CRENSHAW COMMUNITY HOSPITAL",010008,AL,"Complete Episode",Total,21453,26206,27477,100.0%,100.0%,100.0%,01/01/2024,12/31/2024
+"ST. VINCENT'S EAST",010011,AL,"1 to 3 days Prior to Index Hospital Admission","Home Health Agency",30,22,19,0.13%,0.08%,0.07%,01/01/2024,12/31/2024
+"ST. VINCENT'S EAST",010011,AL,"1 to 3 days Prior to Index Hospital Admission",Hospice,0,2,1,0.00%,0.01%,0.00%,01/01/2024,12/31/2024
+"ST. VINCENT'S EAST",010011,AL,"1 to 3 days Prior to Index Hospital Admission",Inpatient,0,45,46,0.00%,0.17%,0.17%,01/01/2024,12/31/2024
+"ST. VINCENT'S EAST",010011,AL,"1 to 3 days Prior to Index Hospital Admission",Outpatient,135,135,208,0.57%,0.52%,0.76%,01/01/2024,12/31/2024
+"ST. VINCENT'S EAST",010011,AL,"1 to 3 days Prior to Index Hospital Admission","Skilled Nursing Facility",0,14,17,0.00%,0.05%,0.06%,01/01/2024,12/31/2024
+"ST. VINCENT'S EAST",010011,AL,"1 to 3 days Prior to Index Hospital Admission","Durable Medical Equipment",5,11,12,0.02%,0.04%,0.04%,01/01/2024,12/31/2024
+"ST. VINCENT'S EAST",010011,AL,"1 to 3 days Prior to Index Hospital Admission",Carrier,715,760,785,3.00%,2.90%,2.86%,01/01/2024,12/31/2024
+"ST. VINCENT'S EAST",010011,AL,"During Index Hospital Admission","Home Health Agency",0,0,0,0.00%,0.00%,0.00%,01/01/2024,12/31/2024
+"ST. VINCENT'S EAST",010011,AL,"During Index Hospital Admission",Hospice,0,0,0,0.00%,0.00%,0.00%,01/01/2024,12/31/2024
+"ST. VINCENT'S EAST",010011,AL,"During Index Hospital Admission",Inpatient,12019,12072,12477,50.35%,46.07%,45.41%,01/01/2024,12/31/2024
+"ST. VINCENT'S EAST",010011,AL,"During Index Hospital Admission",Outpatient,0,0,0,0.00%,0.00%,0.00%,01/01/2024,12/31/2024
+"ST. VINCENT'S EAST",010011,AL,"During Index Hospital Admission","Skilled Nursing Facility",0,0,0,0.00%,0.00%,0.00%,01/01/2024,12/31/2024
+"ST. VINCENT'S EAST",010011,AL,"During Index Hospital Admission","Durable Medical Equipment",3,23,23,0.01%,0.09%,0.08%,01/01/2024,12/31/2024
+"ST. VINCENT'S EAST",010011,AL,"During Index Hospital Admission",Carrier,1413,1507,1546,5.92%,5.75%,5.63%,01/01/2024,12/31/2024
+"ST. VINCENT'S EAST",010011,AL,"1 through 30 days After Discharge from Index Hospital Admission","Home Health Agency",810,932,758,3.39%,3.55%,2.76%,01/01/2024,12/31/2024
+"ST. VINCENT'S EAST",010011,AL,"1 through 30 days After Discharge from Index Hospital Admission",Hospice,203,292,220,0.85%,1.11%,0.80%,01/01/2024,12/31/2024
+"ST. VINCENT'S EAST",010011,AL,"1 through 30 days After Discharge from Index Hospital Admission",Inpatient,3454,4559,4316,14.47%,17.40%,15.71%,01/01/2024,12/31/2024
+"ST. VINCENT'S EAST",010011,AL,"1 through 30 days After Discharge from Index Hospital Admission",Outpatient,847,945,1061,3.55%,3.61%,3.86%,01/01/2024,12/31/2024
+"ST. VINCENT'S EAST",010011,AL,"1 through 30 days After Discharge from Index Hospital Admission","Skilled Nursing Facility",2443,3156,4194,10.24%,12.04%,15.26%,01/01/2024,12/31/2024
+"ST. VINCENT'S EAST",010011,AL,"1 through 30 days After Discharge from Index Hospital Admission","Durable Medical Equipment",68,137,139,0.28%,0.52%,0.51%,01/01/2024,12/31/2024
+"ST. VINCENT'S EAST",010011,AL,"1 through 30 days After Discharge from Index Hospital Admission",Carrier,1724,1593,1653,7.22%,6.08%,6.01%,01/01/2024,12/31/2024
+"ST. VINCENT'S EAST",010011,AL,"Complete Episode",Total,23870,26206,27477,100.0%,100.0%,100.0%,01/01/2024,12/31/2024
+"DEKALB REGIONAL MEDICAL CENTER",010012,AL,"1 to 3 days Prior to Index Hospital Admission","Home Health Agency",3,22,19,0.01%,0.08%,0.07%,01/01/2024,12/31/2024
+"DEKALB REGIONAL MEDICAL CENTER",010012,AL,"1 to 3 days Prior to Index Hospital Admission",Hospice,0,2,1,0.00%,0.01%,0.00%,01/01/2024,12/31/2024
+"DEKALB REGIONAL MEDICAL CENTER",010012,AL,"1 to 3 days Prior to Index Hospital Admission",Inpatient,4,45,46,0.02%,0.17%,0.17%,01/01/2024,12/31/2024
+"DEKALB REGIONAL MEDICAL CENTER",010012,AL,"1 to 3 days Prior to Index Hospital Admission",Outpatient,58,135,208,0.25%,0.52%,0.76%,01/01/2024,12/31/2024
+"DEKALB REGIONAL MEDICAL CENTER",010012,AL,"1 to 3 days Prior to Index Hospital Admission","Skilled Nursing Facility",8,14,17,0.03%,0.05%,0.06%,01/01/2024,12/31/2024
+"DEKALB REGIONAL MEDICAL CENTER",010012,AL,"1 to 3 days Prior to Index Hospital Admission","Durable Medical Equipment",7,11,12,0.03%,0.04%,0.04%,01/01/2024,12/31/2024
+"DEKALB REGIONAL MEDICAL CENTER",010012,AL,"1 to 3 days Prior to Index Hospital Admission",Carrier,724,760,785,3.07%,2.90%,2.86%,01/01/2024,12/31/2024
+"DEKALB REGIONAL MEDICAL CENTER",010012,AL,"During Index Hospital Admission","Home Health Agency",0,0,0,0.00%,0.00%,0.00%,01/01/2024,12/31/2024
+"DEKALB REGIONAL MEDICAL CENTER",010012,AL,"During Index Hospital Admission",Hospice,0,0,0,0.00%,0.00%,0.00%,01/01/2024,12/31/2024
+"DEKALB REGIONAL MEDICAL CENTER",010012,AL,"During Index Hospital Admission",Inpatient,10232,12072,12477,43.43%,46.07%,45.41%,01/01/2024,12/31/2024
+"DEKALB REGIONAL MEDICAL CENTER",010012,AL,"During Index Hospital Admission",Outpatient,0,0,0,0.00%,0.00%,0.00%,01/01/2024,12/31/2024
+"DEKALB REGIONAL MEDICAL CENTER",010012,AL,"During Index Hospital Admission","Skilled Nursing Facility",0,0,0,0.00%,0.00%,0.00%,01/01/2024,12/31/2024
+"DEKALB REGIONAL MEDICAL CENTER",010012,AL,"During Index Hospital Admission","Durable Medical Equipment",7,23,23,0.03%,0.09%,0.08%,01/01/2024,12/31/2024
+"DEKALB REGIONAL MEDICAL CENTER",010012,AL,"During Index Hospital Admission",Carrier,776,1507,1546,3.29%,5.75%,5.63%,01/01/2024,12/31/2024
+"DEKALB REGIONAL MEDICAL CENTER",010012,AL,"1 through 30 days After Discharge from Index Hospital Admission","Home Health Agency",845,932,758,3.59%,3.55%,2.76%,01/01/2024,12/31/2024
+"DEKALB REGIONAL MEDICAL CENTER",010012,AL,"1 through 30 days After Discharge from Index Hospital Admission",Hospice,319,292,220,1.35%,1.11%,0.80%,01/01/2024,12/31/2024
+"DEKALB REGIONAL MEDICAL CENTER",010012,AL,"1 through 30 days After Discharge from Index Hospital Admission",Inpatient,3639,4559,4316,15.45%,17.40%,15.71%,01/01/2024,12/31/2024
+"DEKALB REGIONAL MEDICAL CENTER",010012,AL,"1 through 30 days After Discharge from Index Hospital Admission",Outpatient,416,945,1061,1.77%,3.61%,3.86%,01/01/2024,12/31/2024
+"DEKALB REGIONAL MEDICAL CENTER",010012,AL,"1 through 30 days After Discharge from Index Hospital Admission","Skilled Nursing Facility",5109,3156,4194,21.68%,12.04%,15.26%,01/01/2024,12/31/2024
+"DEKALB REGIONAL MEDICAL CENTER",010012,AL,"1 through 30 days After Discharge from Index Hospital Admission","Durable Medical Equipment",57,137,139,0.24%,0.52%,0.51%,01/01/2024,12/31/2024
+"DEKALB REGIONAL MEDICAL CENTER",010012,AL,"1 through 30 days After Discharge from Index Hospital Admission",Carrier,1357,1593,1653,5.76%,6.08%,6.01%,01/01/2024,12/31/2024
+"DEKALB REGIONAL MEDICAL CENTER",010012,AL,"Complete Episode",Total,23562,26206,27477,100.0%,100.0%,100.0%,01/01/2024,12/31/2024
+"SHELBY BAPTIST MEDICAL CENTER",010016,AL,"1 to 3 days Prior to Index Hospital Admission","Home Health Agency",24,22,19,0.08%,0.08%,0.07%,01/01/2024,12/31/2024
+"SHELBY BAPTIST MEDICAL CENTER",010016,AL,"1 to 3 days Prior to Index Hospital Admission",Hospice,1,2,1,0.00%,0.01%,0.00%,01/01/2024,12/31/2024
+"SHELBY BAPTIST MEDICAL CENTER",010016,AL,"1 to 3 days Prior to Index Hospital Admission",Inpatient,48,45,46,0.16%,0.17%,0.17%,01/01/2024,12/31/2024
+"SHELBY BAPTIST MEDICAL CENTER",010016,AL,"1 to 3 days Prior to Index Hospital Admission",Outpatient,141,135,208,0.46%,0.52%,0.76%,01/01/2024,12/31/2024
+"SHELBY BAPTIST MEDICAL CENTER",010016,AL,"1 to 3 days Prior to Index Hospital Admission","Skilled Nursing Facility",1,14,17,0.00%,0.05%,0.06%,01/01/2024,12/31/2024
+"SHELBY BAPTIST MEDICAL CENTER",010016,AL,"1 to 3 days Prior to Index Hospital Admission","Durable Medical Equipment",6,11,12,0.02%,0.04%,0.04%,01/01/2024,12/31/2024
+"SHELBY BAPTIST MEDICAL CENTER",010016,AL,"1 to 3 days Prior to Index Hospital Admission",Carrier,750,760,785,2.46%,2.90%,2.86%,01/01/2024,12/31/2024
+"SHELBY BAPTIST MEDICAL CENTER",010016,AL,"During Index Hospital Admission","Home Health Agency",0,0,0,0.00%,0.00%,0.00%,01/01/2024,12/31/2024
+"SHELBY BAPTIST MEDICAL CENTER",010016,AL,"During Index Hospital Admission",Hospice,0,0,0,0.00%,0.00%,0.00%,01/01/2024,12/31/2024
+"SHELBY BAPTIST MEDICAL CENTER",010016,AL,"During Index Hospital Admission",Inpatient,14282,12072,12477,46.79%,46.07%,45.41%,01/01/2024,12/31/2024
+"SHELBY BAPTIST MEDICAL CENTER",010016,AL,"During Index Hospital Admission",Outpatient,0,0,0,0.00%,0.00%,0.00%,01/01/2024,12/31/2024
+"SHELBY BAPTIST MEDICAL CENTER",010016,AL,"During Index Hospital Admission","Skilled Nursing Facility",0,0,0,0.00%,0.00%,0.00%,01/01/2024,12/31/2024
+"SHELBY BAPTIST MEDICAL CENTER",010016,AL,"During Index Hospital Admission","Durable Medical Equipment",17,23,23,0.06%,0.09%,0.08%,01/01/2024,12/31/2024
+"SHELBY BAPTIST MEDICAL CENTER",010016,AL,"During Index Hospital Admission",Carrier,1692,1507,1546,5.54%,5.75%,5.63%,01/01/2024,12/31/2024
+"SHELBY BAPTIST MEDICAL CENTER",010016,AL,"1 through 30 days After Discharge from Index Hospital Admission","Home Health Agency",1223,932,758,4.01%,3.55%,2.76%,01/01/2024,12/31/2024
+"SHELBY BAPTIST MEDICAL CENTER",010016,AL,"1 through 30 days After Discharge from Index Hospital Admission",Hospice,366,292,220,1.20%,1.11%,0.80%,01/01/2024,12/31/2024
+"SHELBY BAPTIST MEDICAL CENTER",010016,AL,"1 through 30 days After Discharge from Index Hospital Admission",Inpatient,7508,4559,4316,24.60%,17.40%,15.71%,01/01/2024,12/31/2024
+"SHELBY BAPTIST MEDICAL CENTER",010016,AL,"1 through 30 days After Discharge from Index Hospital Admission",Outpatient,626,945,1061,2.05%,3.61%,3.86%,01/01/2024,12/31/2024
+"SHELBY BAPTIST MEDICAL CENTER",010016,AL,"1 through 30 days After Discharge from Index Hospital Admission","Skilled Nursing Facility",1635,3156,4194,5.36%,12.04%,15.26%,01/01/2024,12/31/2024
+"SHELBY BAPTIST MEDICAL CENTER",010016,AL,"1 through 30 days After Discharge from Index Hospital Admission","Durable Medical Equipment",70,137,139,0.23%,0.52%,0.51%,01/01/2024,12/31/2024
+"SHELBY BAPTIST MEDICAL CENTER",010016,AL,"1 through 30 days After Discharge from Index Hospital Admission",Carrier,2131,1593,1653,6.98%,6.08%,6.01%,01/01/2024,12/31/2024
+"SHELBY BAPTIST MEDICAL CENTER",010016,AL,"Complete Episode",Total,30522,26206,27477,100.0%,100.0%,100.0%,01/01/2024,12/31/2024
+"HELEN KELLER HOSPITAL",010019,AL,"1 to 3 days Prior to Index Hospital Admission","Home Health Agency",28,22,19,0.12%,0.08%,0.07%,01/01/2024,12/31/2024
+"HELEN KELLER HOSPITAL",010019,AL,"1 to 3 days Prior to Index Hospital Admission",Hospice,1,2,1,0.00%,0.01%,0.00%,01/01/2024,12/31/2024
+"HELEN KELLER HOSPITAL",010019,AL,"1 to 3 days Prior to Index Hospital Admission",Inpatient,70,45,46,0.30%,0.17%,0.17%,01/01/2024,12/31/2024
+"HELEN KELLER HOSPITAL",010019,AL,"1 to 3 days Prior to Index Hospital Admission",Outpatient,73,135,208,0.31%,0.52%,0.76%,01/01/2024,12/31/2024
+"HELEN KELLER HOSPITAL",010019,AL,"1 to 3 days Prior to Index Hospital Admission","Skilled Nursing Facility",29,14,17,0.12%,0.05%,0.06%,01/01/2024,12/31/2024
+"HELEN KELLER HOSPITAL",010019,AL,"1 to 3 days Prior to Index Hospital Admission","Durable Medical Equipment",11,11,12,0.05%,0.04%,0.04%,01/01/2024,12/31/2024
+"HELEN KELLER HOSPITAL",010019,AL,"1 to 3 days Prior to Index Hospital Admission",Carrier,630,760,785,2.65%,2.90%,2.86%,01/01/2024,12/31/2024
+"HELEN KELLER HOSPITAL",010019,AL,"During Index Hospital Admission","Home Health Agency",0,0,0,0.00%,0.00%,0.00%,01/01/2024,12/31/2024
+"HELEN KELLER HOSPITAL",010019,AL,"During Index Hospital Admission",Hospice,0,0,0,0.00%,0.00%,0.00%,01/01/2024,12/31/2024
+"HELEN KELLER HOSPITAL",010019,AL,"During Index Hospital Admission",Inpatient,8532,12072,12477,35.84%,46.07%,45.41%,01/01/2024,12/31/2024
+"HELEN KELLER HOSPITAL",010019,AL,"During Index Hospital Admission",Outpatient,0,0,0,0.00%,0.00%,0.00%,01/01/2024,12/31/2024
+"HELEN KELLER HOSPITAL",010019,AL,"During Index Hospital Admission","Skilled Nursing Facility",0,0,0,0.00%,0.00%,0.00%,01/01/2024,12/31/2024
+"HELEN KELLER HOSPITAL",010019,AL,"During Index Hospital Admission","Durable Medical Equipment",11,23,23,0.05%,0.09%,0.08%,01/01/2024,12/31/2024
+"HELEN KELLER HOSPITAL",010019,AL,"During Index Hospital Admission",Carrier,1006,1507,1546,4.23%,5.75%,5.63%,01/01/2024,12/31/2024
+"HELEN KELLER HOSPITAL",010019,AL,"1 through 30 days After Discharge from Index Hospital Admission","Home Health Agency",1010,932,758,4.24%,3.55%,2.76%,01/01/2024,12/31/2024
+"HELEN KELLER HOSPITAL",010019,AL,"1 through 30 days After Discharge from Index Hospital Admission",Hospice,458,292,220,1.92%,1.11%,0.80%,01/01/2024,12/31/2024
+"HELEN KELLER HOSPITAL",010019,AL,"1 through 30 days After Discharge from Index Hospital Admission",Inpatient,4990,4559,4316,20.96%,17.40%,15.71%,01/01/2024,12/31/2024
+"HELEN KELLER HOSPITAL",010019,AL,"1 through 30 days After Discharge from Index Hospital Admission",Outpatient,691,945,1061,2.90%,3.61%,3.86%,01/01/2024,12/31/2024
+"HELEN KELLER HOSPITAL",010019,AL,"1 through 30 days After Discharge from Index Hospital Admission","Skilled Nursing Facility",4826,3156,4194,20.28%,12.04%,15.26%,01/01/2024,12/31/2024
+"HELEN KELLER HOSPITAL",010019,AL,"1 through 30 days After Discharge from Index Hospital Admission","Durable Medical Equipment",95,137,139,0.40%,0.52%,0.51%,01/01/2024,12/31/2024
+"HELEN KELLER HOSPITAL",010019,AL,"1 through 30 days After Discharge from Index Hospital Admission",Carrier,1341,1593,1653,5.63%,6.08%,6.01%,01/01/2024,12/31/2024
+"HELEN KELLER HOSPITAL",010019,AL,"Complete Episode",Total,23803,26206,27477,100.0%,100.0%,100.0%,01/01/2024,12/31/2024
+"DALE MEDICAL CENTER",010021,AL,"1 to 3 days Prior to Index Hospital Admission","Home Health Agency",3,22,19,0.01%,0.08%,0.07%,01/01/2024,12/31/2024
+"DALE MEDICAL CENTER",010021,AL,"1 to 3 days Prior to Index Hospital Admission",Hospice,0,2,1,0.00%,0.01%,0.00%,01/01/2024,12/31/2024

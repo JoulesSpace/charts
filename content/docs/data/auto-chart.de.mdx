@@ -61,3 +61,9 @@ Balken bei wenigen Zeiträumen, oder Balken plus Linie auf zweiter Achse bei zwe
 Kategorien mit Zahlen ergeben Balken, liegend bei langen Namen; zwei bis sechs Anteile eines Ganzen ergeben einen
 Kreis; zwei Zahlen ein Streudiagramm, mit einer dritten als Punktgröße und einer Kategorie als Farbe. Zahlen in
 verschiedenen Einheiten teilen sich nie eine Achse.
+
+Echte Dateien sind unordentlich, deshalb werden Leser und Auswahl an zweiundzwanzig öffentlichen CSV-Dateien von
+Statistikämtern und Stadtportalen geprüft (`tests/real-csv/`): Anmerkungen und Lizenzzeilen über der Kopfzeile werden
+übersprungen, Codes, Sortierschlüssel und Fußnoten aus Ziffern werden nicht als Mengen gezeichnet, eine Tabelle mit
+einer Spalte je Jahr zeigt das letzte Jahr als Balken, und ein Datum, das in jeder Zeile gleich ist, ist keine
+Zeitachse.
