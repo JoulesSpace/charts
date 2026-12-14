@@ -1,0 +1,76 @@
+---
+title: Balkenrennen
+description: Ein Balkenrennen über die Zeit oder eine Größenleiter, die das Größte bis zum Schluss aufhebt.
+---
+
+<Example name="bar-race-demo" open />
+
+## Wann verwenden
+
+- Ränge, die sich über die Zeit ändern, wenn die Reihenfolge die Geschichte ist: wer führt, wer überholt, wann.
+- Ein Größenvergleich, der sich aufbaut, das Kleinste zuerst (`mode="ladder"`): jeder neue Balken ist größer als
+  alle davor.
+
+## Wann nicht
+
+- Wenn die genauen Werte wichtiger sind als die Reihenfolge: nimm ein [Liniendiagramm](/docs/charts/line).
+- Mit negativen Werten: Balken beginnen bei null, negative Werte werden als null gezeichnet.
+- In einem Dashboard mit Live-Daten: ein Rennen erzählt eine Geschichte über die Zeit, keinen Status.
+
+## Ehrlich von Haus aus
+
+- **Eine Skala ab null** für jeden Schritt. Eine Balkenlänge bedeutet vom ersten bis zum letzten Jahr dieselbe
+  Zahl, also sieht Wachstum wie Wachstum aus. Setze `max` nur, um mehreren Diagrammen dieselbe Skala zu geben.
+- **Nur der Führende ist farbig**, der Rest bleibt grau; `highlight="all"` färbt jede Reihe.
+- **Werte zählen** von einem Schritt zum nächsten, statt zu springen, und die Zeitangabe zählt mit, wenn sie
+  ein Jahr ist.
+- **Eine Quellzeile** gehört zu jedem Beispiel; sie bleibt auf Screenshots.
+
+## Installation
+
+```npm
+npx shadcn@latest add https://joulesspace.github.io/charts/r/bar-race-chart.json
+```
+
+## Verwendung
+
+```tsx
+import { BarRaceChart } from "@/components/charts/bar-race-chart"
+
+<BarRaceChart data={rows} index="year" config={config} title="Riverton wuchs vom kleinsten zum größten" source="Quelle: ..." />
+```
+
+`data` hat eine Zeile pro Zeitschritt; `index` nennt die Zeitspalte, jeder Schlüssel von `config` ist ein
+Balken. Das Diagramm zeigt die `top` größten Balken (Standard 10). Es spielt mit den Bedienelementen darunter
+ab; `autoPlay` startet von selbst (nie bei reduzierter Bewegung), `loop` beginnt am Ende von vorn, `time` steuert
+es von außen, zum Beispiel über die Scrollposition.
+
+Wie es sich bewegt, kommt vom [Stil-Preset](/docs/motion#bewegung-der-stil-presets); `hold` und `transition`
+setzen die Sekunden pro Schritt.
+
+## Beispiele
+
+### Größenleiter, das Kleinste zuerst
+
+`mode="ladder"` nimmt eine Zeile pro Eintrag und die Wertspalte aus dem ersten `config`-Schlüssel. Die Einträge
+erscheinen vom kleinsten zum größten; der neueste ist farbig. Daten: NASA Planetary Fact Sheet.
+
+<Example name="bar-race-ladder" />
+
+### Preset marketing
+
+Lebhafte Bewegung für einen Social-Media-Post: die Balken schwingen leicht über und kommen zur Ruhe, und sie
+starten nacheinander.
+
+<Example name="bar-race-marketing" />
+
+### Preset research
+
+Keine Bewegung: die Jahre wechseln ohne Übergang, wie bei reduzierter Bewegung. Jede Reihe hat ihre eigene Farbe.
+
+<Example name="bar-race-research" />
+
+## Daten
+
+Die Beispiele nutzen erfundene Städte und Zahlen sowie die Durchmesser der Planeten aus dem
+[NASA Planetary Fact Sheet](https://nssdc.gsfc.nasa.gov/planetary/factsheet/) (gemeinfrei).

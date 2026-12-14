@@ -1,0 +1,54 @@
+---
+title: Karte über die Zeit
+description: Eine Choroplethenkarte auf einem Kachelraster, jedes Jahr in einer Minute, mit einer Notiz zum Geschehen.
+---
+
+<Example name="tile-map-demo" open />
+
+## Wann verwenden
+
+- Ein Wert pro Region, der sich über die Zeit ändert, wenn die Regionen bekannt sind: Länder, Bundesländer, Kreise.
+- "Jedes Jahr in einer Minute": der Endzustand ist bekannt, der Weg dorthin ist die Geschichte.
+
+## Wann nicht
+
+- Wenn Form und Größe der Regionen zählen (Entfernungen, Flächen, Grenzen): ein Kachelraster zeigt jede Region
+  als gleich großes Quadrat. Das ist ehrlich zum Wert, aber nicht zur Fläche.
+- Hunderte Regionen: die Kacheln werden zu klein zum Lesen.
+
+## Ein Kachelraster statt Kartengeometrie
+
+Jede Region ist ein Quadrat an einem festen Platz in einem Raster, das die grobe Lage auf der Karte behält. Kleine
+Regionen bekommen so viel Platz wie große, also ist ein kleines Land mit hohem Wert so sichtbar wie ein großes, und
+die Karte braucht weder eine Geometriedatei noch eine Kartenbibliothek. Das Raster legst du selbst fest: einen
+`key` (die Spalte in `data`), ein `label` sowie `col` und `row`. Das Europa-Raster des Beispiels ist unser eigenes.
+
+Die Farbe reicht von der gedämpften Farbe des Themes bis `chart-1` (oder `color`), zwischen dem kleinsten und dem
+größten Wert aller Jahre; Kacheln ohne Wert bleiben leer. Eine `note`-Spalte nennt, was in einem Jahr geschah;
+die Notiz blendet unter dem Jahr ein.
+
+## Installation
+
+```npm
+npx shadcn@latest add https://joulesspace.github.io/charts/r/tile-map-chart.json
+```
+
+## Verwendung
+
+```tsx
+import { TileMapChart } from "@/components/charts/tile-map-chart"
+
+const tiles = [
+  { key: "BE", col: 2, row: 3 },
+  { key: "DE", col: 4, row: 2 },
+  // ...
+]
+
+<TileMapChart tiles={tiles} data={rows} index="year" note="event" legend={{ title: "Jahre als Mitglied", empty: "Kein Mitglied" }} />
+```
+
+## Daten
+
+Mitglieder der Europäischen Gemeinschaften und der Europäischen Union nach Beitrittsjahr, und der Austritt des
+Vereinigten Königreichs 2020, aus der [Länderliste der Europäischen Union](https://european-union.europa.eu/principles-countries-history/eu-countries_de).
+Der Wert ist die Zahl der Jahre als Mitglied.

@@ -1,0 +1,49 @@
+---
+title: Linienrennen
+description: Linien, die sich entlang der Zeit zeichnen, mit Name und Wert an der Spitze und dem Führenden hervorgehoben.
+---
+
+<Example name="line-race-demo" open />
+
+## Wann verwenden
+
+- Wenige Reihen über die Zeit, bei denen die Führung wechselt: eine Saison, ein Markt, eine Umfrage.
+- Wenn der Weg zählt, nicht nur die Reihenfolge in jedem Moment (für die Reihenfolge allein nimm ein
+  [Balkenrennen](/docs/motion/bar-race)).
+
+## Wann nicht
+
+- Mehr als etwa acht Linien: die Spitzen drängen sich. Zeige die vorderen oder nutze kleine Vielfache.
+- Daten ohne zeitliche Ordnung.
+
+## Ehrlich von Haus aus
+
+- **Die Achsen bleiben stehen.** Die ganze Zeitachse ist von Anfang an da, und die Werteskala reicht von null bis
+  zum größten Wert aller Schritte, also wachsen die Linien, ohne dass die Achsen unter ihnen springen.
+- **Nur die vordere Linie ist farbig**; `highlight="all"` färbt jede Linie.
+- **Beschriftungen überlappen nie:** die Namen an den Spitzen werden auseinandergeschoben und bleiben bei ihrer
+  Linie.
+- **Gleichmäßiges Tempo:** die Linien wachsen gleichmäßig; das Stil-Preset legt das Tempo fest, das Preset
+  research und reduzierte Bewegung springen von Punkt zu Punkt.
+
+## Installation
+
+```npm
+npx shadcn@latest add https://joulesspace.github.io/charts/r/line-race-chart.json
+```
+
+## Verwendung
+
+```tsx
+import { LineRaceChart } from "@/components/charts/line-race-chart"
+
+<LineRaceChart data={rows} index="matchday" config={config} title="Rovers übernahmen am letzten Spieltag die Führung" />
+```
+
+Eine Zeile pro Zeitschritt, `index` nennt die Zeitspalte, jeder Schlüssel von `config` ist eine Linie. Fehlende
+Werte lassen eine Linie weg, bis sie Daten hat. `autoPlay`, `loop`, `time` und die Bedienelemente funktionieren
+wie beim [Balkenrennen](/docs/motion/bar-race).
+
+## Daten
+
+Das Beispiel nutzt erfundene Mannschaften und Ergebnisse.

@@ -1,0 +1,131 @@
+---
+title: Bewegung
+description: Animierte Diagramme, deren Bild eine reine Funktion der Zeit ist, für Player, Scrollen und Video.
+---
+
+Ein animiertes Diagramm hat hier keine Uhr eingebaut. Sein Bild zur Zeit `t` folgt allein aus den Daten und `t`,
+also gibt dasselbe `t` immer dasselbe SVG. Ein Player, eine Scrollposition, ein Test oder ein Video-Export kann
+jeden Moment abfragen, in jeder Reihenfolge, und bekommt dasselbe Bild.
+
+<Example name="motion-chart-demo" />
+
+## So funktioniert es
+
+1. **Zustände aus Marken mit Schlüssel.** Ein Zustand ist ein `Frame`: Rechtecke, Linien, Kreise und Text in
+   Pixeln, jedes mit einem festen `key`. Marken mit demselben Schlüssel gehen ineinander über, neue kommen hinzu
+   (aus ihren `enter`-Werten, sonst unsichtbar), alte gehen. Text mit `value` zählt von einer Zahl zur nächsten.
+2. **Eine Zeitleiste.** `buildTimeline({ count, hold, transition })` legt die Zustände in die Zeit: jeder bleibt
+   `hold` Sekunden stehen und wandert dann in `transition` Sekunden zum nächsten. `sampleTimeline(timeline,
+   seconds)` sagt, wo man gerade ist.
+3. **Das Bild zu einer Zeit.** `timelineFrame(frames, timeline, seconds, { easing })` gibt das Bild für diese
+   Zeit. Das Easing wirkt in jedem Übergang; federnde Kurven wie `back-out` und `spring` schwingen über und
+   kommen zur Ruhe.
+4. **Zeichnen.** `MotionChart` zeichnet ein Bild als SVG in der Größe seines Rahmens. `frameToSvg` schreibt
+   dasselbe Bild als Text, für Dateien und Tests.
+
+Der Kern in `lib/core/motion/` kommt ohne React und ohne DOM aus. Die React-Schicht ergänzt `useTimeline` (die
+einzige Uhr: sie schiebt die Zeit beim Abspielen weiter), `TimelinePlayer` (Abspielen, Pause, Spulen, Tempo) und
+`MotionChart`.
+
+## Installation
+
+```npm
+npx shadcn@latest add https://joulesspace.github.io/charts/r/motion-chart.json
+```
+
+Nur der Kern, ohne React: `motion-core.json`.
+
+## Verwendung
+
+```tsx
+import { MotionChart } from "@/components/charts/motion-chart"
+import { TimelinePlayer } from "@/components/charts/timeline-player"
+import { useTimeline } from "@/components/charts/use-timeline"
+import { timelineFrame } from "@/lib/core/motion/frame"
+import { buildTimeline } from "@/lib/core/motion/timeline"
+
+const timeline = buildTimeline({ count: states.length, hold: 1, transition: 0.8 })
+
+function Chart() {
+  const player = useTimeline({ duration: timeline.duration })
+  return (
+    <>
+      <MotionChart
+        label="Vier Einträge wechseln den Rang"
+        frame={(size) => timelineFrame(states.map((state) => layout(state, size)), timeline, player.time)}
+      />
+      <TimelinePlayer player={player} labels={{ play: "Abspielen", pause: "Pause", replay: "Noch einmal", time: "Zeit", speed: "Tempo" }} />
+    </>
+  )
+}
+```
+
+Um ein Diagramm über die Scrollposition zu steuern, lass den Player weg und gib die Zeit selbst vor. Die
+fertigen Diagramme nehmen dafür die Prop `time` in Sekunden.
+
+## Bewegung der Stil-Presets
+
+Die [Stil-Presets](/docs/style-presets) legen fest, wie sich animierte Diagramme bewegen. Die Props `hold` und
+`transition` überschreiben das.
+
+| Preset | Bewegung |
+|---|---|
+| research | keine: die Zustände wechseln ohne Übergang |
+| business | ruhig: Übergänge von 0,7 s, weich ein und aus |
+| marketing | verspielt: leichtes Überschwingen, Marken starten nacheinander |
+| editorial | ruhig, längeres Stehenbleiben zum Lesen |
+| dashboard | schnell: kurze Übergänge |
+| ohne Preset | ruhig, 0,8 s |
+
+`tone="serious"` hält die Übergänge an, `tone="playful"` fügt das Überschwingen hinzu. **Reduzierte Bewegung
+gewinnt immer:** mit `prefers-reduced-motion` zeigen die Diagramme den Endzustand, spielen nie von selbst ab, und
+Übergänge werden zu Schnitten, wenn jemand auf Abspielen drückt.
+
+## Bilder für Video
+
+`exportFrames` tastet eine Animation zu exakten Bildzeiten ab (Bild i liegt bei i / fps) und gibt pro Bild ein
+eigenständiges SVG zurück. Das ist die Übergabe an einen Video-Renderer: SVGs rastern und mit dem Werkzeug deiner
+Wahl kodieren. Diese Bibliothek kodiert kein Video.
+
+```ts
+import { exportFrames, sceneStream } from "@/lib/core/motion/scene"
+import { barRaceFrames } from "@/lib/core/motion/bar-race"
+import { timelineFrame } from "@/lib/core/motion/frame"
+import { darkTokenColors } from "@/lib/core/motion/color"
+import { buildTimeline } from "@/lib/core/motion/timeline"
+
+const frames = barRaceFrames(steps, series, { width: 1080, height: 1920, fontSize: 36 })
+const timeline = buildTimeline({ count: frames.length, hold: 0.4, transition: 0.8 })
+const source = (seconds: number) => timelineFrame(frames, timeline, seconds, { easing: "cubic-in-out" })
+
+const svgs = exportFrames(source, timeline.duration, { fps: 30, colors: darkTokenColors })
+// [{ index: 0, time: 0, svg: "<svg ..." }, ...]
+```
+
+Dateien können die CSS-Variablen deiner Seite nicht lesen, deshalb löst der Export Theme-Tokens (`chart-1`,
+`muted-foreground`) über eine Farbtabelle auf: standardmäßig `lightTokenColors`, oder `darkTokenColors`, oder
+deine eigene. Farbmischungen werden in oklab berechnet, wie `color-mix` im Browser.
+
+### Szenen-Stream
+
+`sceneStream(source, duration, options)` gibt dieselbe Animation als JSON Lines zurück, für Renderer, die
+Formen selbst zeichnen, ein JSON-Objekt pro Zeile: der Kopf, eine Zeile pro Bild, das Ende:
+
+```json
+{"type":"header","format":"scene/0","width":1080,"height":1920,"fps":30,"durationInFrames":901,"background":"#0a0a0a","fonts":[],"audio":[],"meta":{}}
+{"type":"frame","index":0,"root":{"kind":"group","children":[{"kind":"rect","id":"bar:a","x":120,"y":40,"w":800,"h":64,"radius":8,"fill":"#3987e5"}]}}
+{"type":"end","frames":901}
+```
+
+Knoten sind `rect` (`x`, `y`, `w`, `h`, `radius`, `fill`, `stroke`), `ellipse` (`cx`, `cy`, `rx`, `ry`),
+`path` (`d`, `stroke`) und `text` (`x`, `y` auf der Grundlinie, `anchor`, `text`, `font`, `fill`, ein `stroke`
+mit `paintOrder: "stroke-fill"` für Umrandungen, `features: ["tnum"]` für gleich breite Ziffern). Jeder Knoten
+kann `opacity` und `id` (den Schlüssel der Marke) haben. Farben sind Hex-Werte; ein Strich ist
+`{ "paint", "width", "join", "cap" }`.
+
+## Gleiche Zeit, gleiches Bild
+
+Die Tests zeichnen ein Balkenrennen zu einer Zeit, dann zu anderen Zeiten, dann wieder zur ersten, und vergleichen
+die SVG-Texte; sie spielen eine Animation vorwärts und rückwärts und vergleichen jedes Bild; und sie exportieren
+alle Bilder zweimal und vergleichen die Hashes. Zahlen werden auf 1/100 px gerundet und Zahlenformate nutzen
+standardmäßig ein festes Gebietsschema, also hängt das Ergebnis nicht vom Rechner ab.

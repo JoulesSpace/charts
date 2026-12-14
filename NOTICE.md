@@ -10,3 +10,12 @@ This project is MIT licensed (see [LICENSE](LICENSE)) and includes code from the
   `components/data-grid/`, the data table in `components/data-table/`, their hooks and helpers (`hooks/`,
   `lib/data-grid-*.ts`, `lib/data-table-*.ts`, `lib/format.ts`) and
   `components/ui/{direction,faceted,sortable}.tsx` come from tablecn.
+
+## Data in the examples
+
+- Diameters of the planets: NASA Planetary Fact Sheet (https://nssdc.gsfc.nasa.gov/planetary/factsheet/),
+  public domain.
+- Years of joining the European Communities and the EU: European Union, "EU countries"
+  (https://european-union.europa.eu/principles-countries-history/eu-countries_en), (c) European Union, reuse
+  under CC BY 4.0. The tile grid of Europe is our own.
+- All other example data is made up.

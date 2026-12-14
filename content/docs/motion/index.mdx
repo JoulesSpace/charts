@@ -1,0 +1,128 @@
+---
+title: Motion
+description: Animated charts where every frame is a pure function of time, for players, scrolling and video.
+---
+
+An animated chart here has no clock inside. Its picture at time `t` is computed from the data and `t` alone, so
+the same `t` always gives the same SVG. A player, a scroll position, a test or a video exporter can ask for any
+moment, in any order, and get the same frame.
+
+<Example name="motion-chart-demo" />
+
+## How it works
+
+1. **States as keyed marks.** A state is a `Frame`: rectangles, lines, circles and text in pixels, each with a
+   stable `key`. Marks with the same key in two states morph into each other, new marks enter (from their
+   `enter` values, invisible by default) and old ones leave. Text with a `value` counts from one number to the
+   next.
+2. **A timeline.** `buildTimeline({ count, hold, transition })` lays the states out in time: each state stays for
+   `hold` seconds, then moves to the next in `transition` seconds. `sampleTimeline(timeline, seconds)` says
+   where you are.
+3. **The frame at a time.** `timelineFrame(frames, timeline, seconds, { easing })` returns the frame for that
+   time. Easing applies inside each move; springy easings such as `back-out` and `spring` overshoot and settle.
+4. **Drawing.** `MotionChart` draws a frame as SVG in the size of its box. `frameToSvg` writes the same frame as
+   a string, for files and tests.
+
+The core in `lib/core/motion/` has no React and no DOM. The React layer adds `useTimeline` (the only clock: it
+moves the time forward while playing), `TimelinePlayer` (play, pause, scrub, speed) and `MotionChart`.
+
+## Installation
+
+```npm
+npx shadcn@latest add https://joulesspace.github.io/charts/r/motion-chart.json
+```
+
+Only the core, without React: `motion-core.json`.
+
+## Usage
+
+```tsx
+import { MotionChart } from "@/components/charts/motion-chart"
+import { TimelinePlayer } from "@/components/charts/timeline-player"
+import { useTimeline } from "@/components/charts/use-timeline"
+import { timelineFrame } from "@/lib/core/motion/frame"
+import { buildTimeline } from "@/lib/core/motion/timeline"
+
+const timeline = buildTimeline({ count: states.length, hold: 1, transition: 0.8 })
+
+function Chart() {
+  const player = useTimeline({ duration: timeline.duration })
+  return (
+    <>
+      <MotionChart
+        label="Four items changing rank"
+        frame={(size) => timelineFrame(states.map((state) => layout(state, size)), timeline, player.time)}
+      />
+      <TimelinePlayer player={player} />
+    </>
+  )
+}
+```
+
+To drive a chart from a scroll position instead, skip the player and pass your own time. The ready-made charts
+take a `time` prop in seconds for this.
+
+## Motion of the style presets
+
+The [style presets](/docs/style-presets) set how animated charts move. Props `hold` and `transition` override them.
+
+| Preset | Motion |
+|---|---|
+| research | none: states cut from one to the next |
+| business | calm: 0.7 s moves, eased in and out |
+| marketing | playful: a little overshoot, marks start one after another |
+| editorial | calm, a longer hold for reading |
+| dashboard | quick: short moves |
+| no preset | calm, 0.8 s |
+
+`tone="serious"` stops the moves, `tone="playful"` adds the overshoot. **Reduced motion always wins:** with
+`prefers-reduced-motion` the charts show the end state, never play by themselves, and moves become cuts when the
+visitor presses play.
+
+## Frames for video
+
+`exportFrames` samples an animation at exact frame times (frame i is at i / fps) and returns one standalone SVG
+per frame. That is the hand-over point to a video renderer: rasterise the SVGs and encode them with the tool you
+like. Nothing in this library encodes video.
+
+```ts
+import { exportFrames, sceneStream } from "@/lib/core/motion/scene"
+import { barRaceFrames } from "@/lib/core/motion/bar-race"
+import { timelineFrame } from "@/lib/core/motion/frame"
+import { darkTokenColors } from "@/lib/core/motion/color"
+import { buildTimeline } from "@/lib/core/motion/timeline"
+
+const frames = barRaceFrames(steps, series, { width: 1080, height: 1920, fontSize: 36 })
+const timeline = buildTimeline({ count: frames.length, hold: 0.4, transition: 0.8 })
+const source = (seconds: number) => timelineFrame(frames, timeline, seconds, { easing: "cubic-in-out" })
+
+const svgs = exportFrames(source, timeline.duration, { fps: 30, colors: darkTokenColors })
+// [{ index: 0, time: 0, svg: "<svg ..." }, ...]
+```
+
+Files cannot read your page's CSS variables, so the export resolves theme tokens (`chart-1`, `muted-foreground`)
+with a colour table: `lightTokenColors` by default, `darkTokenColors`, or your own. Colour mixes are computed in
+oklab, like the browser's `color-mix`.
+
+### Scene stream
+
+`sceneStream(source, duration, options)` returns the same animation as JSON Lines, for renderers that draw
+shapes themselves, one JSON object per line: the header, one line per frame, the end:
+
+```json
+{"type":"header","format":"scene/0","width":1080,"height":1920,"fps":30,"durationInFrames":901,"background":"#0a0a0a","fonts":[],"audio":[],"meta":{}}
+{"type":"frame","index":0,"root":{"kind":"group","children":[{"kind":"rect","id":"bar:a","x":120,"y":40,"w":800,"h":64,"radius":8,"fill":"#3987e5"}]}}
+{"type":"end","frames":901}
+```
+
+Nodes are `rect` (`x`, `y`, `w`, `h`, `radius`, `fill`, `stroke`), `ellipse` (`cx`, `cy`, `rx`, `ry`), `path`
+(`d`, `stroke`) and `text` (`x`, `y` at the baseline, `anchor`, `text`, `font`, `fill`, a `stroke` with
+`paintOrder: "stroke-fill"` for halos, `features: ["tnum"]` for tabular digits). Every node may have `opacity`
+and `id` (the mark's key). Colours are plain hex; a stroke is `{ "paint", "width", "join", "cap" }`.
+
+## Same time, same picture
+
+The tests render a bar race at one time, then at other times, then at the first time again, and compare the
+SVG strings; they play an animation forwards and backwards and compare every frame; and they export all frames
+twice and compare the hashes. Numbers are rounded to 1/100 px and number formats default to a fixed locale, so
+the output does not depend on the machine.

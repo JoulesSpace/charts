@@ -1,0 +1,74 @@
+---
+title: Bar Race
+description: A bar chart race over time, or a size ladder that saves the biggest for last.
+---
+
+<Example name="bar-race-demo" open />
+
+## When to use
+
+- Ranks that change over time, when the order is the story: who leads, who overtakes, when.
+- A size comparison that builds up, smallest first (`mode="ladder"`): each new bar is bigger than all before it.
+
+## When to avoid
+
+- When the exact values matter more than the order: use a [line chart](/docs/charts/line).
+- With negative values: bars start at zero and negative values are drawn as zero.
+- In a dashboard that updates live: a race is a story told over time, not a status.
+
+## Honest by default
+
+- **One scale from zero** for every step. A bar's length means the same number from the first year to the last,
+  so growth looks like growth. Set `max` only to give several charts the same scale.
+- **Only the leader is in colour**, the rest stay grey; `highlight="all"` colours every series.
+- **Values count** from one step to the next instead of jumping, and the time label counts along when it is a
+  year.
+- **A source line** goes with every example; it stays on screenshots.
+
+## Installation
+
+```npm
+npx shadcn@latest add https://joulesspace.github.io/charts/r/bar-race-chart.json
+```
+
+## Usage
+
+```tsx
+import { BarRaceChart } from "@/components/charts/bar-race-chart"
+
+<BarRaceChart data={rows} index="year" config={config} title="Riverton grew from smallest to largest" source="Source: ..." />
+```
+
+`data` has one row per step of time; `index` names the time column and every key of `config` is one bar. The
+chart shows the `top` largest bars (default 10). It plays with the controls below it; `autoPlay` starts on its
+own (never with reduced motion), `loop` starts again at the end, `time` drives it from outside, for example
+from a scroll position.
+
+How it moves comes from the [style preset](/docs/motion#motion-of-the-style-presets); `hold` and `transition`
+set the seconds per step.
+
+## Examples
+
+### Size ladder, smallest first
+
+`mode="ladder"` takes one row per item and the value column from the first `config` key. The items appear from
+the smallest to the biggest; the newest one is in colour. Data: NASA Planetary Fact Sheet.
+
+<Example name="bar-race-ladder" />
+
+### Marketing preset
+
+Lively motion for a social post: the bars overshoot a little and settle, and they start one after another.
+
+<Example name="bar-race-marketing" />
+
+### Research preset
+
+No motion: the years cut from one to the next, as with reduced motion. Every series has its own colour.
+
+<Example name="bar-race-research" />
+
+## Data
+
+The examples use made-up cities and numbers, and the diameters of the planets from the
+[NASA Planetary Fact Sheet](https://nssdc.gsfc.nasa.gov/planetary/factsheet/) (public domain).

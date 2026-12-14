@@ -1,0 +1,54 @@
+---
+title: Map over Time
+description: A choropleth on a tile grid map, every year in a minute, with a note for what happened.
+---
+
+<Example name="tile-map-demo" open />
+
+## When to use
+
+- A value per region that changes over time, when the regions are known: countries, states, districts.
+- "Every year in a minute": the end state is known, the way there is the story.
+
+## When to avoid
+
+- When the shape and size of regions matter (distances, areas, borders): a tile grid shows every region as one
+  equal square. That is honest about the value, but not about the land.
+- Hundreds of regions: tiles get too small to read.
+
+## A tile grid, not map geometry
+
+Every region is one square at a fixed place on a grid that keeps the rough layout of the map. Small regions get
+as much room as big ones, so a small country with a high value is as visible as a big one, and the map needs no
+geometry file and no map library. You define the grid yourself: a `key` (the column in `data`), a `label` and its
+`col` and `row`. The example's grid of Europe is our own.
+
+The colour runs from the muted colour of the theme to `chart-1` (or `color`) between the smallest and the
+largest value of all years; tiles without a value stay empty. A `note` column names what happened in a year;
+the note fades in under the year.
+
+## Installation
+
+```npm
+npx shadcn@latest add https://joulesspace.github.io/charts/r/tile-map-chart.json
+```
+
+## Usage
+
+```tsx
+import { TileMapChart } from "@/components/charts/tile-map-chart"
+
+const tiles = [
+  { key: "BE", col: 2, row: 3 },
+  { key: "DE", col: 4, row: 2 },
+  // ...
+]
+
+<TileMapChart tiles={tiles} data={rows} index="year" note="event" legend={{ title: "Years as a member", empty: "Not a member" }} />
+```
+
+## Data
+
+Members of the European Communities and the European Union by year of joining, and the United Kingdom leaving
+in 2020, from the [European Union's list of EU countries](https://european-union.europa.eu/principles-countries-history/eu-countries_en).
+The value is the number of years as a member.

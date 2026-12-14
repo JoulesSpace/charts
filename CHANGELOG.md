@@ -87,6 +87,21 @@ All notable changes to this project are documented here. The format loosely foll
 - Linked charts (registry item `chart-filter`): `ChartFilterProvider`, `useChartFilterProps`, `useFilteredRows`,
   `ChartFilterChips` with remove and reset, filters in the URL. Bar and pie charts take `onSelect` and `selected`
   (click, or Enter on the item the arrow keys point at; the rest fades).
+- Deterministic animation core in `lib/core/motion/` (no React, no DOM): easing and spring helpers, timelines of
+  states with holds and transitions, keyed marks that morph (enter, exit, numbers that count), SVG output. The
+  same time always gives the same SVG; tests compare frames played forwards and backwards and export hashes.
+- `MotionChart`, `useTimeline` and `TimelinePlayer`: frames drawn from states at any time, with play, pause,
+  scrub and speed; with reduced motion the charts show the end state and never play by themselves. Registry
+  items `motion-core` and `motion-chart`; docs section "Motion" in English and German.
+- `BarRaceChart`: a ranked bar race over time or a size ladder, smallest first (`mode="ladder"`); one scale from
+  zero for every step, only the leader in colour, values and years counting. `LineRaceChart`: lines that draw
+  along time with name and value at the head. `TileMapChart`: a choropleth over time on a tile grid map with
+  event notes, no map geometry needed. Registry items `bar-race-chart`, `line-race-chart`, `tile-map-chart`.
+- Motion tokens in the style presets (`motion` in `ChartStyle`, `chartMotion(style)`): research does not move,
+  business is calm, marketing overshoots a little with staggered marks, dashboard is quick; `tone` shifts them.
+- Frames for video: `exportFrames` returns one standalone SVG per frame at exact frame times, `sceneStream` the
+  same animation as JSON Lines of shapes; theme tokens resolve to plain colours, mixes are computed in oklab.
+  No video encoding in this library.
 
 ### Changed
 - Default chart palette "Vivid" for the docs, checked for lightness, chroma, color-vision deficiency and contrast

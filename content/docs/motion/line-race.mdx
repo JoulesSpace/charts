@@ -1,0 +1,47 @@
+---
+title: Line Race
+description: Lines that draw along time, with the name and value at the head and the leader highlighted.
+---
+
+<Example name="line-race-demo" open />
+
+## When to use
+
+- A few series over time where the lead changes: a season, a market, a poll.
+- When the path matters, not only the order at each moment (for the order alone, use a [bar race](/docs/motion/bar-race)).
+
+## When to avoid
+
+- More than about eight lines: the heads crowd. Show the top ones, or use small multiples.
+- Data that is not ordered in time.
+
+## Honest by default
+
+- **The axes stay put.** The whole time axis is there from the start and the value scale runs from zero to the
+  largest value of all steps, so lines grow without the axes jumping under them.
+- **Only the line in front is in colour**; `highlight="all"` colours every line.
+- **Labels never overlap:** the names at the heads are pushed apart and stay next to their line.
+- **A steady pace:** the lines grow at an even speed; the style preset sets the pace, and the research preset
+  and reduced motion step from point to point.
+
+## Installation
+
+```npm
+npx shadcn@latest add https://joulesspace.github.io/charts/r/line-race-chart.json
+```
+
+## Usage
+
+```tsx
+import { LineRaceChart } from "@/components/charts/line-race-chart"
+
+<LineRaceChart data={rows} index="matchday" config={config} title="Rovers took the lead on the last matchday" />
+```
+
+One row per step of time, `index` names the time column, every key of `config` is one line. Missing values
+leave a line out until it has data. `autoPlay`, `loop`, `time` and the controls work as in the
+[bar race](/docs/motion/bar-race).
+
+## Data
+
+The example uses made-up teams and results.
