@@ -54,14 +54,50 @@ Diagramms haben sie), oder als `text` übergeben.
 />
 ```
 
-Eine Aktion ist `{ id, label, icon?, onSelect?, pressed?, disabled? }`, oder `{ id, label, render }` für alles,
-was du selbst zeichnest, etwa ein Menü.
+Eine Aktion ist `{ id, label, icon?, onSelect?, pressed?, disabled?, priority?, overflow? }`, oder
+`{ id, label, render }` für alles, was du selbst zeichnest, etwa ein Menü.
+
+## Wenn die Leiste voll wird
+
+Die Werkzeugleiste misst den Platz, den ihr Container ihr gibt (nicht das Fenster), und zeigt so viele Aktionen,
+wie hineinpassen. Der Rest wandert in ein Menü "Weitere Aktionen" (drei Punkte) am Ende, mit Symbol und
+Beschriftung. Zieh den Regler, um die Box schmaler zu machen:
+
+<ChartToolbarOverflowDemo />
+
+- **Priorität:** Höhere bleibt länger in der Leiste. Herunterladen (100) und die Datenansicht (90) bleiben am
+  längsten, eigene Aktionen liegen in der Mitte (50), Kopieren (30), Zurücksetzen (20) und Vollbild (10) gehen
+  zuerst. Mit `priority` an einer Aktion änderst du ihren Platz.
+- **Überlauf:** `overflow: "always"` legt eine Aktion bei jeder Breite ins Menü, `"never"` hält sie in der Leiste.
+  Aktionen mit `render` bleiben in der Leiste, außer sie haben auch `onSelect` oder `renderMenuItem`.
+- **Schmal:** Unter `collapseBelow` (80 px) bleibt nur der Menüknopf.
+- **Eigene Menüeinträge:** `menu` nimmt `DropdownMenuItem`s, die immer im Menü stehen, unter den Aktionen, die
+  nicht gepasst haben. Die [Diagrammkarte](/docs/chart-card) legt ihr `menu` dort ab, so hat eine Karte ein Menü,
+  nicht zwei.
+
+```tsx
+<ChartToolbar
+  target={chart}
+  actions={(actions) => [
+    ...actions,
+    { id: "share", label: "Teilen", icon: <Share2 />, onSelect: share, priority: 95 },
+    { id: "embed", label: "Einbetten", icon: <Code />, onSelect: embed, overflow: "always" },
+  ]}
+/>
+```
+
+Die Werkzeugleiste fordert die Breite all ihrer Aktionen an und schrumpft von dort aus, deshalb ändert das, was
+sie zeigt, nie ihre Breite: Nichts springt beim Ändern der Größe. Knöpfe und Menüeinträge sind auf Touchscreens
+44 px hoch, und die Menüs öffnen ohne Bewegung, wenn reduzierte Bewegung eingestellt ist.
 
 ## Tastatur und Screenreader
 
 Die Werkzeugleiste hat `role="toolbar"`: Tab erreicht sie, Pfeiltasten, Pos1 und Ende wechseln zwischen ihren
-Knöpfen. Jeder Knopf hat eine Beschriftung (auch als Tooltip), Umschalter sagen, ob sie gedrückt sind, und nach
-einer Aktion wird "Bild kopiert" oder "Heruntergeladen" vorgelesen.
+Knöpfen, auch zum Knopf "Weitere Aktionen". Enter, Leertaste oder Pfeil nach unten öffnen ein Menü, die
+Pfeiltasten wechseln zwischen seinen Einträgen, Escape schließt es und setzt den Fokus zurück auf seinen Knopf.
+Jeder Knopf hat eine Beschriftung (auch als Tooltip), Umschalter sagen, ob sie gedrückt sind (im Menü als Haken),
+und nach einer Aktion wird "Bild kopiert" oder "Heruntergeladen" vorgelesen. Der Menüknopf heißt "More actions";
+auf Deutsch setzt du `labels.more` auf "Weitere Aktionen".
 
 ## Props
 
@@ -77,4 +113,6 @@ einer Aktion wird "Bild kopiert" oder "Heruntergeladen" vorgelesen.
 | `actions` | `(actions) => actions` |  | Aktionen hinzufügen, entfernen, umsortieren. |
 | `renderPicture` | `(options) => ChartPicture` | `chartPicture(target)` | Das Bild selbst erzeugen. |
 | `defaultSettings` | `{ size?, theme?, credit? }` | `auto`, `auto`, `false` | Startwerte des Download-Menüs. |
+| `menu` | `ReactNode` |  | Einträge, die immer im Menü "Weitere Aktionen" stehen. |
+| `collapseBelow` | `number` | `80` | Unter dieser Breite bleibt nur der Menüknopf. |
 | `labels` | `Partial<ChartToolbarLabels>` |  | Eigene Texte. |

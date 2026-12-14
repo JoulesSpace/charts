@@ -6,6 +6,7 @@ import type { ComponentProps } from 'react';
 import { AgentPrompt } from '@/components/agent-prompt';
 import { Example } from '@/components/example';
 import { ChartCardStatesDemo } from '@/components/demos/chart-card-states-demo';
+import { ChartToolbarOverflowDemo } from '@/components/demos/chart-toolbar-overflow-demo';
 import { AutoChartDemo } from '@/components/demos/auto-chart-demo';
 import { DashboardDemo } from '@/components/demos/dashboard-demo';
 import { ScrollytellingDemo } from '@/components/demos/scrollytelling-demo';
@@ -41,6 +42,7 @@ export function getMDXComponents(components?: MDXComponents) {
     Accepts,
     AgentPrompt,
     ChartCardStatesDemo,
+    ChartToolbarOverflowDemo,
     AutoChartDemo,
     DashboardDemo,
     ScrollytellingDemo,

@@ -33,7 +33,9 @@ import { ChartCard } from "@/components/charts/chart-card"
   downloads too.
 - **Toolbar:** download (PNG, SVG, CSV in four sizes, light or dark), copy the picture, data view, full screen.
   `toolbar={false}` hides it; `toolbar={{ onReset, actions }}` passes props to it.
-- **Actions menu:** `menu` takes `DropdownMenuItem`s and shows them behind a "more" button.
+- **Actions menu:** `menu` takes `DropdownMenuItem`s and shows them behind the "More actions" button (three dots).
+  It is the toolbar's menu: when the card gets narrow, toolbar actions that no longer fit move into it too (see
+  [Chart Toolbar](/docs/chart-toolbar#when-the-row-gets-full)).
 - **Data view:** the chart's rows as a simple table, numbers right aligned. The chart stays mounted, so it keeps
   its state when you switch back.
 

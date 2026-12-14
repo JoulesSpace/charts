@@ -53,14 +53,48 @@ passed as `text`.
 />
 ```
 
-An action is `{ id, label, icon?, onSelect?, pressed?, disabled? }`, or `{ id, label, render }` for anything you
-render yourself, such as a menu.
+An action is `{ id, label, icon?, onSelect?, pressed?, disabled?, priority?, overflow? }`, or `{ id, label, render }`
+for anything you render yourself, such as a menu.
+
+## When the row gets full
+
+The toolbar measures the space its container gives it (not the window) and shows as many actions as fit. The rest
+go into a "More actions" menu (three dots) at the end, with icon and label. Drag the slider to make the box
+narrower:
+
+<ChartToolbarOverflowDemo />
+
+- **Priority:** higher stays in the row longer. Download (100) and the data view (90) stay longest, your own actions
+  sit in the middle (50), copy (30), reset (20) and full screen (10) go first. Set `priority` on an action to change
+  its place.
+- **Overflow:** `overflow: "always"` puts an action in the menu at any width, `"never"` keeps it in the row. Actions
+  with `render` stay in the row unless they also have `onSelect` or `renderMenuItem`.
+- **Narrow:** below `collapseBelow` (80 px) only the menu button is left.
+- **Your own menu items:** `menu` takes `DropdownMenuItem`s that always sit in the menu, below the actions that did
+  not fit. The [chart card](/docs/chart-card) puts its `menu` there, so a card has one menu, not two.
+
+```tsx
+<ChartToolbar
+  target={chart}
+  actions={(actions) => [
+    ...actions,
+    { id: "share", label: "Share", icon: <Share2 />, onSelect: share, priority: 95 },
+    { id: "embed", label: "Embed", icon: <Code />, onSelect: embed, overflow: "always" },
+  ]}
+/>
+```
+
+The toolbar asks for the width of all its actions and shrinks from there, so what it shows never changes how wide
+it is: no jumps while you resize. Buttons and menu items are 44 px tall on touch screens, and the menus open
+without motion when reduced motion is set.
 
 ## Keyboard and screen readers
 
-The toolbar has `role="toolbar"`: Tab reaches it, the arrow keys, Home and End move between its buttons. Every
-button has a label (also shown as a tooltip), toggles say whether they are pressed, and "Image copied" or
-"Downloaded" is read out after an action.
+The toolbar has `role="toolbar"`: Tab reaches it, the arrow keys, Home and End move between its buttons, the
+"More actions" button included. Enter, Space or Arrow Down open a menu, the arrow keys move through its items,
+Escape closes it and returns the focus to its button. Every button has a label (also shown as a tooltip), toggles
+say whether they are pressed (in the menu as a check mark), and "Image copied" or "Downloaded" is read out after
+an action. The menu button is called "More actions"; change it with `labels.more`.
 
 ## Props
 
@@ -76,4 +110,6 @@ button has a label (also shown as a tooltip), toggles say whether they are press
 | `actions` | `(actions) => actions` |  | Add, remove or reorder actions. |
 | `renderPicture` | `(options) => ChartPicture` | `chartPicture(target)` | Makes the picture yourself. |
 | `defaultSettings` | `{ size?, theme?, credit? }` | `auto`, `auto`, `false` | Starting values of the download menu. |
+| `menu` | `ReactNode` |  | Items that always sit in the "More actions" menu. |
+| `collapseBelow` | `number` | `80` | Below this width only the menu button stays. |
 | `labels` | `Partial<ChartToolbarLabels>` |  | Your own texts. |

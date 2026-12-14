@@ -33,7 +33,9 @@ import { ChartCard } from "@/components/charts/chart-card"
   auch in Downloads.
 - **Werkzeugleiste:** herunterladen (PNG, SVG, CSV in vier Größen, hell oder dunkel), Bild kopieren, Datenansicht,
   Vollbild. `toolbar={false}` blendet sie aus; `toolbar={{ onReset, actions }}` gibt ihr Props.
-- **Aktionsmenü:** `menu` nimmt `DropdownMenuItem`s und zeigt sie hinter einem "Mehr"-Knopf.
+- **Aktionsmenü:** `menu` nimmt `DropdownMenuItem`s und zeigt sie hinter dem Knopf "Weitere Aktionen" (drei
+  Punkte). Es ist das Menü der Werkzeugleiste: Wird die Karte schmal, wandern Aktionen, die nicht mehr passen,
+  ebenfalls hinein (siehe [Werkzeugleiste](/docs/chart-toolbar#wenn-die-leiste-voll-wird)).
 - **Datenansicht:** die Zeilen des Diagramms als einfache Tabelle, Zahlen rechtsbündig. Das Diagramm bleibt
   eingehängt und behält seinen Zustand, wenn du zurückwechselst.
 
