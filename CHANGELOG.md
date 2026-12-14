@@ -204,6 +204,8 @@ All notable changes to this project are documented here. The format loosely foll
   (`scripts/generate-examples.mjs`) and a docs page writes `<Example name="..." />` without an include.
 
 ### Fixed
+- Dumbbell: dots too close for an arrowhead get no arrow (it stuck out into the label), and two values that read the
+  same get one label.
 - Pictogram: a narrow chart puts fewer icons on a line (cells of at least 16 px) instead of shrinking them; the
   placeholder height follows the same steps in CSS.
 - German explanations read right for plural labels ("Kosten", "Desktop und Mobil"): templates put the label before a

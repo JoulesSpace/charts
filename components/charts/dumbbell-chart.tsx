@@ -234,8 +234,15 @@ export function DumbbellChart<TData extends object>({
             const b = row.to === null ? null : scale(row.to)
             const low = a !== null && b !== null ? Math.min(a, b) : (a ?? b)
             const high = a !== null && b !== null ? Math.max(a, b) : (a ?? b)
-            // the arrow ends at the edge of the second dot, not under it
+            // the arrow ends at the edge of the second dot, not under it; dots too close for the arrowhead get no
+            // line at all (the head would stick out behind the first dot, into its label)
             const end = a !== null && b !== null && arrow && Math.abs(b - a) > radius * 2 ? b - Math.sign(b - a) * (radius + 1) : b
+            const joined = a !== null && b !== null && Math.abs(b - a) > (arrow ? radius * 2 + 10 : 0)
+            // the value labels sit outside the pair, the lower one on the left, the higher one on the right, so they
+            // never meet; two values that read the same get one label
+            const fromText = row.from === null ? "" : formatNumber(row.from, valueFormatter)
+            const toText = row.to === null ? "" : formatNumber(row.to, valueFormatter)
+            const oneLabel = a !== null && b !== null && (a === b || fromText === toText)
             return (
               <g
                 key={row.key}
@@ -248,23 +255,31 @@ export function DumbbellChart<TData extends object>({
                 <text x={labelWidth - 10} y={y} dy="0.35em" textAnchor="end" fontSize={fontSize} className={highlighted.has(row.name) ? "fill-foreground" : "fill-muted-foreground"} fontWeight={highlighted.has(row.name) ? 500 : undefined}>
                   {shorten(row.label, nameChars)}
                 </text>
-                {a !== null && b !== null && end !== null ? (
+                {joined && a !== null && end !== null ? (
                   <line x1={a} x2={end} y1={y} y2={y} stroke="var(--muted-foreground)" strokeOpacity={0.6} strokeWidth={Math.max(2, style.strokeWidth)} markerEnd={arrow ? `url(#${markerId})` : undefined} />
                 ) : null}
                 {a !== null ? <circle cx={a} cy={y} r={radius} fill={row.grey ? contextColor : startColor} stroke="var(--background)" strokeWidth={1.5} /> : null}
                 {b !== null ? <circle cx={b} cy={y} r={radius} fill={row.grey ? contextColor : endColor} stroke="var(--background)" strokeWidth={1.5} /> : null}
                 {showLabels && low !== null && high !== null ? (
                   <g fontSize={fontSize} className="fill-foreground">
-                    {a !== null ? (
-                      <text x={a === low && a !== high ? a - radius - 4 : a + radius + 4} y={y} dy="0.35em" textAnchor={a === low && a !== high ? "end" : "start"}>
-                        {formatNumber(row.from!, valueFormatter)}
+                    {oneLabel ? (
+                      <text x={high + radius + 4} y={y} dy="0.35em" textAnchor="start">
+                        {toText}
                       </text>
-                    ) : null}
-                    {b !== null && b !== a ? (
-                      <text x={b === low ? b - radius - 4 : b + radius + 4} y={y} dy="0.35em" textAnchor={b === low ? "end" : "start"}>
-                        {formatNumber(row.to!, valueFormatter)}
-                      </text>
-                    ) : null}
+                    ) : (
+                      <>
+                        {a !== null ? (
+                          <text x={a === low && a !== high ? low - radius - 4 : high + radius + 4} y={y} dy="0.35em" textAnchor={a === low && a !== high ? "end" : "start"}>
+                            {fromText}
+                          </text>
+                        ) : null}
+                        {b !== null ? (
+                          <text x={b === low && b !== high ? low - radius - 4 : high + radius + 4} y={y} dy="0.35em" textAnchor={b === low && b !== high ? "end" : "start"}>
+                            {toText}
+                          </text>
+                        ) : null}
+                      </>
+                    )}
                   </g>
                 ) : null}
               </g>
