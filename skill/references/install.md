@@ -32,6 +32,11 @@ The charts are shadcn/ui registry items: the CLI copies their source into the pr
 | `chart-core` | Data types, chart contracts, type detection, CSV reader, validation, error catalogue and auto-select, without React. | https://joulesspace.github.io/charts/r/chart-core.json |
 | `auto-chart` | Data in, the best chart out, with the reason shown. | https://joulesspace.github.io/charts/r/auto-chart.json |
 | `chart-skill` | An agent skill for Claude Code and other coding agents: which chart when, data types, presets, every prop and every error code. | https://joulesspace.github.io/charts/r/chart-skill.json |
+| `motion-core` | Deterministic animation without React: easing and springs, timelines with holds and transitions, keyed marks that morph, SVG frames, bar and line races, tile maps over time, and frame export for video. | https://joulesspace.github.io/charts/r/motion-core.json |
+| `motion-chart` | Draws frames of keyed marks as SVG at any time, with useTimeline (play, pause, scrub, speed, reduced motion) and the TimelinePlayer controls. | https://joulesspace.github.io/charts/r/motion-chart.json |
+| `bar-race-chart` | A bar chart race over time or a size ladder, smallest first: one scale from zero, the leader highlighted, values counting. | https://joulesspace.github.io/charts/r/bar-race-chart.json |
+| `line-race-chart` | Lines that draw along time with name and value at the head, the leader highlighted. | https://joulesspace.github.io/charts/r/line-race-chart.json |
+| `tile-map-chart` | A choropleth over time on a tile grid map, with a note for what happened; no map geometry needed. | https://joulesspace.github.io/charts/r/tile-map-chart.json |
 
 ## This skill
 
