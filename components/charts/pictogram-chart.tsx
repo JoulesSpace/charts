@@ -313,7 +313,8 @@ export function PictogramChart<TData extends object>({
             <SvgAnnotationLayer
               annotations={annotations}
               insights={explained.insights}
-              bounds={{ x: stack ? -(width - blockWidth) / 2 : 0, y: 0, width, height: drawnHeight }}
+              // a little inside the edge: label widths are estimated, not measured
+              bounds={{ x: stack ? -(width - blockWidth) / 2 : 0, y: 0, width: Math.max(0, width - 8), height: drawnHeight }}
               obstacles={categories.flatMap((c) => {
                 if (stack) return c.spots.map((spot) => ({ x: spot.x, y: spot.y, width: cell, height: cell }))
                 const last = c.spots.length ? ((c.spots.length - 1) % columns) + 1 : 0
