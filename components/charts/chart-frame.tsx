@@ -36,6 +36,11 @@ export type ChartFrameProps = {
    * Codes and texts: docs page "Errors".
    */
   messages?: ErrorOverrides
+  /**
+   * A problem found outside the chart, such as a data payload that failed to load (`useChartData` sets it).
+   * Shown with its catalogue message in place of the chart.
+   */
+  issue?: Issue
 }
 
 type FrameProps = ChartFrameProps & {
@@ -85,6 +90,7 @@ export function ChartFrame({
   loading = false,
   emptyMessage,
   messages,
+  issue,
   issues = noIssues,
   titleSize = "md",
   className,
@@ -107,7 +113,8 @@ export function ChartFrame({
   const generated = inBrowser ? [explanation?.text, explanation?.notes].filter(Boolean).join(" ") : ""
   const description = ownDescription ?? (generated || undefined)
   const { locale = "en" } = useChartMessages()
-  const problem = useChartProblem(issues, messages)
+  const allIssues = React.useMemo(() => (issue ? [issue, ...issues] : issues), [issue, issues])
+  const problem = useChartProblem(allIssues, messages)
   const defaultEmpty = useEmptyMessage(messages)
   const emptyText = emptyMessage ?? defaultEmpty
 
