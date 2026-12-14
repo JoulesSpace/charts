@@ -1,0 +1,110 @@
+---
+title: Divergierendes Balkendiagramm
+description: Umfrageskalen sowie Gewinne und Verluste um eine Mittellinie.
+---
+
+<Example name="diverging-chart-demo" open />
+
+## Wann verwenden
+
+<UseFor chart="diverging" lang="de" />
+
+## Wann nicht
+
+<AvoidFor chart="diverging" lang="de" />
+
+## Installation
+
+<Tabs items={['CLI', 'Manuell']}>
+<Tab value="CLI">
+
+```npm
+npx shadcn@latest add https://joulesspace.github.io/charts/r/diverging-chart.json
+```
+
+</Tab>
+<Tab value="Manuell">
+<Steps>
+<Step>
+
+Füge die Komponente `chart` hinzu, auf der das Diagramm aufbaut. Das installiert auch `recharts`.
+
+```npm
+npx shadcn@latest add chart
+```
+
+</Step>
+<Step>
+
+Kopiere das Diagramm und die gemeinsamen Dateien, die es nutzt, in dein Projekt: `chart-svg.tsx` (Größe, Tooltip, Tastatur), `chart-frame.tsx` (Titel, Quelle, leere Daten) und `chart-skeleton.tsx` (Ladezustand).
+
+<include lang="tsx" meta='title="components/charts/diverging-chart.tsx"'>../../../components/charts/diverging-chart.tsx</include>
+
+<include lang="tsx" meta='title="components/charts/chart-svg.tsx"'>../../../components/charts/chart-svg.tsx</include>
+
+<include lang="tsx" meta='title="components/charts/chart-frame.tsx"'>../../../components/charts/chart-frame.tsx</include>
+
+<include lang="tsx" meta='title="components/charts/chart-skeleton.tsx"'>../../../components/charts/chart-skeleton.tsx</include>
+
+Dazu kommen `components/charts/chart-style.ts`, `chart-messages.tsx` und aus dem Datenkern `lib/core/catalogue.ts`, `data-types.ts`, `define.ts`, `validate.ts`, `contracts/shared.ts` und `contracts/diverging.ts`. Kopiere sie aus dem [Repository](https://github.com/JoulesSpace/charts/tree/main/lib/core); die CLI erledigt das für dich.
+
+</Step>
+<Step>
+
+Passe die Importpfade an dein Projekt an.
+
+</Step>
+</Steps>
+</Tab>
+</Tabs>
+
+## Verwendung
+
+```tsx
+import { DivergingChart, type DivergingChartProps } from "@/components/charts/diverging-chart"
+```
+
+Für eine Umfrageskala (Likert) gib eine Zeile je Frage mit `index` und die Antwortstufen in `series` an, von ganz ablehnend bis ganz zustimmend. Die ablehnenden Stufen wachsen links der Mittellinie, die zustimmenden rechts, und die mittlere Stufe einer ungeraden Skala sitzt auf der Linie (eine andere nennt `neutral`). Zeilen erscheinen standardmäßig als Anteile an ihrer Summe (`percent`), damit Fragen mit verschieden vielen Antworten vergleichbar sind; der Tooltip nennt jede Stufe mit ihrem Anteil. Stufen ohne Farbe in der `config` bekommen eine divergierende Palette aus dem Theme.
+
+Mit einem einzigen Wertefeld ist es ein divergierender Balken: Werte über null in der Farbe der Reihe, Werte darunter in `negativeColor`. Es baut auf dem Balkendiagramm von Recharts auf, die Pfeiltasten gehen also durch die Zeilen.
+
+## Beispiele
+
+### Gewinne und Verluste
+
+Ein Wertefeld mit Vorzeichen: jeder Balken ist nach seinem Vorzeichen gefärbt, die Beschriftung sagt, wie viel.
+
+<Example name="diverging-chart-signed" />
+
+### Eine gerade Skala mit eigenen Farben
+
+Vier Stufen ohne Mitte: zwei gehen nach links, zwei nach rechts. Die Farben kommen aus der `config`, die Beschriftungen aus `showLabels`.
+
+<Example name="diverging-chart-even" />
+
+## Welche Daten es nimmt
+
+<Accepts chart="diverging" lang="de" />
+
+## Props
+
+| Prop | Typ | Standard | Beschreibung |
+| --- | --- | --- | --- |
+| `data` | `TData[]` |  | Ein Objekt je Element oder Frage. |
+| `config` | `ChartConfig` |  | Beschriftung und optional Farbe je Stufe. |
+| `index` | `keyof TData` |  | Das Feld mit den Elementen: ein Balken je Element. |
+| `series` | `(keyof TData)[]` | Schlüssel von `config` | Die Stufen von ablehnend bis zustimmend, oder ein Feld mit Vorzeichen. |
+| `neutral` | `keyof TData` | mittlere Stufe | Die Stufe auf der Mittellinie. |
+| `percent` | `boolean` | `true` bei mehreren Stufen | Jede Zeile als Anteile an ihrer Summe. |
+| `negativeColor` | `string` | `"var(--chart-2)"` | Farbe unter null bei einem Feld. |
+| `showLabels` | `boolean` | `false` | Werte in Segmenten, die breit genug sind. |
+| `showLegend` | `boolean` | `true` | Die Legende (bei mehreren Stufen). |
+| `radius` | `number` | Vorlage, höchstens 4 | Eckenradius der äußeren Enden. |
+| `showGrid` | `boolean` | `true` | Gitterlinien. |
+| `showValueAxis` | `boolean` | `true` | Die Achse mit den Werten. |
+| `valueFormatter` | `(value: number) => string` |  | Formatiert die Werte. |
+| `indexFormatter` | `(value: string) => string` |  | Formatiert die Namen der Elemente. |
+| `title`, `subtitle`, `source`, `note`, `description`, `loading`, `emptyMessage` | |  | Titel, Untertitel, Quelle, Anmerkung, Alternativtext, Ladezustand und der Text bei leeren Daten. Siehe [Titel und Quellen](/docs/chart-text) und [Laden](/docs/loading). |
+| `preset`, `tone` | |  | Stilvorlage und Ton. Siehe [Stilvorlagen](/docs/style-presets). |
+| `onSelect`, `selected` | |  | Eine Zeile per Klick oder mit Enter auswählen, für verknüpfte Diagramme. Siehe [Dashboard](/docs/dashboard). |
+| `className` | `string` |  | Klassen für den Diagrammkasten, etwa eine Höhe. |

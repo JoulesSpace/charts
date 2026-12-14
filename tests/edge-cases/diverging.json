@@ -1,0 +1,616 @@
+{
+  "chart": "diverging",
+  "cases": [
+    {
+      "name": "regular Likert data",
+      "description": "Three questions on a five-level scale.",
+      "props": {
+        "data": [
+          {
+            "question": "Easy to start",
+            "sd": 3,
+            "d": 5,
+            "n": 12,
+            "a": 45,
+            "sa": 35
+          },
+          {
+            "question": "Good docs",
+            "sd": 5,
+            "d": 10,
+            "n": 25,
+            "a": 40,
+            "sa": 20
+          },
+          {
+            "question": "Fast enough",
+            "sd": 12,
+            "d": 18,
+            "n": 30,
+            "a": 28,
+            "sa": 12
+          }
+        ],
+        "config": {
+          "sd": {
+            "label": "Strongly disagree"
+          },
+          "d": {
+            "label": "Disagree"
+          },
+          "n": {
+            "label": "Neutral"
+          },
+          "a": {
+            "label": "Agree"
+          },
+          "sa": {
+            "label": "Strongly agree"
+          }
+        },
+        "index": "question"
+      },
+      "expect": {
+        "codes": [],
+        "blocks": null
+      }
+    },
+    {
+      "name": "empty data",
+      "description": "No rows.",
+      "props": {
+        "data": [],
+        "config": {
+          "sd": {
+            "label": "Strongly disagree"
+          },
+          "d": {
+            "label": "Disagree"
+          },
+          "n": {
+            "label": "Neutral"
+          },
+          "a": {
+            "label": "Agree"
+          },
+          "sa": {
+            "label": "Strongly agree"
+          }
+        },
+        "index": "question"
+      },
+      "expect": {
+        "codes": [
+          "CHART_I_NO_ROWS"
+        ],
+        "blocks": null
+      }
+    },
+    {
+      "name": "one signed field",
+      "description": "A diverging bar of changes: one value per item, above or below zero.",
+      "props": {
+        "data": [
+          {
+            "team": "A",
+            "change": 12
+          },
+          {
+            "team": "B",
+            "change": -8
+          },
+          {
+            "team": "C",
+            "change": 3
+          }
+        ],
+        "config": {
+          "change": {
+            "label": "Change"
+          }
+        },
+        "index": "team"
+      },
+      "expect": {
+        "codes": [],
+        "blocks": null
+      }
+    },
+    {
+      "name": "nine levels",
+      "description": "More levels than read well.",
+      "props": {
+        "data": [
+          {
+            "question": "Q",
+            "l0": 1,
+            "l1": 2,
+            "l2": 3,
+            "l3": 4,
+            "l4": 5,
+            "l5": 6,
+            "l6": 7,
+            "l7": 8,
+            "l8": 9
+          }
+        ],
+        "config": {
+          "l0": {
+            "label": "Level 0"
+          },
+          "l1": {
+            "label": "Level 1"
+          },
+          "l2": {
+            "label": "Level 2"
+          },
+          "l3": {
+            "label": "Level 3"
+          },
+          "l4": {
+            "label": "Level 4"
+          },
+          "l5": {
+            "label": "Level 5"
+          },
+          "l6": {
+            "label": "Level 6"
+          },
+          "l7": {
+            "label": "Level 7"
+          },
+          "l8": {
+            "label": "Level 8"
+          }
+        },
+        "index": "question"
+      },
+      "expect": {
+        "codes": [
+          "CHART_W_TOO_MANY_SERIES"
+        ],
+        "blocks": null
+      }
+    },
+    {
+      "name": "no levels",
+      "description": "No series and no keys in config.",
+      "props": {
+        "data": [
+          {
+            "question": "Easy to start",
+            "sd": 3,
+            "d": 5,
+            "n": 12,
+            "a": 45,
+            "sa": 35
+          },
+          {
+            "question": "Good docs",
+            "sd": 5,
+            "d": 10,
+            "n": 25,
+            "a": 40,
+            "sa": 20
+          },
+          {
+            "question": "Fast enough",
+            "sd": 12,
+            "d": 18,
+            "n": 30,
+            "a": 28,
+            "sa": 12
+          }
+        ],
+        "config": {},
+        "index": "question"
+      },
+      "expect": {
+        "codes": [
+          "CHART_E_NO_SERIES"
+        ],
+        "blocks": "CHART_E_NO_SERIES"
+      }
+    },
+    {
+      "name": "neutral named",
+      "description": "An even scale with the neutral level named explicitly.",
+      "props": {
+        "data": [
+          {
+            "question": "Easy to start",
+            "sd": 3,
+            "d": 5,
+            "n": 12,
+            "a": 45,
+            "sa": 35
+          },
+          {
+            "question": "Good docs",
+            "sd": 5,
+            "d": 10,
+            "n": 25,
+            "a": 40,
+            "sa": 20
+          },
+          {
+            "question": "Fast enough",
+            "sd": 12,
+            "d": 18,
+            "n": 30,
+            "a": 28,
+            "sa": 12
+          }
+        ],
+        "config": {
+          "sd": {
+            "label": "Strongly disagree"
+          },
+          "d": {
+            "label": "Disagree"
+          },
+          "n": {
+            "label": "Neutral"
+          },
+          "a": {
+            "label": "Agree"
+          },
+          "sa": {
+            "label": "Strongly agree"
+          }
+        },
+        "index": "question",
+        "neutral": "n"
+      },
+      "expect": {
+        "codes": [],
+        "blocks": null
+      }
+    },
+    {
+      "name": "percent as text",
+      "description": "percent is true or false.",
+      "props": {
+        "data": [
+          {
+            "question": "Easy to start",
+            "sd": 3,
+            "d": 5,
+            "n": 12,
+            "a": 45,
+            "sa": 35
+          },
+          {
+            "question": "Good docs",
+            "sd": 5,
+            "d": 10,
+            "n": 25,
+            "a": 40,
+            "sa": 20
+          },
+          {
+            "question": "Fast enough",
+            "sd": 12,
+            "d": 18,
+            "n": 30,
+            "a": 28,
+            "sa": 12
+          }
+        ],
+        "config": {
+          "sd": {
+            "label": "Strongly disagree"
+          },
+          "d": {
+            "label": "Disagree"
+          },
+          "n": {
+            "label": "Neutral"
+          },
+          "a": {
+            "label": "Agree"
+          },
+          "sa": {
+            "label": "Strongly agree"
+          }
+        },
+        "index": "question",
+        "percent": "yes"
+      },
+      "expect": {
+        "codes": [
+          "CHART_E_SETTING_VALUE"
+        ],
+        "blocks": "CHART_E_SETTING_VALUE"
+      }
+    },
+    {
+      "name": "25 questions",
+      "description": "More bars than read well.",
+      "props": {
+        "data": [
+          {
+            "question": "Question 0",
+            "sd": 3,
+            "d": 5,
+            "n": 12,
+            "a": 45,
+            "sa": 35
+          },
+          {
+            "question": "Question 1",
+            "sd": 3,
+            "d": 5,
+            "n": 12,
+            "a": 45,
+            "sa": 35
+          },
+          {
+            "question": "Question 2",
+            "sd": 3,
+            "d": 5,
+            "n": 12,
+            "a": 45,
+            "sa": 35
+          },
+          {
+            "question": "Question 3",
+            "sd": 3,
+            "d": 5,
+            "n": 12,
+            "a": 45,
+            "sa": 35
+          },
+          {
+            "question": "Question 4",
+            "sd": 3,
+            "d": 5,
+            "n": 12,
+            "a": 45,
+            "sa": 35
+          },
+          {
+            "question": "Question 5",
+            "sd": 3,
+            "d": 5,
+            "n": 12,
+            "a": 45,
+            "sa": 35
+          },
+          {
+            "question": "Question 6",
+            "sd": 3,
+            "d": 5,
+            "n": 12,
+            "a": 45,
+            "sa": 35
+          },
+          {
+            "question": "Question 7",
+            "sd": 3,
+            "d": 5,
+            "n": 12,
+            "a": 45,
+            "sa": 35
+          },
+          {
+            "question": "Question 8",
+            "sd": 3,
+            "d": 5,
+            "n": 12,
+            "a": 45,
+            "sa": 35
+          },
+          {
+            "question": "Question 9",
+            "sd": 3,
+            "d": 5,
+            "n": 12,
+            "a": 45,
+            "sa": 35
+          },
+          {
+            "question": "Question 10",
+            "sd": 3,
+            "d": 5,
+            "n": 12,
+            "a": 45,
+            "sa": 35
+          },
+          {
+            "question": "Question 11",
+            "sd": 3,
+            "d": 5,
+            "n": 12,
+            "a": 45,
+            "sa": 35
+          },
+          {
+            "question": "Question 12",
+            "sd": 3,
+            "d": 5,
+            "n": 12,
+            "a": 45,
+            "sa": 35
+          },
+          {
+            "question": "Question 13",
+            "sd": 3,
+            "d": 5,
+            "n": 12,
+            "a": 45,
+            "sa": 35
+          },
+          {
+            "question": "Question 14",
+            "sd": 3,
+            "d": 5,
+            "n": 12,
+            "a": 45,
+            "sa": 35
+          },
+          {
+            "question": "Question 15",
+            "sd": 3,
+            "d": 5,
+            "n": 12,
+            "a": 45,
+            "sa": 35
+          },
+          {
+            "question": "Question 16",
+            "sd": 3,
+            "d": 5,
+            "n": 12,
+            "a": 45,
+            "sa": 35
+          },
+          {
+            "question": "Question 17",
+            "sd": 3,
+            "d": 5,
+            "n": 12,
+            "a": 45,
+            "sa": 35
+          },
+          {
+            "question": "Question 18",
+            "sd": 3,
+            "d": 5,
+            "n": 12,
+            "a": 45,
+            "sa": 35
+          },
+          {
+            "question": "Question 19",
+            "sd": 3,
+            "d": 5,
+            "n": 12,
+            "a": 45,
+            "sa": 35
+          },
+          {
+            "question": "Question 20",
+            "sd": 3,
+            "d": 5,
+            "n": 12,
+            "a": 45,
+            "sa": 35
+          },
+          {
+            "question": "Question 21",
+            "sd": 3,
+            "d": 5,
+            "n": 12,
+            "a": 45,
+            "sa": 35
+          },
+          {
+            "question": "Question 22",
+            "sd": 3,
+            "d": 5,
+            "n": 12,
+            "a": 45,
+            "sa": 35
+          },
+          {
+            "question": "Question 23",
+            "sd": 3,
+            "d": 5,
+            "n": 12,
+            "a": 45,
+            "sa": 35
+          },
+          {
+            "question": "Question 24",
+            "sd": 3,
+            "d": 5,
+            "n": 12,
+            "a": 45,
+            "sa": 35
+          }
+        ],
+        "config": {
+          "sd": {
+            "label": "Strongly disagree"
+          },
+          "d": {
+            "label": "Disagree"
+          },
+          "n": {
+            "label": "Neutral"
+          },
+          "a": {
+            "label": "Agree"
+          },
+          "sa": {
+            "label": "Strongly agree"
+          }
+        },
+        "index": "question"
+      },
+      "expect": {
+        "codes": [
+          "CHART_W_TOO_MANY_CATEGORIES"
+        ],
+        "blocks": null
+      }
+    },
+    {
+      "name": "an answer count as text",
+      "description": "One cell holds text among numbers.",
+      "props": {
+        "data": [
+          {
+            "question": "Easy to start",
+            "sd": 3,
+            "d": 5,
+            "n": 12,
+            "a": 45,
+            "sa": 35
+          },
+          {
+            "question": "Good docs",
+            "sd": 5,
+            "d": 10,
+            "n": 25,
+            "a": "n/a",
+            "sa": 20
+          },
+          {
+            "question": "Fast enough",
+            "sd": 12,
+            "d": 18,
+            "n": 30,
+            "a": 28,
+            "sa": 12
+          }
+        ],
+        "config": {
+          "sd": {
+            "label": "Strongly disagree"
+          },
+          "d": {
+            "label": "Disagree"
+          },
+          "n": {
+            "label": "Neutral"
+          },
+          "a": {
+            "label": "Agree"
+          },
+          "sa": {
+            "label": "Strongly agree"
+          }
+        },
+        "index": "question"
+      },
+      "expect": {
+        "codes": [
+          "CHART_W_MIXED_VALUES"
+        ],
+        "blocks": null
+      }
+    }
+  ]
+}

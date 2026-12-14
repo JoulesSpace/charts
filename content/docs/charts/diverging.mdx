@@ -1,0 +1,110 @@
+---
+title: Diverging Bar Chart
+description: Survey scales and gains and losses around a centre line.
+---
+
+<Example name="diverging-chart-demo" open />
+
+## When to use
+
+<UseFor chart="diverging" />
+
+## When to avoid
+
+<AvoidFor chart="diverging" />
+
+## Installation
+
+<Tabs items={['CLI', 'Manual']}>
+<Tab value="CLI">
+
+```npm
+npx shadcn@latest add https://joulesspace.github.io/charts/r/diverging-chart.json
+```
+
+</Tab>
+<Tab value="Manual">
+<Steps>
+<Step>
+
+Add the `chart` component the chart builds on. This also installs `recharts`.
+
+```npm
+npx shadcn@latest add chart
+```
+
+</Step>
+<Step>
+
+Copy the chart and the shared files it uses into your project: `chart-svg.tsx` (size, tooltip, keyboard), `chart-frame.tsx` (title, source, empty data) and `chart-skeleton.tsx` (loading state).
+
+<include lang="tsx" meta='title="components/charts/diverging-chart.tsx"'>../../../components/charts/diverging-chart.tsx</include>
+
+<include lang="tsx" meta='title="components/charts/chart-svg.tsx"'>../../../components/charts/chart-svg.tsx</include>
+
+<include lang="tsx" meta='title="components/charts/chart-frame.tsx"'>../../../components/charts/chart-frame.tsx</include>
+
+<include lang="tsx" meta='title="components/charts/chart-skeleton.tsx"'>../../../components/charts/chart-skeleton.tsx</include>
+
+It also needs `components/charts/chart-style.ts`, `chart-messages.tsx` and, from the data core, `lib/core/catalogue.ts`, `data-types.ts`, `define.ts`, `validate.ts`, `contracts/shared.ts` and `contracts/diverging.ts`. Copy them from the [repository](https://github.com/JoulesSpace/charts/tree/main/lib/core); the CLI does this for you.
+
+</Step>
+<Step>
+
+Update the import paths to match your project.
+
+</Step>
+</Steps>
+</Tab>
+</Tabs>
+
+## Usage
+
+```tsx
+import { DivergingChart, type DivergingChartProps } from "@/components/charts/diverging-chart"
+```
+
+For a survey scale (Likert), give it one row per question with `index` and the answer levels in `series`, from the most negative to the most positive. The negative levels grow left of the centre line, the positive ones right, and the middle level of an odd scale straddles the line (name another with `neutral`). Rows are shown as shares of their total by default (`percent`), so questions with different numbers of answers compare; the tooltip lists every level with its share. Levels without a colour in `config` get a diverging palette from the theme.
+
+With a single value field it is a diverging bar: values above zero in the series colour, values below in `negativeColor`. It is built on the Recharts bar chart, so the arrow keys step through the rows.
+
+## Examples
+
+### Gains and losses
+
+One value field with signs: every bar is coloured by its sign, the labels say how much.
+
+<Example name="diverging-chart-signed" />
+
+### An even scale with own colours
+
+Four levels and no middle: two go left, two right. The colours come from `config`, the labels from `showLabels`.
+
+<Example name="diverging-chart-even" />
+
+## Data it accepts
+
+<Accepts chart="diverging" />
+
+## Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `data` | `TData[]` |  | One object per item or question. |
+| `config` | `ChartConfig` |  | Label and optionally colour per level. |
+| `index` | `keyof TData` |  | The item field: one bar per item. |
+| `series` | `(keyof TData)[]` | keys of `config` | The levels from negative to positive, or one signed field. |
+| `neutral` | `keyof TData` | middle level | The level on the centre line. |
+| `percent` | `boolean` | `true` with several levels | Every row as shares of its total. |
+| `negativeColor` | `string` | `"var(--chart-2)"` | Colour below zero with one field. |
+| `showLabels` | `boolean` | `false` | Values in segments wide enough for them. |
+| `showLegend` | `boolean` | `true` | The legend (with several levels). |
+| `radius` | `number` | preset, at most 4 | Corner radius of the outer ends. |
+| `showGrid` | `boolean` | `true` | Grid lines. |
+| `showValueAxis` | `boolean` | `true` | The axis with the values. |
+| `valueFormatter` | `(value: number) => string` |  | Formats the values. |
+| `indexFormatter` | `(value: string) => string` |  | Formats the item names. |
+| `title`, `subtitle`, `source`, `note`, `description`, `loading`, `emptyMessage` | |  | Title, subtitle, source, note, text alternative, loading state and the text for empty data. See [Titles and sources](/docs/chart-text) and [Loading](/docs/loading). |
+| `preset`, `tone` | |  | Style preset and tone. See [Style presets](/docs/style-presets). |
+| `onSelect`, `selected` | |  | Select a row with a click or with Enter, for linked charts. See [Dashboard](/docs/dashboard). |
+| `className` | `string` |  | Classes for the chart box, for example a height. |
