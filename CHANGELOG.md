@@ -68,6 +68,10 @@ All notable changes to this project are documented here. The format loosely foll
   into `.claude/skills/charts/` with the registry item `chart-skill`.
 - `/llms.txt` carries the decision rules of the chart skill, `/llms-full.txt` every file of it; `AGENTS.md` in the
   repository root for contributors' agents, generated from the same sources.
+- Local CLI, no network and no key: `node scripts/chart.mjs detect|suggest data.csv` prints the column types and the
+  ranked charts with props and reasons, `validate spec.json [--data data.csv]` checks a `{ chart, props }` spec and
+  prints the catalogue errors (exit 1 when the chart cannot be drawn), `errors [CODE]` explains a code; `--json`,
+  `--locale de`, `--intent`, `--schema`.
 
 ### Changed
 - Default chart palette "Vivid" for the docs, checked for lightness, chroma, color-vision deficiency and contrast

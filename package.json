@@ -15,6 +15,7 @@
     "lint": "eslint",
     "agent:generate": "node scripts/generate-agent-docs.mjs",
     "agent:check": "node scripts/generate-agent-docs.mjs --check",
+    "chart": "node scripts/chart.mjs",
     "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./scripts/test-alias.mjs --test \"tests/**/*.test.ts\""
   },
   "dependencies": {
