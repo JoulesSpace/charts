@@ -112,7 +112,8 @@ export function PieChart<TData extends object>({
     [data, shown, nameKey, valueKey]
   )
   const total = React.useMemo(
-    () => slices.reduce((sum, row) => sum + Number(row[valueKey]), 0),
+    // rounded to 12 digits: shares such as 27.2 + 20.6 + ... add up to 100, not 99.99999999999999
+    () => Number(slices.reduce((sum, row) => sum + Number(row[valueKey]), 0).toPrecision(12)),
     [slices, valueKey]
   )
   const { keyboard, tooltip } = useKeyboardTooltip(slices.length)
