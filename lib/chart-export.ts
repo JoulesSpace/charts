@@ -237,22 +237,54 @@ export function chartSvg(root: Element): SVGSVGElement | null {
   return best
 }
 
-type LegendItem = { label: string; color: string }
+/** A legend entry: a colour swatch, or an icon (the pictogram's "1 icon = 1 million people") as inlined SVG. */
+type LegendItem = { label: string; color: string; icon?: string }
 
 /** The legend entries the chart shows as HTML next to its drawing (shadcn's legend is not part of the SVG). */
 function chartLegend(root: Element): LegendItem[] {
   const wrapper = root.querySelector(".recharts-legend-wrapper") ?? root.querySelector('[data-slot="chart-legend"]')
   if (!wrapper) return []
   const items: LegendItem[] = []
-  // an entry is the parent of a small coloured swatch; its text is the label
+  // the legend list of the charts: one entry per item, with a swatch or an icon in front of its label
+  const entries = Array.from(wrapper.querySelectorAll<HTMLElement>('[data-slot="chart-legend"] > li'))
+  if (entries.length) {
+    for (const entry of entries) {
+      const label = entry.textContent?.trim()
+      if (!label) continue
+      const icon = entry.querySelector<SVGSVGElement>(":scope > svg")
+      if (icon) {
+        items.push({ label, color: toRgb(getComputedStyle(icon).color), icon: inlineIcon(icon) })
+        continue
+      }
+      const swatch = Array.from(entry.querySelectorAll<HTMLElement>("*")).find(isSwatch)
+      if (swatch) items.push({ label, color: toRgb(getComputedStyle(swatch).backgroundColor) })
+    }
+    return items
+  }
+  // any other legend: an entry is the parent of a small coloured swatch; its text is the label
   for (const swatch of Array.from(wrapper.querySelectorAll<HTMLElement>("*"))) {
-    const background = getComputedStyle(swatch).backgroundColor
-    const box = swatch.getBoundingClientRect()
-    if (!background || background === "rgba(0, 0, 0, 0)" || background === "transparent" || box.width > 20) continue
+    if (!isSwatch(swatch)) continue
     const label = swatch.parentElement?.textContent?.trim()
-    if (label) items.push({ label, color: toRgb(background) })
+    if (label) items.push({ label, color: toRgb(getComputedStyle(swatch).backgroundColor) })
   }
   return items
+}
+
+/** A small element filled with a colour: the swatch of a legend entry. */
+function isSwatch(element: Element) {
+  const background = getComputedStyle(element).backgroundColor
+  const box = element.getBoundingClientRect()
+  return Boolean(background) && background !== "rgba(0, 0, 0, 0)" && background !== "transparent" && box.width <= 20
+}
+
+/** A legend icon as an SVG fragment with its own view box and every colour written out, sized by the picture. */
+function inlineIcon(icon: SVGSVGElement): string {
+  const { markup } = inlineSvg(icon)
+  const viewBox = icon.getAttribute("viewBox") ?? "0 0 24 24"
+  // the icon's own drawing box, not the size it has on screen; colours come from the picture and the children
+  return markup.replace(/^<svg\b[^>]*>/, (tag) =>
+    tag.replace(/\s(?:fill|stroke|color|aria-hidden|focusable)="[^"]*"/g, "").replace(/viewBox="[^"]*"/, `viewBox="${viewBox}"`)
+  )
 }
 
 /** The chart's SVG with every class replaced by the computed style, so it keeps its look outside the page. */
@@ -423,8 +455,17 @@ export function chartPicture(root: HTMLElement, options: ChartExportOptions = {}
       const swatch = Math.round(layout.small * 0.8)
       const font = layout.font(layout.small, 400)
       for (const item of legend) {
-        parts.push(`<rect x="${x}" y="${(y + (layout.small * 1.6 - swatch) / 2).toFixed(1)}" width="${swatch}" height="${swatch}" rx="2" fill="${item.color}"/>`)
-        x += swatch + 6
+        const top = (y + (layout.small * 1.6 - swatch) / 2).toFixed(1)
+        if (item.icon) {
+          // an icon of the key: a little larger than a swatch, so its shape reads
+          const size = Math.round(layout.small * 1.1)
+          const iconTop = (y + (layout.small * 1.6 - size) / 2).toFixed(1)
+          parts.push(item.icon.replace(/^<svg\b/, `<svg x="${x}" y="${iconTop}" width="${size}" height="${size}" fill="${item.color}"`))
+          x += size + 6
+        } else {
+          parts.push(`<rect x="${x}" y="${top}" width="${swatch}" height="${swatch}" rx="2" fill="${item.color}"/>`)
+          x += swatch + 6
+        }
         parts.push(
           `<text x="${x}" y="${(y + layout.small * 1.15).toFixed(1)}" font-family="${escapeXml(family)}" font-size="${layout.small}" fill="${foreground}">${escapeXml(item.label)}</text>`
         )
