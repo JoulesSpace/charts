@@ -1,0 +1,115 @@
+---
+title: MCP-Server
+description: Ihr Coding-Agent erkennt Typen, wählt ein Diagramm, prüft Props und liest die Doku über MCP.
+---
+
+Die Bibliothek bringt einen lokalen [Model-Context-Protocol](https://modelcontextprotocol.io)-Server mit. Er gibt
+Coding-Agenten (Claude Code, Cursor, VS Code und jedem anderen MCP-Client) dieselbe Typerkennung, Rangfolge,
+Prop-Prüfung, Erklärung und denselben Fehlerkatalog wie die Doku und `AutoChart`, als Werkzeuge. Er läuft auf Ihrem
+Rechner über stdio: kein Netzwerk, kein Konto, kein API-Schlüssel, und er liest nur, was der Agent ihm schickt.
+
+## Einrichtung
+
+Sie brauchen einen Checkout des [Repositorys](https://github.com/JoulesSpace/charts) und Node 22.18 oder neuer (der
+Server führt die TypeScript-Quellen direkt aus).
+
+```bash
+git clone https://github.com/JoulesSpace/charts.git
+cd charts
+pnpm install
+```
+
+Der Server ist `node <checkout>/scripts/mcp-server.mjs`. Setzen Sie in den Beispielen unten den absoluten Pfad Ihres
+Checkouts ein; unter Windows gehen Schrägstriche nach vorn (`C:/code/charts/scripts/mcp-server.mjs`).
+
+### Claude Code
+
+```bash
+claude mcp add charts -- node /pfad/zu/charts/scripts/mcp-server.mjs
+```
+
+Mit `--scope project` landet er in der `.mcp.json` Ihres Projekts, damit das ganze Team ihn bekommt, oder Sie
+schreiben die Datei selbst:
+
+```json title=".mcp.json"
+{
+  "mcpServers": {
+    "charts": {
+      "command": "node",
+      "args": ["/pfad/zu/charts/scripts/mcp-server.mjs"]
+    }
+  }
+}
+```
+
+### Cursor
+
+In `.cursor/mcp.json` Ihres Projekts, oder in `~/.cursor/mcp.json` für alle Projekte:
+
+```json title=".cursor/mcp.json"
+{
+  "mcpServers": {
+    "charts": {
+      "command": "node",
+      "args": ["/pfad/zu/charts/scripts/mcp-server.mjs"]
+    }
+  }
+}
+```
+
+### VS Code
+
+```json title=".vscode/mcp.json"
+{
+  "servers": {
+    "charts": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["/pfad/zu/charts/scripts/mcp-server.mjs"]
+    }
+  }
+}
+```
+
+### Andere Clients
+
+Jeder Client, der stdio-Server startet, nimmt den Befehl `node` mit dem Argument
+`/pfad/zu/charts/scripts/mcp-server.mjs`; Umgebungsvariablen braucht es keine. Im Checkout startet
+`pnpm --silent mcp` denselben Server (`--silent` hält die Ausgaben von pnpm aus dem Protokollstrom). Zum Ausprobieren
+von Hand öffnen Sie den MCP Inspector:
+
+```bash
+npx @modelcontextprotocol/inspector node scripts/mcp-server.mjs
+```
+
+## Werkzeuge
+
+Alle Werkzeuge lesen nur. Daten kommen als CSV-Text, als Liste von Zeilenobjekten oder als Spalten
+(`{ feld: werte[] }`); eine Stichprobe von ein paar hundert Zeilen genügt. Die meisten Werkzeuge nehmen
+`locale: "de"` für deutsche Begründungen und Meldungen.
+
+- `list_charts`: Jedes Diagramm mit seinen Absichten (Verlauf, Vergleich, Anteile, ...), wann man es nimmt und dem Installationsbefehl.
+- `detect_types`: Den Typ jeder Spalte (`temporal:month`, `currency:EUR`, `nominal`, `geo:country`, ...) mit Sicherheit, Beispielen, wahrscheinlichen Rollen und Begründungen; kaputte CSV-Zeilen mit Zeilennummer. Nimmt `schema`-Vorgaben.
+- `suggest_chart`: Die passenden Diagramme in Rangfolge: Komponente, `props`, `config`, Begründungen, wann man es meidet, und der Installationsbefehl; verworfene Diagramme mit der Regel, die sie ausschloss. Nimmt `intent`, `chart`, `exclude` und `limit`.
+- `validate_props`: `ok` und jedes Problem eines Diagrammaufrufs, mit [Fehlercode](/docs/data/errors), Meldung für Nutzer, Meldung für Entwickler, Lösungshinweis und Doku-Link.
+- `explain_chart`: Die Zusammenfassung in Worten, die das Diagramm zu seinen Daten zeigt, und die Fakten dahinter ([Diagramm erklären](/docs/explain)).
+- `get_chart_docs`: Die Doku eines Diagramms als Markdown: Installationsbefehl, minimaler Code, Daten-Props, Einstellungen, Fehlercodes, wann man es nimmt und wann nicht.
+- `explain_error`: Was ein Fehlercode aus der Browser-Konsole bedeutet und wie man ihn behebt; bei Tippfehlern der nächste Code. Ohne Code: alle Codes oder die eines Diagramms.
+
+## So nutzt ein Agent ihn
+
+Beim Verbinden nennt der Server dem Agenten diese Reihenfolge:
+
+1. `suggest_chart` mit den Daten, und `intent`, wenn die Frage es sagt („Anteil an“, „über die Zeit“).
+2. `get_chart_docs` für das gewählte Diagramm, dann installieren mit dem zurückgegebenen Befehl.
+3. Den Aufruf schreiben und mit `validate_props` prüfen (Props plus dieselben Daten), bis `ok` wahr ist.
+4. `explain_chart`, um zu sehen, was das Diagramm sagt, damit der `title` die Kernaussage nennt.
+
+Eine fehlgeschlagene Prüfung ist eine normale Antwort (`ok: false` mit den Problemen); nur Eingaben, mit denen der
+Server nichts anfangen kann, etwa ein unbekannter Diagrammname, kommen als Werkzeugfehler zurück.
+
+## Was er nicht tut
+
+Er zeichnet nicht. Die Diagramme entstehen im Browser (React, SVG), deshalb gibt es kein serverseitiges
+`render_svg`; für ein Bild zeichnen Sie das Diagramm in Ihrer App und nutzen den [Export](/docs/export). Für dieselben
+Prüfungen ohne MCP gibt es die [lokale CLI und den Chart-Skill](/docs/ai).

@@ -140,7 +140,7 @@ data it draws (trend, extremes, shares, crossings), in the language of `ChartMes
 - [presets.md](references/presets.md): style presets and tone
 - [errors.md](references/errors.md): every error code, what it means and how to fix it
 - [install.md](references/install.md): registry items and setup
-- [auto-select.md](references/auto-select.md): detection and ranking in code, and the local CLI
+- [auto-select.md](references/auto-select.md): detection and ranking in code, the local CLI and the MCP server
 - [backend-data.md](references/backend-data.md): chart payloads built on a server (TypeScript, Python), zoom round trips
 
 Machine-readable: https://joulesspace.github.io/charts/schema/contracts.json (contracts, types, errors) and

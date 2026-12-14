@@ -2,7 +2,6 @@
 
 import * as React from "react"
 
-import type { ChartConfig } from "@/components/ui/chart"
 import { AreaChart } from "@/components/charts/area-chart"
 import { BarChart } from "@/components/charts/bar-chart"
 import type { ChartFrameProps } from "@/components/charts/chart-frame"
@@ -23,7 +22,7 @@ import type { Locale } from "@/lib/core/data-types"
 import type { ChartName, Intent } from "@/lib/core/define"
 import { coerceRows, detectColumns, type ColumnSchema, type DetectionResult } from "@/lib/core/detect"
 import { safeFields } from "@/lib/core/keys"
-import { isNoFitCode, suggestCharts, type Suggestion, type SuggestResult } from "@/lib/core/rank"
+import { isNoFitCode, suggestCharts, suggestionConfig, type SuggestResult } from "@/lib/core/rank"
 import { cn } from "@/lib/utils"
 
 export type AutoChartProps = {
@@ -47,31 +46,6 @@ export type AutoChartProps = {
   onSuggest?: (result: { detection: DetectionResult; ranking: SuggestResult }) => void
   className?: string
 } & ChartFrameProps
-
-const COLORS = ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)", "var(--chart-4)", "var(--chart-5)"]
-
-/** Label and color per drawn field (and per group of a scatter chart); keys are safe, labels the column names. */
-function configFor(suggestion: Pick<Suggestion, "chart" | "props">, rows: Record<string, unknown>[], labels: Record<string, string>): ChartConfig {
-  const config: ChartConfig = {}
-  const props = suggestion.props
-  const fields: string[] =
-    suggestion.chart === "scatter"
-      ? [String(props.y), String(props.x), ...(props.size ? [String(props.size)] : [])]
-      : suggestion.chart === "composed"
-        ? (props.series as { key: string }[]).map((s) => s.key)
-        : Array.isArray(props.series)
-          ? (props.series as string[])
-          : []
-  // the levels of a diverging chart take its own palette, from negative to positive
-  const ownColors = suggestion.chart === "diverging" && fields.length > 1
-  fields.forEach((field, i) => (config[field] = ownColors ? { label: labels[field] ?? field } : { label: labels[field] ?? field, color: COLORS[i % COLORS.length] }))
-  if (suggestion.chart === "scatter" && props.group) {
-    // group values are config keys too; scatter reads their color directly, so they keep their text
-    const groups = [...new Set(rows.map((row) => String(row[String(props.group)])))]
-    groups.forEach((group, i) => (config[group] = { label: group, color: COLORS[i % COLORS.length] }))
-  }
-  return config
-}
 
 /** A point in time from `coerceRows` (ISO text) as a short label of its granularity: "2026", "2026 Q1", "Mar 2026". */
 function timeLabel(granularity: string | undefined, locale: Locale) {
@@ -194,7 +168,7 @@ export function AutoChart({
           ...(indexFormatter ? { indexFormatter } : {}),
           ...safe.props,
           data: rows,
-          config: configFor({ chart: best.chart, props: safe.props }, rows, safe.labels),
+          config: suggestionConfig({ chart: best.chart, props: safe.props }, rows, safe.labels),
           className,
           ...(best.chart === "line" || best.chart === "area" || best.chart === "bar" || best.chart === "composed" ? { showLegend: best.fields.length > 2 } : {}),
           note: frame.note ?? (showReason ? reason : undefined),

@@ -1,0 +1,114 @@
+---
+title: MCP server
+description: Let your coding agent detect types, pick a chart, check props and read the docs through MCP.
+---
+
+The library ships a local [Model Context Protocol](https://modelcontextprotocol.io) server. It gives coding agents
+(Claude Code, Cursor, VS Code and any other MCP client) the same type detection, ranking, prop checks, explanations
+and error catalogue as the docs and `AutoChart`, as tools. It runs on your machine over stdio: no network, no
+account, no API key, and it only reads what the agent sends it.
+
+## Setup
+
+You need a checkout of the [repository](https://github.com/JoulesSpace/charts) and Node 22.18 or newer (the server
+runs the TypeScript sources directly).
+
+```bash
+git clone https://github.com/JoulesSpace/charts.git
+cd charts
+pnpm install
+```
+
+The server is `node <checkout>/scripts/mcp-server.mjs`. Use the absolute path of your checkout in the snippets
+below; on Windows, forward slashes work (`C:/code/charts/scripts/mcp-server.mjs`).
+
+### Claude Code
+
+```bash
+claude mcp add charts -- node /path/to/charts/scripts/mcp-server.mjs
+```
+
+Add `--scope project` to write it into `.mcp.json` of your project, so everyone on the team gets it, or write the
+file yourself:
+
+```json title=".mcp.json"
+{
+  "mcpServers": {
+    "charts": {
+      "command": "node",
+      "args": ["/path/to/charts/scripts/mcp-server.mjs"]
+    }
+  }
+}
+```
+
+### Cursor
+
+Put this into `.cursor/mcp.json` of your project, or `~/.cursor/mcp.json` for every project:
+
+```json title=".cursor/mcp.json"
+{
+  "mcpServers": {
+    "charts": {
+      "command": "node",
+      "args": ["/path/to/charts/scripts/mcp-server.mjs"]
+    }
+  }
+}
+```
+
+### VS Code
+
+```json title=".vscode/mcp.json"
+{
+  "servers": {
+    "charts": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["/path/to/charts/scripts/mcp-server.mjs"]
+    }
+  }
+}
+```
+
+### Other clients
+
+Any client that starts stdio servers takes the command `node` with the argument
+`/path/to/charts/scripts/mcp-server.mjs`; no environment variables are needed. From the checkout, `pnpm --silent mcp`
+starts the same server (`--silent` keeps pnpm's own output off the protocol stream). To try the tools by hand, open
+the MCP Inspector:
+
+```bash
+npx @modelcontextprotocol/inspector node scripts/mcp-server.mjs
+```
+
+## Tools
+
+All tools are read-only. Data goes in as CSV text, an array of row objects or columns (`{ field: values[] }`); a
+sample of a few hundred rows is enough. Most tools take `locale: "de"` for German reasons and messages.
+
+- `list_charts`: Every chart with its intents (trend, compare, share, ...), when to use it and its install command.
+- `detect_types`: The type of every column (`temporal:month`, `currency:EUR`, `nominal`, `geo:country`, ...) with confidence, samples, likely roles and the reasons; broken CSV lines with their line number. Takes `schema` overrides.
+- `suggest_chart`: The charts that fit, ranked: component, `props`, `config`, reasons, when to avoid it and the install command; charts ruled out with the rule that ruled them out. Takes `intent`, `chart`, `exclude` and `limit`.
+- `validate_props`: `ok` and every problem of a chart call, with its [error code](/docs/data/errors), user message, developer message, fix hint and docs link.
+- `explain_chart`: The plain-language summary the chart shows for its data, and the facts behind it ([Explain this chart](/docs/explain)).
+- `get_chart_docs`: The docs of one chart as markdown: install command, minimal code, data props, settings, error codes, when to use and when to avoid it.
+- `explain_error`: What an error code from the browser console means and how to fix it; typos get the closest code. Without a code: every code, or those of one chart.
+
+## How an agent uses it
+
+The server tells the agent this order when it connects:
+
+1. `suggest_chart` with the data, and the `intent` when the question says it ("share of", "over time").
+2. `get_chart_docs` for the chart it picked, then install it with the command it returned.
+3. Write the call and check it with `validate_props` (props plus the same data) until `ok` is true.
+4. `explain_chart` to see what the chart says, so the `title` can state the takeaway.
+
+A failed check is a normal answer (`ok: false` with the issues); only input the server cannot use, such as an
+unknown chart name, comes back as a tool error.
+
+## What it does not do
+
+It does not draw. The charts render in the browser (React, SVG), so there is no server-side `render_svg` tool; to
+get a picture, render the chart in your app and use [export](/docs/export). For the same checks without MCP, use the
+[local CLI or the chart skill](/docs/ai).

@@ -409,3 +409,35 @@ export function suggestCharts(detection: DetectionResult, options: SuggestOption
   }))
   return { suggestions, rejected: rejected.filter((r) => !best.has(r.chart)), issues }
 }
+
+const CONFIG_COLORS = ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)", "var(--chart-4)", "var(--chart-5)"]
+
+/**
+ * The `config` for a suggestion: a label and a theme color per drawn field (and per group of a scatter chart).
+ * `labels` names the fields when the props use renamed, safe keys (see `safeFields`).
+ */
+export function suggestionConfig(
+  suggestion: Pick<Suggestion, "chart" | "props">,
+  rows: readonly Record<string, unknown>[],
+  labels: Record<string, string> = {}
+): Record<string, { label: string; color?: string }> {
+  const config: Record<string, { label: string; color?: string }> = {}
+  const props = suggestion.props
+  const fields: string[] =
+    suggestion.chart === "scatter"
+      ? [String(props.y), String(props.x), ...(props.size ? [String(props.size)] : [])]
+      : suggestion.chart === "composed"
+        ? (props.series as { key: string }[]).map((s) => s.key)
+        : Array.isArray(props.series)
+          ? (props.series as string[])
+          : []
+  // the levels of a diverging chart take its own palette, from negative to positive
+  const ownColors = suggestion.chart === "diverging" && fields.length > 1
+  fields.forEach((field, i) => (config[field] = ownColors ? { label: labels[field] ?? field } : { label: labels[field] ?? field, color: CONFIG_COLORS[i % CONFIG_COLORS.length] }))
+  if (suggestion.chart === "scatter" && props.group) {
+    // group values are config keys too; scatter reads their color directly, so they keep their text
+    const groups = [...new Set(rows.map((row) => String(row[String(props.group)])))]
+    groups.forEach((group, i) => (config[group] = { label: group, color: CONFIG_COLORS[i % CONFIG_COLORS.length] }))
+  }
+  return config
+}

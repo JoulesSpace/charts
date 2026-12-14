@@ -15,6 +15,7 @@ import { AGGREGATES, DOWNSAMPLE_METHODS, PAYLOAD_VERSION } from "@/lib/core/payl
 import { REASON_TEXTS } from "@/lib/core/reasons"
 import { SPEC_VERSION } from "@/lib/core/schema"
 import { validateChart } from "@/lib/core/validate"
+import { MCP_TOOL_NAMES } from "@/lib/mcp/tool-names"
 import { SKILL_NAME } from "@/lib/skill-files"
 
 export const SITE_URL = "https://joulesspace.github.io/charts"
@@ -463,7 +464,7 @@ ${table(
 - [presets.md](references/presets.md): style presets and tone
 - [errors.md](references/errors.md): every error code, what it means and how to fix it
 - [install.md](references/install.md): registry items and setup
-- [auto-select.md](references/auto-select.md): detection and ranking in code, and the local CLI
+- [auto-select.md](references/auto-select.md): detection and ranking in code, the local CLI and the MCP server
 - [backend-data.md](references/backend-data.md): chart payloads built on a server (TypeScript, Python), zoom round trips
 
 Machine-readable: ${SITE_URL}/schema/contracts.json (contracts, types, errors) and
@@ -561,23 +562,18 @@ ${code("geo:lat")}, ${code("geo:country")}, ${code("duration:min")}, ${code("qua
 `
 }
 
-function componentsMd(registry: RegistryItem[]): string {
-  const known = new Set(registry.map((item) => item.name))
-  const frame = table(
-    ["Prop", "Type", "Default", "What it does"],
-    Object.entries(FRAME_SETTINGS).map(([name, s]) => [code(name), settingValue(s), settingDefault(s), s.description.en])
+/** The docs of one chart: description, install command, minimal code, data props, settings and error codes. */
+export function chartDocsMd(name: ChartName): string {
+  const c = CHART_CONTRACTS[name]
+  const channels = table(
+    ["Prop", "Takes", "Rules"],
+    Object.values(c.channels).map((ch) => [code(ch.prop), `${ch.label.en} (${ch.accepts.join(", ")})`, channelRules(ch).join(", ")])
   )
-  const charts = contracts().map((c) => {
-    if (!known.has(c.registry)) throw new Error(`agent-docs: the registry has no item ${c.registry}`)
-    const channels = table(
-      ["Prop", "Takes", "Rules"],
-      Object.values(c.channels).map((ch) => [code(ch.prop), `${ch.label.en} (${ch.accepts.join(", ")})`, channelRules(ch).join(", ")])
-    )
-    const settings = table(
-      ["Prop", "Type", "Default", "What it does"],
-      Object.entries(c.settings).map(([name, s]) => [code(s.item ? `${s.item}[].${name}` : name), settingValue(s), settingDefault(s), s.description.en])
-    )
-    return `## ${c.component}
+  const settings = table(
+    ["Prop", "Type", "Default", "What it does"],
+    Object.entries(c.settings).map(([key, s]) => [code(s.item ? `${s.item}[].${key}` : key), settingValue(s), settingDefault(s), s.description.en])
+  )
+  return `## ${c.component}
 
 ${c.description.en}
 
@@ -596,6 +592,25 @@ ${channels}
 ${settings}
 
 Error codes it can raise: ${errorsFor(c.name).map(code).join(", ")}.`
+}
+
+/** The props every chart shares (title, source, loading, ...), as a table. */
+export function frameSettingsMd(): string {
+  return table(
+    ["Prop", "Type", "Default", "What it does"],
+    Object.entries(FRAME_SETTINGS).map(([name, s]) => [code(name), settingValue(s), settingDefault(s), s.description.en])
+  )
+}
+
+function componentsMd(registry: RegistryItem[]): string {
+  const known = new Set(registry.map((item) => item.name))
+  const frame = table(
+    ["Prop", "Type", "Default", "What it does"],
+    Object.entries(FRAME_SETTINGS).map(([name, s]) => [code(name), settingValue(s), settingDefault(s), s.description.en])
+  )
+  const charts = contracts().map((c) => {
+    if (!known.has(c.registry)) throw new Error(`agent-docs: the registry has no item ${c.registry}`)
+    return chartDocsMd(c.name)
   })
   return `# Components
 
@@ -727,7 +742,7 @@ Source: ${REPO_URL}
 }
 
 function autoSelectMd(): string {
-  return `# Detection and ranking in code, and the local CLI
+  return `# Detection and ranking in code, the local CLI and the MCP server
 
 ## In the project
 
@@ -766,6 +781,16 @@ ${"```"}
 
 Add ${code("--json")} for machine-readable output and ${code("--locale de")} for German. ${code("validate")} exits with 1 when a chart
 cannot be drawn.
+
+## MCP server (no network, no key)
+
+The same checks as tools for any MCP client (Claude Code, Cursor and others), over stdio, from a checkout:
+
+${"```bash"}
+claude mcp add charts -- node /path/to/charts/scripts/mcp-server.mjs
+${"```"}
+
+Tools: ${MCP_TOOL_NAMES.map(code).join(", ")}. Setup for other clients: ${SITE_URL}/docs/mcp
 `
 }
 
@@ -880,6 +905,7 @@ Pages). Charts: ${CHART_NAMES.map((name) => `${code(CHART_CONTRACTS[name].compon
 
 ${commands.map((name) => `- ${code(`pnpm ${name}`)}: ${code(scripts[name])}`).join("\n")}
 - ${code("node scripts/chart.mjs suggest data.csv")}: local CLI for detection, ranking and validation.
+- ${code("node scripts/mcp-server.mjs")}: the MCP server (stdio) with the same checks as tools; code in ${code("lib/mcp/")}.
 
 Before a commit run lint, types:check, test, build and registry:check. Build with ${code("NEXT_PUBLIC_BASE_PATH=/charts")} to
 test the GitHub Pages path (on Windows set it from PowerShell; Git Bash rewrites the value into a Windows path).

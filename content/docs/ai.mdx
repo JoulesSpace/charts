@@ -73,3 +73,9 @@ node scripts/chart.mjs errors CHART_E_FIELD_MISSING  # what a code means and how
 
 Add `--json` for output a tool can read, `--locale de` for German, `--intent share` or `--schema "code: nominal"` to
 steer the ranking. `validate` exits with 1 when the chart cannot be drawn.
+
+## MCP server
+
+The same checks as tools for Claude Code, Cursor and any other MCP client, running locally over stdio with no key:
+`detect_types`, `suggest_chart`, `validate_props`, `explain_chart`, `get_chart_docs` and more. Setup and config
+snippets: [MCP server](/docs/mcp).

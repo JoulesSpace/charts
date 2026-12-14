@@ -1,4 +1,4 @@
-# Detection and ranking in code, and the local CLI
+# Detection and ranking in code, the local CLI and the MCP server
 
 ## In the project
 
@@ -37,3 +37,13 @@ node scripts/chart.mjs errors CHART_E_FIELD_MISSING # explain an error code
 
 Add `--json` for machine-readable output and `--locale de` for German. `validate` exits with 1 when a chart
 cannot be drawn.
+
+## MCP server (no network, no key)
+
+The same checks as tools for any MCP client (Claude Code, Cursor and others), over stdio, from a checkout:
+
+```bash
+claude mcp add charts -- node /path/to/charts/scripts/mcp-server.mjs
+```
+
+Tools: `list_charts`, `detect_types`, `suggest_chart`, `validate_props`, `explain_chart`, `get_chart_docs`, `explain_error`. Setup for other clients: https://joulesspace.github.io/charts/docs/mcp

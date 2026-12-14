@@ -32,6 +32,7 @@ Pages). Charts: `AreaChart`, `BarChart`, `LineChart`, `PieChart`, `RadarChart`, 
 - `pnpm agent:generate`: `node scripts/generate-agent-docs.mjs && node scripts/generate-payload.mjs`
 - `pnpm agent:check`: `node scripts/generate-agent-docs.mjs --check && node scripts/generate-payload.mjs --check`
 - `node scripts/chart.mjs suggest data.csv`: local CLI for detection, ranking and validation.
+- `node scripts/mcp-server.mjs`: the MCP server (stdio) with the same checks as tools; code in `lib/mcp/`.
 
 Before a commit run lint, types:check, test, build and registry:check. Build with `NEXT_PUBLIC_BASE_PATH=/charts` to
 test the GitHub Pages path (on Windows set it from PowerShell; Git Bash rewrites the value into a Windows path).
