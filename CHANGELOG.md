@@ -109,6 +109,15 @@ All notable changes to this project are documented here. The format loosely foll
   key navigation; the label `more` translates it. No layout jumps on resize, 44 px touch targets, menus without
   motion under reduced motion. `ChartCard` puts its `menu` into the same menu. Fit calculation in
   `lib/chart-toolbar-fit.ts` with tests; docs example with a resizable box (en, de).
+- Gallery (`/gallery`): 30 charts on real, openly licensed data (NASA, NOAA, USGS, UN, Eurostat, Our World in
+  Data, Wikipedia facts), each in its natural style preset, with source and licence on the chart and in
+  `content/gallery/SOURCES.md`. Comparisons, rankings, smallest-first ladders, shares, distributions, before and
+  after, and four makeovers of common chart mistakes shown next to the fix. Filters by chart type, question,
+  data type (from the detection) and style, search in English and German, filter state in the address.
+- Every gallery chart: one-click copy of its code, download in every export size (1:1, 4:5, 9:16, 16:9), a short
+  "how to build this" in English and German, and "Remix": paste a CSV, the chart is set up for it, or the
+  catalogue message says why it does not fit and the better chart is drawn. Share links keep a remix in the
+  address (deflated, after `#remix=`), no server.
 
 ### Changed
 - Default chart palette "Vivid" for the docs, checked for lightness, chroma, color-vision deficiency and contrast
