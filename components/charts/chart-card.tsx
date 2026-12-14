@@ -1,0 +1,362 @@
+"use client"
+
+import * as React from "react"
+import { createPortal } from "react-dom"
+import { AlertCircle, MoreHorizontal } from "lucide-react"
+
+import { ChartToolbar, type ChartToolbarLabels, type ChartToolbarProps } from "@/components/charts/chart-toolbar"
+import { Button } from "@/components/ui/button"
+import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import {
+  chartArea,
+  chartPicture,
+  chartSvg,
+  type ChartExportOptions,
+  type ChartPicture,
+  type CsvColumn,
+} from "@/lib/chart-export"
+import { cn } from "@/lib/utils"
+
+/** Texts of the card. Pass your own to translate them (toolbar texts go in `toolbar.labels`). */
+export type ChartCardLabels = {
+  more: string
+  error: string
+  retry: string
+  table: string
+}
+
+export const defaultCardLabels: ChartCardLabels = {
+  more: "More actions",
+  error: "The chart could not be loaded.",
+  retry: "Try again",
+  table: "Data of the chart",
+}
+
+type ChartView = "chart" | "data"
+
+export type ChartCardProps = {
+  /** The takeaway, as a sentence. Also the file name of downloads. */
+  title?: React.ReactNode
+  /** What is measured and where. */
+  subtitle?: React.ReactNode
+  /** Where the data comes from. Stays on downloads. */
+  source?: React.ReactNode
+  /** A remark below the chart. */
+  note?: React.ReactNode
+  /** One chart element, for example `<BarChart data={...} config={...} index="month" />`. */
+  children: React.ReactElement
+  /** The rows of the data view and the CSV. Default: the chart's `data`. */
+  data?: readonly object[]
+  /** Columns of the data view and the CSV. Default: the chart's keys, named by its `config`. */
+  columns?: readonly CsvColumn[]
+  /** Shows the chart's placeholder while the data loads. */
+  loading?: boolean
+  /** Shows an error instead of the chart: `true` for the default text, or your own message. */
+  error?: React.ReactNode
+  /** Adds a "try again" button to the error. */
+  onRetry?: () => void
+  /** Shown when the data holds nothing to draw. */
+  emptyMessage?: React.ReactNode
+  /** The toolbar, or `false` for none. Takes the toolbar's props, for example `actions` or `onReset`. */
+  toolbar?: false | Omit<ChartToolbarProps, "target" | "data" | "columns" | "view" | "onViewChange" | "renderPicture">
+  /** Items of the actions menu (`DropdownMenuItem`s). Without them there is no menu. */
+  menu?: React.ReactNode
+  /** Chart or data view, controlled. */
+  view?: ChartView
+  defaultView?: ChartView
+  onViewChange?: (view: ChartView) => void
+  labels?: Partial<ChartCardLabels>
+  className?: string
+}
+
+type ChartElementProps = {
+  data?: readonly object[]
+  config?: Record<string, { label?: React.ReactNode }>
+  index?: string
+  nameKey?: string
+  valueKey?: string
+  x?: string
+  y?: string
+  size?: string
+  group?: string
+  series?: readonly (string | { key: string })[]
+}
+
+/** The columns of a chart's rows: its category first, then its values, then any other field; named by `config`. */
+export function chartColumns(props: ChartElementProps, rows: readonly object[]): CsvColumn[] {
+  const series = (props.series ?? Object.keys(props.config ?? {})).map((entry) => (typeof entry === "string" ? entry : entry.key))
+  const preferred = [props.index, props.nameKey, props.x, props.group, ...series, props.valueKey, props.y, props.size]
+  const present = new Set(rows.flatMap((row) => Object.keys(row)))
+  const keys = Array.from(new Set([...preferred, ...present])).filter(
+    (key): key is string => typeof key === "string" && present.has(key)
+  )
+  return keys.map((key) => {
+    const label = props.config?.[key]?.label
+    return { key, label: typeof label === "string" ? label : key }
+  })
+}
+
+function formatCell(value: unknown): string {
+  if (value === null || value === undefined) return "-"
+  if (typeof value === "number") return Number.isFinite(value) ? value.toLocaleString() : "-"
+  if (Array.isArray(value)) return value.map(formatCell).join(" / ")
+  if (value instanceof Date) return value.toLocaleDateString()
+  return String(value)
+}
+
+/** The rows as a plain table, numbers right aligned. */
+function DataView({ rows, columns, caption }: { rows: readonly object[]; columns: readonly CsvColumn[]; caption: string }) {
+  return (
+    <div data-slot="chart-data" className="max-h-96 overflow-auto rounded-lg border">
+      <Table>
+        <caption className="sr-only">{caption}</caption>
+        <TableHeader className="sticky top-0 bg-card">
+          <TableRow>
+            {columns.map((column, position) => (
+              <TableHead key={column.key} className={cn(position > 0 && "text-right")}>
+                {column.label ?? column.key}
+              </TableHead>
+            ))}
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {rows.map((row, index) => (
+            <TableRow key={index}>
+              {columns.map((column, position) => {
+                const value = (row as Record<string, unknown>)[column.key]
+                return (
+                  <TableCell
+                    key={column.key}
+                    className={cn(position > 0 && "text-right", typeof value === "number" && "tabular-nums")}
+                  >
+                    {formatCell(value)}
+                  </TableCell>
+                )
+              })}
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </div>
+  )
+}
+
+type Stage = {
+  width: number
+  height: number
+  options: ChartExportOptions
+  resolve: (picture: ChartPicture) => void
+  reject: (error: unknown) => void
+}
+
+/**
+ * The chart drawn once more, off screen, at the size of a picture (for example 9:16), so a download is laid out for
+ * its shape instead of shrunk into it. Hands back the picture as soon as the chart has stopped moving.
+ */
+function ExportStage({ stage, children, onDone }: { stage: Stage; children: React.ReactElement; onDone: () => void }) {
+  const ref = React.useRef<HTMLDivElement>(null)
+
+  React.useEffect(() => {
+    let last = ""
+    let calm = 0
+    const started = performance.now()
+    const timer = setInterval(() => {
+      const element = ref.current
+      const svg = element ? chartSvg(element) : null
+      const markup = svg?.innerHTML ?? ""
+      calm = markup && markup === last ? calm + 1 : 0
+      last = markup
+      const waited = performance.now() - started
+      // drawn and unchanged for a moment (entry animations done), or waited long enough
+      if (element && svg && ((calm >= 2 && waited > 400) || waited > 4000)) {
+        clearInterval(timer)
+        try {
+          stage.resolve(chartPicture(element, stage.options))
+        } catch (error) {
+          stage.reject(error)
+        }
+        onDone()
+      } else if (waited > 6000) {
+        clearInterval(timer)
+        stage.reject(new Error("The chart did not draw for the export."))
+        onDone()
+      }
+    }, 120)
+    return () => clearInterval(timer)
+  }, [stage, onDone])
+
+  return createPortal(
+    <div
+      ref={ref}
+      aria-hidden
+      inert
+      data-slot="chart-export-stage"
+      className="bg-card text-card-foreground"
+      style={{ position: "fixed", left: -10000, top: 0, width: stage.width, pointerEvents: "none" }}
+    >
+      <style>{`[data-slot="chart-export-stage"] [data-slot="chart"] { aspect-ratio: auto !important; width: 100% !important; max-width: none !important; height: ${stage.height}px !important; max-height: none !important; }`}</style>
+      {children}
+    </div>,
+    document.body
+  )
+}
+
+/**
+ * A card around one chart: title, subtitle, source and note, a toolbar (download, copy, data view, full screen),
+ * an optional actions menu, and the states loading, empty and error. The data view shows the chart's rows as a
+ * table. Downloads in a fixed size draw the chart again in that shape.
+ */
+export function ChartCard({
+  title,
+  subtitle,
+  source,
+  note,
+  children,
+  data,
+  columns,
+  loading = false,
+  error,
+  onRetry,
+  emptyMessage,
+  toolbar,
+  menu,
+  view: controlledView,
+  defaultView = "chart",
+  onViewChange,
+  labels: ownLabels,
+  className,
+}: ChartCardProps) {
+  const labels = { ...defaultCardLabels, ...ownLabels }
+  const id = React.useId()
+  const card = React.useRef<HTMLElement>(null)
+  const body = React.useRef<HTMLDivElement>(null)
+  const [ownView, setOwnView] = React.useState<ChartView>(defaultView)
+  const view = controlledView ?? ownView
+  const [stage, setStage] = React.useState<Stage | null>(null)
+  const endStage = React.useCallback(() => setStage(null), [])
+
+  const chartProps = (React.isValidElement(children) ? children.props : {}) as ChartElementProps
+  const rows = data ?? chartProps.data ?? []
+  const tableColumns = columns ?? chartColumns(chartProps, rows)
+
+  const setView = (next: ChartView) => {
+    setOwnView(next)
+    onViewChange?.(next)
+  }
+
+  const chart = React.cloneElement(children as React.ReactElement<Record<string, unknown>>, {
+    ...(loading ? { loading: true } : {}),
+    ...(emptyMessage !== undefined ? { emptyMessage } : {}),
+  })
+
+  /** Pictures as shown, or drawn again off screen for a fixed size (and while the data view hides the chart). */
+  const renderPicture = (options: ChartExportOptions): Promise<ChartPicture> | ChartPicture => {
+    const element = body.current
+    const visible = element && view === "chart" ? chartSvg(element) : null
+    if ((!options.size || options.size === "auto") && visible && element) return chartPicture(element, options)
+
+    const legend = Boolean(element?.querySelector(".recharts-legend-wrapper"))
+    const area =
+      options.size && options.size !== "auto"
+        ? chartArea(options.size, options.text ?? {}, { credit: options.credit, legend })
+        : { width: element?.clientWidth || 600, height: Math.round((element?.clientWidth || 600) * 0.5625) }
+    return new Promise((resolve, reject) => setStage({ ...area, options, resolve, reject }))
+  }
+
+  const hasError = error !== undefined && error !== false && error !== null
+  const showToolbar = toolbar !== false && !loading && !hasError
+
+  return (
+    <section
+      ref={card}
+      aria-labelledby={title ? `${id}-title` : undefined}
+      aria-busy={loading || undefined}
+      data-slot="chart-card"
+      className={cn(
+        "flex min-w-0 flex-col gap-4 rounded-xl border bg-card p-4 text-card-foreground shadow-xs sm:p-6",
+        "[&:fullscreen]:overflow-auto [&:fullscreen]:rounded-none [&:fullscreen]:border-0 [&:fullscreen]:p-8",
+        "[&:fullscreen_[data-slot=chart]]:max-h-[calc(100vh-12rem)] [&:fullscreen_[data-slot=chart-data]]:max-h-[calc(100vh-12rem)]",
+        className
+      )}
+    >
+      {title || subtitle || showToolbar || menu ? (
+        <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
+          <div className="grid min-w-0 flex-1 basis-48 gap-1">
+            {title ? (
+              <h3 id={`${id}-title`} data-slot="chart-title" className="text-base leading-snug font-semibold">
+                {title}
+              </h3>
+            ) : null}
+            {subtitle ? (
+              <p data-slot="chart-subtitle" className="text-sm text-muted-foreground">
+                {subtitle}
+              </p>
+            ) : null}
+          </div>
+          {showToolbar || menu ? (
+            <div className="-my-1 -mr-2 flex shrink-0 items-center">
+              {showToolbar ? (
+                <ChartToolbar
+                  {...toolbar}
+                  target={card}
+                  data={rows.length ? rows : undefined}
+                  columns={tableColumns}
+                  view={view}
+                  onViewChange={setView}
+                  renderPicture={renderPicture}
+                  labels={toolbar?.labels as Partial<ChartToolbarLabels> | undefined}
+                />
+              ) : null}
+              {menu ? (
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button variant="ghost" size="icon-sm" aria-label={labels.more} title={labels.more} className="text-muted-foreground">
+                      <MoreHorizontal />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">{menu}</DropdownMenuContent>
+                </DropdownMenu>
+              ) : null}
+            </div>
+          ) : null}
+        </div>
+      ) : null}
+
+      <div ref={body} data-slot="chart-card-body" className="min-w-0">
+        {hasError ? (
+          <div
+            role="alert"
+            className="flex aspect-video w-full flex-col items-center justify-center gap-3 rounded-lg border border-dashed p-4 text-center text-sm text-muted-foreground"
+          >
+            <AlertCircle className="size-5 text-destructive" aria-hidden />
+            <p>{error === true ? labels.error : error}</p>
+            {onRetry ? (
+              <Button variant="outline" size="sm" onClick={onRetry}>
+                {labels.retry}
+              </Button>
+            ) : null}
+          </div>
+        ) : (
+          <>
+            <div hidden={view === "data"}>{chart}</div>
+            {view === "data" ? <DataView rows={rows} columns={tableColumns} caption={labels.table} /> : null}
+          </>
+        )}
+      </div>
+
+      {source || note ? (
+        <div className="grid gap-0.5 text-xs leading-relaxed text-muted-foreground">
+          {note ? <p data-slot="chart-note">{note}</p> : null}
+          {source ? <p data-slot="chart-source">{source}</p> : null}
+        </div>
+      ) : null}
+
+      {stage ? (
+        <ExportStage stage={stage} onDone={endStage}>
+          {React.cloneElement(children as React.ReactElement<Record<string, unknown>>, { loading: undefined })}
+        </ExportStage>
+      ) : null}
+    </section>
+  )
+}

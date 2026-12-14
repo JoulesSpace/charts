@@ -287,6 +287,86 @@
       ]
     },
     {
+      "name": "chart-export",
+      "type": "registry:lib",
+      "title": "Chart Export",
+      "description": "Export a chart as PNG or SVG in four sizes, its data as CSV, or copy it to the clipboard.",
+      "files": [
+        {
+          "path": "lib/chart-export.ts",
+          "type": "registry:lib",
+          "target": "lib/chart-export.ts"
+        }
+      ],
+      "categories": [
+        "charts"
+      ]
+    },
+    {
+      "name": "chart-toolbar",
+      "type": "registry:component",
+      "title": "Chart Toolbar",
+      "description": "Download, copy, data view, full screen and reset for a chart, reachable with the keyboard.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "button",
+        "dropdown-menu",
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "components/charts/chart-toolbar.tsx",
+          "type": "registry:component",
+          "target": "components/charts/chart-toolbar.tsx"
+        },
+        {
+          "path": "lib/chart-export.ts",
+          "type": "registry:lib",
+          "target": "lib/chart-export.ts"
+        }
+      ],
+      "categories": [
+        "charts"
+      ]
+    },
+    {
+      "name": "chart-card",
+      "type": "registry:component",
+      "title": "Chart Card",
+      "description": "A card around a chart: title, source, toolbar, data view and the loading, empty and error states.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "button",
+        "dropdown-menu",
+        "table",
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "components/charts/chart-card.tsx",
+          "type": "registry:component",
+          "target": "components/charts/chart-card.tsx"
+        },
+        {
+          "path": "components/charts/chart-toolbar.tsx",
+          "type": "registry:component",
+          "target": "components/charts/chart-toolbar.tsx"
+        },
+        {
+          "path": "lib/chart-export.ts",
+          "type": "registry:lib",
+          "target": "lib/chart-export.ts"
+        }
+      ],
+      "categories": [
+        "charts"
+      ]
+    },
+    {
       "name": "all",
       "type": "registry:component",
       "title": "All Charts",
