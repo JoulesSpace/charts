@@ -158,6 +158,11 @@ figure.shiki pre {
   overflow-wrap: anywhere;
 }
 
+/* Long inline code (URLs, type lists) breaks inside the text instead of pushing a phone page sideways. */
+.prose :not(pre) > code {
+  overflow-wrap: anywhere;
+}
+
 /* The data grid scrolls by nature; keep its scrollbars thin and quiet. */
 .data-grid-demo * {
   scrollbar-width: thin;

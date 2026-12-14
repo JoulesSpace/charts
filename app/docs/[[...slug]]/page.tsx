@@ -59,7 +59,7 @@ export default async function Page(props: PageProps<'/docs/[[...slug]]'>) {
       <article className="mx-auto flex w-full max-w-2xl min-w-0 flex-1 flex-col gap-8 px-0 py-6 lg:py-8">
         <div className="flex flex-col gap-2">
           <div className="flex items-start justify-between gap-4">
-            <h1 className="scroll-m-24 text-3xl font-semibold tracking-tight">
+            <h1 className="min-w-0 scroll-m-24 text-3xl font-semibold tracking-tight break-words hyphens-auto">
               <Localized {...each((version) => version.title)} />
             </h1>
             <div className="flex items-center gap-2 pt-1">
@@ -101,18 +101,25 @@ export default async function Page(props: PageProps<'/docs/[[...slug]]'>) {
         <div className="prose w-full max-w-none flex-1">
           <Localized {...each((version) => version.body)} />
         </div>
-        <div className="flex h-16 items-center gap-2">
+        {/* long page names (German) are cut instead of pushing the page sideways on a phone */}
+        <div className="flex h-16 min-w-0 items-center gap-2">
           {previous && (
-            <Button asChild variant="secondary" size="sm" className="shadow-none">
+            <Button asChild variant="secondary" size="sm" className="min-w-0 shrink shadow-none">
               <Link href={previous.url}>
-                <ArrowLeft /> <Localized {...each((version) => version.previous)} />
+                <ArrowLeft />
+                <span className="truncate">
+                  <Localized {...each((version) => version.previous)} />
+                </span>
               </Link>
             </Button>
           )}
           {next && (
-            <Button asChild variant="secondary" size="sm" className="ml-auto shadow-none">
+            <Button asChild variant="secondary" size="sm" className="ml-auto min-w-0 shrink shadow-none">
               <Link href={next.url}>
-                <Localized {...each((version) => version.next)} /> <ArrowRight />
+                <span className="truncate">
+                  <Localized {...each((version) => version.next)} />
+                </span>
+                <ArrowRight />
               </Link>
             </Button>
           )}
