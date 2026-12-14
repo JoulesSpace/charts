@@ -11,6 +11,7 @@ import { AutoChartDemo } from '@/components/demos/auto-chart-demo';
 import { BackendDataDemo } from '@/components/demos/backend-data-demo';
 import { DashboardDemo } from '@/components/demos/dashboard-demo';
 import { ExplainDemo } from '@/components/demos/explain-demo';
+import { ChartZoomDemo } from '@/components/demos/chart-zoom-demo';
 import { ScrollytellingDemo } from '@/components/demos/scrollytelling-demo';
 import { EdgeCasesDemo, LoadingDemo } from '@/components/demos/chart-states-demo';
 import { Accepts, AvoidFor, DataTypesTable, ErrorCatalogue, UseFor, WhichChart } from '@/components/data-docs';
@@ -51,6 +52,7 @@ export function getMDXComponents(components?: MDXComponents) {
     BackendDataDemo,
     DashboardDemo,
     ExplainDemo,
+    ChartZoomDemo,
     ScrollytellingDemo,
     AvoidFor,
     DataTypesTable,

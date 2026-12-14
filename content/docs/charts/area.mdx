@@ -92,6 +92,12 @@ The `config` is the `ChartConfig` of the shadcn/ui chart component: one entry pe
 
 <Example name="area-chart-step" />
 
+### Zoom
+
+Start on a part of a long series with `defaultDomain`; the brush keeps the whole series in view. See [Zoom](/docs/zoom).
+
+<Example name="area-chart-zoom" />
+
 ## Data it accepts
 
 <Accepts chart="area" />
@@ -117,4 +123,7 @@ The `config` is the `ChartConfig` of the shadcn/ui chart component: one entry pe
 | `valueFormatter` | `(value: number) => string` |  | Formats values on the axis, in labels and in the tooltip. |
 | `indexFormatter` | `(value: string) => string` |  | Formats the ticks of the index axis. Long labels are cut by default. |
 | `title`, `subtitle`, `source`, `note`, `description`, `loading`, `emptyMessage` | |  | Title, subtitle, source, note, text alternative, loading state and the text for empty data. See [Titles and sources](/docs/chart-text) and [Loading](/docs/loading). |
+| `zoom` | `boolean \| "brush" \| "wheel" \| ChartZoomOptions` | `false` | Brush below the chart and zoom on the plot. See [Zoom](/docs/zoom). |
+| `domain`, `defaultDomain`, `onDomainChange` | `[start, end] \| null` |  | The visible window as index values, controlled or as a start. |
+| `valueDomain` | `[number, number]` |  | Fix the value axis, for example one scale for [small multiples](/docs/charts/small-multiples). |
 | `className` | `string` |  | Classes for the chart container, for example a height. |

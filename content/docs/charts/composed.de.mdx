@@ -86,6 +86,12 @@ Eine Fläche für das Volumen und eine Linie für den Vergleich.
 
 <Example name="composed-chart-area" />
 
+### Zoom
+
+In einer [Diagrammkarte](/docs/chart-card) wandert das Zurücksetzen in die Werkzeugleiste. Siehe [Zoom](/docs/zoom).
+
+<Example name="chart-card-zoom" />
+
 ## Welche Daten es nimmt
 
 <Accepts chart="composed" lang="de" />
@@ -108,4 +114,7 @@ Eine Fläche für das Volumen und eine Linie für den Vergleich.
 | `rightValueFormatter` | `(value: number) => string` | `valueFormatter` | Formatiert Werte der rechten Achse. |
 | `indexFormatter` | `(value: string) => string` |  | Formatiert die Beschriftung der Index-Achse. Lange Beschriftungen werden standardmäßig gekürzt. |
 | `title`, `subtitle`, `source`, `note`, `description`, `loading`, `emptyMessage` | |  | Titel, Untertitel, Quelle, Anmerkung, Textalternative, Ladezustand und Text bei leeren Daten. Siehe [Titel und Quellen](/docs/chart-text) und [Laden](/docs/loading). |
+| `zoom` | `boolean \| "brush" \| "wheel" \| ChartZoomOptions` | `false` | Zoombalken unter dem Diagramm und Zoom im Diagramm. Siehe [Zoom](/docs/zoom). |
+| `domain`, `defaultDomain`, `onDomainChange` | `[start, end] \| null` |  | Der sichtbare Ausschnitt als Indexwerte, gesteuert oder als Start. |
+| `valueDomain` | `[number, number]` |  | Die Werteachse festlegen, etwa eine Skala für [kleine Vielfache](/docs/charts/small-multiples). |
 | `className` | `string` |  | Klassen für den Diagramm-Container, zum Beispiel eine Höhe. |

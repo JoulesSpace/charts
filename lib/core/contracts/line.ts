@@ -13,6 +13,8 @@ import {
   showValueAxis,
   strokeWidth,
   valueFormatter,
+  valueDomain,
+  zoom,
 } from "@/lib/core/contracts/shared"
 
 export const lineContract = defineChart({
@@ -56,6 +58,8 @@ export const lineContract = defineChart({
     showValueAxis,
     valueFormatter,
     indexFormatter,
+    zoom,
+    valueDomain,
   },
   minRows: 2,
 })

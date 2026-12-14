@@ -1,0 +1,117 @@
+---
+title: Zoom
+description: Ein Zoombalken unter dem Diagramm und Zoom mit Mausrad oder zwei Fingern im Diagramm, für lange Zeitreihen; mit Tastatur und Touch, von außen steuerbar.
+---
+
+Zwei Jahre Wochenwerte passen in ein Diagramm, aber die Woche vor einem Start fällt darin nicht auf. `zoom` lässt
+die Leserin den Teil wählen, auf den es ankommt, ohne zweites Diagramm:
+
+<Example name="line-chart-zoom" open />
+
+```tsx
+<LineChart data={data} config={config} index="week" zoom />
+```
+
+Es funktioniert im Linien-, Flächen-, Balken- (senkrecht) und kombinierten Diagramm.
+
+## Wege zum Zoomen
+
+| Wie | Zoombalken | Diagramm |
+| --- | --- | --- |
+| Maus | Einen Griff ziehen bewegt ein Ende, das Fenster ziehen verschiebt, ein Klick daneben springt dorthin | Strg (Cmd am Mac) und Mausrad zoomt um den Zeiger; das Mausrad allein scrollt wie immer die Seite |
+| Trackpad | Wie mit der Maus | Mit zwei Fingern aufziehen (der Browser sendet das als Strg und Mausrad) |
+| Touch | Griffe oder Fenster mit dem Finger ziehen: jedes Teil ist mindestens 44 px hoch | Zwei Finger auseinander und zusammen; ein Finger scrollt weiter die Seite |
+| Tastatur | Mit Tab zu einem Griff oder zum Fenster. Pfeile: eine Zeile; Bild auf / ab: ein Zehntel; Pos1 / Ende: bis zum Rand; auf dem Fenster zoomen + und - | Mit Fokus im Diagramm: + und - zoomen, 0 setzt zurück |
+
+Griffe und Fenster sind für Screenreader Schieberegler: Sie lesen vor, wo der sichtbare Bereich beginnt und endet,
+mit den Beschriftungen der Index-Achse.
+
+## Zoombalken, Mausrad oder beides
+
+`zoom` (oder `zoom={true}`) schaltet beides ein. `zoom="brush"` gibt nur den Zoombalken, `zoom="wheel"` nur den
+Zoom im Diagramm, der keinen Platz braucht. Das Objekt mit Optionen stellt jedes Teil ein und die kleinste Zahl an
+Zeilen, die sichtbar bleibt:
+
+```tsx
+<BarChart data={data} config={config} index="day" zoom={{ brush: true, wheel: false, minPoints: 7 }} />
+```
+
+<Example name="bar-chart-zoom" />
+
+## Hineingezoomt beginnen
+
+`defaultDomain` nennt den ersten und letzten Indexwert, der anfangs zu sehen ist. Der Zoombalken zeigt weiter die
+ganze Reihe, so sieht man, dass es mehr gibt.
+
+<Example name="area-chart-zoom" />
+
+## Gesteuert
+
+`domain` und `onDomainChange` nehmen den Ausschnitt von außen: von Knöpfen, aus der URL, von einem zweiten Diagramm
+oder einer Datenabfrage. `onDomainChange` bekommt den neuen Ausschnitt als Indexwerte, oder `null`, wenn wieder alle
+Zeilen zu sehen sind, und als zweites Argument die Zeilenpositionen.
+
+<ChartZoomDemo />
+
+```tsx
+const [domain, setDomain] = React.useState<ChartZoomDomain | null>(null)
+
+<Button onClick={() => setDomain(["2026-07-06", "2026-12-28"])}>6 Monate</Button>
+<LineChart data={data} config={config} index="week" zoom domain={domain} onDomainChange={setDomain} />
+```
+
+Der Ausschnitt wird als Indexwerte gehalten, nicht als Zeilenpositionen: Er bleibt auf denselben Daten, wenn am
+Ende neue Zeilen dazukommen. Ein Wert, den es in den Zeilen nicht gibt, findet seinen Platz, wenn der Index sortiert
+ist (Zahlen oder ISO-Daten). Um für den Ausschnitt mehr Details vom Server zu laden, gib ihn an
+[`useChartData`](/docs/data/backend-data): `setWindow` nimmt die beiden Enden als Zahlen (Epoch-Millisekunden für
+Zeitpunkte).
+
+## Zurücksetzen
+
+Neben dem Zoombalken sitzt ein Knopf zum Zurücksetzen; er ist ausgegraut, solange alle Zeilen zu sehen sind. Ohne
+Zoombalken erscheint der Knopf im Diagramm, nur solange hineingezoomt ist. In einer [Diagrammkarte](/docs/chart-card)
+wandert das Zurücksetzen in die Werkzeugleiste („Zurücksetzen“, Priorität 20, also früh im Menü „Weitere Aktionen“
+auf schmalen Karten):
+
+<Example name="chart-card-zoom" />
+
+## Laden und Höhe
+
+Der Zoombalken fügt unter dem Diagramm 52 px hinzu (44 px und ein Abstand). Der Platzhalter, der beim Laden
+erscheint, hat einen Streifen derselben Höhe, so verschiebt sich darunter nichts, wenn das Diagramm erscheint. Die
+Achsen behalten ihren Platz: Zoomen ändert die gezeichneten Zeilen, nicht die Größe des Diagramms, und die
+Werteachse passt sich den sichtbaren Zeilen an, außer `valueDomain` legt sie fest.
+
+## Texte
+
+Die Bedienelemente folgen der Sprache des `ChartMessagesProvider` (Englisch und Deutsch eingebaut). Eigene Texte
+gehören in `labels`:
+
+```tsx
+<LineChart zoom={{ labels: { reset: "Alles zeigen", window: "Sichtbare Wochen" } }} ... />
+```
+
+| Label | Deutsch |
+| --- | --- |
+| `region` | Zoom |
+| `start`, `end` | Anfang / Ende des sichtbaren Bereichs |
+| `window` | Sichtbarer Bereich |
+| `reset` | Zoom zurücksetzen |
+| `hint` | Wie man im Diagramm zoomt, für Screenreader |
+| `range(from, to)` | „Mär bis Sep“ |
+
+## Props
+
+| Prop | Typ | Standard | Beschreibung |
+| --- | --- | --- | --- |
+| `zoom` | `boolean \| "brush" \| "wheel" \| ChartZoomOptions` | `false` | Zoombalken und Zoom im Diagramm, eins davon, oder die Optionen. |
+| `zoom.brush` | `boolean` | `true` | Der Zoombalken unter dem Diagramm. |
+| `zoom.wheel` | `boolean` | `true` | Zoom im Diagramm: Strg und Mausrad, zwei Finger, + und -. |
+| `zoom.minPoints` | `number` | `2` | Die kleinste Zahl an Zeilen im Ausschnitt. |
+| `zoom.labels` | `Partial<ChartZoomLabels>` |  | Texte der Bedienelemente. |
+| `domain` | `[start, end] \| null` |  | Der sichtbare Ausschnitt, gesteuert; `null` zeigt alle Zeilen. |
+| `defaultDomain` | `[start, end]` |  | Der Ausschnitt zu Beginn, wenn nicht gesteuert. |
+| `onDomainChange` | `(domain, range) => void` |  | Wird bei jedem Zoomen und Verschieben aufgerufen. |
+
+Die Logik des Ausschnitts kommt ohne React aus: `zoomAround`, `panBy`, `moveEdge`, `keyStep` und `rangeFromDomain`
+in `lib/chart-zoom.ts`, für eigene Bedienelemente.

@@ -1,6 +1,7 @@
 /** The chart card, toolbar and timeline player in German, for the German pages of the site: every text can be replaced. */
 import type { ChartCardLabels } from '@/components/charts/chart-card';
 import type { ChartToolbarLabels } from '@/components/charts/chart-toolbar';
+import { zoomLabels, type ChartZoomLabels } from '@/lib/chart-zoom';
 import type { TimelinePlayerLabels } from '@/components/charts/timeline-player';
 
 /** The toolbar in German. */
@@ -49,3 +50,6 @@ export const germanCardLabels: ChartCardLabels = {
   explanation: 'So liest man das',
   noExplanation: 'Für dieses Diagramm gibt es noch keine Erklärung.',
 };
+
+/** The zoom brush and reset in German (charts pick them by themselves on a German `ChartMessagesProvider`). */
+export const germanZoomLabels: ChartZoomLabels = zoomLabels.de;

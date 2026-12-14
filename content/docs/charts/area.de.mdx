@@ -92,6 +92,12 @@ Die `config` ist die `ChartConfig` der Chart-Komponente von shadcn/ui: ein Eintr
 
 <Example name="area-chart-step" />
 
+### Zoom
+
+Mit `defaultDomain` beginnt das Diagramm auf einem Teil einer langen Reihe; der Zoombalken zeigt weiter die ganze Reihe. Siehe [Zoom](/docs/zoom).
+
+<Example name="area-chart-zoom" />
+
 ## Welche Daten es nimmt
 
 <Accepts chart="area" lang="de" />
@@ -117,4 +123,7 @@ Die `config` ist die `ChartConfig` der Chart-Komponente von shadcn/ui: ein Eintr
 | `valueFormatter` | `(value: number) => string` |  | Formatiert Werte an der Achse, in Beschriftungen und im Tooltip. |
 | `indexFormatter` | `(value: string) => string` |  | Formatiert die Beschriftung der Index-Achse. Lange Beschriftungen werden standardmäßig gekürzt. |
 | `title`, `subtitle`, `source`, `note`, `description`, `loading`, `emptyMessage` | |  | Titel, Untertitel, Quelle, Anmerkung, Textalternative, Ladezustand und Text bei leeren Daten. Siehe [Titel und Quellen](/docs/chart-text) und [Laden](/docs/loading). |
+| `zoom` | `boolean \| "brush" \| "wheel" \| ChartZoomOptions` | `false` | Zoombalken unter dem Diagramm und Zoom im Diagramm. Siehe [Zoom](/docs/zoom). |
+| `domain`, `defaultDomain`, `onDomainChange` | `[start, end] \| null` |  | Der sichtbare Ausschnitt als Indexwerte, gesteuert oder als Start. |
+| `valueDomain` | `[number, number]` |  | Die Werteachse festlegen, etwa eine Skala für [kleine Vielfache](/docs/charts/small-multiples). |
 | `className` | `string` |  | Klassen für den Diagramm-Container, zum Beispiel eine Höhe. |

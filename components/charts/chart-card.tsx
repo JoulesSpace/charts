@@ -18,6 +18,7 @@ import {
   type CsvColumn,
 } from "@/lib/chart-export"
 import { ChartExplanationReport } from "@/lib/chart-explanation-report"
+import { ChartZoomReport } from "@/lib/chart-zoom-report"
 import { formatCellValue, numberFormats } from "@/lib/column-format"
 import { cn } from "@/lib/utils"
 
@@ -298,6 +299,9 @@ export function ChartCard({
   const chartBox = React.useRef<HTMLDivElement>(null)
   const [chartHeight, setChartHeight] = React.useState<number | undefined>(undefined)
   const endStage = React.useCallback(() => setStage(null), [])
+  // a zoomed chart inside hands its reset to the toolbar ("Reset zoom" instead of a button of its own)
+  const [zoomReset, setZoomReset] = React.useState<(() => void) | null>(null)
+  const reportZoom = React.useCallback((reset: (() => void) | null) => setZoomReset(() => reset), [])
 
   const chartProps = (React.isValidElement(children) ? children.props : {}) as ChartElementProps
   const rows = data ?? chartProps.data ?? []
@@ -379,6 +383,7 @@ export function ChartCard({
                   onViewChange={offered.length ? setView : undefined}
                   views={offered}
                   renderPicture={renderPicture}
+                  onReset={toolbar?.onReset ?? zoomReset ?? undefined}
                   // one "More actions" menu: the card's items go below the actions that did not fit
                   menu={menu || toolbar?.menu ? (
                     <>
@@ -423,7 +428,9 @@ export function ChartCard({
         ) : (
           <>
             <div ref={chartBox} hidden={view !== "chart"}>
-              <ChartExplanationReport.Provider value={setGenerated}>{chart}</ChartExplanationReport.Provider>
+              <ChartExplanationReport.Provider value={setGenerated}>
+                <ChartZoomReport.Provider value={toolbar === false ? null : reportZoom}>{chart}</ChartZoomReport.Provider>
+              </ChartExplanationReport.Provider>
             </div>
             {view === "data" ? <DataView rows={rows} columns={tableColumns} caption={labels.table} /> : null}
             {view === "explain" ? (

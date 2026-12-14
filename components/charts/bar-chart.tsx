@@ -43,6 +43,7 @@ import {
   type ChartAnnotationProps,
 } from "@/components/charts/chart-annotations"
 import { useChartIssues } from "@/components/charts/chart-messages"
+import { ChartZoomArea, useChartZoom, type ChartZoomProps } from "@/components/charts/chart-zoom"
 import { barContract } from "@/lib/core/contracts/bar"
 import {
   animationProps,
@@ -93,11 +94,16 @@ export type BarChartProps<TData extends object> = {
   valueFormatter?: (value: number) => string
   /** Formats the ticks of the index axis and, when the config has no label for the category, the tooltip title. */
   indexFormatter?: (value: string) => string
+  /** Zoom into a long series: a brush below the chart and wheel or pinch on the plot. See `ChartZoomProps`. */
+  zoom?: ChartZoomProps["zoom"]
+  /** Fix the value axis to `[min, max]`, for example to share one scale across small multiples. */
+  valueDomain?: readonly [number, number]
   className?: string
 } & ChartFrameProps &
   ChartSelectProps &
   ChartStyleProps &
-  ChartAnnotationProps
+  ChartAnnotationProps &
+  ChartZoomProps
 
 /** One tooltip row with a formatted value, in the look of the default row. */
 function tooltipRow(
@@ -150,6 +156,11 @@ export function BarChart<TData extends object>({
   annotations,
   highlight,
   insights,
+  zoom,
+  domain,
+  defaultDomain,
+  onDomainChange,
+  valueDomain,
   ...frame
 }: BarChartProps<TData>) {
   const style = useChartStyle({ preset, tone })
@@ -167,6 +178,8 @@ export function BarChart<TData extends object>({
   const horizontal = orientation === "horizontal"
   const rows = React.useMemo(() => cleanRows(data, series), [data, series])
   const explained = useChartExplanation("bar", rows, { config, index, series, stacked, focus: highlight }, { format: valueFormatter, formatIndex: indexFormatter, annotations, insights })
+  // zoom draws the rows inside its window; the explanation keeps describing all of them
+  const view = useChartZoom(rows, index, { zoom: horizontal ? undefined : zoom, domain, defaultDomain, onDomainChange }, { series, format: indexFormatter })
   const label = useChartLabel("Bar chart", series.map((key) => config[key]?.label ?? key))
   // long category names are cut; horizontal bars give them as much room as the longest needs, up to a limit
   const formatIndex = indexFormatter ?? ((value: string) => shorten(value, horizontal ? 16 : 12))
@@ -184,6 +197,7 @@ export function BarChart<TData extends object>({
   }
   const valueAxis = {
     type: "number" as const,
+    ...(valueDomain ? { domain: [...valueDomain] } : {}),
     hide: !showValueAxis,
     ...axisProps(style, "value"),
     tickFormatter: valueFormatter,
@@ -204,137 +218,140 @@ export function BarChart<TData extends object>({
       className={className}
       titleSize={style.titleSize}
       explanation={explained}
+      skeletonBelow={view.below}
       {...frame}
     >
-      <ChartContainer
-        config={shown}
-        className={`${chartFocusRing} ${container.tabular} ${className ?? ""}`}
-        style={container.style}
-        data-chart-preset={container["data-chart-preset"]}
-        data-chart-tone={container["data-chart-tone"]}
-        onKeyDown={select.active ? select.onKeyDown : undefined}
-      >
-        <RechartsBarChart
-          accessibilityLayer
-          aria-label={typeof frame.title === "string" ? frame.title : label}
-          desc={frame.description}
-          data={rows}
-          // Recharts names the layout after the direction of the index axis
-          layout={horizontal ? "vertical" : "horizontal"}
-          margin={chartMargin(style, {
-            top: showLabels && !horizontal ? 20 : 0,
-            right: showLabels && horizontal ? 40 : 0,
-          })}
-          // a click anywhere in a category's band selects it: a big target, also for a thumb
-          onClick={onSelect ? (state) => state?.activeLabel != null && onSelect(String(state.activeLabel)) : undefined}
-          style={onSelect ? { cursor: "pointer" } : undefined}
+      <ChartZoomArea state={view}>
+        <ChartContainer
+          config={shown}
+          className={`${chartFocusRing} ${container.tabular} ${className ?? ""}`}
+          style={container.style}
+          data-chart-preset={container["data-chart-preset"]}
+          data-chart-tone={container["data-chart-tone"]}
+          onKeyDown={select.active ? select.onKeyDown : undefined}
         >
-          {select.active ? <ChartActiveRow rowRef={select.rowRef} /> : null}
-          {showGrid ? (
-            <CartesianGrid {...gridProps(style, horizontal ? "x" : "y")} />
-          ) : null}
-          {horizontal ? (
-            <>
-              <XAxis {...valueAxis} />
-              <YAxis {...indexAxis} width={indexWidth} />
-            </>
-          ) : (
-            <>
-              <XAxis {...indexAxis} />
-              <YAxis {...valueAxis} width={48} />
-            </>
-          )}
-          {hasNegatives(rows, series) ? (
-            // the zero line, so bars below zero read as negative
-            horizontal ? (
-              <ReferenceLine x={0} stroke="var(--muted-foreground)" strokeOpacity={0.6} />
+          <RechartsBarChart
+            accessibilityLayer
+            aria-label={typeof frame.title === "string" ? frame.title : label}
+            desc={frame.description}
+            data={view.rows}
+            // Recharts names the layout after the direction of the index axis
+            layout={horizontal ? "vertical" : "horizontal"}
+            margin={chartMargin(style, {
+              top: showLabels && !horizontal ? 20 : 0,
+              right: showLabels && horizontal ? 40 : 0,
+            })}
+            // a click anywhere in a category's band selects it: a big target, also for a thumb
+            onClick={onSelect ? (state) => state?.activeLabel != null && onSelect(String(state.activeLabel)) : undefined}
+            style={onSelect ? { cursor: "pointer" } : undefined}
+          >
+            {select.active ? <ChartActiveRow rowRef={select.rowRef} /> : null}
+            {showGrid ? (
+              <CartesianGrid {...gridProps(style, horizontal ? "x" : "y")} />
+            ) : null}
+            {horizontal ? (
+              <>
+                <XAxis {...valueAxis} />
+                <YAxis {...indexAxis} width={indexWidth} />
+              </>
             ) : (
-              <ReferenceLine y={0} stroke="var(--muted-foreground)" strokeOpacity={0.6} />
-            )
-          ) : null}
-          <ChartTooltip
-            cursor={false}
-            content={
-              <ChartTooltipContent
-                labelFormatter={indexLabel(config, index, indexFormatter)}
-                formatter={
-                  valueFormatter ? tooltipRow(shown, valueFormatter) : undefined
-                }
-              />
-            }
-          />
-          {showLegend ? (
-            <ChartLegend
-              itemSorter={null}
-              verticalAlign={legendPosition}
-              content={<ChartLegendList config={config} verticalAlign={legendPosition} />}
+              <>
+                <XAxis {...indexAxis} />
+                <YAxis {...valueAxis} width={48} />
+              </>
+            )}
+            {hasNegatives(rows, series) ? (
+              // the zero line, so bars below zero read as negative
+              horizontal ? (
+                <ReferenceLine x={0} stroke="var(--muted-foreground)" strokeOpacity={0.6} />
+              ) : (
+                <ReferenceLine y={0} stroke="var(--muted-foreground)" strokeOpacity={0.6} />
+              )
+            ) : null}
+            <ChartTooltip
+              cursor={false}
+              content={
+                <ChartTooltipContent
+                  labelFormatter={indexLabel(config, index, indexFormatter)}
+                  formatter={
+                    valueFormatter ? tooltipRow(shown, valueFormatter) : undefined
+                  }
+                />
+              }
             />
-          ) : null}
-          {series.map((key, position) => {
-            const last = position === series.length - 1
-            const errorKey = stacked ? undefined : errors?.[key]
+            {showLegend ? (
+              <ChartLegend
+                itemSorter={null}
+                verticalAlign={legendPosition}
+                content={<ChartLegendList config={config} verticalAlign={legendPosition} />}
+              />
+            ) : null}
+            {series.map((key, position) => {
+              const last = position === series.length - 1
+              const errorKey = stacked ? undefined : errors?.[key]
 
-            return (
-              <Bar
-                key={key}
-                dataKey={key}
-                stackId={stacked ? "stack" : undefined}
-                fill={`var(--color-${key})`}
-                {...animationProps(style)}
-                // in a stack only the outer end of the last bar is rounded
-                radius={
-                  !stacked
-                    ? radius
-                    : !last
-                      ? 0
-                      : horizontal
-                        ? [0, radius, radius, 0]
-                        : [radius, radius, 0, 0]
-                }
-              >
-                {muted
-                  ? rows.map((row, position) => (
-                      <Cell key={position} fillOpacity={selectOpacity(selected, row[index])} />
-                    ))
-                  : null}
-                {showLabels && (!stacked || last) ? (
-                  <LabelList
-                    dataKey={key}
-                    position={horizontal ? "right" : "top"}
-                    offset={errorKey ? 14 : 8}
-                    className="fill-foreground"
-                    fontSize={style.fontSize}
-                    formatter={
-                      valueFormatter
-                        ? (value: unknown) => valueFormatter(Number(value))
-                        : undefined
-                    }
-                  />
-                ) : null}
-                {errorKey ? (
-                  <ErrorBar
-                    dataKey={errorKey}
-                    direction={horizontal ? "x" : "y"}
-                    {...errorBarProps(style, "var(--foreground)")}
-                  />
-                ) : null}
-              </Bar>
-            )
-          })}
-          <CartesianAnnotationLayer
-            annotations={annotations}
-            insights={explained.insights}
-            data={rows}
-            index={index}
-            series={series}
-            indexAxis={horizontal ? "y" : "x"}
-            stack={stacked ? "stacked" : "none"}
-            bars
-            fontSize={style.fontSize}
-            format={valueFormatter}
-          />
-        </RechartsBarChart>
-      </ChartContainer>
+              return (
+                <Bar
+                  key={key}
+                  dataKey={key}
+                  stackId={stacked ? "stack" : undefined}
+                  fill={`var(--color-${key})`}
+                  {...animationProps(style)} {...view.animation}
+                  // in a stack only the outer end of the last bar is rounded
+                  radius={
+                    !stacked
+                      ? radius
+                      : !last
+                        ? 0
+                        : horizontal
+                          ? [0, radius, radius, 0]
+                          : [radius, radius, 0, 0]
+                  }
+                >
+                  {muted
+                    ? view.rows.map((row, position) => (
+                        <Cell key={position} fillOpacity={selectOpacity(selected, row[index])} />
+                      ))
+                    : null}
+                  {showLabels && (!stacked || last) ? (
+                    <LabelList
+                      dataKey={key}
+                      position={horizontal ? "right" : "top"}
+                      offset={errorKey ? 14 : 8}
+                      className="fill-foreground"
+                      fontSize={style.fontSize}
+                      formatter={
+                        valueFormatter
+                          ? (value: unknown) => valueFormatter(Number(value))
+                          : undefined
+                      }
+                    />
+                  ) : null}
+                  {errorKey ? (
+                    <ErrorBar
+                      dataKey={errorKey}
+                      direction={horizontal ? "x" : "y"}
+                      {...errorBarProps(style, "var(--foreground)")}
+                    />
+                  ) : null}
+                </Bar>
+              )
+            })}
+            <CartesianAnnotationLayer
+              annotations={annotations}
+              insights={explained.insights}
+              data={view.rows}
+              index={index}
+              series={series}
+              indexAxis={horizontal ? "y" : "x"}
+              stack={stacked ? "stacked" : "none"}
+              bars
+              fontSize={style.fontSize}
+              format={valueFormatter}
+            />
+          </RechartsBarChart>
+        </ChartContainer>
+      </ChartZoomArea>
     </ChartFrame>
   )
 }

@@ -9,7 +9,8 @@
       "title": "Area Chart",
       "description": "A trend over time, with the volume filled.",
       "dependencies": [
-        "recharts"
+        "recharts",
+        "lucide-react"
       ],
       "registryDependencies": [
         "chart",
@@ -90,6 +91,21 @@
           "path": "lib/chart-explanation-report.ts",
           "type": "registry:lib",
           "target": "lib/chart-explanation-report.ts"
+        },
+        {
+          "path": "components/charts/chart-zoom.tsx",
+          "type": "registry:component",
+          "target": "components/charts/chart-zoom.tsx"
+        },
+        {
+          "path": "lib/chart-zoom.ts",
+          "type": "registry:lib",
+          "target": "lib/chart-zoom.ts"
+        },
+        {
+          "path": "lib/chart-zoom-report.ts",
+          "type": "registry:lib",
+          "target": "lib/chart-zoom-report.ts"
         }
       ],
       "categories": [
@@ -102,7 +118,8 @@
       "title": "Bar Chart",
       "description": "Compare values across categories.",
       "dependencies": [
-        "recharts"
+        "recharts",
+        "lucide-react"
       ],
       "registryDependencies": [
         "chart",
@@ -183,6 +200,21 @@
           "path": "lib/chart-explanation-report.ts",
           "type": "registry:lib",
           "target": "lib/chart-explanation-report.ts"
+        },
+        {
+          "path": "components/charts/chart-zoom.tsx",
+          "type": "registry:component",
+          "target": "components/charts/chart-zoom.tsx"
+        },
+        {
+          "path": "lib/chart-zoom.ts",
+          "type": "registry:lib",
+          "target": "lib/chart-zoom.ts"
+        },
+        {
+          "path": "lib/chart-zoom-report.ts",
+          "type": "registry:lib",
+          "target": "lib/chart-zoom-report.ts"
         }
       ],
       "categories": [
@@ -195,7 +227,8 @@
       "title": "Line Chart",
       "description": "A trend over time.",
       "dependencies": [
-        "recharts"
+        "recharts",
+        "lucide-react"
       ],
       "registryDependencies": [
         "chart",
@@ -276,6 +309,21 @@
           "path": "lib/chart-explanation-report.ts",
           "type": "registry:lib",
           "target": "lib/chart-explanation-report.ts"
+        },
+        {
+          "path": "components/charts/chart-zoom.tsx",
+          "type": "registry:component",
+          "target": "components/charts/chart-zoom.tsx"
+        },
+        {
+          "path": "lib/chart-zoom.ts",
+          "type": "registry:lib",
+          "target": "lib/chart-zoom.ts"
+        },
+        {
+          "path": "lib/chart-zoom-report.ts",
+          "type": "registry:lib",
+          "target": "lib/chart-zoom-report.ts"
         }
       ],
       "categories": [
@@ -567,7 +615,8 @@
       "title": "Composed Chart",
       "description": "Bars, lines and areas in one chart.",
       "dependencies": [
-        "recharts"
+        "recharts",
+        "lucide-react"
       ],
       "registryDependencies": [
         "chart",
@@ -648,6 +697,21 @@
           "path": "lib/chart-explanation-report.ts",
           "type": "registry:lib",
           "target": "lib/chart-explanation-report.ts"
+        },
+        {
+          "path": "components/charts/chart-zoom.tsx",
+          "type": "registry:component",
+          "target": "components/charts/chart-zoom.tsx"
+        },
+        {
+          "path": "lib/chart-zoom.ts",
+          "type": "registry:lib",
+          "target": "lib/chart-zoom.ts"
+        },
+        {
+          "path": "lib/chart-zoom-report.ts",
+          "type": "registry:lib",
+          "target": "lib/chart-zoom-report.ts"
         }
       ],
       "categories": [
@@ -1360,6 +1424,56 @@
       ]
     },
     {
+      "name": "small-multiples",
+      "type": "registry:component",
+      "title": "Small Multiples",
+      "description": "One small chart per group of a long table: shared scale, one legend, a responsive grid.",
+      "registryDependencies": [
+        "chart",
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "components/charts/small-multiples.tsx",
+          "type": "registry:component",
+          "target": "components/charts/small-multiples.tsx"
+        },
+        {
+          "path": "lib/small-multiples.ts",
+          "type": "registry:lib",
+          "target": "lib/small-multiples.ts"
+        },
+        {
+          "path": "components/charts/chart-messages.tsx",
+          "type": "registry:component",
+          "target": "components/charts/chart-messages.tsx"
+        },
+        {
+          "path": "lib/core/catalogue.ts",
+          "type": "registry:lib",
+          "target": "lib/core/catalogue.ts"
+        },
+        {
+          "path": "lib/core/data-types.ts",
+          "type": "registry:lib",
+          "target": "lib/core/data-types.ts"
+        },
+        {
+          "path": "lib/core/define.ts",
+          "type": "registry:lib",
+          "target": "lib/core/define.ts"
+        },
+        {
+          "path": "lib/core/validate.ts",
+          "type": "registry:lib",
+          "target": "lib/core/validate.ts"
+        }
+      ],
+      "categories": [
+        "charts"
+      ]
+    },
+    {
       "name": "chart-skeleton",
       "type": "registry:component",
       "title": "Chart Skeleton",
@@ -1507,6 +1621,11 @@
           "path": "lib/chart-explanation-report.ts",
           "type": "registry:lib",
           "target": "lib/chart-explanation-report.ts"
+        },
+        {
+          "path": "lib/chart-zoom-report.ts",
+          "type": "registry:lib",
+          "target": "lib/chart-zoom-report.ts"
         }
       ],
       "categories": [
@@ -1614,7 +1733,8 @@
       "title": "All Charts",
       "description": "Every chart of the registry in one install.",
       "dependencies": [
-        "recharts"
+        "recharts",
+        "lucide-react"
       ],
       "registryDependencies": [
         "chart",
@@ -1820,6 +1940,31 @@
           "path": "lib/chart-explanation-report.ts",
           "type": "registry:lib",
           "target": "lib/chart-explanation-report.ts"
+        },
+        {
+          "path": "components/charts/chart-zoom.tsx",
+          "type": "registry:component",
+          "target": "components/charts/chart-zoom.tsx"
+        },
+        {
+          "path": "lib/chart-zoom.ts",
+          "type": "registry:lib",
+          "target": "lib/chart-zoom.ts"
+        },
+        {
+          "path": "lib/chart-zoom-report.ts",
+          "type": "registry:lib",
+          "target": "lib/chart-zoom-report.ts"
+        },
+        {
+          "path": "components/charts/small-multiples.tsx",
+          "type": "registry:component",
+          "target": "components/charts/small-multiples.tsx"
+        },
+        {
+          "path": "lib/small-multiples.ts",
+          "type": "registry:lib",
+          "target": "lib/small-multiples.ts"
         }
       ],
       "categories": [
@@ -2296,7 +2441,8 @@
       "title": "Auto Chart",
       "description": "Data in, the best chart out, with the reason shown.",
       "dependencies": [
-        "recharts"
+        "recharts",
+        "lucide-react"
       ],
       "registryDependencies": [
         "chart",
@@ -2552,6 +2698,21 @@
           "path": "lib/chart-explanation-report.ts",
           "type": "registry:lib",
           "target": "lib/chart-explanation-report.ts"
+        },
+        {
+          "path": "components/charts/chart-zoom.tsx",
+          "type": "registry:component",
+          "target": "components/charts/chart-zoom.tsx"
+        },
+        {
+          "path": "lib/chart-zoom.ts",
+          "type": "registry:lib",
+          "target": "lib/chart-zoom.ts"
+        },
+        {
+          "path": "lib/chart-zoom-report.ts",
+          "type": "registry:lib",
+          "target": "lib/chart-zoom-report.ts"
         }
       ],
       "categories": [

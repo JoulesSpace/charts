@@ -43,6 +43,11 @@ export type ChartSkeletonProps = {
   legendBelow?: boolean
   /** The least height of the chart box in pixels, when the chart grows past 16:9 for many rows. */
   minHeight?: number
+  /**
+   * Room below the chart box in pixels, for a control the chart draws under it (the zoom brush): a strip of that
+   * height less an 8 px gap, so the drawn chart takes exactly the height of its placeholder.
+   */
+  below?: number
 }
 
 // marks are drawn in the muted text color, faint enough for both light and dark mode
@@ -296,7 +301,16 @@ export function ChartSkeleton({
   height,
   legendBelow = false,
   minHeight,
+  below,
 }: ChartSkeletonProps) {
+  if (below && below > 8) {
+    return (
+      <div className="grid w-full grid-cols-1 gap-2" data-slot="chart-skeleton-group">
+        <ChartSkeleton kind={kind} legend={legend} label={label} className={className} height={height} legendBelow={legendBelow} minHeight={minHeight} />
+        <div aria-hidden data-slot="chart-skeleton-below" className="mx-3 rounded-md bg-muted/60" style={{ height: below - 8 }} />
+      </div>
+    )
+  }
   const shape = shapes[kind]
 
   if (legend && legendBelow && height === undefined) {

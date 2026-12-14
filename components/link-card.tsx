@@ -356,6 +356,38 @@ function ShapePreview({ kind }: { kind: "pictogram" | "slope" | "dumbbell" | "py
   )
 }
 
+/** Six small line charts on one scale, for the small multiples card. */
+function SmallMultiplesPreview() {
+  const shapes = [
+    [30, 26, 24, 20, 18, 14],
+    [24, 22, 25, 20, 17, 16],
+    [32, 31, 30, 29, 28, 27],
+    [30, 25, 18, 14, 9, 6],
+    [16, 18, 20, 23, 25, 27],
+    [33, 32, 30, 31, 29, 28],
+  ]
+  return (
+    <svg viewBox="0 0 100 60" className="size-full" aria-hidden>
+      {shapes.map((points, panel) => {
+        const x = 4 + (panel % 3) * 32
+        const y = panel < 3 ? 2 : 31
+        return (
+          <g key={panel}>
+            <rect x={x} y={y} width="28" height="26" rx="2" fill="none" stroke="var(--muted-foreground)" strokeOpacity="0.25" />
+            <polyline
+              points={points.map((value, i) => `${x + 3 + i * 4.4},${y + value - (panel < 3 ? 6 : 6)}`).join(" ")}
+              fill="none"
+              stroke={panel === 3 ? "var(--chart-1)" : "var(--chart-2)"}
+              strokeWidth="1.6"
+              strokeLinejoin="round"
+            />
+          </g>
+        )
+      })}
+    </svg>
+  )
+}
+
 const previews = {
   grid: <GridPreview />,
   table: <GridPreview toolbar />,
@@ -378,6 +410,7 @@ const previews = {
   dumbbell: <ShapePreview kind="dumbbell" />,
   pyramid: <ShapePreview kind="pyramid" />,
   diverging: <ShapePreview kind="diverging" />,
+  "small-multiples": <SmallMultiplesPreview />,
 } satisfies Record<string, ReactNode>
 
 export function LinkCards({ children }: { children: ReactNode }) {

@@ -66,6 +66,32 @@ export const indexFormatter: SettingContract = {
   description: { en: "Formats the ticks of the index axis.", de: "Formatiert die Beschriftung der Kategorienachse." },
 }
 
+/** Zoom on the index axis: a brush below the chart and wheel or pinch on the plot (line, area, bar, composed). */
+export const zoom: SettingContract = {
+  type: "object",
+  shape: 'boolean | "brush" | "wheel" | { brush?, wheel?, minPoints?, labels? }',
+  json: {
+    oneOf: [
+      { type: "boolean" },
+      { enum: ["brush", "wheel"] },
+      { type: "object", properties: { brush: { type: "boolean" }, wheel: { type: "boolean" }, minPoints: { type: "number" } } },
+    ],
+  },
+  default: false,
+  description: {
+    en: "Let readers zoom into a long series: a brush below the chart and Ctrl + wheel, pinch or + / - keys on the plot. Control the window with domain / onDomainChange ([first, last] index value, null for all); start with defaultDomain.",
+    de: "Leser in eine lange Reihe zoomen lassen: ein Zoombalken unter dem Diagramm und Strg + Mausrad, zwei Finger oder die Tasten + / - im Diagramm. Den Ausschnitt mit domain / onDomainChange steuern ([erster, letzter] Indexwert, null für alle); mit defaultDomain beginnen.",
+  },
+}
+
+/** A fixed value axis, for example one scale for every panel of small multiples. */
+export const valueDomain: SettingContract = {
+  type: "object",
+  shape: "[number, number]",
+  json: { type: "array", items: { type: "number" }, minItems: 2, maxItems: 2 },
+  description: { en: "Fix the value axis to [min, max], for example one scale across small multiples.", de: "Die Werteachse auf [min, max] festlegen, etwa eine Skala für kleine Vielfache." },
+}
+
 /** The category or time field of the charts with an index axis. */
 export const indexChannel = (accepts: ChannelContract["accepts"], extra: Partial<ChannelContract> = {}): ChannelContract => ({
   prop: "index",

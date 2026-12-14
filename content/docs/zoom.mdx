@@ -1,0 +1,114 @@
+---
+title: Zoom
+description: A brush below the chart and wheel or pinch zoom on the plot, for long time series; keyboard and touch included, controllable from outside.
+---
+
+Two years of weekly numbers fit in a chart, but the week before a launch does not stand out in it. `zoom` lets the
+reader pick the part that matters, without a second chart:
+
+<Example name="line-chart-zoom" open />
+
+```tsx
+<LineChart data={data} config={config} index="week" zoom />
+```
+
+It works on the line, area, bar (vertical) and composed charts.
+
+## Ways to zoom
+
+| How | Brush | Plot |
+| --- | --- | --- |
+| Mouse | Drag a handle to move one end, drag the window to pan, click beside it to jump there | Ctrl (Cmd on a Mac) and the wheel zooms around the pointer; a plain wheel scrolls the page as always |
+| Trackpad | As with the mouse | Pinch (the browser sends it as Ctrl and wheel) |
+| Touch | Drag the handles or the window with a finger: every part is at least 44 px tall | Two fingers apart and together; one finger still scrolls the page |
+| Keyboard | Tab to a handle or the window. Arrows: one row; Page Up / Down: a tenth; Home / End: to the edge; on the window + and - zoom | With the chart focused: + and - zoom, 0 resets |
+
+The handles and the window are sliders for screen readers: they read out where the visible range starts and ends,
+in the labels of the index axis.
+
+## Brush, wheel or both
+
+`zoom` (or `zoom={true}`) turns on both. `zoom="brush"` gives only the brush, `zoom="wheel"` only zoom on the plot,
+which takes no room. The options object sets each part and the fewest rows that stay visible:
+
+```tsx
+<BarChart data={data} config={config} index="day" zoom={{ brush: true, wheel: false, minPoints: 7 }} />
+```
+
+<Example name="bar-chart-zoom" />
+
+## Start zoomed in
+
+`defaultDomain` names the first and last index value to show at first. The brush still holds the whole series, so
+the reader sees that there is more.
+
+<Example name="area-chart-zoom" />
+
+## Controlled
+
+`domain` and `onDomainChange` take the window from outside: from buttons, the URL, a second chart or a data
+request. `onDomainChange` gets the new window as index values, or `null` when every row shows again, and the row
+positions as a second argument.
+
+<ChartZoomDemo />
+
+```tsx
+const [domain, setDomain] = React.useState<ChartZoomDomain | null>(null)
+
+<Button onClick={() => setDomain(["2026-07-06", "2026-12-28"])}>6 months</Button>
+<LineChart data={data} config={config} index="week" zoom domain={domain} onDomainChange={setDomain} />
+```
+
+The window is kept as index values, not as row positions, so it stays on the same dates when new rows arrive at
+the end. A value that is not in the rows finds its place when the index is sorted (numbers or ISO dates). To load
+more detail from a server for the window, hand it to [`useChartData`](/docs/data/backend-data): `setWindow` takes
+the two ends as numbers (epoch milliseconds for points in time).
+
+## Reset
+
+Next to the brush sits a reset button; it is greyed out while every row shows. Without a brush the button appears
+on the plot only while zoomed in. In a [chart card](/docs/chart-card) the reset moves into the toolbar ("Reset",
+priority 20, so it goes into the "More actions" menu early on narrow cards):
+
+<Example name="chart-card-zoom" />
+
+## Loading and height
+
+The brush adds 52 px below the chart box (44 px and a gap). The placeholder that shows while the chart loads has a
+strip of the same height, so nothing below the chart moves when it appears. The axes keep their room: zooming changes
+the rows that are drawn, not the size of the chart, and the value axis fits the visible rows unless `valueDomain`
+fixes it.
+
+## Texts
+
+The controls follow the language of the `ChartMessagesProvider` (English and German built in). Your own texts go
+into `labels`:
+
+```tsx
+<LineChart zoom={{ labels: { reset: "Show all", window: "Visible weeks" } }} ... />
+```
+
+| Label | English |
+| --- | --- |
+| `region` | Zoom |
+| `start`, `end` | Start / End of the visible range |
+| `window` | Visible range |
+| `reset` | Reset zoom |
+| `hint` | How to zoom on the plot, for screen readers |
+| `range(from, to)` | "Mar to Sep" |
+
+## Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `zoom` | `boolean \| "brush" \| "wheel" \| ChartZoomOptions` | `false` | Brush and wheel zoom, one of them, or the options. |
+| `zoom.brush` | `boolean` | `true` | The brush below the chart. |
+| `zoom.wheel` | `boolean` | `true` | Zoom on the plot: Ctrl and wheel, pinch, two fingers, + and -. |
+| `zoom.minPoints` | `number` | `2` | The fewest rows the window may show. |
+| `zoom.labels` | `Partial<ChartZoomLabels>` |  | Texts of the controls. |
+| `domain` | `[start, end] \| null` |  | The visible window, controlled; `null` shows every row. |
+| `defaultDomain` | `[start, end]` |  | The window to start with, when not controlled. |
+| `onDomainChange` | `(domain, range) => void` |  | Called on every zoom and pan. |
+
+The window logic has no React in it: `zoomAround`, `panBy`, `moveEdge`, `keyStep` and `rangeFromDomain` in
+`lib/chart-zoom.ts`, for your own controls.

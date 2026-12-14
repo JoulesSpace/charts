@@ -86,6 +86,12 @@ The `config` is the `ChartConfig` of the shadcn/ui chart component: one entry pe
 
 <Example name="bar-chart-errors" />
 
+### Zoom
+
+`zoom="brush"` gives only the brush, so the mouse wheel keeps scrolling the page. Zoom works with vertical bars. See [Zoom](/docs/zoom).
+
+<Example name="bar-chart-zoom" />
+
 ## Data it accepts
 
 <Accepts chart="bar" />
@@ -111,4 +117,7 @@ The `config` is the `ChartConfig` of the shadcn/ui chart component: one entry pe
 | `indexFormatter` | `(value: string) => string` |  | Formats the ticks of the index axis. Long labels are cut by default. |
 | `title`, `subtitle`, `source`, `note`, `description`, `loading`, `emptyMessage` | |  | Title, subtitle, source, note, text alternative, loading state and the text for empty data. See [Titles and sources](/docs/chart-text) and [Loading](/docs/loading). |
 | `onSelect`, `selected` | `(value) => void`, `string[]` |  | Select a category with a click or Enter; `selected` fades the others. For [linked charts](/docs/dashboard#linked-charts). |
+| `zoom` | `boolean \| "brush" \| "wheel" \| ChartZoomOptions` | `false` | Brush below the chart and zoom on the plot. See [Zoom](/docs/zoom). |
+| `domain`, `defaultDomain`, `onDomainChange` | `[start, end] \| null` |  | The visible window as index values, controlled or as a start. |
+| `valueDomain` | `[number, number]` |  | Fix the value axis, for example one scale for [small multiples](/docs/charts/small-multiples). |
 | `className` | `string` |  | Classes for the chart container, for example a height. |

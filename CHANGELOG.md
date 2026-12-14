@@ -200,6 +200,16 @@ All notable changes to this project are documented here. The format loosely foll
   Equal Earth, Albers USA or Mercator fitted to the box, `fit="auto"` zooms to the data, sequential classes in
   one theme colour, legend, hover and arrow-key tooltips, `onSelect`. Each map is its own file and loads only
   when drawn; the placeholder has the map's height before it loads. Docs page "Map" (en, de), four examples.
+- Zoom on the line, area, bar (vertical) and composed charts: `zoom` adds a brush below the chart (drag the
+  handles or the window, tap beside it) and zoom on the plot (Ctrl or Cmd and the wheel, a trackpad pinch, two
+  fingers, + / - keys, 0 resets). Handles and window are keyboard sliders; every part is a 44 px touch target.
+  Controlled with `domain` / `onDomainChange` (index values, `null` for all) or started with `defaultDomain`; a
+  reset button next to the brush, or in the toolbar of a surrounding chart card. The loading placeholder keeps
+  room for the brush. Window logic without React in `lib/chart-zoom.ts`; docs page "Zoom" (en/de).
+- `SmallMultiples`: one small chart per group of a long table (`facet`), with the existing charts (`chart` or a
+  `children` function), one shared value scale by default (`scales="independent"` for one each), one legend, the
+  same height for every panel and a grid that drops to one column on a phone. `valueDomain` on the line, area,
+  bar and composed charts fixes the value axis. Registry item `small-multiples`; docs page "Small multiples" (en/de).
 
 ### Changed
 - Default chart palette "Vivid" for the docs, checked for lightness, chroma, color-vision deficiency and contrast

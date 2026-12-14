@@ -10,6 +10,8 @@ import {
   showLegend,
   showValueAxis,
   valueFormatter,
+  valueDomain,
+  zoom,
 } from "@/lib/core/contracts/shared"
 
 export const barContract = defineChart({
@@ -52,5 +54,7 @@ export const barContract = defineChart({
     showValueAxis,
     valueFormatter,
     indexFormatter,
+    zoom,
+    valueDomain,
   },
 })

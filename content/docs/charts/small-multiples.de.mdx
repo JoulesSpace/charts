@@ -1,0 +1,120 @@
+---
+title: Kleine Vielfache
+description: Ein kleines Diagramm je Gruppe einer langen Tabelle, mit einer Skala und einer Legende.
+---
+
+<Example name="small-multiples-demo" open />
+
+Zwölf Linien in einem Diagramm verknäulen sich; zwölf kleine Diagramme nebeneinander zeigen jede Form auf einen
+Blick. `SmallMultiples` nimmt eine lange Tabelle, teilt sie nach einer Spalte (`facet`) und zeichnet ein Diagramm je
+Gruppe, mit den Diagrammen, die du schon verwendest.
+
+## Wann verwenden
+
+- Mehr Reihen, als ein Diagramm auseinanderhalten kann: ab etwa fünf Linien.
+- Dieselbe Größe für viele Gruppen (Länder, Produkte, Teams), wenn die Form mehr zählt als der genaue Wert.
+- Ein Diagramm mit vielen Reihen, das auf dem Handy zu voll wird.
+
+## Wann nicht
+
+- Zwei oder drei Reihen: ein Diagramm mit Legende vergleicht sie direkter.
+- Wenn der genaue Unterschied zweier Gruppen an einer Stelle die Aussage ist: beide in ein Diagramm.
+
+## Installation
+
+<Tabs items={['CLI', 'Manuell']}>
+<Tab value="CLI">
+
+```npm
+npx shadcn@latest add https://joulesspace.github.io/charts/r/small-multiples.json
+```
+
+Füge auch das Diagramm hinzu, das in den Feldern steht, zum Beispiel `line-chart`.
+
+</Tab>
+<Tab value="Manuell">
+
+Kopiere die Komponente und ihre Hilfsfunktionen in dein Projekt und passe die Importpfade an.
+
+<include lang="tsx" meta='title="components/charts/small-multiples.tsx"'>../../../components/charts/small-multiples.tsx</include>
+
+<include lang="ts" meta='title="lib/small-multiples.ts"'>../../../lib/small-multiples.ts</include>
+
+</Tab>
+</Tabs>
+
+## Verwendung
+
+```tsx
+import { LineChart } from "@/components/charts/line-chart"
+import { SmallMultiples } from "@/components/charts/small-multiples"
+
+<SmallMultiples data={rows} facet="region" index="month" config={config} chart={LineChart} />
+```
+
+`data` ist eine lange Tabelle: eine Zeile je Gruppe und Position, etwa `{ region: "North", month: "Jan", web: 120, app: 60 }`.
+Die Felder kommen in der Reihenfolge, in der die Gruppen zuerst auftauchen (`order="name"` sortiert sie, eine Liste
+legt sie fest). Jedes Feld bekommt die Zeilen seiner Gruppe, `config`, `index` und `series`, die gemeinsame
+`valueDomain` und dieselbe Höhe; weitere Props für jedes Diagramm gehören in `chartProps`.
+
+## Gemeinsame oder eigene Skalen
+
+Standardmäßig teilen alle Felder eine Werteskala, von null bis zum größten Wert aller Gruppen, gerundet. Dann heißt
+eine höhere Linie in jedem Feld eine größere Zahl. `scales="independent"` gibt jedem Feld seine eigene Skala, um
+Formen von Gruppen sehr verschiedener Größe zu vergleichen; sag das im Untertitel. `stacked` lässt die gemeinsame
+Skala die Summen gestapelter Balken oder Flächen abdecken, `zero={false}` lässt sie nahe dem kleinsten Wert beginnen,
+für Linien weit weg von null.
+
+<Example name="small-multiples-bars" />
+
+## Jedes Diagramm, eigene Felder
+
+`chart` nimmt jedes Diagramm der Bibliothek mit `data`, `config`, `index` und `series`: Linie, Fläche, Balken,
+kombiniert. Für mehr Kontrolle gib eine Funktion als `children`; sie bekommt die Props des Felds und die Gruppe:
+
+```tsx
+<SmallMultiples data={rows} facet="team" index="day" config={config} scales="independent">
+  {(panel, group) => <BarChart {...panel} showValueAxis highlight={group.key === "Payments" ? "tickets" : undefined} />}
+</SmallMultiples>
+```
+
+## Auf dem Handy
+
+Das Raster richtet sich nach seiner eigenen Breite, nicht nach dem Fenster: so viele Spalten, wie bei
+`minPanelWidth` (220 px) passen, höchstens `maxColumns` (4). Ein Handy zeigt eine Spalte, ein Tablet zwei oder drei.
+Jedes Diagramm behält `panelHeight` (160 px), so stehen die Zeilen in einer Linie und beim Laden springt nichts: Der
+Platzhalter jedes Felds hat dieselbe Höhe.
+
+## Eine Legende
+
+Die Legende steht einmal über dem Raster (bei mehr als einer Reihe); die Felder zeichnen keine. Die Farben kommen aus
+`config`, wie in jedem Diagramm, so passen Legende und Linien immer zusammen. Jedes Feld ist ein Bereich mit dem Namen
+seiner Gruppe, das Raster eine Abbildung mit dem Namen aus `title`.
+
+## Props
+
+| Prop | Typ | Standard | Beschreibung |
+| --- | --- | --- | --- |
+| `data` | `TData[]` |  | Eine lange Tabelle. |
+| `facet` | `keyof TData` |  | Die Spalte, die die Zeilen auf Felder aufteilt. |
+| `index` | `keyof TData` |  | Das Kategorie- oder Zeitfeld jedes Felds. |
+| `config` | `ChartConfig` |  | Beschriftung und Farbe je Reihe. |
+| `series` | `(keyof TData)[]` | Schlüssel von `config` | Die zu zeichnenden Reihen. |
+| `chart` | `ElementType` |  | Das Diagramm jedes Felds, etwa `LineChart`. |
+| `chartProps` | `object` |  | Weitere Props für jedes Diagramm. |
+| `children` | `(panel, group) => ReactNode` |  | Ein Feld selbst zeichnen statt `chart`. |
+| `scales` | `"shared" \| "independent"` | `"shared"` | Eine Werteskala für alle Felder oder je eine. |
+| `stacked` | `boolean` | `false` | Die gemeinsame Skala deckt gestapelte Summen ab. |
+| `zero` | `boolean` | `true` | Die gemeinsame Skala beginnt bei null. |
+| `order` | `"data" \| "name" \| string[]` | `"data"` | Die Reihenfolge der Felder. |
+| `facetFormatter` | `(value: string) => string` |  | Der Text einer Gruppe in ihrer Überschrift. |
+| `panelHeight` | `number` | `160` | Höhe jedes Diagramms in Pixeln. |
+| `minPanelWidth` | `number` | `220` | Kleinste Breite eines Felds; darunter weniger Spalten. |
+| `maxColumns` | `number` | `4` | Die meisten Spalten. |
+| `showLegend` | `boolean` | bei mehr als einer Reihe | Eine Legende über dem Raster. |
+| `title`, `subtitle`, `source`, `note` | |  | Text um das Raster. Siehe [Titel und Quellen](/docs/chart-text). |
+| `labels` | `{ region, empty }` |  | Name für Screenreader ohne Titel und Text ohne Daten. |
+| `className` | `string` |  | Klassen für die Abbildung. |
+
+Gruppierung und Skala kommen ohne React aus: `facetRows`, `sharedValueDomain`, `niceDomain` und `gridColumns` in
+`lib/small-multiples.ts`.

@@ -275,6 +275,45 @@ export const chartExamplesGerman: Record<string, ExampleTexts> = {
       labels: germanToolbarLabels,
     },
   },
+  "line-chart-zoom": {
+    title: "Die Besuche wuchsen in zwei Jahren um zwei Drittel",
+    subtitle: "Besuche je Woche, 2025 bis 2026, erfundene Zahlen",
+    labels: { visits: "Besuche" },
+  },
+  "area-chart-zoom": {
+    title: "Die Module verlieren jedes Jahr ein wenig",
+    subtitle: "Ertrag einer Dachanlage je Monat, 2016 bis 2025, erfundene Zahlen",
+    labels: { output: "Ertrag (kWh)" },
+  },
+  "bar-chart-zoom": {
+    title: "Sonntags bleibt es ruhig, die Bestellungen wachsen",
+    subtitle: "Bestellungen je Tag, Januar bis April 2026, erfundene Zahlen",
+    labels: { orders: "Bestellungen" },
+    props: { indexFormatter: (day: string) => `${day.slice(8)}.${day.slice(5, 7)}.` },
+  },
+  "chart-card-zoom": {
+    title: "Online verdoppelte seinen Anteil",
+    subtitle: "Umsatz je Monat und Anteil online verkauft, 2021 bis 2025",
+    source: madeUp,
+    props: {
+      chartConfig: { sales: { label: "Umsatz (Tsd. EUR)", color: "var(--chart-1)" }, online: { label: "Online verkauft (%)", color: "var(--chart-3)" } },
+      labels: germanCardLabels,
+      toolbar: { labels: germanToolbarLabels },
+    },
+  },
+  "small-multiples-demo": {
+    title: "Im Westen holt die App auf",
+    subtitle: "Anmeldungen je Monat und Region, 2026, erfundene Zahlen",
+    source: madeUp,
+    labels: { web: "Web", app: "App" },
+    values: { month: months, region: { North: "Nord", South: "Süd", East: "Ost", West: "West", Central: "Mitte", Islands: "Inseln" } },
+  },
+  "small-multiples-bars": {
+    title: "Jedes Team bekommt montags die meisten Tickets",
+    subtitle: "Tickets je Wochentag, jedes Feld auf eigener Skala",
+    labels: { tickets: "Tickets" },
+    values: { day: { Mon: "Mo", Tue: "Di", Wed: "Mi", Thu: "Do", Fri: "Fr" }, team: { Payments: "Zahlungen", Accounts: "Konten", Mobile: "Mobil", Partners: "Partner" } },
+  },
   "map-chart-demo": {
     title: "Am längsten leben Menschen in Ostasien, Europa und Australien",
     subtitle: "Lebenserwartung bei Geburt, 2023",

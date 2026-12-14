@@ -1,0 +1,117 @@
+---
+title: Small Multiples
+description: One small chart per group of a long table, with one scale and one legend.
+---
+
+<Example name="small-multiples-demo" open />
+
+Twelve lines in one chart tangle; twelve small charts side by side show each shape at once. `SmallMultiples` takes
+a long table, splits it by a column (`facet`) and draws one chart per group with the charts you already use.
+
+## When to use
+
+- More series than one chart can hold apart: about five lines or more.
+- The same measure for many groups (countries, products, teams), when the shape matters more than the exact value.
+- A multi-series chart that gets too busy on a phone.
+
+## When to avoid
+
+- Two or three series: one chart with a legend compares them more directly.
+- When the exact difference between two groups at one point is the message: put both in one chart.
+
+## Installation
+
+<Tabs items={['CLI', 'Manual']}>
+<Tab value="CLI">
+
+```npm
+npx shadcn@latest add https://joulesspace.github.io/charts/r/small-multiples.json
+```
+
+Add the chart you draw in the panels too, for example `line-chart`.
+
+</Tab>
+<Tab value="Manual">
+
+Copy the component and its helper into your project, then update the import paths.
+
+<include lang="tsx" meta='title="components/charts/small-multiples.tsx"'>../../../components/charts/small-multiples.tsx</include>
+
+<include lang="ts" meta='title="lib/small-multiples.ts"'>../../../lib/small-multiples.ts</include>
+
+</Tab>
+</Tabs>
+
+## Usage
+
+```tsx
+import { LineChart } from "@/components/charts/line-chart"
+import { SmallMultiples } from "@/components/charts/small-multiples"
+
+<SmallMultiples data={rows} facet="region" index="month" config={config} chart={LineChart} />
+```
+
+`data` is a long table: one row per group and position, such as `{ region: "North", month: "Jan", web: 120, app: 60 }`.
+The panels come in the order the groups first appear (`order="name"` sorts them, a list sets them). Every panel gets
+the rows of its group, the `config`, `index` and `series`, the shared `valueDomain` and the same height; extra props
+for every chart go in `chartProps`.
+
+## Shared or independent scales
+
+By default every panel uses one value scale, from zero to the largest value of all groups, rounded. Then a taller
+line means a larger number in every panel. `scales="independent"` gives each panel its own scale, to compare shapes
+of groups of very different size; say so in the subtitle. `stacked` makes the shared scale cover the sums of stacked
+bars or areas, `zero={false}` lets it start near the smallest value, for lines far from zero.
+
+<Example name="small-multiples-bars" />
+
+## Any chart, your own panel
+
+`chart` takes any chart of the library with `data`, `config`, `index` and `series`: line, area, bar, composed. For
+more control pass a function as `children`; it gets the panel props and the group:
+
+```tsx
+<SmallMultiples data={rows} facet="team" index="day" config={config} scales="independent">
+  {(panel, group) => <BarChart {...panel} showValueAxis highlight={group.key === "Payments" ? "tickets" : undefined} />}
+</SmallMultiples>
+```
+
+## On a phone
+
+The grid follows its own width, not the window: as many columns as fit at `minPanelWidth` (220 px), at most
+`maxColumns` (4). A phone shows one column, a tablet two or three. Every chart keeps `panelHeight` (160 px), so the
+rows line up and nothing jumps while the charts load: each panel's placeholder has the same height.
+
+## One legend
+
+The legend sits once above the grid (with more than one series); the panels draw none. Colours come from `config`,
+as in every chart, so the legend and the lines always match. Each panel is a labelled region named after its group,
+and the grid is a figure named by `title`.
+
+## Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `data` | `TData[]` |  | A long table. |
+| `facet` | `keyof TData` |  | The column that splits the rows into panels. |
+| `index` | `keyof TData` |  | The category or time field of every panel. |
+| `config` | `ChartConfig` |  | Label and colour per series key. |
+| `series` | `(keyof TData)[]` | keys of `config` | The keys to draw. |
+| `chart` | `ElementType` |  | The chart of every panel, such as `LineChart`. |
+| `chartProps` | `object` |  | More props for every chart. |
+| `children` | `(panel, group) => ReactNode` |  | Draw a panel yourself instead of `chart`. |
+| `scales` | `"shared" \| "independent"` | `"shared"` | One value scale for all panels, or one each. |
+| `stacked` | `boolean` | `false` | The shared scale covers stacked sums. |
+| `zero` | `boolean` | `true` | The shared scale starts at zero. |
+| `order` | `"data" \| "name" \| string[]` | `"data"` | The order of the panels. |
+| `facetFormatter` | `(value: string) => string` |  | The text of a group in its heading. |
+| `panelHeight` | `number` | `160` | Height of every chart in pixels. |
+| `minPanelWidth` | `number` | `220` | Least width of a panel; fewer columns below it. |
+| `maxColumns` | `number` | `4` | The most columns. |
+| `showLegend` | `boolean` | more than one series | One legend above the grid. |
+| `title`, `subtitle`, `source`, `note` | |  | Text around the grid. See [Titles and sources](/docs/chart-text). |
+| `labels` | `{ region, empty }` |  | Accessible name without a title and the text without data. |
+| `className` | `string` |  | Classes for the figure. |
+
+The grouping and the scale have no React in them: `facetRows`, `sharedValueDomain`, `niceDomain` and `gridColumns`
+in `lib/small-multiples.ts`.

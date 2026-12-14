@@ -64,6 +64,8 @@ type FrameProps = ChartFrameProps & {
   legendBelow?: boolean
   /** The least height of the chart box, when the chart grows past 16:9 for many rows. */
   skeletonMinHeight?: number
+  /** Room the chart takes below its box (the zoom brush), in pixels, so the placeholder has the same height. */
+  skeletonBelow?: number
   /** Size of the title, from the style preset. */
   titleSize?: "sm" | "md" | "lg"
   /** Size classes of the chart; the placeholder and the empty state take them too. */
@@ -93,6 +95,7 @@ export function ChartFrame({
   skeletonHeight,
   legendBelow,
   skeletonMinHeight,
+  skeletonBelow,
   title,
   subtitle,
   source,
@@ -141,7 +144,7 @@ export function ChartFrame({
 
   let body: React.ReactNode = children
   if (pending) {
-    body = <ChartSkeleton kind={kind} legend={legend} className={className} height={skeletonHeight} legendBelow={legendBelow} minHeight={skeletonMinHeight} />
+    body = <ChartSkeleton kind={kind} legend={legend} className={className} height={skeletonHeight} legendBelow={legendBelow} minHeight={skeletonMinHeight} below={skeletonBelow} />
   } else if (problem && problem.code !== "CHART_I_NO_ROWS") {
     // the same box as the empty state, with the message of the error; the code is there for tests and support
     body = (

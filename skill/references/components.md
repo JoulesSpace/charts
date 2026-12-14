@@ -88,6 +88,8 @@ const config = {
 | `showValueAxis` | boolean | `false` | Show the axis with the values. |
 | `valueFormatter` | function |  | Formats values on the axis, in labels and in the tooltip. |
 | `indexFormatter` | function |  | Formats the ticks of the index axis. |
+| `zoom` | `boolean \| "brush" \| "wheel" \| { brush?, wheel?, minPoints?, labels? }` | `false` | Let readers zoom into a long series: a brush below the chart and Ctrl + wheel, pinch or + / - keys on the plot. Control the window with domain / onDomainChange ([first, last] index value, null for all); start with defaultDomain. |
+| `valueDomain` | `[number, number]` |  | Fix the value axis to [min, max], for example one scale across small multiples. |
 
 Error codes it can raise: `CHART_E_DATA_NOT_ARRAY`, `CHART_I_NO_ROWS`, `CHART_E_PROP_MISSING`, `CHART_E_FIELD_MISSING`, `CHART_E_CHANNEL_TYPE`, `CHART_E_NUMBERS_AS_TEXT`, `CHART_W_MIXED_VALUES`, `CHART_E_NO_SERIES`, `CHART_W_CONFIG_MISSING`, `CHART_W_TOO_MANY_SERIES`, `CHART_W_UNSORTED_TIME`, `CHART_W_DUPLICATE_INDEX`, `CHART_W_SERIES_EMPTY`, `CHART_E_SETTING_VALUE`.
 
@@ -144,6 +146,8 @@ const config = {
 | `showValueAxis` | boolean | `false` | Show the axis with the values. |
 | `valueFormatter` | function |  | Formats values on the axis, in labels and in the tooltip. |
 | `indexFormatter` | function |  | Formats the ticks of the index axis. |
+| `zoom` | `boolean \| "brush" \| "wheel" \| { brush?, wheel?, minPoints?, labels? }` | `false` | Let readers zoom into a long series: a brush below the chart and Ctrl + wheel, pinch or + / - keys on the plot. Control the window with domain / onDomainChange ([first, last] index value, null for all); start with defaultDomain. |
+| `valueDomain` | `[number, number]` |  | Fix the value axis to [min, max], for example one scale across small multiples. |
 
 Error codes it can raise: `CHART_E_DATA_NOT_ARRAY`, `CHART_I_NO_ROWS`, `CHART_E_PROP_MISSING`, `CHART_E_FIELD_MISSING`, `CHART_E_CHANNEL_TYPE`, `CHART_E_NUMBERS_AS_TEXT`, `CHART_W_MIXED_VALUES`, `CHART_E_NO_SERIES`, `CHART_W_CONFIG_MISSING`, `CHART_W_TOO_MANY_SERIES`, `CHART_W_TOO_MANY_CATEGORIES`, `CHART_W_DUPLICATE_INDEX`, `CHART_W_SERIES_EMPTY`, `CHART_E_SETTING_VALUE`, `CHART_W_ERROR_VALUE`.
 
@@ -203,6 +207,8 @@ const config = {
 | `showValueAxis` | boolean | `false` | Show the axis with the values. |
 | `valueFormatter` | function |  | Formats values on the axis, in labels and in the tooltip. |
 | `indexFormatter` | function |  | Formats the ticks of the index axis. |
+| `zoom` | `boolean \| "brush" \| "wheel" \| { brush?, wheel?, minPoints?, labels? }` | `false` | Let readers zoom into a long series: a brush below the chart and Ctrl + wheel, pinch or + / - keys on the plot. Control the window with domain / onDomainChange ([first, last] index value, null for all); start with defaultDomain. |
+| `valueDomain` | `[number, number]` |  | Fix the value axis to [min, max], for example one scale across small multiples. |
 
 Error codes it can raise: `CHART_E_DATA_NOT_ARRAY`, `CHART_I_NO_ROWS`, `CHART_E_PROP_MISSING`, `CHART_E_FIELD_MISSING`, `CHART_E_CHANNEL_TYPE`, `CHART_E_NUMBERS_AS_TEXT`, `CHART_W_MIXED_VALUES`, `CHART_E_NO_SERIES`, `CHART_W_CONFIG_MISSING`, `CHART_W_TOO_MANY_SERIES`, `CHART_W_UNSORTED_TIME`, `CHART_W_DUPLICATE_INDEX`, `CHART_W_SERIES_EMPTY`, `CHART_E_SETTING_VALUE`, `CHART_W_ERROR_VALUE`.
 
@@ -424,6 +430,8 @@ const config = {
 | `valueFormatter` | function |  | Formats values on the axis, in labels and in the tooltip. |
 | `rightValueFormatter` | function |  | Formats values of the right axis. |
 | `indexFormatter` | function |  | Formats the ticks of the index axis. |
+| `zoom` | `boolean \| "brush" \| "wheel" \| { brush?, wheel?, minPoints?, labels? }` | `false` | Let readers zoom into a long series: a brush below the chart and Ctrl + wheel, pinch or + / - keys on the plot. Control the window with domain / onDomainChange ([first, last] index value, null for all); start with defaultDomain. |
+| `valueDomain` | `[number, number]` |  | Fix the value axis to [min, max], for example one scale across small multiples. |
 
 Error codes it can raise: `CHART_E_DATA_NOT_ARRAY`, `CHART_I_NO_ROWS`, `CHART_E_PROP_MISSING`, `CHART_E_FIELD_MISSING`, `CHART_E_CHANNEL_TYPE`, `CHART_E_NUMBERS_AS_TEXT`, `CHART_W_MIXED_VALUES`, `CHART_E_NO_SERIES`, `CHART_W_CONFIG_MISSING`, `CHART_W_TOO_MANY_SERIES`, `CHART_W_DUPLICATE_INDEX`, `CHART_W_SERIES_EMPTY`, `CHART_E_SETTING_VALUE`.
 

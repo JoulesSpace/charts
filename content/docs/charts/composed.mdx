@@ -86,6 +86,12 @@ An area for the volume and a line for the comparison.
 
 <Example name="composed-chart-area" />
 
+### Zoom
+
+In a [chart card](/docs/chart-card) the reset moves into the toolbar. See [Zoom](/docs/zoom).
+
+<Example name="chart-card-zoom" />
+
 ## Data it accepts
 
 <Accepts chart="composed" />
@@ -108,4 +114,7 @@ An area for the volume and a line for the comparison.
 | `rightValueFormatter` | `(value: number) => string` | `valueFormatter` | Formats values of the right axis. |
 | `indexFormatter` | `(value: string) => string` |  | Formats the ticks of the index axis. Long labels are cut by default. |
 | `title`, `subtitle`, `source`, `note`, `description`, `loading`, `emptyMessage` | |  | Title, subtitle, source, note, text alternative, loading state and the text for empty data. See [Titles and sources](/docs/chart-text) and [Loading](/docs/loading). |
+| `zoom` | `boolean \| "brush" \| "wheel" \| ChartZoomOptions` | `false` | Brush below the chart and zoom on the plot. See [Zoom](/docs/zoom). |
+| `domain`, `defaultDomain`, `onDomainChange` | `[start, end] \| null` |  | The visible window as index values, controlled or as a start. |
+| `valueDomain` | `[number, number]` |  | Fix the value axis, for example one scale for [small multiples](/docs/charts/small-multiples). |
 | `className` | `string` |  | Classes for the chart container, for example a height. |

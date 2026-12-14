@@ -24,6 +24,7 @@ The charts are shadcn/ui registry items: the CLI copies their source into the pr
 | `pyramid-chart` | Two groups back to back over ordered bands, such as women and men by age. | https://joulesspace.github.io/charts/r/pyramid-chart.json |
 | `diverging-chart` | Bars that grow both ways from a centre line: answers on a scale, or gains and losses. | https://joulesspace.github.io/charts/r/diverging-chart.json |
 | `map-chart` | Choropleth and point maps with real shapes: the world, the states of Germany, Austria, Switzerland and the US. Shapes load per map. | https://joulesspace.github.io/charts/r/map-chart.json |
+| `small-multiples` | One small chart per group of a long table: shared scale, one legend, a responsive grid. | https://joulesspace.github.io/charts/r/small-multiples.json |
 | `chart-skeleton` | A loading placeholder in the shape of the chart that is about to appear. | https://joulesspace.github.io/charts/r/chart-skeleton.json |
 | `chart-export` | Export a chart as PNG or SVG in four sizes, its data as CSV, or copy it to the clipboard. | https://joulesspace.github.io/charts/r/chart-export.json |
 | `chart-toolbar` | Download, copy, data view, full screen and reset for a chart, reachable with the keyboard. | https://joulesspace.github.io/charts/r/chart-toolbar.json |

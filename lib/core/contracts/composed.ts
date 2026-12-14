@@ -10,6 +10,8 @@ import {
   showValueAxis,
   strokeWidth,
   valueFormatter,
+  valueDomain,
+  zoom,
 } from "@/lib/core/contracts/shared"
 
 export const composedContract = defineChart({
@@ -61,6 +63,8 @@ export const composedContract = defineChart({
     valueFormatter,
     rightValueFormatter: { type: "function", description: { en: "Formats values of the right axis.", de: "Formatiert Werte der rechten Achse." } },
     indexFormatter,
+    zoom,
+    valueDomain,
   },
   minRows: 2,
 })

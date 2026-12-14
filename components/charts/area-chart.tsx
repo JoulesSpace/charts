@@ -37,6 +37,7 @@ import {
   type ChartAnnotationProps,
 } from "@/components/charts/chart-annotations"
 import { useChartIssues } from "@/components/charts/chart-messages"
+import { ChartZoomArea, useChartZoom, type ChartZoomProps } from "@/components/charts/chart-zoom"
 import { areaContract } from "@/lib/core/contracts/area"
 import {
   animationProps,
@@ -83,10 +84,15 @@ export type AreaChartProps<TData extends object> = {
   valueFormatter?: (value: number) => string
   /** Formats the ticks of the index axis and, when the config has no label for the category, the tooltip title. */
   indexFormatter?: (value: string) => string
+  /** Zoom into a long series: a brush below the chart and wheel or pinch on the plot. See `ChartZoomProps`. */
+  zoom?: ChartZoomProps["zoom"]
+  /** Fix the value axis to `[min, max]`, for example to share one scale across small multiples. */
+  valueDomain?: readonly [number, number]
   className?: string
 } & ChartFrameProps &
   ChartStyleProps &
-  ChartAnnotationProps
+  ChartAnnotationProps &
+  ChartZoomProps
 
 /** One tooltip row with a formatted value, in the look of the default row. */
 function tooltipRow(
@@ -138,6 +144,11 @@ export function AreaChart<TData extends object>({
   annotations,
   highlight,
   insights,
+  zoom,
+  domain,
+  defaultDomain,
+  onDomainChange,
+  valueDomain,
   ...frame
 }: AreaChartProps<TData>) {
   const style = useChartStyle({ preset, tone })
@@ -155,6 +166,8 @@ export function AreaChart<TData extends object>({
   const container = containerProps(style)
   const rows = React.useMemo(() => cleanRows(data, series), [data, series])
   const explained = useChartExplanation("area", rows, { config, index, series, stack, focus: highlight }, { format: valueFormatter, formatIndex: indexFormatter, annotations, insights })
+  // zoom draws the rows inside its window; the explanation keeps describing all of them
+  const view = useChartZoom(rows, index, { zoom, domain, defaultDomain, onDomainChange }, { series, format: indexFormatter })
   const label = useChartLabel("Area chart", series.map((key) => config[key]?.label ?? key))
   // a single point, or one between two gaps, draws no area, so the points get dots
   const dots = showDots || rows.length === 1 || hasGaps(rows, series)
@@ -174,97 +187,101 @@ export function AreaChart<TData extends object>({
       className={className}
       titleSize={style.titleSize}
       explanation={explained}
+      skeletonBelow={view.below}
       {...frame}
     >
-      <ChartContainer
-        config={shown}
-        className={`${chartFocusRing} ${container.tabular} ${className ?? ""}`}
-        style={container.style}
-        data-chart-preset={container["data-chart-preset"]}
-        data-chart-tone={container["data-chart-tone"]}
-      >
-        <RechartsAreaChart
-          accessibilityLayer
-          aria-label={typeof frame.title === "string" ? frame.title : label}
-          desc={frame.description}
-          data={rows}
-          stackOffset={percent ? "expand" : undefined}
-          margin={chartMargin(style)}
+      <ChartZoomArea state={view}>
+        <ChartContainer
+          config={shown}
+          className={`${chartFocusRing} ${container.tabular} ${className ?? ""}`}
+          style={container.style}
+          data-chart-preset={container["data-chart-preset"]}
+          data-chart-tone={container["data-chart-tone"]}
         >
-          {gradient ? (
-            <defs>
-              {series.map((key) => (
-                <linearGradient key={key} id={`${id}-${key}`} x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor={`var(--color-${key})`} stopOpacity={0.8} />
-                  <stop offset="95%" stopColor={`var(--color-${key})`} stopOpacity={0.1} />
-                </linearGradient>
-              ))}
-            </defs>
-          ) : null}
-          {showGrid ? <CartesianGrid {...gridProps(style)} /> : null}
-          <XAxis
-            dataKey={index}
-            hide={!showIndexAxis}
-            {...axisProps(style, "index")}
-            tickFormatter={indexFormatter ?? ((value: string) => shorten(value, 12))}
-          />
-          <YAxis
-            hide={!showValueAxis}
-            {...axisProps(style, "value")}
-            width={48}
-            tickFormatter={
-              percent
-                ? (value: number) => `${Math.round(value * 100)}%`
-                : valueFormatter
-            }
-          />
-          {hasNegatives(rows, series) ? (
-            <ReferenceLine y={0} stroke="var(--muted-foreground)" strokeOpacity={0.6} />
-          ) : null}
-          <ChartTooltip
-            content={
-              <ChartTooltipContent
-                labelFormatter={indexLabel(config, index, indexFormatter)}
-                indicator="line"
-                formatter={
-                  valueFormatter ? tooltipRow(shown, valueFormatter) : undefined
-                }
+          <RechartsAreaChart
+            accessibilityLayer
+            aria-label={typeof frame.title === "string" ? frame.title : label}
+            desc={frame.description}
+            data={view.rows}
+            stackOffset={percent ? "expand" : undefined}
+            margin={chartMargin(style)}
+          >
+            {gradient ? (
+              <defs>
+                {series.map((key) => (
+                  <linearGradient key={key} id={`${id}-${key}`} x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor={`var(--color-${key})`} stopOpacity={0.8} />
+                    <stop offset="95%" stopColor={`var(--color-${key})`} stopOpacity={0.1} />
+                  </linearGradient>
+                ))}
+              </defs>
+            ) : null}
+            {showGrid ? <CartesianGrid {...gridProps(style)} /> : null}
+            <XAxis
+              dataKey={index}
+              hide={!showIndexAxis}
+              {...axisProps(style, "index")}
+              tickFormatter={indexFormatter ?? ((value: string) => shorten(value, 12))}
+            />
+            <YAxis
+              domain={valueDomain ? [...valueDomain] : undefined}
+              hide={!showValueAxis}
+              {...axisProps(style, "value")}
+              width={48}
+              tickFormatter={
+                percent
+                  ? (value: number) => `${Math.round(value * 100)}%`
+                  : valueFormatter
+              }
+            />
+            {hasNegatives(rows, series) ? (
+              <ReferenceLine y={0} stroke="var(--muted-foreground)" strokeOpacity={0.6} />
+            ) : null}
+            <ChartTooltip
+              content={
+                <ChartTooltipContent
+                  labelFormatter={indexLabel(config, index, indexFormatter)}
+                  indicator="line"
+                  formatter={
+                    valueFormatter ? tooltipRow(shown, valueFormatter) : undefined
+                  }
+                />
+              }
+            />
+            {showLegend ? (
+              <ChartLegend
+                itemSorter={null}
+                verticalAlign={legendPosition}
+                content={<ChartLegendList config={config} verticalAlign={legendPosition} />}
               />
-            }
-          />
-          {showLegend ? (
-            <ChartLegend
-              itemSorter={null}
-              verticalAlign={legendPosition}
-              content={<ChartLegendList config={config} verticalAlign={legendPosition} />}
+            ) : null}
+            {series.map((key) => (
+              <Area
+                key={key}
+                dataKey={key}
+                type={curve}
+                stackId={stack === "none" ? undefined : "stack"}
+                stroke={`var(--color-${key})`}
+                strokeWidth={strokeWidth}
+                fill={gradient ? `url(#${id}-${key})` : `var(--color-${key})`}
+                fillOpacity={gradient ? 1 : fillOpacity}
+                dot={dots ? { r: strokeWidth + 1, fillOpacity: 1 } : false}
+                {...animationProps(style)} {...view.animation}
+              />
+            ))}
+            <CartesianAnnotationLayer
+              annotations={annotations}
+              insights={explained.insights}
+              data={view.rows}
+              index={index}
+              series={series}
+              stack={stack}
+              fontSize={style.fontSize}
+              format={valueFormatter}
             />
-          ) : null}
-          {series.map((key) => (
-            <Area
-              key={key}
-              dataKey={key}
-              type={curve}
-              stackId={stack === "none" ? undefined : "stack"}
-              stroke={`var(--color-${key})`}
-              strokeWidth={strokeWidth}
-              fill={gradient ? `url(#${id}-${key})` : `var(--color-${key})`}
-              fillOpacity={gradient ? 1 : fillOpacity}
-              dot={dots ? { r: strokeWidth + 1, fillOpacity: 1 } : false}
-              {...animationProps(style)}
-            />
-          ))}
-          <CartesianAnnotationLayer
-            annotations={annotations}
-            insights={explained.insights}
-            data={rows}
-            index={index}
-            series={series}
-            stack={stack}
-            fontSize={style.fontSize}
-            format={valueFormatter}
-          />
-        </RechartsAreaChart>
-      </ChartContainer>
+          </RechartsAreaChart>
+        </ChartContainer>
+      </ChartZoomArea>
     </ChartFrame>
   )
 }

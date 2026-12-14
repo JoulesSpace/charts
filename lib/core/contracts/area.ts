@@ -12,6 +12,8 @@ import {
   showValueAxis,
   strokeWidth,
   valueFormatter,
+  valueDomain,
+  zoom,
 } from "@/lib/core/contracts/shared"
 
 export const areaContract = defineChart({
@@ -54,6 +56,8 @@ export const areaContract = defineChart({
     showValueAxis,
     valueFormatter,
     indexFormatter,
+    zoom,
+    valueDomain,
   },
   minRows: 2,
 })
