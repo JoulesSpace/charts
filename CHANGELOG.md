@@ -204,6 +204,8 @@ All notable changes to this project are documented here. The format loosely foll
   (`scripts/generate-examples.mjs`) and a docs page writes `<Example name="..." />` without an include.
 
 ### Fixed
+- German explanations read right for plural labels ("Kosten", "Desktop und Mobil"): templates put the label before a
+  noun ("Kosten: Anstieg von ...", "Höchster Wert: ...") instead of making it the subject of a singular verb.
 - CSV reader: title, licence and `#` comment lines above the header (as statistics offices write them) are skipped
   and reported as `DATA_I_CSV_LINES_SKIPPED`, instead of becoming the header.
 - Type detection on real files: "Not Available", "not applicable" and Eurostat's `:` count as empty; values with a

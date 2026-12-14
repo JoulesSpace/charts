@@ -14,7 +14,7 @@ const pairProps = { index: "store", series: ["y2025", "y2026"], config: { y2025:
 describe("explain the new chart types", () => {
   it("slope: how many rose, who rose and who fell most", () => {
     assert.equal(explain(stores, "slope", pairProps).text, "2 of 3 rose from 2025 to 2026. Munich rose most, from 30 to 44 (+47%). Hamburg fell most, from 38 to 35 (−7.9%).")
-    assert.match(explain(stores, "slope", pairProps, { locale: "de" }).text, /^2 von 3 stiegen von 2025 bis 2026\. Munich stieg am stärksten/)
+    assert.match(explain(stores, "slope", pairProps, { locale: "de" }).text, /^2 von 3 stiegen von 2025 bis 2026\. Am stärksten gestiegen: Munich/)
   })
 
   it("dumbbell: the largest and the smallest gap, and which value is mostly higher", () => {

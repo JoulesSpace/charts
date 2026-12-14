@@ -28,7 +28,7 @@ describe("explain: lines and areas", () => {
     const { text } = explain(visits, lineContract, { index: "month", series: ["desktop"], config })
     assert.equal(text, "Desktop rose from 186 in Jan to 214 in Jun (+15%). It peaked at 305 in Feb; it was lowest at 73 in Apr.")
     const de = plain(explain(visits, "line", { index: "month", series: ["desktop"], config }, { locale: "de" }).text)
-    assert.equal(de, "Desktop stieg von 186 (Jan) auf 214 (Jun), +15 %. Der Höchstwert war 305 (Feb); der Tiefstwert 73 (Apr).")
+    assert.equal(de, "Desktop: Anstieg von 186 (Jan) auf 214 (Jun), +15 %. Der Höchstwert war 305 (Feb); der Tiefstwert 73 (Apr).")
   })
 
   it("leaves out extremes at the ends: a steady rise needs no peak", () => {
@@ -124,7 +124,7 @@ describe("explain: bars", () => {
     )
     assert.equal(
       explain(teams, "bar", { index: "team", series: ["orders"] }, { locale: "de" }).text,
-      "South hat den höchsten Wert (231), West den niedrigsten (97). Der höchste Wert ist 2,4-mal so groß wie der niedrigste. 4 Kategorien, zusammen 656."
+      "Höchster Wert: South (231), niedrigster: West (97). Der höchste Wert ist 2,4-mal so groß wie der niedrigste. 4 Kategorien, zusammen 656."
     )
   })
 
@@ -186,7 +186,7 @@ describe("explain: shares, profiles, relationships, motion", () => {
     const rows = [{ goal: "Stand", value: 92 }, { goal: "Move", value: 64 }]
     assert.equal(
       plain(explain(rows, "radial", { nameKey: "goal", valueKey: "value", max: 100 }, { locale: "de" }).text),
-      "Stand ist am höchsten mit 92 von 100 (92 %), Move am niedrigsten mit 64 von 100 (64 %)."
+      "Am höchsten: Stand mit 92 von 100 (92 %), am niedrigsten: Move mit 64 von 100 (64 %)."
     )
   })
 
