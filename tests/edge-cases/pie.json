@@ -1,0 +1,271 @@
+{
+  "chart": "pie",
+  "cases": [
+    {
+      "name": "regular data",
+      "description": "Three parts of a whole.",
+      "props": {
+        "data": [
+          {
+            "device": "Mobile",
+            "share": 55
+          },
+          {
+            "device": "Desktop",
+            "share": 35
+          },
+          {
+            "device": "Tablet",
+            "share": 10
+          }
+        ],
+        "config": {
+          "Mobile": {
+            "label": "Mobile",
+            "color": "var(--chart-1)"
+          },
+          "Desktop": {
+            "label": "Desktop",
+            "color": "var(--chart-2)"
+          },
+          "Tablet": {
+            "label": "Tablet",
+            "color": "var(--chart-3)"
+          }
+        },
+        "nameKey": "device",
+        "valueKey": "share"
+      },
+      "expect": {
+        "codes": [],
+        "blocks": null
+      }
+    },
+    {
+      "name": "empty data",
+      "description": "No rows.",
+      "props": {
+        "data": [],
+        "config": {},
+        "nameKey": "device",
+        "valueKey": "share"
+      },
+      "expect": {
+        "codes": [
+          "CHART_I_NO_ROWS"
+        ],
+        "blocks": null
+      }
+    },
+    {
+      "name": "valueKey missing",
+      "description": "Both keys are required.",
+      "props": {
+        "data": [
+          {
+            "device": "Mobile",
+            "share": 55
+          },
+          {
+            "device": "Desktop",
+            "share": 35
+          },
+          {
+            "device": "Tablet",
+            "share": 10
+          }
+        ],
+        "config": {},
+        "nameKey": "device"
+      },
+      "expect": {
+        "codes": [
+          "CHART_E_PROP_MISSING"
+        ],
+        "blocks": "CHART_E_PROP_MISSING"
+      }
+    },
+    {
+      "name": "negative slice",
+      "description": "A part of a whole cannot be below zero.",
+      "props": {
+        "data": [
+          {
+            "device": "A",
+            "share": 60
+          },
+          {
+            "device": "B",
+            "share": -10
+          }
+        ],
+        "config": {},
+        "nameKey": "device",
+        "valueKey": "share"
+      },
+      "expect": {
+        "codes": [
+          "CHART_E_NEGATIVE_SHARE"
+        ],
+        "blocks": "CHART_E_NEGATIVE_SHARE"
+      }
+    },
+    {
+      "name": "nine slices",
+      "description": "More parts than a pie can show readably.",
+      "props": {
+        "data": [
+          {
+            "city": "City A",
+            "people": 9
+          },
+          {
+            "city": "City B",
+            "people": 8
+          },
+          {
+            "city": "City C",
+            "people": 7
+          },
+          {
+            "city": "City D",
+            "people": 6
+          },
+          {
+            "city": "City E",
+            "people": 5
+          },
+          {
+            "city": "City F",
+            "people": 4
+          },
+          {
+            "city": "City G",
+            "people": 3
+          },
+          {
+            "city": "City H",
+            "people": 2
+          },
+          {
+            "city": "City I",
+            "people": 1
+          }
+        ],
+        "config": {},
+        "nameKey": "city",
+        "valueKey": "people"
+      },
+      "expect": {
+        "codes": [
+          "CHART_W_TOO_MANY_CATEGORIES"
+        ],
+        "blocks": null
+      }
+    },
+    {
+      "name": "one slice",
+      "description": "A single part is not a comparison.",
+      "props": {
+        "data": [
+          {
+            "device": "All",
+            "share": 100
+          }
+        ],
+        "config": {},
+        "nameKey": "device",
+        "valueKey": "share"
+      },
+      "expect": {
+        "codes": [
+          "CHART_W_TOO_FEW_CATEGORIES"
+        ],
+        "blocks": null
+      }
+    },
+    {
+      "name": "percent text",
+      "description": "\"55 %\" must be converted to 55 first.",
+      "props": {
+        "data": [
+          {
+            "device": "A",
+            "share": "55 %"
+          },
+          {
+            "device": "B",
+            "share": "45 %"
+          }
+        ],
+        "config": {},
+        "nameKey": "device",
+        "valueKey": "share"
+      },
+      "expect": {
+        "codes": [
+          "CHART_E_NUMBERS_AS_TEXT"
+        ],
+        "blocks": "CHART_E_NUMBERS_AS_TEXT"
+      }
+    },
+    {
+      "name": "repeated name",
+      "description": "The same part twice.",
+      "props": {
+        "data": [
+          {
+            "device": "A",
+            "share": 1
+          },
+          {
+            "device": "A",
+            "share": 2
+          },
+          {
+            "device": "B",
+            "share": 3
+          }
+        ],
+        "config": {},
+        "nameKey": "device",
+        "valueKey": "share"
+      },
+      "expect": {
+        "codes": [
+          "CHART_W_DUPLICATE_INDEX"
+        ],
+        "blocks": null
+      }
+    },
+    {
+      "name": "nameKey typo",
+      "description": "Did-you-mean for the name field.",
+      "props": {
+        "data": [
+          {
+            "device": "Mobile",
+            "share": 55
+          },
+          {
+            "device": "Desktop",
+            "share": 35
+          },
+          {
+            "device": "Tablet",
+            "share": 10
+          }
+        ],
+        "config": {},
+        "nameKey": "devise",
+        "valueKey": "share"
+      },
+      "expect": {
+        "codes": [
+          "CHART_E_FIELD_MISSING"
+        ],
+        "blocks": "CHART_E_FIELD_MISSING"
+      }
+    }
+  ]
+}

@@ -1,0 +1,247 @@
+{
+  "chart": "scatter",
+  "cases": [
+    {
+      "name": "regular data",
+      "description": "Points with groups.",
+      "props": {
+        "data": [
+          {
+            "height": 150,
+            "weight": 50,
+            "team": "A"
+          },
+          {
+            "height": 160,
+            "weight": 58,
+            "team": "B"
+          },
+          {
+            "height": 170,
+            "weight": 66,
+            "team": "A"
+          },
+          {
+            "height": 180,
+            "weight": 75,
+            "team": "B"
+          }
+        ],
+        "config": {
+          "weight": {
+            "label": "Weight",
+            "color": "var(--chart-1)"
+          }
+        },
+        "x": "height",
+        "y": "weight",
+        "group": "team"
+      },
+      "expect": {
+        "codes": [],
+        "blocks": null
+      }
+    },
+    {
+      "name": "y missing",
+      "description": "x and y are required.",
+      "props": {
+        "data": [
+          {
+            "height": 150,
+            "weight": 50,
+            "team": "A"
+          },
+          {
+            "height": 160,
+            "weight": 58,
+            "team": "B"
+          },
+          {
+            "height": 170,
+            "weight": 66,
+            "team": "A"
+          },
+          {
+            "height": 180,
+            "weight": 75,
+            "team": "B"
+          }
+        ],
+        "config": {},
+        "x": "height"
+      },
+      "expect": {
+        "codes": [
+          "CHART_E_PROP_MISSING"
+        ],
+        "blocks": "CHART_E_PROP_MISSING"
+      }
+    },
+    {
+      "name": "dates on x",
+      "description": "A scatter needs numbers on both axes; dates belong on a line chart.",
+      "props": {
+        "data": [
+          {
+            "day": "2026-01-01",
+            "weight": 1
+          },
+          {
+            "day": "2026-02-01",
+            "weight": 2
+          }
+        ],
+        "config": {},
+        "x": "day",
+        "y": "weight"
+      },
+      "expect": {
+        "codes": [
+          "CHART_E_CHANNEL_TYPE"
+        ],
+        "blocks": "CHART_E_CHANNEL_TYPE"
+      }
+    },
+    {
+      "name": "negative size",
+      "description": "Point sizes cannot be below zero.",
+      "props": {
+        "data": [
+          {
+            "height": 1,
+            "weight": 3,
+            "pop": 5
+          },
+          {
+            "height": 2,
+            "weight": 4,
+            "pop": -1
+          }
+        ],
+        "config": {},
+        "x": "height",
+        "y": "weight",
+        "size": "pop"
+      },
+      "expect": {
+        "codes": [
+          "CHART_E_NEGATIVE_SHARE"
+        ],
+        "blocks": "CHART_E_NEGATIVE_SHARE"
+      }
+    },
+    {
+      "name": "ten groups",
+      "description": "More colors than read well.",
+      "props": {
+        "data": [
+          {
+            "a": 0,
+            "b": 0,
+            "g": "G0"
+          },
+          {
+            "a": 1,
+            "b": 2,
+            "g": "G1"
+          },
+          {
+            "a": 2,
+            "b": 4,
+            "g": "G2"
+          },
+          {
+            "a": 3,
+            "b": 6,
+            "g": "G3"
+          },
+          {
+            "a": 4,
+            "b": 8,
+            "g": "G4"
+          },
+          {
+            "a": 5,
+            "b": 10,
+            "g": "G5"
+          },
+          {
+            "a": 6,
+            "b": 12,
+            "g": "G6"
+          },
+          {
+            "a": 7,
+            "b": 14,
+            "g": "G7"
+          },
+          {
+            "a": 8,
+            "b": 16,
+            "g": "G8"
+          },
+          {
+            "a": 9,
+            "b": 18,
+            "g": "G9"
+          }
+        ],
+        "config": {},
+        "x": "a",
+        "y": "b",
+        "group": "g"
+      },
+      "expect": {
+        "codes": [
+          "CHART_W_TOO_MANY_CATEGORIES"
+        ],
+        "blocks": null
+      }
+    },
+    {
+      "name": "broken y error",
+      "description": "Errors must be numbers or pairs.",
+      "props": {
+        "data": [
+          {
+            "height": 1,
+            "weight": 3,
+            "err": "x"
+          },
+          {
+            "height": 2,
+            "weight": 4,
+            "err": 1
+          }
+        ],
+        "config": {},
+        "x": "height",
+        "y": "weight",
+        "yError": "err"
+      },
+      "expect": {
+        "codes": [
+          "CHART_W_ERROR_VALUE"
+        ],
+        "blocks": null
+      }
+    },
+    {
+      "name": "empty data",
+      "description": "No rows.",
+      "props": {
+        "data": [],
+        "config": {},
+        "x": "height",
+        "y": "weight"
+      },
+      "expect": {
+        "codes": [
+          "CHART_I_NO_ROWS"
+        ],
+        "blocks": null
+      }
+    }
+  ]
+}

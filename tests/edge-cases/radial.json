@@ -1,0 +1,193 @@
+{
+  "chart": "radial",
+  "cases": [
+    {
+      "name": "regular data",
+      "description": "Three rings out of 100.",
+      "props": {
+        "data": [
+          {
+            "goal": "Budget",
+            "done": 72
+          },
+          {
+            "goal": "Tasks",
+            "done": 80
+          },
+          {
+            "goal": "Tickets",
+            "done": 45
+          }
+        ],
+        "config": {},
+        "nameKey": "goal",
+        "valueKey": "done"
+      },
+      "expect": {
+        "codes": [],
+        "blocks": null
+      }
+    },
+    {
+      "name": "above max",
+      "description": "A ring fuller than full.",
+      "props": {
+        "data": [
+          {
+            "goal": "Budget",
+            "done": 120
+          },
+          {
+            "goal": "Tasks",
+            "done": 80
+          }
+        ],
+        "config": {},
+        "nameKey": "goal",
+        "valueKey": "done"
+      },
+      "expect": {
+        "codes": [
+          "CHART_W_ABOVE_MAX"
+        ],
+        "blocks": null
+      }
+    },
+    {
+      "name": "max raised",
+      "description": "With max 200 the same value fits.",
+      "props": {
+        "data": [
+          {
+            "goal": "Budget",
+            "done": 120
+          },
+          {
+            "goal": "Tasks",
+            "done": 80
+          }
+        ],
+        "config": {},
+        "nameKey": "goal",
+        "valueKey": "done",
+        "max": 200
+      },
+      "expect": {
+        "codes": [],
+        "blocks": null
+      }
+    },
+    {
+      "name": "negative ring",
+      "description": "A ring cannot be below zero.",
+      "props": {
+        "data": [
+          {
+            "goal": "Budget",
+            "done": -5
+          }
+        ],
+        "config": {},
+        "nameKey": "goal",
+        "valueKey": "done"
+      },
+      "expect": {
+        "codes": [
+          "CHART_E_NEGATIVE_SHARE"
+        ],
+        "blocks": "CHART_E_NEGATIVE_SHARE"
+      }
+    },
+    {
+      "name": "seven rings",
+      "description": "More rings than read well.",
+      "props": {
+        "data": [
+          {
+            "goal": "Goal 1",
+            "done": 10
+          },
+          {
+            "goal": "Goal 2",
+            "done": 20
+          },
+          {
+            "goal": "Goal 3",
+            "done": 30
+          },
+          {
+            "goal": "Goal 4",
+            "done": 40
+          },
+          {
+            "goal": "Goal 5",
+            "done": 50
+          },
+          {
+            "goal": "Goal 6",
+            "done": 60
+          },
+          {
+            "goal": "Goal 7",
+            "done": 70
+          }
+        ],
+        "config": {},
+        "nameKey": "goal",
+        "valueKey": "done"
+      },
+      "expect": {
+        "codes": [
+          "CHART_W_TOO_MANY_CATEGORIES"
+        ],
+        "blocks": null
+      }
+    },
+    {
+      "name": "empty data",
+      "description": "No rows.",
+      "props": {
+        "data": [],
+        "config": {},
+        "nameKey": "goal",
+        "valueKey": "done"
+      },
+      "expect": {
+        "codes": [
+          "CHART_I_NO_ROWS"
+        ],
+        "blocks": null
+      }
+    },
+    {
+      "name": "max as text",
+      "description": "`max` must be a number.",
+      "props": {
+        "data": [
+          {
+            "goal": "Budget",
+            "done": 72
+          },
+          {
+            "goal": "Tasks",
+            "done": 80
+          },
+          {
+            "goal": "Tickets",
+            "done": 45
+          }
+        ],
+        "config": {},
+        "nameKey": "goal",
+        "valueKey": "done",
+        "max": "100"
+      },
+      "expect": {
+        "codes": [
+          "CHART_E_SETTING_VALUE"
+        ],
+        "blocks": "CHART_E_SETTING_VALUE"
+      }
+    }
+  ]
+}

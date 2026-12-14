@@ -1,0 +1,358 @@
+{
+  "chart": "composed",
+  "cases": [
+    {
+      "name": "regular data",
+      "description": "Bars and a line on a second axis.",
+      "props": {
+        "data": [
+          {
+            "month": "Jan",
+            "visitors": 120,
+            "signups": 12
+          },
+          {
+            "month": "Feb",
+            "visitors": 180,
+            "signups": 20
+          },
+          {
+            "month": "Mar",
+            "visitors": 150,
+            "signups": 15
+          },
+          {
+            "month": "Apr",
+            "visitors": 210,
+            "signups": 24
+          },
+          {
+            "month": "May",
+            "visitors": 190,
+            "signups": 22
+          },
+          {
+            "month": "Jun",
+            "visitors": 240,
+            "signups": 30
+          }
+        ],
+        "config": {
+          "visitors": {
+            "label": "Visitors",
+            "color": "var(--chart-1)"
+          },
+          "signups": {
+            "label": "Signups",
+            "color": "var(--chart-2)"
+          }
+        },
+        "index": "month",
+        "series": [
+          {
+            "key": "visitors",
+            "type": "bar"
+          },
+          {
+            "key": "signups",
+            "type": "line",
+            "axis": "right"
+          }
+        ]
+      },
+      "expect": {
+        "codes": [],
+        "blocks": null
+      }
+    },
+    {
+      "name": "series missing",
+      "description": "`series` is required: each item names a field and a mark.",
+      "props": {
+        "data": [
+          {
+            "month": "Jan",
+            "visitors": 120,
+            "signups": 12
+          },
+          {
+            "month": "Feb",
+            "visitors": 180,
+            "signups": 20
+          },
+          {
+            "month": "Mar",
+            "visitors": 150,
+            "signups": 15
+          },
+          {
+            "month": "Apr",
+            "visitors": 210,
+            "signups": 24
+          },
+          {
+            "month": "May",
+            "visitors": 190,
+            "signups": 22
+          },
+          {
+            "month": "Jun",
+            "visitors": 240,
+            "signups": 30
+          }
+        ],
+        "config": {
+          "visitors": {
+            "label": "Visitors",
+            "color": "var(--chart-1)"
+          }
+        },
+        "index": "month"
+      },
+      "expect": {
+        "codes": [
+          "CHART_E_PROP_MISSING"
+        ],
+        "blocks": "CHART_E_PROP_MISSING"
+      }
+    },
+    {
+      "name": "series key is a typo",
+      "description": "A series item names a field that does not exist.",
+      "props": {
+        "data": [
+          {
+            "month": "Jan",
+            "visitors": 120,
+            "signups": 12
+          },
+          {
+            "month": "Feb",
+            "visitors": 180,
+            "signups": 20
+          },
+          {
+            "month": "Mar",
+            "visitors": 150,
+            "signups": 15
+          },
+          {
+            "month": "Apr",
+            "visitors": 210,
+            "signups": 24
+          },
+          {
+            "month": "May",
+            "visitors": 190,
+            "signups": 22
+          },
+          {
+            "month": "Jun",
+            "visitors": 240,
+            "signups": 30
+          }
+        ],
+        "config": {
+          "visitors": {
+            "label": "Visitors",
+            "color": "var(--chart-1)"
+          }
+        },
+        "index": "month",
+        "series": [
+          {
+            "key": "visitor",
+            "type": "bar"
+          }
+        ]
+      },
+      "expect": {
+        "codes": [
+          "CHART_E_FIELD_MISSING"
+        ],
+        "blocks": "CHART_E_FIELD_MISSING"
+      }
+    },
+    {
+      "name": "unknown mark type",
+      "description": "`type` takes bar, line or area.",
+      "props": {
+        "data": [
+          {
+            "month": "Jan",
+            "visitors": 120,
+            "signups": 12
+          },
+          {
+            "month": "Feb",
+            "visitors": 180,
+            "signups": 20
+          },
+          {
+            "month": "Mar",
+            "visitors": 150,
+            "signups": 15
+          },
+          {
+            "month": "Apr",
+            "visitors": 210,
+            "signups": 24
+          },
+          {
+            "month": "May",
+            "visitors": 190,
+            "signups": 22
+          },
+          {
+            "month": "Jun",
+            "visitors": 240,
+            "signups": 30
+          }
+        ],
+        "config": {
+          "visitors": {
+            "label": "Visitors",
+            "color": "var(--chart-1)"
+          }
+        },
+        "index": "month",
+        "series": [
+          {
+            "key": "visitors",
+            "type": "column"
+          }
+        ]
+      },
+      "expect": {
+        "codes": [
+          "CHART_E_SETTING_VALUE"
+        ],
+        "blocks": "CHART_E_SETTING_VALUE"
+      }
+    },
+    {
+      "name": "unknown axis",
+      "description": "`axis` takes left or right.",
+      "props": {
+        "data": [
+          {
+            "month": "Jan",
+            "visitors": 120,
+            "signups": 12
+          },
+          {
+            "month": "Feb",
+            "visitors": 180,
+            "signups": 20
+          },
+          {
+            "month": "Mar",
+            "visitors": 150,
+            "signups": 15
+          },
+          {
+            "month": "Apr",
+            "visitors": 210,
+            "signups": 24
+          },
+          {
+            "month": "May",
+            "visitors": 190,
+            "signups": 22
+          },
+          {
+            "month": "Jun",
+            "visitors": 240,
+            "signups": 30
+          }
+        ],
+        "config": {
+          "visitors": {
+            "label": "Visitors",
+            "color": "var(--chart-1)"
+          }
+        },
+        "index": "month",
+        "series": [
+          {
+            "key": "visitors",
+            "type": "bar",
+            "axis": "top"
+          }
+        ]
+      },
+      "expect": {
+        "codes": [
+          "CHART_E_SETTING_VALUE"
+        ],
+        "blocks": "CHART_E_SETTING_VALUE"
+      }
+    },
+    {
+      "name": "empty data",
+      "description": "No rows.",
+      "props": {
+        "data": [],
+        "config": {
+          "visitors": {
+            "label": "Visitors",
+            "color": "var(--chart-1)"
+          }
+        },
+        "index": "month",
+        "series": [
+          {
+            "key": "visitors",
+            "type": "bar"
+          },
+          {
+            "key": "signups",
+            "type": "line",
+            "axis": "right"
+          }
+        ]
+      },
+      "expect": {
+        "codes": [
+          "CHART_I_NO_ROWS"
+        ],
+        "blocks": null
+      }
+    },
+    {
+      "name": "numbers as text",
+      "description": "Values must be numbers.",
+      "props": {
+        "data": [
+          {
+            "month": "Jan",
+            "visitors": "12"
+          },
+          {
+            "month": "Feb",
+            "visitors": "14"
+          }
+        ],
+        "config": {
+          "visitors": {
+            "label": "Visitors",
+            "color": "var(--chart-1)"
+          }
+        },
+        "index": "month",
+        "series": [
+          {
+            "key": "visitors",
+            "type": "bar"
+          }
+        ]
+      },
+      "expect": {
+        "codes": [
+          "CHART_E_NUMBERS_AS_TEXT"
+        ],
+        "blocks": "CHART_E_NUMBERS_AS_TEXT"
+      }
+    }
+  ]
+}

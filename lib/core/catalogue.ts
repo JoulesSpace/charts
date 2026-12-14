@@ -141,11 +141,11 @@ export const CATALOGUE = {
   CHART_E_NEGATIVE_SHARE: {
     severity: "error",
     area: "data",
-    charts: ["pie", "radial"],
+    charts: ["pie", "radial", "scatter"],
     params: ["chart", "prop", "field", "count", "example"],
     user: { en: "This chart cannot show values below zero.", de: "Dieses Diagramm kann keine Werte unter null zeigen." },
-    dev: { en: "\"{field}\" (`{prop}` of the {chart} chart) has {count} values below zero, such as {example}. A part of a whole or a ring cannot be negative.", de: "„{field}“ (`{prop}` des Diagramms {chart}) hat {count} Werte unter null, etwa {example}. Ein Anteil oder ein Ring kann nicht negativ sein." },
-    fix: { en: "Use a bar chart, which has a zero line for negative values.", de: "Ein Balkendiagramm nehmen, es hat eine Nulllinie für negative Werte." },
+    dev: { en: "\"{field}\" (`{prop}` of the {chart} chart) has {count} values below zero, such as {example}. A part of a whole, a ring or a point size cannot be negative.", de: "„{field}“ (`{prop}` des Diagramms {chart}) hat {count} Werte unter null, etwa {example}. Ein Anteil, ein Ring oder eine Punktgröße kann nicht negativ sein." },
+    fix: { en: "Use a bar chart, which has a zero line for negative values; for point sizes, use the absolute value or another field.", de: "Ein Balkendiagramm nehmen, es hat eine Nulllinie für negative Werte; für Punktgrößen den Betrag oder ein anderes Feld nehmen." },
   },
   CHART_W_ABOVE_MAX: {
     severity: "warning",

@@ -35,3 +35,10 @@ pnpm registry:install-check  # slow: installs every item with the shadcn CLI int
 - Only code under MIT-compatible licences; credit third-party code in [NOTICE.md](NOTICE.md).
 - Charts should be readable by default: axis titles and units, a zero baseline for bars, no 3D.
 - By contributing you agree that your contribution is released under the [MIT licence](LICENSE).
+
+## Edge cases and error messages
+
+Every awkward input we know of is a fixture in `tests/edge-cases/<chart>.json`: the props, and the error codes the
+validation must report for them. To add one, append a case to the file of the chart and run `pnpm test`. JSON has
+no `NaN` or `Infinity`; write `{ "$number": "NaN" }`. Error codes and their messages live in one place,
+`lib/core/catalogue.ts`, in English and German; the docs page "Errors" lists them all.

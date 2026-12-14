@@ -1,0 +1,555 @@
+{
+  "chart": "area",
+  "cases": [
+    {
+      "name": "regular data",
+      "description": "Ordinary rows draw without any message.",
+      "props": {
+        "data": [
+          {
+            "month": "Jan",
+            "visitors": 120,
+            "signups": 12
+          },
+          {
+            "month": "Feb",
+            "visitors": 180,
+            "signups": 20
+          },
+          {
+            "month": "Mar",
+            "visitors": 150,
+            "signups": 15
+          },
+          {
+            "month": "Apr",
+            "visitors": 210,
+            "signups": 24
+          },
+          {
+            "month": "May",
+            "visitors": 190,
+            "signups": 22
+          },
+          {
+            "month": "Jun",
+            "visitors": 240,
+            "signups": 30
+          }
+        ],
+        "config": {
+          "visitors": {
+            "label": "Visitors",
+            "color": "var(--chart-1)"
+          },
+          "signups": {
+            "label": "Signups",
+            "color": "var(--chart-2)"
+          }
+        },
+        "index": "month"
+      },
+      "expect": {
+        "codes": [],
+        "blocks": null
+      }
+    },
+    {
+      "name": "empty data",
+      "description": "No rows: the empty state, nothing logged.",
+      "props": {
+        "data": [],
+        "config": {
+          "visitors": {
+            "label": "Visitors",
+            "color": "var(--chart-1)"
+          }
+        },
+        "index": "month"
+      },
+      "expect": {
+        "codes": [
+          "CHART_I_NO_ROWS"
+        ],
+        "blocks": null
+      }
+    },
+    {
+      "name": "data is not an array",
+      "description": "An object instead of rows.",
+      "props": {
+        "data": {
+          "visitors": [
+            1,
+            2
+          ]
+        },
+        "config": {
+          "visitors": {
+            "label": "Visitors",
+            "color": "var(--chart-1)"
+          }
+        },
+        "index": "month"
+      },
+      "expect": {
+        "codes": [
+          "CHART_E_DATA_NOT_ARRAY"
+        ],
+        "blocks": "CHART_E_DATA_NOT_ARRAY"
+      }
+    },
+    {
+      "name": "index names a missing field",
+      "description": "A typo in `index`: the message names the fields and suggests the closest.",
+      "props": {
+        "data": [
+          {
+            "month": "Jan",
+            "visitors": 120,
+            "signups": 12
+          },
+          {
+            "month": "Feb",
+            "visitors": 180,
+            "signups": 20
+          },
+          {
+            "month": "Mar",
+            "visitors": 150,
+            "signups": 15
+          },
+          {
+            "month": "Apr",
+            "visitors": 210,
+            "signups": 24
+          },
+          {
+            "month": "May",
+            "visitors": 190,
+            "signups": 22
+          },
+          {
+            "month": "Jun",
+            "visitors": 240,
+            "signups": 30
+          }
+        ],
+        "config": {
+          "visitors": {
+            "label": "Visitors",
+            "color": "var(--chart-1)"
+          }
+        },
+        "index": "monht"
+      },
+      "expect": {
+        "codes": [
+          "CHART_E_FIELD_MISSING"
+        ],
+        "blocks": "CHART_E_FIELD_MISSING"
+      }
+    },
+    {
+      "name": "config has no keys",
+      "description": "Without `series` and with an empty config there is nothing to draw.",
+      "props": {
+        "data": [
+          {
+            "month": "Jan",
+            "visitors": 120,
+            "signups": 12
+          },
+          {
+            "month": "Feb",
+            "visitors": 180,
+            "signups": 20
+          },
+          {
+            "month": "Mar",
+            "visitors": 150,
+            "signups": 15
+          },
+          {
+            "month": "Apr",
+            "visitors": 210,
+            "signups": 24
+          },
+          {
+            "month": "May",
+            "visitors": 190,
+            "signups": 22
+          },
+          {
+            "month": "Jun",
+            "visitors": 240,
+            "signups": 30
+          }
+        ],
+        "config": {},
+        "index": "month"
+      },
+      "expect": {
+        "codes": [
+          "CHART_E_NO_SERIES"
+        ],
+        "blocks": "CHART_E_NO_SERIES"
+      }
+    },
+    {
+      "name": "German numbers as text",
+      "description": "Values like \"1.234,5\" must be converted first.",
+      "props": {
+        "data": [
+          {
+            "month": "Jan",
+            "visitors": "1.234,5"
+          },
+          {
+            "month": "Feb",
+            "visitors": "980,25"
+          },
+          {
+            "month": "Mar",
+            "visitors": "1.050,00"
+          }
+        ],
+        "config": {
+          "visitors": {
+            "label": "Visitors",
+            "color": "var(--chart-1)"
+          }
+        },
+        "index": "month"
+      },
+      "expect": {
+        "codes": [
+          "CHART_E_NUMBERS_AS_TEXT"
+        ],
+        "blocks": "CHART_E_NUMBERS_AS_TEXT"
+      }
+    },
+    {
+      "name": "words in a value field",
+      "description": "A value field that holds labels cannot be drawn.",
+      "props": {
+        "data": [
+          {
+            "month": "Jan",
+            "visitors": "many"
+          },
+          {
+            "month": "Feb",
+            "visitors": "few"
+          },
+          {
+            "month": "Mar",
+            "visitors": "some"
+          }
+        ],
+        "config": {
+          "visitors": {
+            "label": "Visitors",
+            "color": "var(--chart-1)"
+          }
+        },
+        "index": "month"
+      },
+      "expect": {
+        "codes": [
+          "CHART_E_CHANNEL_TYPE"
+        ],
+        "blocks": "CHART_E_CHANNEL_TYPE"
+      }
+    },
+    {
+      "name": "a few words among numbers",
+      "description": "Mixed values: drawn with gaps, a warning names the count.",
+      "props": {
+        "data": [
+          {
+            "month": "Jan",
+            "visitors": 120
+          },
+          {
+            "month": "Feb",
+            "visitors": "n/a"
+          },
+          {
+            "month": "Mar",
+            "visitors": 150
+          },
+          {
+            "month": "Apr",
+            "visitors": "pending"
+          }
+        ],
+        "config": {
+          "visitors": {
+            "label": "Visitors",
+            "color": "var(--chart-1)"
+          }
+        },
+        "index": "month"
+      },
+      "expect": {
+        "codes": [
+          "CHART_W_MIXED_VALUES"
+        ],
+        "blocks": null
+      }
+    },
+    {
+      "name": "NaN and Infinity",
+      "description": "Broken numbers become gaps without a message.",
+      "props": {
+        "data": [
+          {
+            "month": "Jan",
+            "visitors": 120
+          },
+          {
+            "month": "Feb",
+            "visitors": {
+              "$number": "NaN"
+            }
+          },
+          {
+            "month": "Mar",
+            "visitors": {
+              "$number": "Infinity"
+            }
+          },
+          {
+            "month": "Apr",
+            "visitors": null
+          }
+        ],
+        "config": {
+          "visitors": {
+            "label": "Visitors",
+            "color": "var(--chart-1)"
+          }
+        },
+        "index": "month"
+      },
+      "expect": {
+        "codes": [],
+        "blocks": null
+      }
+    },
+    {
+      "name": "series without config entry",
+      "description": "A series listed in `series` but not in `config` has no label or color.",
+      "props": {
+        "data": [
+          {
+            "month": "Jan",
+            "visitors": 120,
+            "signups": 12
+          },
+          {
+            "month": "Feb",
+            "visitors": 180,
+            "signups": 20
+          },
+          {
+            "month": "Mar",
+            "visitors": 150,
+            "signups": 15
+          },
+          {
+            "month": "Apr",
+            "visitors": 210,
+            "signups": 24
+          },
+          {
+            "month": "May",
+            "visitors": 190,
+            "signups": 22
+          },
+          {
+            "month": "Jun",
+            "visitors": 240,
+            "signups": 30
+          }
+        ],
+        "config": {
+          "visitors": {
+            "label": "Visitors",
+            "color": "var(--chart-1)"
+          }
+        },
+        "index": "month",
+        "series": [
+          "visitors",
+          "signups"
+        ]
+      },
+      "expect": {
+        "codes": [
+          "CHART_W_CONFIG_MISSING"
+        ],
+        "blocks": null
+      }
+    },
+    {
+      "name": "series with no numbers at all",
+      "description": "A field that is empty in every row.",
+      "props": {
+        "data": [
+          {
+            "month": "Jan",
+            "visitors": 1,
+            "returns": null
+          },
+          {
+            "month": "Feb",
+            "visitors": 2,
+            "returns": null
+          },
+          {
+            "month": "Mar",
+            "visitors": 3,
+            "returns": null
+          }
+        ],
+        "config": {
+          "visitors": {
+            "label": "Visitors",
+            "color": "var(--chart-1)"
+          },
+          "returns": {
+            "label": "Returns",
+            "color": "var(--chart-2)"
+          }
+        },
+        "index": "month"
+      },
+      "expect": {
+        "codes": [
+          "CHART_W_SERIES_EMPTY"
+        ],
+        "blocks": null
+      }
+    },
+    {
+      "name": "repeated labels",
+      "description": "The same month twice gets two marks with the same label.",
+      "props": {
+        "data": [
+          {
+            "month": "Jan",
+            "visitors": 1
+          },
+          {
+            "month": "Jan",
+            "visitors": 2
+          },
+          {
+            "month": "Feb",
+            "visitors": 3
+          }
+        ],
+        "config": {
+          "visitors": {
+            "label": "Visitors",
+            "color": "var(--chart-1)"
+          }
+        },
+        "index": "month"
+      },
+      "expect": {
+        "codes": [
+          "CHART_W_DUPLICATE_INDEX"
+        ],
+        "blocks": null
+      }
+    },
+    {
+      "name": "unknown stack mode",
+      "description": "`stack` takes none, stacked or percent.",
+      "props": {
+        "data": [
+          {
+            "month": "Jan",
+            "visitors": 120,
+            "signups": 12
+          },
+          {
+            "month": "Feb",
+            "visitors": 180,
+            "signups": 20
+          },
+          {
+            "month": "Mar",
+            "visitors": 150,
+            "signups": 15
+          },
+          {
+            "month": "Apr",
+            "visitors": 210,
+            "signups": 24
+          },
+          {
+            "month": "May",
+            "visitors": 190,
+            "signups": 22
+          },
+          {
+            "month": "Jun",
+            "visitors": 240,
+            "signups": 30
+          }
+        ],
+        "config": {
+          "visitors": {
+            "label": "Visitors",
+            "color": "var(--chart-1)"
+          }
+        },
+        "index": "month",
+        "stack": "normal"
+      },
+      "expect": {
+        "codes": [
+          "CHART_E_SETTING_VALUE"
+        ],
+        "blocks": "CHART_E_SETTING_VALUE"
+      }
+    },
+    {
+      "name": "dates out of order",
+      "description": "Points in time in the wrong order.",
+      "props": {
+        "data": [
+          {
+            "day": "2026-02",
+            "visitors": 2
+          },
+          {
+            "day": "2026-01",
+            "visitors": 1
+          },
+          {
+            "day": "2026-03",
+            "visitors": 3
+          }
+        ],
+        "config": {
+          "visitors": {
+            "label": "Visitors",
+            "color": "var(--chart-1)"
+          }
+        },
+        "index": "day"
+      },
+      "expect": {
+        "codes": [
+          "CHART_W_UNSORTED_TIME"
+        ],
+        "blocks": null
+      }
+    }
+  ]
+}

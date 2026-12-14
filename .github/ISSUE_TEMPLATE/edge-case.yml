@@ -1,0 +1,50 @@
+name: Edge case found
+description: A chart breaks, draws nonsense or shows an unhelpful message for some data or props.
+title: "Edge case: "
+labels: ["edge case"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks! We test the edge cases so you do not have to, and every case you find becomes a fixture in
+        `tests/edge-cases/<chart>.json` that runs in CI from then on. Please use made-up data, never real personal data.
+  - type: dropdown
+    id: chart
+    attributes:
+      label: Chart
+      options: [area, bar, line, pie, radar, radial, composed, scatter, auto chart, other]
+    validations:
+      required: true
+  - type: textarea
+    id: props
+    attributes:
+      label: Props and data
+      description: The smallest props that show the problem, as JSON or TSX. A few rows are enough.
+      render: tsx
+      placeholder: |
+        <LineChart
+          data={[{ month: "Jan", sales: "1.234,5" }]}
+          config={{ sales: { label: "Sales" } }}
+          index="month"
+        />
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happens
+      description: What the chart shows, the message or error code (for example CHART_E_FIELD_MISSING), console output.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+      description: Draw it anyway, show a clearer message, a different error code, a better fix hint?
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Where
+      description: Docs page, commit or date you installed the chart, browser.
