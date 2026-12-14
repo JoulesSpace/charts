@@ -13,6 +13,7 @@ import { useDataGrid } from '@/hooks/use-data-grid';
 import type { DataGridFeatures } from '@/lib/data-grid-features';
 import { type Control, controls } from '@/lib/controls';
 import type { ExampleEntry, ExampleRow } from '@/lib/examples';
+import { numberFormats } from '@/lib/column-format';
 import { localizedProps, localizedRows } from '@/lib/example-texts';
 import { examples } from '@/lib/examples.generated';
 import { examplesGerman } from '@/lib/examples-german';
@@ -385,6 +386,8 @@ function DataEditor({
     .filter((key) => ['string', 'number'].includes(typeOf(key)))
     .map((key) => `${key}:${typeOf(key)}`)
     .join(',');
+  // years and ids show as written ("1958"), amounts with the grouping of the language ("3.685.265")
+  const formats = useMemo(() => numberFormats(sample), [sample]);
 
   const columns = useMemo(
     () =>
@@ -398,11 +401,11 @@ function DataEditor({
               id: key,
               header: key,
               minSize: 120,
-              meta: { label: key, variant: type === 'number' ? 'number' : 'text' },
+              meta: type === 'number' ? { label: key, variant: 'number', format: formats[key] } : { label: key, variant: 'text' },
             });
           }),
       ),
-    [shape],
+    [shape, formats],
   );
 
   const { table, ...dataGridProps } = useDataGrid({
