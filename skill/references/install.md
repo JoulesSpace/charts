@@ -22,6 +22,9 @@ The charts are shadcn/ui registry items: the CLI copies their source into the pr
 | `chart-export` | Export a chart as PNG or SVG in four sizes, its data as CSV, or copy it to the clipboard. | https://joulesspace.github.io/charts/r/chart-export.json |
 | `chart-toolbar` | Download, copy, data view, full screen and reset for a chart, reachable with the keyboard. | https://joulesspace.github.io/charts/r/chart-toolbar.json |
 | `chart-card` | A card around a chart: title, source, toolbar, data view and the loading, empty and error states. | https://joulesspace.github.io/charts/r/chart-card.json |
+| `scrollytelling` | A story in steps around a sticky chart: vertical stepper, slide-like steps, cards on phones, a stepper with buttons for reduced motion, deep links. | https://joulesspace.github.io/charts/r/scrollytelling.json |
+| `chart-filter` | One filter for several charts: a click on a bar or slice filters the others, with filter chips and the state in the URL. | https://joulesspace.github.io/charts/r/chart-filter.json |
+| `chart-dashboard` | Chart cards on a grid: drag and resize with pointer or keyboard, saved layout as JSON, stacked on phones, presentation mode, linked filters. | https://joulesspace.github.io/charts/r/chart-dashboard.json |
 | `all` | Every chart of the registry in one install. | https://joulesspace.github.io/charts/r/all.json |
 | `chart-style` | Style presets for every chart: research, business, marketing, editorial and dashboard, each serious, neutral or playful. ChartStyleProvider sets them for a page or an app. | https://joulesspace.github.io/charts/r/chart-style.json |
 | `chart-palette` | Import a palette from shadcn CSS, Tailwind names, design tokens or a colour list; generate one from a brand colour; check contrast and colour-vision deficiencies. | https://joulesspace.github.io/charts/r/chart-palette.json |
