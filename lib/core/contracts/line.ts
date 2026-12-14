@@ -1,0 +1,61 @@
+import { defineChart } from "@/lib/core/define"
+import {
+  curve,
+  errorsChannel,
+  indexChannel,
+  indexFormatter,
+  seriesChannel,
+  showDots,
+  showGrid,
+  showIndexAxis,
+  showLabels,
+  showLegend,
+  showValueAxis,
+  strokeWidth,
+  valueFormatter,
+} from "@/lib/core/contracts/shared"
+
+export const lineContract = defineChart({
+  name: "line",
+  component: "LineChart",
+  registry: "line-chart",
+  title: { en: "Line chart", de: "Liniendiagramm" },
+  description: { en: "A trend over time.", de: "Ein Verlauf über die Zeit." },
+  intents: ["trend", "compare"],
+  useFor: [
+    { en: "How a value develops over time: days, months, years.", de: "Wie sich ein Wert über die Zeit entwickelt: Tage, Monate, Jahre." },
+    { en: "Comparing the trend of a few series, up to about five.", de: "Den Verlauf weniger Reihen vergleichen, bis etwa fünf." },
+    { en: "Any measure along an ordered axis, such as size steps or age groups.", de: "Jede Zahl entlang einer geordneten Achse, etwa Größenstufen oder Altersgruppen." },
+    { en: "Showing uncertainty around a trend, as error bars or a band.", de: "Unsicherheit um einen Verlauf zeigen, als Fehlerbalken oder Band." },
+  ],
+  avoidFor: [
+    { when: { en: "Categories without an order (products, teams): a line between them suggests a trend that is not there.", de: "Kategorien ohne Reihenfolge (Produkte, Teams): eine Linie dazwischen deutet einen Verlauf an, den es nicht gibt." }, instead: "bar" },
+    { when: { en: "Parts of a whole.", de: "Anteile an einem Ganzen." }, instead: "pie", hint: { en: "a pie chart, or a stacked area chart over time", de: "ein Kreisdiagramm, oder ein gestapeltes Flächendiagramm über die Zeit" } },
+    { when: { en: "More than about eight series: the lines tangle.", de: "Mehr als etwa acht Reihen: die Linien verknäulen sich." }, hint: { en: "small multiples, or highlight two and grey out the rest", de: "kleine Vielfache, oder zwei hervorheben und den Rest grau zeigen" } },
+    { when: { en: "A single number.", de: "Eine einzelne Zahl." }, instead: "radial", hint: { en: "a key figure, or a radial chart for progress towards a goal", de: "eine Kennzahl, oder ein Ringdiagramm für den Fortschritt zu einem Ziel" } },
+  ],
+  channels: {
+    index: indexChannel(["temporal", "ordinal", "quantitative"], { sorted: true }),
+    series: seriesChannel(8),
+    errors: errorsChannel,
+  },
+  settings: {
+    curve,
+    showDots,
+    strokeWidth,
+    showLabels,
+    errorStyle: {
+      type: "enum",
+      values: ["bars", "band"],
+      default: "bars",
+      description: { en: "Draw errors as whiskers or as a band.", de: "Fehler als Striche oder als Band zeichnen." },
+    },
+    showGrid,
+    showLegend,
+    showIndexAxis,
+    showValueAxis,
+    valueFormatter,
+    indexFormatter,
+  },
+  minRows: 2,
+})
