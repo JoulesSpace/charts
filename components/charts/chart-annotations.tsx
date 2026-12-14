@@ -10,8 +10,11 @@ import {
   overlapArea,
   placeCallouts,
   wrapText,
+  type AnnotationValue,
   type CalloutInput,
+  type CalloutPlacement,
   type ChartAnnotation,
+  type Point,
   type PointAnnotation,
   type Rect,
 } from "@/lib/core/annotations"
@@ -147,6 +150,97 @@ export type CartesianAnnotationLayerProps = {
 type FixedLabel = { x: number; y: number; anchor: "start" | "end"; text: string; rect: Rect }
 
 const LINE_HEIGHT = 1.25
+
+type CalloutBox = CalloutInput & { lines: string[]; auto: boolean }
+
+/** Callouts as placed: leader line, ring on the point, label (the user's in bold, automatic ones muted). */
+function Callouts({ placed, inputs, fontSize }: { placed: readonly CalloutPlacement[]; inputs: readonly CalloutBox[]; fontSize: number }) {
+  return placed.map((callout) => {
+    const input = inputs.find((item) => item.id === callout.id)!
+    return (
+      <g key={callout.id} data-annotation={input.auto ? "insight" : "point"}>
+        {callout.leader ? <line {...callout.leader} stroke="var(--muted-foreground)" strokeWidth={1} /> : null}
+        <circle cx={callout.anchor.x} cy={callout.anchor.y} r={4} fill="none" stroke="var(--foreground)" strokeWidth={1.5} />
+        <text
+          x={callout.x + 3}
+          y={callout.y + 2 + fontSize}
+          className={input.auto ? "fill-muted-foreground" : "fill-foreground"}
+          fontWeight={input.auto ? 400 : 500}
+          stroke="var(--background)"
+          strokeWidth={3}
+          paintOrder="stroke"
+        >
+          {input.lines.map((line, position) => (
+            <tspan key={position} x={callout.x + 3} dy={position === 0 ? 0 : fontSize * LINE_HEIGHT}>
+              {line}
+            </tspan>
+          ))}
+        </text>
+      </g>
+    )
+  })
+}
+
+/** The labels of lines and bands. */
+function FixedLabels({ labels, fontSize }: { labels: readonly FixedLabel[]; fontSize: number }) {
+  return labels.map((label, position) => (
+    <text
+      key={`fixed-${position}`}
+      x={label.x}
+      y={label.y}
+      textAnchor={label.anchor}
+      fontSize={fontSize}
+      className="fill-muted-foreground"
+      stroke="var(--background)"
+      strokeWidth={3}
+      paintOrder="stroke"
+    >
+      {label.text}
+    </text>
+  ))
+}
+
+/** Labels of lines and bands that meet (an event at the start of a band) step down a line, in order. */
+function stepApart(fixed: FixedLabel[], small: number) {
+  for (const [position, label] of fixed.entries()) {
+    for (let tries = 0; tries < 3 && fixed.slice(0, position).some((other) => overlapArea({ ...label.rect, x: label.rect.x - 4, width: label.rect.width + 8 }, other.rect) > 0); tries += 1) {
+      const step = small * LINE_HEIGHT
+      label.y += step
+      label.rect = { ...label.rect, y: label.rect.y + step }
+    }
+  }
+}
+
+/** The user's callouts first (always shown), then the automatic ones where they find a clean place. */
+function placeAll(inputs: readonly CalloutBox[], bounds: Rect, obstacles: readonly Rect[]) {
+  const userPlaced = placeCallouts(
+    inputs.filter((input) => !input.auto),
+    { bounds, obstacles }
+  )
+  const autoPlaced = placeCallouts(
+    inputs.filter((input) => input.auto),
+    {
+      bounds,
+      obstacles: [...obstacles, ...userPlaced.map((placed) => ({ x: placed.x, y: placed.y, width: placed.width, height: placed.height }))],
+      dropOverlapping: true,
+    }
+  )
+  return [...userPlaced, ...autoPlaced].filter((item) => !item.hidden)
+}
+
+/** A callout box for a note: its text wrapped to `maxWidth`, priority above every automatic one for the user's. */
+function calloutBox(id: string, anchor: Point, note: PointAnnotation, auto: boolean, maxWidth: number, fontSize: number): CalloutBox {
+  const lines = wrapText(note.label, maxWidth, fontSize, 3)
+  return {
+    id,
+    anchor,
+    width: Math.max(...lines.map((line) => estimateTextWidth(line, fontSize))) + 6,
+    height: lines.length * fontSize * LINE_HEIGHT + 4,
+    priority: auto ? (note.priority ?? 0) : 100 + (note.priority ?? 0),
+    lines,
+    auto,
+  }
+}
 
 /**
  * Draws annotations inside a cartesian Recharts chart: bands behind the data, threshold and event lines above it,
@@ -344,14 +438,7 @@ export function CartesianAnnotationLayer({
     }
   })
 
-  // labels of lines and bands that meet (an event at the start of a band) step down a line, in order
-  for (const [position, label] of fixed.entries()) {
-    for (let tries = 0; tries < 3 && fixed.slice(0, position).some((other) => overlapArea({ ...label.rect, x: label.rect.x - 4, width: label.rect.width + 8 }, other.rect) > 0); tries += 1) {
-      const step = small * LINE_HEIGHT
-      label.y += step
-      label.rect = { ...label.rect, y: label.rect.y + step }
-    }
-  }
+  stepApart(fixed, small)
 
   // callouts: the user's first, then the automatic ones, which give way when there is no room
   const points = [
@@ -418,58 +505,8 @@ export function CartesianAnnotationLayer({
       <ZIndexLayer zIndex={1050}>
         <g data-slot="chart-annotations" aria-hidden fontSize={fontSize}>
           {lines}
-          {fixed.map((label, position) => (
-            <text
-              key={`fixed-${position}`}
-              x={label.x}
-              y={label.y}
-              textAnchor={label.anchor}
-              fontSize={small}
-              className="fill-muted-foreground"
-              stroke="var(--background)"
-              strokeWidth={3}
-              paintOrder="stroke"
-            >
-              {label.text}
-            </text>
-          ))}
-          {placed.map((callout) => {
-            const input = inputs.find((item) => item.id === callout.id)!
-            return (
-              <g key={callout.id} data-annotation={input.auto ? "insight" : "point"}>
-                {callout.leader ? (
-                  <line
-                    {...callout.leader}
-                    stroke="var(--muted-foreground)"
-                    strokeWidth={1}
-                  />
-                ) : null}
-                <circle
-                  cx={callout.anchor.x}
-                  cy={callout.anchor.y}
-                  r={4}
-                  fill="none"
-                  stroke="var(--foreground)"
-                  strokeWidth={1.5}
-                />
-                <text
-                  x={callout.x + 3}
-                  y={callout.y + 2 + fontSize}
-                  className={input.auto ? "fill-muted-foreground" : "fill-foreground"}
-                  fontWeight={input.auto ? 400 : 500}
-                  stroke="var(--background)"
-                  strokeWidth={3}
-                  paintOrder="stroke"
-                >
-                  {input.lines.map((line, position) => (
-                    <tspan key={position} x={callout.x + 3} dy={position === 0 ? 0 : fontSize * LINE_HEIGHT}>
-                      {line}
-                    </tspan>
-                  ))}
-                </text>
-              </g>
-            )
-          })}
+          <FixedLabels labels={fixed} fontSize={small} />
+          <Callouts placed={placed} inputs={inputs} fontSize={fontSize} />
         </g>
       </ZIndexLayer>
     </>
@@ -581,32 +618,145 @@ export function PolarAnnotationLayer({
   return (
     <ZIndexLayer zIndex={1050}>
       <g data-slot="chart-annotations" aria-hidden fontSize={fontSize}>
-        {placed.map((callout) => {
-          const input = inputs.find((item) => item.id === callout.id)!
-          return (
-            <g key={callout.id} data-annotation={input.auto ? "insight" : "point"}>
-              {callout.leader ? <line {...callout.leader} stroke="var(--muted-foreground)" strokeWidth={1} /> : null}
-              <circle cx={callout.anchor.x} cy={callout.anchor.y} r={4} fill="none" stroke="var(--foreground)" strokeWidth={1.5} />
-              <text
-                x={callout.x + 3}
-                y={callout.y + 2 + fontSize}
-                className={input.auto ? "fill-muted-foreground" : "fill-foreground"}
-                fontWeight={input.auto ? 400 : 500}
-                stroke="var(--background)"
-                strokeWidth={3}
-                paintOrder="stroke"
-              >
-                {input.lines.map((line, position) => (
-                  <tspan key={position} x={callout.x + 3} dy={position === 0 ? 0 : fontSize * LINE_HEIGHT}>
-                    {line}
-                  </tspan>
-                ))}
-              </text>
-            </g>
-          )
-        })}
+        <Callouts placed={placed} inputs={inputs} fontSize={fontSize} />
       </g>
     </ZIndexLayer>
+  )
+}
+
+export type SvgAnnotationLayerProps = {
+  annotations?: readonly ChartAnnotation[]
+  /** Automatic callouts from `useChartExplanation`. */
+  insights?: readonly PointAnnotation[]
+  /** Where callouts, lines and bands go: the plot, without the labels around it. */
+  bounds: Rect
+  /** What callouts keep clear of: marks and labels. */
+  obstacles?: readonly Rect[]
+  /** The pixel a point annotation points at, or `undefined` to leave it out. */
+  pointAt: (note: PointAnnotation) => Point | undefined
+  /** The pixel of a value on the value axis, for value lines and zones. Leave out where they have no place. */
+  valueAt?: (value: number) => number | undefined
+  /** "y" when values grow upwards (slope), "x" when they grow to the right (dumbbell). Default "y". */
+  valueAxis?: "x" | "y"
+  /** The pixels a row or category takes on the index axis, for index lines and bands. Leave out where they have no place. */
+  indexAt?: (value: AnnotationValue) => { start: number; end: number } | undefined
+  fontSize?: number
+  /** Formats values of value lines that have no label. */
+  format?: (value: number) => string
+}
+
+/**
+ * Annotations on a chart drawn as plain SVG (pictogram, slope, dumbbell): the chart says where a note points and
+ * where a value or row lies, the layer draws bands, lines and callouts, with the same look and placement as on
+ * the Recharts charts. Render it last inside the chart's `<svg>`.
+ */
+export function SvgAnnotationLayer({
+  annotations = [],
+  insights = [],
+  bounds,
+  obstacles = [],
+  pointAt,
+  valueAt,
+  valueAxis = "y",
+  indexAt,
+  fontSize = 12,
+  format = (value) => value.toLocaleString(),
+}: SvgAnnotationLayerProps) {
+  if (!annotations.length && !insights.length) return null
+  const small = Math.max(10, fontSize - 1)
+  const fixed: FixedLabel[] = []
+  const lineRects: Rect[] = []
+  const bands: React.ReactNode[] = []
+  const lines: React.ReactNode[] = []
+  const right = bounds.x + bounds.width
+
+  annotations.forEach((note, position) => {
+    if (note.type === "point") return
+    const onIndex = note.type === "range" ? (note.axis ?? "index") === "index" : note.axis === "index"
+    // values run along `valueAxis`, rows along the other one
+    const alongX = onIndex ? valueAxis === "y" : valueAxis === "x"
+    const span = (value: AnnotationValue) => {
+      if (onIndex) return indexAt?.(value)
+      const at = valueAt?.(Number(value))
+      return at === undefined || !Number.isFinite(at) ? undefined : { start: at, end: at }
+    }
+    if (note.type === "range") {
+      const a = span(note.from)
+      const b = span(note.to)
+      if (!a || !b) return
+      const low = Math.min(a.start, b.start, a.end, b.end)
+      const size = Math.max(1, Math.max(a.start, b.start, a.end, b.end) - low)
+      const rect = alongX ? { x: low, y: bounds.y, width: size, height: bounds.height } : { x: bounds.x, y: low, width: bounds.width, height: size }
+      bands.push(
+        <rect key={`range-${position}`} data-annotation="range" {...rect} fill="var(--foreground)" fillOpacity={0.06} stroke="var(--foreground)" strokeOpacity={0.12} />
+      )
+      if (note.label) {
+        const text = wrapText(note.label, Math.max(40, alongX ? Math.max(rect.width - 6, 60) : bounds.width * 0.5), small, 1)[0] ?? ""
+        const width = estimateTextWidth(text, small)
+        const x = Math.min(rect.x + 4, right - width - 2)
+        const y = rect.y + small + 2
+        fixed.push({ x, y, anchor: "start", text, rect: { x, y: y - small, width, height: small * LINE_HEIGHT } })
+      }
+      return
+    }
+    const found = span(note.value)
+    if (!found) return
+    const at = (found.start + found.end) / 2
+    const coords = alongX ? { x1: at, x2: at, y1: bounds.y, y2: bounds.y + bounds.height } : { x1: bounds.x, x2: right, y1: at, y2: at }
+    lineRects.push(alongX ? { x: at - 2, y: bounds.y, width: 4, height: bounds.height } : { x: bounds.x, y: at - 2, width: bounds.width, height: 4 })
+    lines.push(
+      <line
+        key={`line-${position}`}
+        data-annotation="line"
+        {...coords}
+        stroke="var(--foreground)"
+        strokeOpacity={0.6}
+        strokeWidth={1.25}
+        strokeDasharray={note.stroke === "solid" ? undefined : "4 3"}
+      />
+    )
+    const label = note.label ?? (onIndex ? String(note.value) : format(Number(note.value)))
+    const text = wrapText(label, bounds.width * 0.6, small, 1)[0] ?? ""
+    const width = estimateTextWidth(text, small)
+    if (alongX) {
+      const fits = at + 4 + width <= right
+      const x = fits ? at + 4 : at - 4
+      const y = bounds.y + small + 2
+      fixed.push({ x, y, anchor: fits ? "start" : "end", text, rect: { x: fits ? x : x - width, y: y - small, width, height: small * LINE_HEIGHT } })
+    } else {
+      const above = at - small - 4 >= bounds.y
+      const y = above ? at - 4 : at + small + 2
+      fixed.push({ x: right - 4, y, anchor: "end", text, rect: { x: right - 4 - width, y: y - small, width, height: small * LINE_HEIGHT } })
+    }
+  })
+  stepApart(fixed, small)
+
+  const maxWidth = Math.max(60, Math.min(170, bounds.width * 0.42))
+  const inputs: CalloutBox[] = []
+  const points = [
+    ...annotations.filter((note): note is PointAnnotation => note.type === "point").map((note) => ({ note, auto: false })),
+    ...insights.map((note) => ({ note, auto: true })),
+  ]
+  points.forEach(({ note, auto }, position) => {
+    const anchor = pointAt(note)
+    if (!anchor || !Number.isFinite(anchor.x) || !Number.isFinite(anchor.y)) return
+    inputs.push(calloutBox(`svg-${position}`, anchor, note, auto, maxWidth, fontSize))
+  })
+  const placed = placeAll(inputs, bounds, [...obstacles, ...lineRects, ...fixed.map((label) => label.rect)])
+
+  return (
+    <>
+      {bands.length ? (
+        <g data-slot="chart-annotations-bands" aria-hidden pointerEvents="none">
+          {bands}
+        </g>
+      ) : null}
+      <g data-slot="chart-annotations" aria-hidden fontSize={fontSize} pointerEvents="none">
+        {lines}
+        <FixedLabels labels={fixed} fontSize={small} />
+        <Callouts placed={placed} inputs={inputs} fontSize={fontSize} />
+      </g>
+    </>
   )
 }
 

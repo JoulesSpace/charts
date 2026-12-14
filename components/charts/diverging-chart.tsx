@@ -9,7 +9,7 @@ import {
   ChartActiveRow,
   ChartFrame,
   chartFocusRing,
-  chartLabel,
+  useChartLabel,
   ChartLegendList,
   hasValues,
   selectOpacity,
@@ -18,7 +18,7 @@ import {
   type ChartFrameProps,
   type ChartSelectProps,
 } from "@/components/charts/chart-frame"
-import { useChartExplanation } from "@/components/charts/chart-annotations"
+import { CartesianAnnotationLayer, useChartExplanation, type ChartAnnotationProps } from "@/components/charts/chart-annotations"
 import { useChartIssues } from "@/components/charts/chart-messages"
 import { useChartSize } from "@/components/charts/chart-svg"
 import {
@@ -27,6 +27,7 @@ import {
   charsThatFit,
   chartMargin,
   containerProps,
+  contextColor,
   gridProps,
   rowsPlotHeight,
   styleFormatter,
@@ -70,7 +71,14 @@ export type DivergingChartProps<TData extends object> = {
   className?: string
 } & ChartFrameProps &
   ChartSelectProps &
-  ChartStyleProps
+  ChartStyleProps &
+  /**
+   * `highlight`: items (rows) to stand out, the others turn grey; with one item the explanation leads with it.
+   * `annotations`: points on an item (`x` the item; at the end of its positive side, `series: "negative"` for the
+   * other end), value lines and zones (in the units of the axis, so percent with several levels), lines and bands
+   * across items (`axis: "index"`). `insights`: "max" (most positive) and "min" (most negative), both by default.
+   */
+  ChartAnnotationProps
 
 const finite = (value: unknown): value is number => typeof value === "number" && Number.isFinite(value)
 /** Round ticks covering `[low, high]` and zero, about `count` of them. */
@@ -208,6 +216,9 @@ export function DivergingChart<TData extends object>({
   tone,
   onSelect,
   selected,
+  annotations,
+  highlight,
+  insights,
   ...frame
 }: DivergingChartProps<TData>) {
   const style = useChartStyle({ preset, tone })
@@ -221,7 +232,7 @@ export function DivergingChart<TData extends object>({
   const container = containerProps(style)
   const levels = divergingLevels(series, neutral)
   const rows = React.useMemo(() => divergingRows(data, series, { neutral, percent }), [data, series, neutral, percent])
-  const label = chartLabel("Diverging bar chart", series.map((key) => config[key]?.label ?? key))
+  const label = useChartLabel("Diverging bar chart", series.map((key) => config[key]?.label ?? key))
   const fullIndex = indexFormatter ?? ((value: string) => value)
   // the names take at most a third of a narrow chart
   const [measureRef, size] = useChartSize<HTMLDivElement>()
@@ -232,7 +243,14 @@ export function DivergingChart<TData extends object>({
   const select = useChartSelect(onSelect, index)
   const muted = Boolean(selected?.length)
 
-  const explained = useChartExplanation("diverging", data, { config, index, series, neutral }, { format: (value) => base(single ? value : Math.abs(value)), formatIndex: indexFormatter })
+  const explained = useChartExplanation(
+    "diverging",
+    data,
+    { config, index, series, neutral, focus: highlight },
+    { format: (value) => base(single ? value : Math.abs(value)), formatIndex: indexFormatter, annotations, insights }
+  )
+  const highlighted = new Set((highlight === undefined ? [] : typeof highlight === "string" ? [highlight] : highlight).map(String))
+  const greyRow = (row: Record<string, unknown>) => highlighted.size > 0 && !highlighted.has(String(row[index]))
   const issues = useChartIssues(divergingContract, { data, config, index, series, neutral, percent, radius })
 
   // colours: the config's, else the diverging palette by distance from the centre
@@ -270,6 +288,8 @@ export function DivergingChart<TData extends object>({
     return [low, high]
   })
   const largest = Math.max(0, ...sums.flatMap(([low, high]) => [-low, high]))
+  // the two ends of every row, where callouts point
+  const sideRows = rows.map((row, position) => ({ [index]: row[index], positive: sums[position][1], negative: sums[position][0] }))
   // both sides on one symmetric scale for a scale of answers; zero and the data for one signed field
   const half = signedTicks(-largest, largest, 4).filter((tick) => tick >= 0)
   const ticks = single ? signedTicks(Math.min(0, ...sums.map(([low]) => low)), Math.max(0, ...sums.map(([, high]) => high))) : [...half.slice(1).reverse().map((tick) => -tick), ...half]
@@ -324,11 +344,11 @@ export function DivergingChart<TData extends object>({
                 {...animationProps(style)}
                 radius={single ? radius : key === outerLeft ? [radius, 0, 0, radius] : key === outerRight ? [0, radius, radius, 0] : 0}
               >
-                {single || muted
+                {single || muted || highlighted.size
                   ? rows.map((row, position) => (
                       <Cell
                         key={position}
-                        fill={single && finite(row[key]) && (row[key] as number) < 0 ? negativeColor : shown[key]?.color}
+                        fill={greyRow(row) ? contextColor : single && finite(row[key]) && (row[key] as number) < 0 ? negativeColor : shown[key]?.color}
                         fillOpacity={selectOpacity(selected, row[index])}
                       />
                     ))
@@ -348,6 +368,17 @@ export function DivergingChart<TData extends object>({
                 ) : null}
               </Bar>
             ))}
+            <CartesianAnnotationLayer
+              annotations={single ? annotations : annotations?.map((note) => (note.type === "point" && note.series !== "negative" ? { ...note, series: "positive" } : note))}
+              insights={explained.insights}
+              data={single ? rows : sideRows}
+              index={index}
+              series={single ? series : ["positive", "negative"]}
+              indexAxis="y"
+              bars
+              fontSize={style.fontSize}
+              format={valueFormatter}
+            />
           </RechartsBarChart>
         </ChartContainer>
         {showLegend ? (

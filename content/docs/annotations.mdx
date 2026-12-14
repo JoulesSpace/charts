@@ -50,7 +50,8 @@ Give a key or a list of keys; on pie and radial charts the names of slices or ri
 
 `insights` labels the most telling points by itself: the maximum, the minimum, the biggest step between two
 neighbours, and where one series overtakes another. `insights` alone takes the defaults of the chart (lines and
-areas: peak, biggest step, crossing; bars and radar: highest and lowest; the others: the maximum); a list picks:
+areas: peak, biggest step, crossing; bars, radar and diverging: highest and lowest; slope and dumbbell: the
+biggest change or gap; the others: the maximum); a list picks:
 `insights={["max", "min"]}`.
 
 <Example name="line-chart-insights" />
@@ -70,6 +71,11 @@ own annotations are always drawn.
 | Pie | on a slice, `x` is its name | no | no | slices | largest slice |
 | Radar | on a series at a category | no | no | series | strongest axis |
 | Radial | no | no | no | rings | no |
+| Pictogram | at a category's last icon | no | no | categories | largest (`"min"`: smallest) |
+| Slope | at an item's end (`series`: start key for the left end) | values | values | items | item that moved most |
+| Dumbbell | on a row's second dot (`series`: first key for the first) | values, and across rows | values, and across rows | rows | widest gap |
+| Pyramid | on a band, `series` is the group | across bands (`axis: "index"`) | across bands | the two groups | largest band |
+| Diverging | at an item's positive end (`series: "negative"`: the other) | values (percent with levels), across items | values, across items | items | most positive and most negative |
 
 Horizontal bars turn the axes: an `index` line runs across, a value line runs down.
 
@@ -82,6 +88,10 @@ Horizontal bars turn the axes: an `index` line runs across, a value line runs do
 <Example name="pie-chart-annotations" />
 
 <Example name="radar-chart-annotations" />
+
+<Example name="slope-chart-annotations" />
+
+<Example name="diverging-chart-annotations" />
 
 ## Screen readers
 

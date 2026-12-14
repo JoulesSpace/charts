@@ -53,8 +53,9 @@ Legende. Einen Schlüssel oder eine Liste angeben; bei Kreis- und Radialdiagramm
 
 `insights` beschriftet die aussagekräftigsten Punkte selbst: das Maximum, das Minimum, den größten Schritt
 zwischen zwei Nachbarn und die Stelle, an der eine Reihe eine andere überholt. `insights` allein nimmt die
-Vorgaben des Diagramms (Linien und Flächen: Höchstwert, größter Schritt, Überholen; Balken und Radar: höchster
-und niedrigster Wert; die anderen: das Maximum); eine Liste wählt aus: `insights={["max", "min"]}`.
+Vorgaben des Diagramms (Linien und Flächen: Höchstwert, größter Schritt, Überholen; Balken, Radar und
+divergierende Balken: höchster und niedrigster Wert; Steigung und Hantel: die größte Veränderung oder der größte
+Abstand; die anderen: das Maximum); eine Liste wählt aus: `insights={["max", "min"]}`.
 
 <Example name="line-chart-insights" />
 
@@ -73,6 +74,11 @@ Anmerkungen werden immer gezeichnet.
 | Kreis | auf einem Stück, `x` ist sein Name | nein | nein | Stücke | größtes Stück |
 | Radar | auf einer Reihe bei einer Kategorie | nein | nein | Reihen | stärkste Achse |
 | Radial | nein | nein | nein | Ringe | nein |
+| Piktogramm | am letzten Symbol einer Kategorie | nein | nein | Kategorien | größte (`"min"`: kleinste) |
+| Steigung | am Ende eines Elements (`series`: Anfangsschlüssel fürs linke Ende) | Werte | Werte | Elemente | Element mit der größten Veränderung |
+| Hantel | auf dem zweiten Punkt einer Zeile (`series`: erster Schlüssel für den ersten) | Werte, und quer über Zeilen | Werte, und quer über Zeilen | Zeilen | größter Abstand |
+| Pyramide | auf einer Stufe, `series` ist die Gruppe | quer über Stufen (`axis: "index"`) | quer über Stufen | die zwei Gruppen | größte Stufe |
+| Divergierend | am zustimmenden Ende eines Elements (`series: "negative"`: am anderen) | Werte (Prozent bei Stufen), quer über Elemente | Werte, quer über Elemente | Elemente | meiste Zustimmung und meiste Ablehnung |
 
 Horizontale Balken drehen die Achsen: eine `index`-Linie läuft quer, eine Wertelinie senkrecht.
 
@@ -85,6 +91,10 @@ Horizontale Balken drehen die Achsen: eine `index`-Linie läuft quer, eine Werte
 <Example name="pie-chart-annotations" />
 
 <Example name="radar-chart-annotations" />
+
+<Example name="slope-chart-annotations" />
+
+<Example name="diverging-chart-annotations" />
 
 ## Screenreader
 

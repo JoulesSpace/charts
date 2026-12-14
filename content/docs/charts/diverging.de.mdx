@@ -82,6 +82,12 @@ Vier Stufen ohne Mitte: zwei gehen nach links, zwei nach rechts. Die Farben komm
 
 <Example name="diverging-chart-even" />
 
+### Anmerkungen und Hervorhebung
+
+`highlight` lässt die genannten Elemente (Zeilen) farbig und macht die anderen grau; bei einem Element beginnt die Erklärung mit seinem zustimmenden und ablehnenden Anteil. Eine `point`-Anmerkung (`x` ist das Element) steht am Ende seiner zustimmenden Seite, mit `series: "negative"` am Ende der ablehnenden. Wertelinien und Zonen nehmen die Einheit der Achse, bei mehreren Stufen also Prozent; mit `axis: "index"` laufen sie quer über Elemente. `insights` beschriftet das Element mit der meisten Zustimmung und das mit der meisten Ablehnung. Die Arten von Anmerkungen stehen unter [Anmerkungen](/docs/annotations).
+
+<Example name="diverging-chart-annotations" />
+
 ## Welche Daten es nimmt
 
 <Accepts chart="diverging" lang="de" />
@@ -105,6 +111,7 @@ Vier Stufen ohne Mitte: zwei gehen nach links, zwei nach rechts. Die Farben komm
 | `valueFormatter` | `(value: number) => string` |  | Formatiert die Werte. |
 | `indexFormatter` | `(value: string) => string` |  | Formatiert die Namen der Elemente. |
 | `title`, `subtitle`, `source`, `note`, `description`, `loading`, `emptyMessage` | |  | Titel, Untertitel, Quelle, Anmerkung, Alternativtext, Ladezustand und der Text bei leeren Daten. Siehe [Titel und Quellen](/docs/chart-text) und [Laden](/docs/loading). |
+| `annotations`, `highlight`, `insights` | |  | Anmerkungen, hervorgehobene Zeilen und automatische Beschriftungen. Siehe [Anmerkungen](/docs/annotations). |
 | `preset`, `tone` | |  | Stilvorlage und Ton. Siehe [Stilvorlagen](/docs/style-presets). |
 | `onSelect`, `selected` | |  | Eine Zeile per Klick oder mit Enter auswählen, für verknüpfte Diagramme. Siehe [Dashboard](/docs/dashboard). |
 | `className` | `string` |  | Klassen für den Diagrammkasten, etwa eine Höhe. |

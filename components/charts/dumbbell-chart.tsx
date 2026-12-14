@@ -4,9 +4,9 @@ import * as React from "react"
 
 import type { ChartConfig } from "@/components/ui/chart"
 import { ChartFrame, ChartLegendList, cleanRows, hasValues, selectOpacity, shorten, type ChartFrameProps, type ChartSelectProps } from "@/components/charts/chart-frame"
-import { useChartExplanation } from "@/components/charts/chart-annotations"
+import { SvgAnnotationLayer, useChartExplanation, type ChartAnnotationProps } from "@/components/charts/chart-annotations"
 import { useChartIssues, useChartMessages } from "@/components/charts/chart-messages"
-import { containerProps, styledConfig, styleFormatter, useChartStyle, type ChartStyleProps } from "@/components/charts/chart-style"
+import { containerProps, contextColor, styledConfig, styleFormatter, useChartStyle, type ChartStyleProps } from "@/components/charts/chart-style"
 import { chartColor, chartKeyLabel, formatNumber, niceTicks, plainText, SvgChartBox, SvgTooltip, textWidth, useChartSize, useMarkFocus } from "@/components/charts/chart-svg"
 import { dumbbellContract } from "@/lib/core/contracts/dumbbell"
 
@@ -40,9 +40,16 @@ export type DumbbellChartProps<TData extends object> = {
   className?: string
 } & ChartFrameProps &
   ChartSelectProps &
-  ChartStyleProps
+  ChartStyleProps &
+  /**
+   * `highlight`: rows (categories) to stand out, every other row turns grey; with one row the explanation leads with
+   * it. `annotations`: points on a row (`x` the category, `series` the first key for its first dot, else the second),
+   * value lines and zones (`axis: "value"`), lines and bands across rows (`axis: "index"`). `insights`: "change"
+   * (the widest gap, default), "max", "min".
+   */
+  ChartAnnotationProps
 
-type Row = { key: string; name: string; label: string; from: number | null; to: number | null }
+type Row = { key: string; name: string; label: string; from: number | null; to: number | null; grey: boolean }
 
 /** The rows in the order of `sort`; rows without both values go last. */
 export function sortDumbbells<T extends { from: number | null; to: number | null }>(rows: readonly T[], sort: DumbbellChartProps<object>["sort"]): T[] {
@@ -75,6 +82,9 @@ export function DumbbellChart<TData extends object>({
   tone,
   onSelect,
   selected,
+  annotations,
+  highlight,
+  insights,
   ...frame
 }: DumbbellChartProps<TData>) {
   const style = useChartStyle({ preset, tone })
@@ -95,7 +105,8 @@ export function DumbbellChart<TData extends object>({
   const focus = useMarkFocus(clean.length)
   const markerId = `${React.useId().replace(/:/g, "")}-arrow`
 
-  const explained = useChartExplanation("dumbbell", clean, { config, index, series }, { format: valueFormatter, formatIndex: indexFormatter })
+  const explained = useChartExplanation("dumbbell", clean, { config, index, series, focus: highlight }, { format: valueFormatter, formatIndex: indexFormatter, annotations, insights })
+  const highlighted = new Set((highlight === undefined ? [] : typeof highlight === "string" ? [highlight] : highlight).map(String))
   const issues = useChartIssues(dumbbellContract, { data, config, index, series, sort, dotSize })
 
   const numberOf = (row: object, key: string | undefined) => {
@@ -105,7 +116,14 @@ export function DumbbellChart<TData extends object>({
   const rows: Row[] = sortDumbbells(
     clean.map((row, position) => {
       const name = String((row as Record<string, unknown>)[index] ?? "")
-      return { key: `${name}-${position}`, name, label: indexFormatter ? indexFormatter(name) : plainText(chartKeyLabel(config, name), name), from: numberOf(row, startKey), to: numberOf(row, endKey) }
+      return {
+        key: `${name}-${position}`,
+        name,
+        label: indexFormatter ? indexFormatter(name) : plainText(chartKeyLabel(config, name), name),
+        from: numberOf(row, startKey),
+        to: numberOf(row, endKey),
+        grey: highlighted.size > 0 && !highlighted.has(name),
+      }
     }),
     sort
   )
@@ -128,7 +146,7 @@ export function DumbbellChart<TData extends object>({
   const startLabel = plainText(chartKeyLabel(config, startKey ?? ""), startKey ?? "")
   const endLabel = plainText(chartKeyLabel(config, endKey ?? ""), endKey ?? "")
   const title = typeof frame.title === "string" ? frame.title : undefined
-  const label = title ?? `Dumbbell chart: ${startLabel} and ${endLabel}`
+  const label = title ?? (de ? `Hanteldiagramm: ${startLabel} und ${endLabel}` : `Dumbbell chart: ${startLabel} and ${endLabel}`)
   const valueText = (value: number | null) => (value === null ? (de ? "kein Wert" : "no value") : formatNumber(value, valueFormatter))
   const gapText = (row: Row) => (row.from === null || row.to === null ? "-" : formatNumber(Math.abs(row.to - row.from), valueFormatter))
   const describe = (row: Row) => `${row.label}: ${startLabel} ${valueText(row.from)}, ${endLabel} ${valueText(row.to)}, ${de ? "Abstand" : "gap"} ${gapText(row)}`
@@ -223,14 +241,14 @@ export function DumbbellChart<TData extends object>({
                 onClick={onSelect ? () => onSelect(row.name) : undefined}
               >
                 <rect x={0} y={position * rowHeight} width={width} height={rowHeight} fill="transparent" />
-                <text x={labelWidth - 10} y={y} dy="0.35em" textAnchor="end" fontSize={fontSize} className="fill-muted-foreground">
+                <text x={labelWidth - 10} y={y} dy="0.35em" textAnchor="end" fontSize={fontSize} className={highlighted.has(row.name) ? "fill-foreground" : "fill-muted-foreground"} fontWeight={highlighted.has(row.name) ? 500 : undefined}>
                   {shorten(row.label, 18)}
                 </text>
                 {a !== null && b !== null && end !== null ? (
                   <line x1={a} x2={end} y1={y} y2={y} stroke="var(--muted-foreground)" strokeOpacity={0.6} strokeWidth={Math.max(2, style.strokeWidth)} markerEnd={arrow ? `url(#${markerId})` : undefined} />
                 ) : null}
-                {a !== null ? <circle cx={a} cy={y} r={radius} fill={startColor} stroke="var(--background)" strokeWidth={1.5} /> : null}
-                {b !== null ? <circle cx={b} cy={y} r={radius} fill={endColor} stroke="var(--background)" strokeWidth={1.5} /> : null}
+                {a !== null ? <circle cx={a} cy={y} r={radius} fill={row.grey ? contextColor : startColor} stroke="var(--background)" strokeWidth={1.5} /> : null}
+                {b !== null ? <circle cx={b} cy={y} r={radius} fill={row.grey ? contextColor : endColor} stroke="var(--background)" strokeWidth={1.5} /> : null}
                 {showLabels && low !== null && high !== null ? (
                   <g fontSize={fontSize} className="fill-foreground">
                     {a !== null ? (
@@ -248,6 +266,32 @@ export function DumbbellChart<TData extends object>({
               </g>
             )
           })}
+          <SvgAnnotationLayer
+            annotations={annotations}
+            insights={explained.insights}
+            bounds={{ x: labelWidth, y: 0, width: Math.max(0, width - labelWidth), height: plotBottom }}
+            obstacles={rows.flatMap((row, position) => {
+              const y = position * rowHeight + rowHeight / 2
+              const ends = [row.from, row.to].filter((value): value is number => value !== null).map(scale)
+              if (!ends.length) return []
+              const low = Math.min(...ends)
+              return [{ x: low - radius, y: y - radius, width: Math.max(...ends) - low + radius * 2, height: radius * 2 }]
+            })}
+            pointAt={(note) => {
+              const position = rows.findIndex((row) => row.name === String(note.x))
+              if (position < 0) return undefined
+              const value = note.y ?? (note.series === startKey ? rows[position].from : rows[position].to)
+              return value === null ? undefined : { x: scale(value), y: position * rowHeight + rowHeight / 2 }
+            }}
+            valueAt={scale}
+            valueAxis="x"
+            indexAt={(value) => {
+              const position = rows.findIndex((row) => row.name === String(value))
+              return position < 0 ? undefined : { start: position * rowHeight, end: (position + 1) * rowHeight }
+            }}
+            fontSize={fontSize}
+            format={valueFormatter}
+          />
         </SvgChartBox>
         {showLegend ? (
           <ChartLegendList

@@ -82,6 +82,12 @@ Das Diagramm zeichnet reines SVG, ohne Recharts. Fahre über eine Linie oder geh
 
 <Example name="slope-chart-items" />
 
+### Anmerkungen und Hervorhebung
+
+`highlight` nimmt ein Element oder eine Liste; bei einem Element beginnt die Erklärung mit seinen zwei Werten. Eine `point`-Anmerkung (`x` ist das Element) steht am rechten Ende seiner Linie, mit `series` gleich dem Anfangsschlüssel am linken. Wertelinien und Zonen (`{ type: "line", value: 70 }`, `{ type: "range", axis: "value", from, to }`) laufen quer zwischen den beiden Achsen. `insights` beschriftet das Element, das sich am stärksten verändert hat (`"max"` und `"min"` das höchste und das niedrigste Ende). Die Arten von Anmerkungen stehen unter [Anmerkungen](/docs/annotations).
+
+<Example name="slope-chart-annotations" />
+
 ## Welche Daten es nimmt
 
 <Accepts chart="slope" lang="de" />
@@ -95,13 +101,13 @@ Das Diagramm zeichnet reines SVG, ohne Recharts. Fahre über eine Linie oder geh
 | `index` | `keyof TData` |  | Das Feld mit den Elementen: eine Linie je Element. |
 | `series` | `(keyof TData)[]` | erste zwei Schlüssel von `config` | Anfang und Ende. |
 | `colorBy` | `"direction" \| "item" \| "none"` | `"direction"` | Nach Anstieg und Rückgang, je Element, oder alle gleich färben. |
-| `highlight` | `string[]` |  | Elemente, die hervortreten; der Rest wird grau. |
 | `showLabels` | `boolean` | `true` | Namen und Werte an beiden Enden. |
 | `showDots` | `boolean` | `true` | Ein Punkt an beiden Enden jeder Linie. |
 | `strokeWidth` | `number` | Vorlage | Breite der Linien in Pixeln. |
 | `valueFormatter` | `(value: number) => string` |  | Formatiert die Werte. |
 | `indexFormatter` | `(value: string) => string` |  | Formatiert die Namen der Elemente. |
 | `title`, `subtitle`, `source`, `note`, `description`, `loading`, `emptyMessage` | |  | Titel, Untertitel, Quelle, Anmerkung, Alternativtext, Ladezustand und der Text bei leeren Daten. Siehe [Titel und Quellen](/docs/chart-text) und [Laden](/docs/loading). |
+| `annotations`, `highlight`, `insights` | |  | Anmerkungen, hervorgehobene Zeilen und automatische Beschriftungen. Siehe [Anmerkungen](/docs/annotations). |
 | `preset`, `tone` | |  | Stilvorlage und Ton. Siehe [Stilvorlagen](/docs/style-presets). |
 | `onSelect`, `selected` | |  | Eine Zeile per Klick oder mit Enter auswählen, für verknüpfte Diagramme. Siehe [Dashboard](/docs/dashboard). |
 | `className` | `string` |  | Klassen für den Diagrammkasten, etwa eine Höhe. |

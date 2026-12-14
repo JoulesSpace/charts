@@ -82,6 +82,12 @@ Jedes Lucide-Symbol kommt als `icon` einer Kategorie in die `config`. Eingebaut 
 
 <Example name="pictogram-chart-icons" />
 
+### Anmerkungen und Hervorhebung
+
+`highlight` lässt die genannten Kategorien farbig und macht den Rest grau; bei einer Kategorie beginnt die Erklärung mit ihrer Anzahl und ihrem Rang. Eine `point`-Anmerkung (`x` ist die Kategorie) steht an ihrem letzten Symbol, und die Symbole machen Platz für die Beschriftung. Linien und Bänder haben auf Symbolen keinen Platz. `insights` beschriftet die größte Anzahl (`"min"` die kleinste). Die Arten von Anmerkungen stehen unter [Anmerkungen](/docs/annotations).
+
+<Example name="pictogram-chart-annotations" />
+
 ## Welche Daten es nimmt
 
 <Accepts chart="pictogram" lang="de" />
@@ -103,6 +109,7 @@ Jedes Lucide-Symbol kommt als `icon` einer Kategorie in die `config`. Eingebaut 
 | `showLegend` | `boolean` | `true` | Der Schlüssel und, wenn gestapelt, die Kategorien. |
 | `valueFormatter` | `(value: number) => string` |  | Formatiert die Werte. |
 | `title`, `subtitle`, `source`, `note`, `description`, `loading`, `emptyMessage` | |  | Titel, Untertitel, Quelle, Anmerkung, Alternativtext, Ladezustand und der Text bei leeren Daten. Siehe [Titel und Quellen](/docs/chart-text) und [Laden](/docs/loading). |
+| `annotations`, `highlight`, `insights` | |  | Anmerkungen, hervorgehobene Zeilen und automatische Beschriftungen. Siehe [Anmerkungen](/docs/annotations). |
 | `preset`, `tone` | |  | Stilvorlage und Ton. Siehe [Stilvorlagen](/docs/style-presets). |
 | `onSelect`, `selected` | |  | Eine Zeile per Klick oder mit Enter auswählen, für verknüpfte Diagramme. Siehe [Dashboard](/docs/dashboard). |
 | `className` | `string` |  | Klassen für den Diagrammkasten, etwa eine Höhe. |

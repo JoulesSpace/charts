@@ -82,6 +82,12 @@ Tiefst- und Höchstwert jedes Tages: die Linie ist die Spanne. Werte unter null 
 
 <Example name="dumbbell-chart-range" />
 
+### Anmerkungen und Hervorhebung
+
+`highlight` lässt die genannten Zeilen farbig und macht die Punkte der anderen grau; bei einer Zeile beginnt die Erklärung mit ihren zwei Werten und dem Abstand. Eine `point`-Anmerkung (`x` ist die Zeile) steht auf ihrem zweiten Punkt, mit `series` gleich dem ersten Schlüssel auf dem ersten. Wertelinien und Zonen laufen senkrecht; mit `axis: "index"` läuft eine Linie oder ein Band quer über Zeilen. `insights` beschriftet den größten Abstand (`"max"` und `"min"` den höchsten und niedrigsten zweiten Wert). Die Arten von Anmerkungen stehen unter [Anmerkungen](/docs/annotations).
+
+<Example name="dumbbell-chart-annotations" />
+
 ## Welche Daten es nimmt
 
 <Accepts chart="dumbbell" lang="de" />
@@ -104,6 +110,7 @@ Tiefst- und Höchstwert jedes Tages: die Linie ist die Spanne. Werte unter null 
 | `valueFormatter` | `(value: number) => string` |  | Formatiert die Werte. |
 | `indexFormatter` | `(value: string) => string` |  | Formatiert die Namen der Kategorien. |
 | `title`, `subtitle`, `source`, `note`, `description`, `loading`, `emptyMessage` | |  | Titel, Untertitel, Quelle, Anmerkung, Alternativtext, Ladezustand und der Text bei leeren Daten. Siehe [Titel und Quellen](/docs/chart-text) und [Laden](/docs/loading). |
+| `annotations`, `highlight`, `insights` | |  | Anmerkungen, hervorgehobene Zeilen und automatische Beschriftungen. Siehe [Anmerkungen](/docs/annotations). |
 | `preset`, `tone` | |  | Stilvorlage und Ton. Siehe [Stilvorlagen](/docs/style-presets). |
 | `onSelect`, `selected` | |  | Eine Zeile per Klick oder mit Enter auswählen, für verknüpfte Diagramme. Siehe [Dashboard](/docs/dashboard). |
 | `className` | `string` |  | Klassen für den Diagrammkasten, etwa eine Höhe. |

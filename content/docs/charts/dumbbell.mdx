@@ -82,6 +82,12 @@ Low and high of each day: the line is the range. Values below zero need no setti
 
 <Example name="dumbbell-chart-range" />
 
+### Annotations and highlight
+
+`highlight` keeps the named rows in colour and greys the dots of the others; with one row the explanation starts with its two values and the gap. A `point` annotation (`x` is the row) sits on its second dot, or on the first with `series` set to the first key. Value lines and zones run down the chart; with `axis: "index"` a line or band runs across rows. `insights` labels the widest gap (`"max"` and `"min"` the highest and lowest second value). See [Annotations](/docs/annotations) for the kinds of notes.
+
+<Example name="dumbbell-chart-annotations" />
+
 ## Data it accepts
 
 <Accepts chart="dumbbell" />
@@ -104,6 +110,7 @@ Low and high of each day: the line is the range. Values below zero need no setti
 | `valueFormatter` | `(value: number) => string` |  | Formats the values. |
 | `indexFormatter` | `(value: string) => string` |  | Formats the category names. |
 | `title`, `subtitle`, `source`, `note`, `description`, `loading`, `emptyMessage` | |  | Title, subtitle, source, note, text alternative, loading state and the text for empty data. See [Titles and sources](/docs/chart-text) and [Loading](/docs/loading). |
+| `annotations`, `highlight`, `insights` | |  | Notes, highlighted rows and automatic labels. See [Annotations](/docs/annotations). |
 | `preset`, `tone` | |  | Style preset and tone. See [Style presets](/docs/style-presets). |
 | `onSelect`, `selected` | |  | Select a row with a click or with Enter, for linked charts. See [Dashboard](/docs/dashboard). |
 | `className` | `string` |  | Classes for the chart box, for example a height. |

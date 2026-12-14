@@ -82,6 +82,12 @@ Nicht nur Alter: Personal nach Betriebszugehörigkeit, mit der ersten Stufe oben
 
 <Example name="pyramid-chart-tenure" />
 
+### Anmerkungen und Hervorhebung
+
+`highlight` nennt eine der beiden Gruppen; die andere wird grau. Eine `point`-Anmerkung (`x` ist die Stufe, `series` die Gruppe, standardmäßig die erste) steht am äußeren Ende ihres Balkens. Mit `axis: "index"` läuft eine Linie oder ein Band quer über Stufen, etwa die Jahre im Beruf oder einen Babyboom. `insights` beschriftet die größte Stufe. Die Arten von Anmerkungen stehen unter [Anmerkungen](/docs/annotations).
+
+<Example name="pyramid-chart-annotations" />
+
 ## Welche Daten es nimmt
 
 <Accepts chart="pyramid" lang="de" />
@@ -104,6 +110,7 @@ Nicht nur Alter: Personal nach Betriebszugehörigkeit, mit der ersten Stufe oben
 | `valueFormatter` | `(value: number) => string` |  | Formatiert die Werte (immer positiv). |
 | `indexFormatter` | `(value: string) => string` |  | Formatiert die Namen der Stufen. |
 | `title`, `subtitle`, `source`, `note`, `description`, `loading`, `emptyMessage` | |  | Titel, Untertitel, Quelle, Anmerkung, Alternativtext, Ladezustand und der Text bei leeren Daten. Siehe [Titel und Quellen](/docs/chart-text) und [Laden](/docs/loading). |
+| `annotations`, `highlight`, `insights` | |  | Anmerkungen, hervorgehobene Zeilen und automatische Beschriftungen. Siehe [Anmerkungen](/docs/annotations). |
 | `preset`, `tone` | |  | Stilvorlage und Ton. Siehe [Stilvorlagen](/docs/style-presets). |
 | `onSelect`, `selected` | |  | Eine Zeile per Klick oder mit Enter auswählen, für verknüpfte Diagramme. Siehe [Dashboard](/docs/dashboard). |
 | `className` | `string` |  | Klassen für den Diagrammkasten, etwa eine Höhe. |

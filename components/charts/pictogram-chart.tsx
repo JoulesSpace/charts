@@ -3,11 +3,12 @@
 import * as React from "react"
 
 import type { ChartConfig } from "@/components/ui/chart"
-import { ChartFrame, ChartLegendList, cleanRows, hasValues, selectOpacity, shorten, type ChartFrameProps, type ChartSelectProps } from "@/components/charts/chart-frame"
-import { useChartExplanation } from "@/components/charts/chart-annotations"
+import { ChartFrame, ChartLegendList, cleanRows, hasValues, selectOpacity, shorten, useChartLabel, type ChartFrameProps, type ChartSelectProps } from "@/components/charts/chart-frame"
+import { highlightConfig, SvgAnnotationLayer, useChartExplanation, type ChartAnnotationProps } from "@/components/charts/chart-annotations"
 import { useChartIssues } from "@/components/charts/chart-messages"
 import { styledConfig, styleFormatter, useChartStyle, containerProps, type ChartStyle, type ChartStyleProps } from "@/components/charts/chart-style"
 import { chartColor, chartKeyLabel, formatNumber, plainText, SvgChartBox, SvgTooltip, textWidth, useChartSize, useMarkFocus } from "@/components/charts/chart-svg"
+import type { PointAnnotation } from "@/lib/core/annotations"
 import { pictogramContract } from "@/lib/core/contracts/pictogram"
 
 type Key<TData> = Extract<keyof TData, string>
@@ -42,7 +43,13 @@ export type PictogramChartProps<TData extends object> = {
   className?: string
 } & ChartFrameProps &
   ChartSelectProps &
-  ChartStyleProps
+  ChartStyleProps &
+  /**
+   * `highlight`: categories to stand out, the others turn grey; with one category the explanation leads with it.
+   * `annotations`: points on a category (`x` its name), drawn at its last icon; lines and bands have no place on
+   * icons. `insights`: "max" (default), "min".
+   */
+  Omit<ChartAnnotationProps, "annotations"> & { annotations?: readonly PointAnnotation[] }
 
 /** The built-in icons, drawn in a 24 × 24 box. */
 function BuiltInIcon({ icon }: { icon: PictogramIcon }) {
@@ -104,6 +111,9 @@ export function PictogramChart<TData extends object>({
   tone,
   onSelect,
   selected,
+  annotations,
+  highlight,
+  insights,
   ...frame
 }: PictogramChartProps<TData>) {
   const style = useChartStyle({ preset, tone })
@@ -117,11 +127,11 @@ export function PictogramChart<TData extends object>({
 
   const rows = React.useMemo(() => cleanRows(data, [valueKey]), [data, valueKey])
   const names = React.useMemo(() => rows.map((row) => String((row as Record<string, unknown>)[nameKey] ?? "")), [rows, nameKey])
-  const shown = React.useMemo(() => styledConfig(config, names, style), [config, names, style])
+  const shown = React.useMemo(() => highlightConfig(styledConfig(config, names, style), highlight, names), [config, names, style, highlight])
   const [boxRef, size] = useChartSize<HTMLDivElement>()
   const focus = useMarkFocus(rows.length)
 
-  const explained = useChartExplanation("pictogram", rows, { config, nameKey, valueKey }, { format: valueFormatter })
+  const explained = useChartExplanation("pictogram", rows, { config, nameKey, valueKey, focus: highlight }, { format: valueFormatter, annotations, insights })
   const issues = useChartIssues(pictogramContract, { data, config, nameKey, valueKey, unit, icon, layout, columns: ownColumns })
 
   const width = size.width || 480
@@ -132,7 +142,9 @@ export function PictogramChart<TData extends object>({
     return typeof value === "number" && Number.isFinite(value) ? value : 0
   })
   const valueWidth = showLabels && !stack ? Math.max(24, ...values.map((value) => textWidth(formatNumber(value, valueFormatter), fontSize))) + 10 : 0
-  const iconArea = Math.max(40, width - labelWidth - valueWidth - 4)
+  // callouts need room beside the rows: the icons give up a column for them
+  const noteRoom = !stack && (annotations?.length || explained.insights.length) ? Math.min(150, width * 0.28) : 0
+  const iconArea = Math.max(40, width - labelWidth - valueWidth - noteRoom - 4)
   const cell = Math.max(6, Math.min(40, iconArea / columns))
   const iconSize = cell * (1 - gap)
 
@@ -171,7 +183,8 @@ export function PictogramChart<TData extends object>({
   const blockWidth = stack ? columns * cell : width
 
   const title = typeof frame.title === "string" ? frame.title : undefined
-  const label = title ?? `Pictogram chart: ${categories.map((c) => plainText(c.label, c.name)).join(", ")}`
+  const typeLabel = useChartLabel("Pictogram chart", categories.map((c) => plainText(c.label, c.name)))
+  const label = title ?? typeLabel
   const unitText = unitLabel ?? formatNumber(perIcon, valueFormatter)
   const describe = (c: Category) => `${plainText(c.label, c.name)}: ${formatNumber(c.value, valueFormatter)} (${formatNumber(Math.round(c.icons * 10) / 10)} × ${unitText})`
   const active = focus.active !== null ? categories[focus.active] : undefined
@@ -293,6 +306,25 @@ export function PictogramChart<TData extends object>({
                 ) : null}
               </g>
             ))}
+            <SvgAnnotationLayer
+              annotations={annotations}
+              insights={explained.insights}
+              bounds={{ x: stack ? -(width - blockWidth) / 2 : 0, y: 0, width, height: drawnHeight }}
+              obstacles={categories.flatMap((c) => {
+                if (stack) return c.spots.map((spot) => ({ x: spot.x, y: spot.y, width: cell, height: cell }))
+                const last = c.spots.length ? ((c.spots.length - 1) % columns) + 1 : 0
+                const lines = Math.max(1, Math.ceil(c.spots.length / columns))
+                // the name, the icons and the value of the row
+                return [{ x: 0, y: c.y, width: labelWidth + (lines > 1 ? columns : last) * cell + valueWidth, height: c.height }]
+              })}
+              pointAt={(note) => {
+                const c = categories.find((candidate) => candidate.name === String(note.x))
+                const spot = c?.spots.at(-1)
+                // the middle of the drawn part of the last icon
+                return spot ? { x: spot.x + (cell - iconSize) / 2 + (iconSize * spot.share) / 2, y: spot.y + cell / 2 } : undefined
+              }}
+              fontSize={fontSize}
+            />
           </g>
         </SvgChartBox>
         {showLegend ? <ChartLegendList config={legendConfig} payload={legendPayload} className="text-xs" /> : null}

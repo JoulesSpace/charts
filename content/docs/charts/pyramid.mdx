@@ -82,6 +82,12 @@ Not only ages: staff by tenure, with the first band on top (`order="top-down"`) 
 
 <Example name="pyramid-chart-tenure" />
 
+### Annotations and highlight
+
+`highlight` names one of the two groups; the other turns grey. A `point` annotation (`x` is the band, `series` the group, the first by default) sits at the outer end of its bar. With `axis: "index"` a line or band runs across bands, such as the working ages or a baby boom. `insights` labels the largest band. See [Annotations](/docs/annotations) for the kinds of notes.
+
+<Example name="pyramid-chart-annotations" />
+
 ## Data it accepts
 
 <Accepts chart="pyramid" />
@@ -104,6 +110,7 @@ Not only ages: staff by tenure, with the first band on top (`order="top-down"`) 
 | `valueFormatter` | `(value: number) => string` |  | Formats the values (always positive). |
 | `indexFormatter` | `(value: string) => string` |  | Formats the band names. |
 | `title`, `subtitle`, `source`, `note`, `description`, `loading`, `emptyMessage` | |  | Title, subtitle, source, note, text alternative, loading state and the text for empty data. See [Titles and sources](/docs/chart-text) and [Loading](/docs/loading). |
+| `annotations`, `highlight`, `insights` | |  | Notes, highlighted rows and automatic labels. See [Annotations](/docs/annotations). |
 | `preset`, `tone` | |  | Style preset and tone. See [Style presets](/docs/style-presets). |
 | `onSelect`, `selected` | |  | Select a row with a click or with Enter, for linked charts. See [Dashboard](/docs/dashboard). |
 | `className` | `string` |  | Classes for the chart box, for example a height. |

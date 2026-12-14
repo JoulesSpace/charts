@@ -82,6 +82,12 @@ Four levels and no middle: two go left, two right. The colours come from `config
 
 <Example name="diverging-chart-even" />
 
+### Annotations and highlight
+
+`highlight` keeps the named items (rows) in colour and greys the others; with one item the explanation starts with its positive and negative share. A `point` annotation (`x` is the item) sits at the end of its positive side, or of its negative side with `series: "negative"`. Value lines and zones use the units of the axis, so percent with several levels; with `axis: "index"` they run across items. `insights` labels the most positive and the most negative item. See [Annotations](/docs/annotations) for the kinds of notes.
+
+<Example name="diverging-chart-annotations" />
+
 ## Data it accepts
 
 <Accepts chart="diverging" />
@@ -105,6 +111,7 @@ Four levels and no middle: two go left, two right. The colours come from `config
 | `valueFormatter` | `(value: number) => string` |  | Formats the values. |
 | `indexFormatter` | `(value: string) => string` |  | Formats the item names. |
 | `title`, `subtitle`, `source`, `note`, `description`, `loading`, `emptyMessage` | |  | Title, subtitle, source, note, text alternative, loading state and the text for empty data. See [Titles and sources](/docs/chart-text) and [Loading](/docs/loading). |
+| `annotations`, `highlight`, `insights` | |  | Notes, highlighted rows and automatic labels. See [Annotations](/docs/annotations). |
 | `preset`, `tone` | |  | Style preset and tone. See [Style presets](/docs/style-presets). |
 | `onSelect`, `selected` | |  | Select a row with a click or with Enter, for linked charts. See [Dashboard](/docs/dashboard). |
 | `className` | `string` |  | Classes for the chart box, for example a height. |

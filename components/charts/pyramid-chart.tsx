@@ -9,7 +9,7 @@ import {
   ChartActiveRow,
   ChartFrame,
   chartFocusRing,
-  chartLabel,
+  useChartLabel,
   ChartLegendList,
   hasValues,
   selectOpacity,
@@ -18,7 +18,7 @@ import {
   type ChartFrameProps,
   type ChartSelectProps,
 } from "@/components/charts/chart-frame"
-import { useChartExplanation } from "@/components/charts/chart-annotations"
+import { CartesianAnnotationLayer, highlightConfig, useChartExplanation, type ChartAnnotationProps } from "@/components/charts/chart-annotations"
 import { useChartIssues } from "@/components/charts/chart-messages"
 import { useChartSize } from "@/components/charts/chart-svg"
 import {
@@ -67,7 +67,13 @@ export type PyramidChartProps<TData extends object> = {
   className?: string
 } & ChartFrameProps &
   ChartSelectProps &
-  ChartStyleProps
+  ChartStyleProps &
+  /**
+   * `highlight`: one of the two groups, the other turns grey. `annotations`: points on a band (`x` the band,
+   * `series` the group, default the first), lines and bands across bands (`axis: "index"`: "Baby boom", "Working
+   * age"). `insights`: "max" (the largest band, default).
+   */
+  ChartAnnotationProps
 
 const finite = (value: unknown): value is number => typeof value === "number" && Number.isFinite(value)
 
@@ -140,6 +146,9 @@ export function PyramidChart<TData extends object>({
   tone,
   onSelect,
   selected,
+  annotations,
+  highlight,
+  insights,
   ...frame
 }: PyramidChartProps<TData>) {
   const style = useChartStyle({ preset, tone })
@@ -152,10 +161,10 @@ export function PyramidChart<TData extends object>({
   // the side tells the group, so every value reads positive
   const valueFormatter = (value: number) => base(Math.abs(value))
   const legendPosition = style.legend === "top" ? "top" : "bottom"
-  const shown = styledConfig(config, series, style)
+  const shown = highlightConfig(styledConfig(config, series, style), highlight, series)
   const container = containerProps(style)
   const rows = React.useMemo(() => pyramidRows(data, index, series, { percent, order }), [data, index, series, percent, order])
-  const label = chartLabel("Population pyramid", series.map((key) => config[key]?.label ?? key))
+  const label = useChartLabel("Population pyramid", series.map((key) => config[key]?.label ?? key))
   const fullIndex = indexFormatter ?? ((value: string) => value)
   // the names take at most a third of a narrow chart
   const [measureRef, size] = useChartSize<HTMLDivElement>()
@@ -166,7 +175,7 @@ export function PyramidChart<TData extends object>({
   const select = useChartSelect(onSelect, index)
   const muted = Boolean(selected?.length)
 
-  const explained = useChartExplanation("pyramid", data, { config, index, series }, { format: valueFormatter, formatIndex: indexFormatter })
+  const explained = useChartExplanation("pyramid", data, { config, index, series, focus: highlight }, { format: valueFormatter, formatIndex: indexFormatter, annotations, insights })
   const issues = useChartIssues(pyramidContract, { data, config, index, series, order, percent, radius })
 
   // one symmetric domain, so both sides share the scale
@@ -250,6 +259,17 @@ export function PyramidChart<TData extends object>({
               {showLabels ? <LabelList dataKey={key} content={<OuterLabel formatter={valueFormatter} fontSize={style.fontSize} />} /> : null}
             </Bar>
           ))}
+          <CartesianAnnotationLayer
+            annotations={annotations}
+            insights={explained.insights}
+            data={rows}
+            index={index}
+            series={[left, right].filter(Boolean)}
+            indexAxis="y"
+            bars
+            fontSize={style.fontSize}
+            format={valueFormatter}
+          />
         </RechartsBarChart>
       </ChartContainer>
       </div>

@@ -82,6 +82,12 @@ The chart draws plain SVG, no Recharts. Hover a line or step through the items w
 
 <Example name="slope-chart-items" />
 
+### Annotations and highlight
+
+`highlight` takes one item or a list; with one item the explanation starts with its two values. A `point` annotation (`x` is the item) sits at the right end of its line, or at the left end with `series` set to the start key. Value lines and zones (`{ type: "line", value: 70 }`, `{ type: "range", axis: "value", from, to }`) run across between the two axes. `insights` labels the item that moved most (`"max"` and `"min"` the highest and lowest end). See [Annotations](/docs/annotations) for the kinds of notes.
+
+<Example name="slope-chart-annotations" />
+
 ## Data it accepts
 
 <Accepts chart="slope" />
@@ -95,13 +101,13 @@ The chart draws plain SVG, no Recharts. Hover a line or step through the items w
 | `index` | `keyof TData` |  | The item field: one line per item. |
 | `series` | `(keyof TData)[]` | first two keys of `config` | Start and end. |
 | `colorBy` | `"direction" \| "item" \| "none"` | `"direction"` | Colour by rise and fall, per item, or all alike. |
-| `highlight` | `string[]` |  | Items to stand out; the rest turn grey. |
 | `showLabels` | `boolean` | `true` | Item names and values at both ends. |
 | `showDots` | `boolean` | `true` | A dot at both ends of every line. |
 | `strokeWidth` | `number` | preset | Width of the lines in pixels. |
 | `valueFormatter` | `(value: number) => string` |  | Formats the values. |
 | `indexFormatter` | `(value: string) => string` |  | Formats the item names. |
 | `title`, `subtitle`, `source`, `note`, `description`, `loading`, `emptyMessage` | |  | Title, subtitle, source, note, text alternative, loading state and the text for empty data. See [Titles and sources](/docs/chart-text) and [Loading](/docs/loading). |
+| `annotations`, `highlight`, `insights` | |  | Notes, highlighted rows and automatic labels. See [Annotations](/docs/annotations). |
 | `preset`, `tone` | |  | Style preset and tone. See [Style presets](/docs/style-presets). |
 | `onSelect`, `selected` | |  | Select a row with a click or with Enter, for linked charts. See [Dashboard](/docs/dashboard). |
 | `className` | `string` |  | Classes for the chart box, for example a height. |

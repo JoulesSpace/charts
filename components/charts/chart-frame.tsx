@@ -361,6 +361,29 @@ export function chartLabel(type: string, labels: readonly React.ReactNode[]) {
   return names.length ? `${type}: ${names.join(", ")}` : type
 }
 
+/** The German names of the chart types in accessible names. */
+const germanTypes: Record<string, string> = {
+  "Area chart": "Flächendiagramm",
+  "Bar chart": "Balkendiagramm",
+  "Composed chart": "Kombiniertes Diagramm",
+  "Diverging bar chart": "Divergierendes Balkendiagramm",
+  "Line chart": "Liniendiagramm",
+  "Pie chart": "Kreisdiagramm",
+  "Population pyramid": "Bevölkerungspyramide",
+  "Radar chart": "Netzdiagramm",
+  "Radial chart": "Radialdiagramm",
+  "Scatter chart": "Streudiagramm",
+  "Pictogram chart": "Piktogrammdiagramm",
+  "Slope chart": "Steigungsdiagramm",
+  "Dumbbell chart": "Hanteldiagramm",
+}
+
+/** `chartLabel` with the type in the language of the `ChartMessagesProvider`. */
+export function useChartLabel(type: string, labels: readonly React.ReactNode[]) {
+  const { locale = "en" } = useChartMessages()
+  return chartLabel(locale === "de" ? (germanTypes[type] ?? type) : type, labels)
+}
+
 /**
  * Select a category of a chart with a click, or with Enter or Space on the one the arrow keys point at, for linked
  * charts (one filter for several charts). `selected` mutes every other category; empty or missing mutes nothing.

@@ -82,6 +82,12 @@ Any lucide icon goes into the `icon` of a category in `config`. Built in are `pe
 
 <Example name="pictogram-chart-icons" />
 
+### Annotations and highlight
+
+`highlight` keeps the named categories in colour and greys the rest; with one category the explanation starts with its count and rank. A `point` annotation (`x` is the category) sits at its last icon, and the icons make room for the callout. Lines and bands have no place on icons. `insights` labels the largest count (`"min"` the smallest). See [Annotations](/docs/annotations) for the kinds of notes.
+
+<Example name="pictogram-chart-annotations" />
+
 ## Data it accepts
 
 <Accepts chart="pictogram" />
@@ -103,6 +109,7 @@ Any lucide icon goes into the `icon` of a category in `config`. Built in are `pe
 | `showLegend` | `boolean` | `true` | The key and, when stacked, the categories. |
 | `valueFormatter` | `(value: number) => string` |  | Formats the values. |
 | `title`, `subtitle`, `source`, `note`, `description`, `loading`, `emptyMessage` | |  | Title, subtitle, source, note, text alternative, loading state and the text for empty data. See [Titles and sources](/docs/chart-text) and [Loading](/docs/loading). |
+| `annotations`, `highlight`, `insights` | |  | Notes, highlighted rows and automatic labels. See [Annotations](/docs/annotations). |
 | `preset`, `tone` | |  | Style preset and tone. See [Style presets](/docs/style-presets). |
 | `onSelect`, `selected` | |  | Select a row with a click or with Enter, for linked charts. See [Dashboard](/docs/dashboard). |
 | `className` | `string` |  | Classes for the chart box, for example a height. |

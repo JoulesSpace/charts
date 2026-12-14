@@ -4,7 +4,7 @@ import * as React from "react"
 
 import type { ChartConfig } from "@/components/ui/chart"
 import { ChartFrame, ChartLegendList, cleanRows, hasValues, selectOpacity, shorten, type ChartFrameProps, type ChartSelectProps } from "@/components/charts/chart-frame"
-import { useChartExplanation } from "@/components/charts/chart-annotations"
+import { SvgAnnotationLayer, useChartExplanation, type ChartAnnotationProps } from "@/components/charts/chart-annotations"
 import { useChartIssues, useChartMessages } from "@/components/charts/chart-messages"
 import { containerProps, contextColor, styleFormatter, useChartStyle, type ChartStyleProps } from "@/components/charts/chart-style"
 import { chartColor, chartKeyLabel, formatNumber, plainText, SvgChartBox, SvgTooltip, textWidth, useChartSize, useMarkFocus } from "@/components/charts/chart-svg"
@@ -23,8 +23,6 @@ export type SlopeChartProps<TData extends object> = {
   series?: Key<TData>[]
   /** "direction": rises and falls in two colours. "item": every item its own colour. "none": all alike. */
   colorBy?: "direction" | "item" | "none"
-  /** Items to stand out; every other line turns grey. */
-  highlight?: string[]
   /** Write the item and its value at both ends. */
   showLabels?: boolean
   /** A dot at both ends of every line. */
@@ -38,7 +36,13 @@ export type SlopeChartProps<TData extends object> = {
   className?: string
 } & ChartFrameProps &
   ChartSelectProps &
-  ChartStyleProps
+  ChartStyleProps &
+  /**
+   * `highlight`: items to stand out, every other line turns grey; with one item the explanation leads with it.
+   * `annotations`: points on an item (`x` the item, `series` the start key for its left end, else its right end),
+   * value lines and zones (`axis: "value"`). `insights`: "change" (the item that moved most, default), "max", "min".
+   */
+  ChartAnnotationProps
 
 const RISE = "var(--chart-1)"
 const FALL = "var(--chart-2)"
@@ -69,6 +73,8 @@ export function SlopeChart<TData extends object>({
   series = Object.keys(config).slice(0, 2) as Key<TData>[],
   colorBy = "direction",
   highlight,
+  annotations,
+  insights,
   showLabels = true,
   showDots: ownDots,
   strokeWidth: ownStroke,
@@ -93,14 +99,14 @@ export function SlopeChart<TData extends object>({
   const [boxRef, size] = useChartSize<HTMLDivElement>()
   const focus = useMarkFocus(rows.length)
 
-  const explained = useChartExplanation("slope", rows, { config, index, series }, { format: valueFormatter, formatIndex: indexFormatter })
+  const explained = useChartExplanation("slope", rows, { config, index, series, focus: highlight }, { format: valueFormatter, formatIndex: indexFormatter, annotations, insights })
   const issues = useChartIssues(slopeContract, { data, config, index, series, colorBy })
 
   const numberOf = (row: object, key: string | undefined) => {
     const value = key ? (row as Record<string, unknown>)[key] : undefined
     return typeof value === "number" && Number.isFinite(value) ? value : null
   }
-  const highlighted = new Set((highlight ?? []).map(String))
+  const highlighted = new Set((highlight === undefined ? [] : typeof highlight === "string" ? [highlight] : highlight).map(String))
   const items: Item[] = rows.map((row, position) => {
     const name = String((row as Record<string, unknown>)[index] ?? "")
     const from = numberOf(row, startKey)
@@ -138,7 +144,7 @@ export function SlopeChart<TData extends object>({
   const startLabel = plainText(chartKeyLabel(config, startKey ?? ""), startKey ?? "")
   const endLabel = plainText(chartKeyLabel(config, endKey ?? ""), endKey ?? "")
   const title = typeof frame.title === "string" ? frame.title : undefined
-  const label = title ?? `Slope chart: ${startLabel} to ${endLabel}`
+  const label = title ?? (de ? `Steigungsdiagramm: ${startLabel} bis ${endLabel}` : `Slope chart: ${startLabel} to ${endLabel}`)
   const change = (item: Item) => {
     if (item.from === null || item.to === null) return ""
     const diff = item.to - item.from
@@ -259,6 +265,28 @@ export function SlopeChart<TData extends object>({
               </g>
             )
           })}
+          <SvgAnnotationLayer
+            annotations={annotations}
+            insights={explained.insights}
+            // between the two axes: the labels at both ends stay clear
+            bounds={{ x: x0 + 6, y: top - 6, width: Math.max(0, x1 - x0 - 12), height: bottom - top + 6 }}
+            obstacles={items.flatMap((item) => {
+              if (item.from === null || item.to === null) return []
+              const [y0, y1] = [scale(item.from), scale(item.to)]
+              return [0, 0.2, 0.4, 0.6, 0.8, 1].map((step) => ({ x: x0 + (x1 - x0) * step - 4, y: y0 + (y1 - y0) * step - 4, width: 8, height: 8 }))
+            })}
+            pointAt={(note) => {
+              const item = items.find((candidate) => candidate.name === String(note.x))
+              if (!item) return undefined
+              const start = note.series === startKey
+              const value = note.y ?? (start ? item.from : item.to)
+              return value === null ? undefined : { x: start ? x0 : x1, y: scale(value) }
+            }}
+            valueAt={scale}
+            valueAxis="y"
+            fontSize={fontSize}
+            format={valueFormatter}
+          />
         </SvgChartBox>
         {showLegend ? <ChartLegendList config={legendConfig} payload={legend} className="text-xs" /> : null}
       </div>
