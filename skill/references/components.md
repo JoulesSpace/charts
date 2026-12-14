@@ -535,7 +535,7 @@ const config = {
 | `unit` | number | `1` | How much one icon stands for (1 icon = unit). |
 | `icon` | `"person"` \| `"circle"` \| `"square"` | `"person"` | The built-in icon; a category's `icon` in `config` (any lucide icon) replaces it. |
 | `layout` | `"rows"` \| `"stack"` | `"rows"` | One row of icons per category, or all categories in one block (for "3 in 10"). |
-| `columns` | number | `10` | Icons per line before they wrap. |
+| `columns` | number | `10` | Icons per line before they wrap; a narrow chart puts fewer on a line so icons stay readable. |
 | `unitLabel` | string |  | What one icon stands for, in the key: "1 million people". Defaults to the unit. |
 | `showLabels` | boolean | `true` | Write the value at the end of every row. |
 | `showLegend` | boolean | `true` | Show the key (what one icon stands for) and, when stacked, the categories. |
