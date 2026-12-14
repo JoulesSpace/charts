@@ -1196,6 +1196,54 @@
         "charts",
         "data"
       ]
+    },
+    {
+      "name": "chart-skill",
+      "type": "registry:item",
+      "title": "Chart skill",
+      "description": "An agent skill for Claude Code and other coding agents: which chart when, data types, presets, every prop and every error code.",
+      "files": [
+        {
+          "path": "skill/SKILL.md",
+          "type": "registry:file",
+          "target": "~/.claude/skills/charts/SKILL.md"
+        },
+        {
+          "path": "skill/references/auto-select.md",
+          "type": "registry:file",
+          "target": "~/.claude/skills/charts/references/auto-select.md"
+        },
+        {
+          "path": "skill/references/components.md",
+          "type": "registry:file",
+          "target": "~/.claude/skills/charts/references/components.md"
+        },
+        {
+          "path": "skill/references/data-types.md",
+          "type": "registry:file",
+          "target": "~/.claude/skills/charts/references/data-types.md"
+        },
+        {
+          "path": "skill/references/errors.md",
+          "type": "registry:file",
+          "target": "~/.claude/skills/charts/references/errors.md"
+        },
+        {
+          "path": "skill/references/install.md",
+          "type": "registry:file",
+          "target": "~/.claude/skills/charts/references/install.md"
+        },
+        {
+          "path": "skill/references/presets.md",
+          "type": "registry:file",
+          "target": "~/.claude/skills/charts/references/presets.md"
+        },
+        {
+          "path": "skill/references/which-chart.md",
+          "type": "registry:file",
+          "target": "~/.claude/skills/charts/references/which-chart.md"
+        }
+      ]
     }
   ]
 }

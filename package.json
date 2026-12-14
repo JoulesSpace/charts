@@ -13,6 +13,8 @@
     "registry:install-check": "node scripts/check-install.mjs",
     "types:check": "node scripts/generate-examples.mjs && next typegen && tsc --noEmit",
     "lint": "eslint",
+    "agent:generate": "node scripts/generate-agent-docs.mjs",
+    "agent:check": "node scripts/generate-agent-docs.mjs --check",
     "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./scripts/test-alias.mjs --test \"tests/**/*.test.ts\""
   },
   "dependencies": {

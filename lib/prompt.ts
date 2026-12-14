@@ -25,5 +25,6 @@ ${charts.map((chart) => `- **${chart.component}**: ${registryUrl(chart.name)}`).
 - The chart fills the width of its parent. Give it a height with \`className\` (for example \`h-64\`) when the parent has none.
 - Pick the chart by the data: line or area for a trend over time, bar to compare categories, pie or radial for parts of a whole (up to 5 parts), radar to compare a few items across several dimensions, scatter for the relation between two numbers, composed to combine bars and lines.
 - The props of each chart are listed on its docs page.
+- For the full rules (which chart when, data types, every prop, every error code and its fix) read ${siteUrl}/skill/SKILL.md, or install it as a skill: \`npx shadcn@latest add ${registryUrl('chart-skill')}\`.
 
 Docs for agents: ${siteUrl}/llms.txt`;

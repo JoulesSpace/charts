@@ -61,6 +61,13 @@ All notable changes to this project are documented here. The format loosely foll
 - Docs section "Data": Which chart when, Data types, Auto chart with a paste-your-CSV demo, Errors. Every chart
   page has "When to use", "When to avoid" and "Data it accepts", generated from the contracts.
 - Public edge-case suite (`tests/edge-cases/`, run in CI) and the issue template "Edge case found".
+- Chart skill: an installable agent skill (`skill/SKILL.md` plus references) on which chart when, data types and
+  their detection, honest defaults, presets, every prop with minimal code per chart, and every error code with its
+  fix. Generated from the contracts, the error catalogue, the presets and the registry (`pnpm agent:generate`); CI
+  fails when it is stale (`pnpm agent:check`). Download as `/skill.zip` or raw files under `/skill/`, or install
+  into `.claude/skills/charts/` with the registry item `chart-skill`.
+- `/llms.txt` carries the decision rules of the chart skill, `/llms-full.txt` every file of it; `AGENTS.md` in the
+  repository root for contributors' agents, generated from the same sources.
 
 ### Changed
 - Default chart palette "Vivid" for the docs, checked for lightness, chroma, color-vision deficiency and contrast

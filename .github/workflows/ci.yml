@@ -25,6 +25,8 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm lint
+      # the agent skill and AGENTS.md are generated from the contracts; fail when they are stale
+      - run: pnpm agent:check
       - run: pnpm test
       - run: pnpm types:check
       - run: pnpm build

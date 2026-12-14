@@ -1,0 +1,41 @@
+# Install
+
+The charts are shadcn/ui registry items: the CLI copies their source into the project (`components/charts/`,
+`lib/core/`), so the project owns the code. Generated from `registry.json`.
+
+1. The project needs shadcn/ui: without a `components.json`, run `npx shadcn@latest init`.
+2. Add one chart: `npx shadcn@latest add https://joulesspace.github.io/charts/r/bar-chart.json`.
+3. Or every chart at once: `npx shadcn@latest add https://joulesspace.github.io/charts/r/all.json`.
+4. Import from `@/components/charts/<item>` and pass the data as props.
+
+| Item | What it is | URL |
+| --- | --- | --- |
+| `area-chart` | A trend over time, with the volume filled. | https://joulesspace.github.io/charts/r/area-chart.json |
+| `bar-chart` | Compare values across categories. | https://joulesspace.github.io/charts/r/bar-chart.json |
+| `line-chart` | A trend over time. | https://joulesspace.github.io/charts/r/line-chart.json |
+| `pie-chart` | Parts of a whole. | https://joulesspace.github.io/charts/r/pie-chart.json |
+| `radar-chart` | Compare items across several dimensions. | https://joulesspace.github.io/charts/r/radar-chart.json |
+| `radial-chart` | Values as rings, for progress and parts of a whole. | https://joulesspace.github.io/charts/r/radial-chart.json |
+| `composed-chart` | Bars, lines and areas in one chart. | https://joulesspace.github.io/charts/r/composed-chart.json |
+| `scatter-chart` | The relation between two numbers. | https://joulesspace.github.io/charts/r/scatter-chart.json |
+| `chart-skeleton` | A loading placeholder in the shape of the chart that is about to appear. | https://joulesspace.github.io/charts/r/chart-skeleton.json |
+| `chart-export` | Export a chart as PNG or SVG in four sizes, its data as CSV, or copy it to the clipboard. | https://joulesspace.github.io/charts/r/chart-export.json |
+| `chart-toolbar` | Download, copy, data view, full screen and reset for a chart, reachable with the keyboard. | https://joulesspace.github.io/charts/r/chart-toolbar.json |
+| `chart-card` | A card around a chart: title, source, toolbar, data view and the loading, empty and error states. | https://joulesspace.github.io/charts/r/chart-card.json |
+| `all` | Every chart of the registry in one install. | https://joulesspace.github.io/charts/r/all.json |
+| `chart-style` | Style presets for every chart: research, business, marketing, editorial and dashboard, each serious, neutral or playful. ChartStyleProvider sets them for a page or an app. | https://joulesspace.github.io/charts/r/chart-style.json |
+| `chart-palette` | Import a palette from shadcn CSS, Tailwind names, design tokens or a colour list; generate one from a brand colour; check contrast and colour-vision deficiencies. | https://joulesspace.github.io/charts/r/chart-palette.json |
+| `series-colors` | A stable chart colour per series name, the same in every chart. | https://joulesspace.github.io/charts/r/series-colors.json |
+| `chart-core` | Data types, chart contracts, type detection, CSV reader, validation, error catalogue and auto-select, without React. | https://joulesspace.github.io/charts/r/chart-core.json |
+| `auto-chart` | Data in, the best chart out, with the reason shown. | https://joulesspace.github.io/charts/r/auto-chart.json |
+| `chart-skill` | An agent skill for Claude Code and other coding agents: which chart when, data types, presets, every prop and every error code. | https://joulesspace.github.io/charts/r/chart-skill.json |
+
+## This skill
+
+- Claude Code: copy the folder into `.claude/skills/charts/` of the project (or `~/.claude/skills/charts/` for all projects),
+  or run `npx shadcn@latest add https://joulesspace.github.io/charts/r/chart-skill.json`, which writes it there.
+- Download: https://joulesspace.github.io/charts/skill.zip, or the raw files under https://joulesspace.github.io/charts/skill/SKILL.md.
+- Other agents (Codex, Cursor, Copilot, Gemini): point them at `SKILL.md` from their rules file
+  (`AGENTS.md`, `.cursor/rules`), or give them https://joulesspace.github.io/charts/llms.txt.
+
+Source: https://github.com/JoulesSpace/charts

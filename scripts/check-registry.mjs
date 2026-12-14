@@ -30,6 +30,8 @@ for (const item of registry.items) {
       errors.push(`${item.name}: missing file ${file.path}`)
       continue
     }
+    // only code has imports; markdown files (the agent skill) show them in examples
+    if (!/\.(tsx?|jsx?|mjs)$/.test(file.path)) continue
     for (const specifier of importsOf(readFileSync(file.path, "utf8"))) {
       if (specifier.startsWith("@/")) {
         const path = specifier.slice(2)
