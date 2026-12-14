@@ -173,9 +173,12 @@ export function ChartFrame({
   )
 }
 
-/** A keyboard focus ring around the chart surface; Recharts makes it focusable, the shadcn container hides the outline. */
+/**
+ * A keyboard focus ring around the chart surface; Recharts makes it focusable, the shadcn container hides the outline.
+ * A click focuses the surface or a layer inside it (bars, slices): no ring then, only for keyboard focus.
+ */
 export const chartFocusRing =
-  "[&_.recharts-surface:focus-visible]:outline-solid [&_.recharts-surface:focus-visible]:outline-2 [&_.recharts-surface:focus-visible]:-outline-offset-2 [&_.recharts-surface:focus-visible]:outline-ring [&_.recharts-surface:focus-visible]:rounded-sm"
+  "[&_.recharts-wrapper_:focus:not(:focus-visible)]:outline-none [&_.recharts-surface:focus-visible]:outline-solid [&_.recharts-surface:focus-visible]:outline-2 [&_.recharts-surface:focus-visible]:-outline-offset-2 [&_.recharts-surface:focus-visible]:outline-ring [&_.recharts-surface:focus-visible]:rounded-sm"
 
 /**
  * Arrow keys step through the marks of a chart whose tooltip belongs to single marks (pie, scatter), where Recharts
