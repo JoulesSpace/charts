@@ -8,6 +8,7 @@ import { formatIssue, type Issue } from "@/lib/core/catalogue"
 import { isMeasure, type Locale } from "@/lib/core/data-types"
 import type { ChartName } from "@/lib/core/define"
 import { coerceRows, detectColumns, type DetectionResult } from "@/lib/core/detect"
+import { safeFields } from "@/lib/core/keys"
 import { isNoFitCode, suggestCharts, type Suggestion } from "@/lib/core/rank"
 import { blockingIssue, validateChart } from "@/lib/core/validate"
 
@@ -51,52 +52,9 @@ export function configFor(suggestion: Pick<Suggestion, "chart" | "props">, rows:
   return config
 }
 
-/** A field name that works as a CSS variable and a JS key: "Einwohner in Tsd." becomes "einwohner_in_tsd". */
-function safeKey(key: string, taken: Set<string>) {
-  let safe = key
-    .normalize("NFKD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/ß/g, "ss")
-    .replace(/[^A-Za-z0-9_]+/g, "_")
-    .replace(/^_+|_+$/g, "")
-    .toLowerCase()
-  if (!safe || /^[0-9]/.test(safe)) safe = `field_${safe}`
-  let unique = safe
-  for (let i = 2; taken.has(unique); i++) unique = `${safe}_${i}`
-  taken.add(unique)
-  return unique
-}
-
-const FIELD_PROPS = ["index", "nameKey", "valueKey", "x", "y", "size", "group"]
-
-/**
- * Column names from a CSV can hold spaces, dots or umlauts; the chart colours are CSS variables named after the
- * fields (`--color-<field>`), so such names are renamed to safe ones. Labels keep the original names.
- */
-function safeKeys(rows: Row[], props: Props): { rows: Row[]; props: Props; renamed: Map<string, string> } {
-  const keys = [...new Set(rows.flatMap((row) => Object.keys(row)))]
-  const taken = new Set<string>()
-  const renamed = new Map(keys.map((key) => [key, /^[A-Za-z_][A-Za-z0-9_]*$/.test(key) && !taken.has(key) ? (taken.add(key), key) : safeKey(key, taken)]))
-  const name = (key: unknown) => (typeof key === "string" ? (renamed.get(key) ?? key) : key)
-  const next: Props = { ...props }
-  for (const prop of FIELD_PROPS) if (prop in next) next[prop] = name(next[prop])
-  if (Array.isArray(next.series)) next.series = next.series.map((item) => (item && typeof item === "object" ? { ...item, key: name((item as { key: string }).key) } : name(item)))
-  return {
-    rows: rows.map((row) => Object.fromEntries(Object.entries(row).map(([key, value]) => [renamed.get(key) ?? key, value]))),
-    props: next,
-    renamed,
-  }
-}
-
 /** The config with the original column names as labels. */
-function withLabels(config: Record<string, { label: string; color?: string }>, original: Props, renamed: Props) {
-  const labels = new Map<string, string>()
-  const pair = (a: unknown, b: unknown) => typeof a === "string" && typeof b === "string" && labels.set(b, a)
-  for (const prop of FIELD_PROPS) pair(original[prop], renamed[prop])
-  const keyOf = (item: unknown) => (typeof item === "string" ? item : (item as { key: string }).key)
-  const after = renamed.series
-  if (Array.isArray(original.series) && Array.isArray(after)) original.series.forEach((item, i) => pair(keyOf(item), keyOf(after[i])))
-  return Object.fromEntries(Object.entries(config).map(([key, entry]) => [key, { ...entry, label: labels.get(key) ?? entry.label }]))
+function withLabels(config: Record<string, { label: string; color?: string }>, labels: Record<string, string>) {
+  return Object.fromEntries(Object.entries(config).map(([key, entry]) => [key, { ...entry, label: labels[key] ?? entry.label }]))
 }
 
 export type RemixResult =
@@ -158,9 +116,9 @@ export function remix(input: string | Row[], chart: ChartName, own: Props = {}, 
     }
   }
 
-  const { rows, props: fields } = safeKeys(coerceRows(input, detection), first.props)
+  const { rows, props: fields, labels } = safeFields(coerceRows(input, detection), first.props)
   const props: Props = { ...styleOf(own), ...fields, data: rows }
-  props.config = withLabels(configFor({ chart, props: fields }, rows), first.props, fields)
+  props.config = withLabels(configFor({ chart, props: fields }, rows), labels)
   const issues = validateChart(CHART_CONTRACTS[chart], props)
   const blocking = blockingIssue(issues)
   if (blocking) {

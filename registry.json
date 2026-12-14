@@ -1049,6 +1049,11 @@
           "target": "lib/core/rank.ts"
         },
         {
+          "path": "lib/core/keys.ts",
+          "type": "registry:lib",
+          "target": "lib/core/keys.ts"
+        },
+        {
           "path": "lib/core/schema.ts",
           "type": "registry:lib",
           "target": "lib/core/schema.ts"
@@ -1230,6 +1235,11 @@
           "path": "lib/core/rank.ts",
           "type": "registry:lib",
           "target": "lib/core/rank.ts"
+        },
+        {
+          "path": "lib/core/keys.ts",
+          "type": "registry:lib",
+          "target": "lib/core/keys.ts"
         },
         {
           "path": "lib/core/schema.ts",

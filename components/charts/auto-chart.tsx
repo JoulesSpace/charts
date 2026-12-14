@@ -17,6 +17,7 @@ import { formatIssue, severityOf } from "@/lib/core/catalogue"
 import type { Locale } from "@/lib/core/data-types"
 import type { ChartName, Intent } from "@/lib/core/define"
 import { coerceRows, detectColumns, type ColumnSchema, type DetectionResult } from "@/lib/core/detect"
+import { safeFields } from "@/lib/core/keys"
 import { isNoFitCode, suggestCharts, type Suggestion, type SuggestResult } from "@/lib/core/rank"
 import { cn } from "@/lib/utils"
 
@@ -44,8 +45,8 @@ export type AutoChartProps = {
 
 const COLORS = ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)", "var(--chart-4)", "var(--chart-5)"]
 
-/** Label and color per drawn field (and per group of a scatter chart). */
-function configFor(suggestion: Suggestion, rows: Record<string, unknown>[]): ChartConfig {
+/** Label and color per drawn field (and per group of a scatter chart); keys are safe, labels the column names. */
+function configFor(suggestion: Pick<Suggestion, "chart" | "props">, rows: Record<string, unknown>[], labels: Record<string, string>): ChartConfig {
   const config: ChartConfig = {}
   const props = suggestion.props
   const fields: string[] =
@@ -56,8 +57,9 @@ function configFor(suggestion: Suggestion, rows: Record<string, unknown>[]): Cha
         : Array.isArray(props.series)
           ? (props.series as string[])
           : []
-  fields.forEach((field, i) => (config[field] = { label: field, color: COLORS[i % COLORS.length] }))
+  fields.forEach((field, i) => (config[field] = { label: labels[field] ?? field, color: COLORS[i % COLORS.length] }))
   if (suggestion.chart === "scatter" && props.group) {
+    // group values are config keys too; scatter reads their color directly, so they keep their text
     const groups = [...new Set(rows.map((row) => String(row[String(props.group)])))]
     groups.forEach((group, i) => (config[group] = { label: group, color: COLORS[i % COLORS.length] }))
   }
@@ -115,13 +117,15 @@ export function AutoChart({
     () => suggestCharts(detection, { locale, intent, chart: wanted, props: chartProps, limit: 4 }),
     [detection, locale, intent, wanted, chartProps]
   )
-  const rows = React.useMemo(() => coerceRows(data, detection), [data, detection])
+  // column names become config keys and so CSS variables: rename them to safe keys, keep the names as labels
+  const best = ranking.suggestions[0]
+  const safe = React.useMemo(() => safeFields(coerceRows(data, detection), best?.props ?? {}), [data, detection, best])
+  const rows = safe.rows
 
   React.useEffect(() => {
     onSuggest?.({ detection, ranking })
   }, [detection, ranking, onSuggest])
 
-  const best = ranking.suggestions[0]
   const csvIssues = detection.csv?.issues ?? []
   const notes = [
     ...csvIssues.map((issue) => formatIssue({ code: issue.code, severity: severityOf(issue.code), params: issue.params }, { locale }).user),
@@ -145,9 +149,9 @@ export function AutoChart({
       {best ? (
         renderChart(best.chart, {
           ...frame,
-          ...best.props,
+          ...safe.props,
           data: rows,
-          config: configFor(best, rows),
+          config: configFor({ chart: best.chart, props: safe.props }, rows, safe.labels),
           className,
           ...(best.chart === "line" || best.chart === "area" || best.chart === "bar" || best.chart === "composed" ? { showLegend: best.fields.length > 2 } : {}),
           note: frame.note ?? (showReason ? reason : undefined),
