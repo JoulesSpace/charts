@@ -10,7 +10,7 @@ import { formatIssue, type Issue } from "@/lib/core/catalogue"
 import { CHART_CONTRACTS } from "@/lib/core/all-contracts"
 import { closest, isCategory, isMeasure, type Locale } from "@/lib/core/data-types"
 import { CHART_NAMES, INTENT_NAMES, type ChartName, type Intent } from "@/lib/core/define"
-import { describeColumn, type DetectedColumn, type DetectionResult } from "@/lib/core/detect"
+import { describeColumn, nameTokens, type DetectedColumn, type DetectionResult } from "@/lib/core/detect"
 
 export type Suggestion = {
   chart: ChartName
@@ -53,7 +53,36 @@ type Draft = { chart: ChartName; score: number; props: Record<string, unknown>; 
 
 const T = (locale: Locale, en: string, de: string) => (locale === "de" ? de : en)
 
-const measuresOf = (columns: DetectedColumn[]) => columns.filter((c) => isMeasure(c.type) && c.cardinality > 0)
+/** Words in a column name that mark a code, a sort key, a footnote or a part of a date, not an amount to plot. */
+const NOT_AMOUNT_WORDS = ["sort", "code", "nr", "no", "id", "footnote", "fussnote", "fußnote", "flag", "rank", "rang", "month", "monat", "year", "jahr", "day", "week", "woche", "hour", "stunde", "date", "datum"]
+
+/**
+ * How much a numeric column looks like the amount a chart should show: a name that says count, money or share
+ * counts for it, decimals count for it, few whole numbers or a name such as "...Sort", "footnote" or "month"
+ * count against it (codes and date parts written as numbers).
+ */
+function amountScore(c: DetectedColumn): number {
+  let score = 0
+  const hint = c.reasons.find((r) => r.code === "nameHint")
+  if (hint && typeof hint.vars?.type === "string" && isMeasure(hint.vars.type as DetectedColumn["type"])) score += 2
+  const tokens = nameTokens(c.key)
+  if (tokens.some((t) => NOT_AMOUNT_WORDS.includes(t) || (t.length > 4 && t.endsWith("sort")))) score -= 3
+  const whole = c.samples.length > 0 && c.samples.every((s) => /^-?\d+$/.test(s.trim()))
+  if (whole && c.cardinality <= 12 && !hint) score -= 2
+  if (c.samples.some((s) => /\d[.,]\d/.test(s))) score += 1
+  return score
+}
+
+/** The measures, the most plottable first (stable for equal scores, so the file order breaks ties). */
+const measuresOf = (columns: DetectedColumn[]) =>
+  columns
+    .filter((c) => isMeasure(c.type) && c.cardinality > 0)
+    .map((c, i) => ({ c, i, score: amountScore(c) }))
+    .sort((a, b) => b.score - a.score || a.i - b.i)
+    .map(({ c }) => c)
+
+/** A column name that is a point in time: wide tables put one year or quarter per column. */
+const TIME_KEY = /^(?:1[6-9]|20)\d{2}(?:\s*-?\s*(?:Q[1-4]|M?\d{2}|W\d{2}))?$/i
 const groupsOf = (columns: DetectedColumn[], max = 50) =>
   columns.filter((c) => (isCategory(c.type) || (c.type === "geo" && (c.facets.geo === "country" || c.facets.geo === "region"))) && c.cardinality >= 2 && c.cardinality <= max)
 
@@ -94,8 +123,27 @@ function drafts(d: DetectionResult, locale: Locale): { drafts: Draft[]; rejected
   const avoid = (name: ChartName, i: number) => contract(name).avoidFor[i].when[locale]
   const reject = (name: ChartName, reason: string) => rejected.push({ chart: name, title: contract(name).title[locale], reason })
 
+  // a wide table: the columns are points in time (2005, 2006, ... or 2020-Q1, ...)
+  const wide = columns.filter((c) => isMeasure(c.type) && TIME_KEY.test(c.key.trim()))
+  const isWide = wide.length >= 3 && wide.length >= measures.length / 2
+  if (isWide) {
+    const label = columns.find((c) => !isMeasure(c.type) && c.isUnique && c.type !== "unknown" && c.type !== "temporal") ?? columns.find((c) => !isMeasure(c.type) && c.type !== "unknown")
+    if (label) {
+      const latest = wide[wide.length - 1]
+      const span = `${wide[0].key.trim()} ${T(locale, "to", "bis")} ${latest.key.trim()}`
+      const reasons = [
+        line(locale, "index", label),
+        seriesLine(locale, [latest]),
+        T(locale, `The columns ${span} are points in time: the bars show the latest, ${latest.key.trim()}. For the trend, reshape to one row per point in time and draw a line.`, `Die Spalten ${span} sind Zeitpunkte: die Balken zeigen den letzten, ${latest.key.trim()}. Für den Verlauf in eine Zeile je Zeitpunkt umformen und eine Linie zeichnen.`),
+      ]
+      if (label.cardinality > 30) reasons.push(avoid("bar", 1))
+      out.push({ chart: "bar", score: 0.9, props: { index: label.key, series: [latest.key], orientation: "horizontal" }, fields: [label.key, latest.key], reasons })
+    }
+  }
+
   // a time axis: line and area
-  const time = temporal.find((c) => c.isUnique) ?? temporal[0]
+  // one point in time (every row the same date) is no axis
+  const time = temporal.find((c) => c.isUnique && c.cardinality >= 2) ?? temporal.find((c) => c.cardinality >= 2)
   const ordered = time ?? columns.find((c) => c.type === "ordinal" && c.isUnique)
   if (ordered && measures.length) {
     const series = sameUnit(measures.filter((m) => m.key !== ordered.key)).slice(0, 8)
@@ -107,16 +155,18 @@ function drafts(d: DetectionResult, locale: Locale): { drafts: Draft[]; rejected
         const names = smaller.map((m) => m.key).join(", ")
         reasons.push(T(locale, `Left out: ${names}, at a very different size it would look flat on the same axis; add it with series, or use the composed chart.`, `Weggelassen: ${names}, bei ganz anderer Größe läge es flach auf derselben Achse; mit series hinzufügen, oder das kombinierte Diagramm nehmen.`))
       }
-      if (!ordered.isUnique) reasons.push(T(locale, "Points in time repeat; sum them per period first.", "Zeitpunkte wiederholen sich; vorher je Zeitraum summieren."))
+      if (!ordered.isUnique) reasons.push(T(locale, "Points in time repeat; sum them per period first, or draw one line per group.", "Zeitpunkte wiederholen sich; vorher je Zeitraum summieren, oder eine Linie je Gruppe zeichnen."))
       const many = d.rows > 24
-      out.push({ chart: "line", score: (isTime ? 0.9 : 0.7) + (many ? 0.06 : 0) - (series.length > 5 ? 0.15 : 0), props: { index: ordered.key, series: series.map((s) => s.key) }, fields: [ordered.key, ...series.map((s) => s.key)], reasons })
+      // repeated points in time (a long table): the line needs the data summed or split first
+      const repeats = ordered.isUnique ? 0 : 0.2
+      out.push({ chart: "line", score: (isTime ? 0.9 : 0.7) + (many ? 0.06 : 0) - (series.length > 5 ? 0.15 : 0) - repeats, props: { index: ordered.key, series: series.map((s) => s.key) }, fields: [ordered.key, ...series.map((s) => s.key)], reasons })
 
       const negatives = series.some((s) => (s.negatives ?? 0) > 0)
       const areaSeries = series.slice(0, 6)
       const stacked = areaSeries.length >= 2 && !negatives
       const areaReasons = [line(locale, "index", ordered), seriesLine(locale, areaSeries), rule("area", stacked ? 1 : 0)]
       if (negatives) areaReasons.push(avoid("area", 1))
-      out.push({ chart: "area", score: negatives ? 0.3 : (isTime ? 0.84 : 0.62) + (stacked ? 0.02 : 0), props: { index: ordered.key, series: areaSeries.map((s) => s.key), ...(stacked ? { stack: "stacked" } : {}) }, fields: [ordered.key, ...areaSeries.map((s) => s.key)], reasons: areaReasons })
+      out.push({ chart: "area", score: negatives ? 0.3 : (isTime ? 0.84 : 0.62) + (stacked ? 0.02 : 0) - repeats, props: { index: ordered.key, series: areaSeries.map((s) => s.key), ...(stacked ? { stack: "stacked" } : {}) }, fields: [ordered.key, ...areaSeries.map((s) => s.key)], reasons: areaReasons })
     }
   } else if (measures.length) {
     reject("line", avoid("line", 0))
@@ -174,8 +224,9 @@ function drafts(d: DetectionResult, locale: Locale): { drafts: Draft[]; rejected
       const units = unitOf(first) !== unitOf(second)
       out.push({
         chart: "composed",
-        // two units over time read best as bars plus a line on its own axis
-        score: axis.type === "temporal" ? (units ? 0.93 : 0.86) : 0.7,
+        // two units over time read best as bars plus a line on its own axis; one unit at two sizes less so, and
+        // repeated points in time need summing first
+        score: (axis.type === "temporal" ? (units ? 0.93 : 0.72) : 0.7) - (axis.isUnique ? 0 : 0.2),
         props: { index: axis.key, series: [{ key: first.key, type: "bar" }, { key: second.key, type: "line", axis: "right" }] },
         fields: [axis.key, first.key, second.key],
         reasons: [line(locale, "index", axis), line(locale, T(locale, "bars", "Balken"), first), line(locale, T(locale, "line, right axis", "Linie, rechte Achse"), second), rule("composed", 2)],
@@ -192,7 +243,7 @@ function drafts(d: DetectionResult, locale: Locale): { drafts: Draft[]; rejected
     if (color) reasons.push(line(locale, T(locale, "group", "Gruppe"), color))
     reasons.push(rule("scatter", 0))
     const many = d.rows >= 12
-    out.push({ chart: "scatter", score: (temporal.length ? 0.5 : 0.72) + (many ? 0.12 : 0) - (d.rows < 3 ? 0.4 : 0), props: { x: x.key, y: y.key, ...(size ? { size: size.key } : {}), ...(color ? { group: color.key } : {}) }, fields: [x.key, y.key, ...(size ? [size.key] : []), ...(color ? [color.key] : [])], reasons })
+    out.push({ chart: "scatter", score: (temporal.length ? 0.5 : 0.72) + (many ? 0.12 : 0) - (d.rows < 3 ? 0.4 : 0) - (isWide ? 0.4 : 0), props: { x: x.key, y: y.key, ...(size ? { size: size.key } : {}), ...(color ? { group: color.key } : {}) }, fields: [x.key, y.key, ...(size ? [size.key] : []), ...(color ? [color.key] : [])], reasons })
   } else if (measures.length === 1) reject("scatter", avoid("scatter", 2))
 
   return { drafts: out, rejected }

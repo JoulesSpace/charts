@@ -66,3 +66,44 @@ describe("suggestCharts", () => {
     assert.ok(r.suggestions[0].summary.includes("Zeitpunkt nach Monat"))
   })
 })
+
+// found on real open-data files (tests/real-csv/)
+describe("suggestCharts: real-file shapes", () => {
+  it("draws the amount, not codes, sort keys or date parts written as numbers", () => {
+    const months = Array.from({ length: 24 }, (_, i) => `${1975 + Math.floor(i / 12)}-${String((i % 12) + 1).padStart(2, "0")}-01`)
+    const r = top({
+      date: months,
+      month: months.map((_, i) => (i % 12) + 1),
+      ndays: months.map((_, i) => 20 + (i % 9)),
+      average: months.map((_, i) => 330 + i * 0.11),
+    })
+    assert.equal(r.suggestions[0].chart, "line")
+    assert.deepEqual((r.suggestions[0].props.series as string[])[0], "average")
+  })
+
+  it("shows the latest year as bars for a wide table with one column per year", () => {
+    const countries = ["Aruba", "Chad", "Peru", "Togo", "Fiji"]
+    const r = top({
+      "Country Name": countries,
+      "2023": [106, 18_000, 33_000, 9_000, 900],
+      "2024": [107, 18_500, 33_500, 9_200, 905],
+      "2025": [108, 19_000, 34_000, 9_400, 910],
+    })
+    assert.equal(r.suggestions[0].chart, "bar")
+    assert.deepEqual(r.suggestions[0].props, { index: "Country Name", series: ["2025"], orientation: "horizontal" })
+    assert.ok(r.suggestions[0].summary.includes("points in time"))
+    assert.notEqual(r.suggestions[0].chart, "scatter")
+  })
+
+  it("draws no line over one single date", () => {
+    const r = top({ day: ["2025-02-23", "2025-02-23", "2025-02-23"], party: ["A", "B", "C"], share: [40, 35, 25] })
+    assert.notEqual(r.suggestions[0].chart, "line")
+    assert.ok(!r.suggestions.some((s) => s.chart === "line"))
+  })
+
+  it("prefers one line over bars plus a line when both measures share a unit", () => {
+    const days = Array.from({ length: 10 }, (_, i) => `2026-01-${String(i + 1).padStart(2, "0")}`)
+    const r = top({ day: days, alarms: days.map((_, i) => 100 + i * 7), groups: days.map((_, i) => 2 + (i % 3)) })
+    assert.equal(r.suggestions[0].chart, "line")
+  })
+})
