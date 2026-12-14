@@ -19,7 +19,6 @@ import {
   Target,
   TrendingUp,
   UsersRound,
-  ZoomIn,
 } from 'lucide-react';
 
 /** Icons for the component pages in the docs navigation, by URL. Pages without an entry have no icon. */
@@ -40,7 +39,6 @@ const icons: Record<string, LucideIcon> = {
   '/docs/charts/diverging': ChartBarStacked,
   '/docs/charts/map': MapIcon,
   '/docs/charts/small-multiples': Grid2x2,
-  '/docs/zoom': ZoomIn,
   '/docs/tables': LayoutGrid,
   '/docs/tables/data-grid': Grid3x3,
   '/docs/tables/live-data': Activity,
