@@ -42,10 +42,16 @@ export function ChartMessagesProvider({
 export const useChartMessages = () => React.useContext(ChartMessagesContext)
 
 /** True when two prop objects hold the same values (shallow). */
+/** The same value, or arrays with the same items: a default like `series = Object.keys(config)` is a new array on every render. */
+function sameValue(a: unknown, b: unknown) {
+  if (Object.is(a, b)) return true
+  return Array.isArray(a) && Array.isArray(b) && a.length === b.length && a.every((item, index) => Object.is(item, b[index]))
+}
+
 function sameProps(a: ChartProps | undefined, b: ChartProps) {
   if (!a) return false
   const keys = Object.keys(b)
-  return keys.length === Object.keys(a).length && keys.every((key) => Object.is(a[key], b[key]))
+  return keys.length === Object.keys(a).length && keys.every((key) => sameValue(a[key], b[key]))
 }
 
 /** Validates a chart's props against its contract; runs again only when a prop changes. */
