@@ -55,7 +55,7 @@ export type ExplainFact =
   | { kind: "max" | "min"; series: string; index: string; value: number; position: number }
   | { kind: "jump"; series: string; from: At; to: At; change: number }
   | { kind: "cross"; series: string; other: string; index: string; value: number; position: number }
-  | { kind: "share"; index: string; value: number; share: number; position: number }
+  | { kind: "share"; index: string; value: number; share: number; position: number; negative?: number }
   | { kind: "lead"; series: string; count: number; of: number }
   | { kind: "total"; value: number; from?: number; to?: number }
   | { kind: "correlation"; r: number; count: number; x: string; y: string }
@@ -165,6 +165,9 @@ const TEXT = {
     mostPositive: (a: string, p: string) => `${a} gets the most positive answers (${p})`,
     mostNegative: (b: string, q: string) => `, ${b} the most negative (${q}).`,
     onlyPositive: (a: string, p: string, q: string) => `${a}: ${p} positive, ${q} negative.`,
+    pairFocus: (s: string, i: string, a: string, j: string, b: string, c: string) => `${s}: ${a} in ${i}, ${b} in ${j} (${c}).`,
+    gapOf: (v: string) => `gap ${v}`,
+    itemRank: (a: string, v: string, k: number, n: number) => `${a}: ${v}, ${k} of ${n} by size.`,
   },
   de: {
     rose: (s: string, a: string, i: string, b: string, j: string, c: string) => `${s} stieg von ${a} (${i}) auf ${b} (${j}), ${c}.`,
@@ -239,6 +242,9 @@ const TEXT = {
     mostPositive: (a: string, p: string) => `${a} bekommt die meisten zustimmenden Antworten (${p})`,
     mostNegative: (b: string, q: string) => `, ${b} die meisten ablehnenden (${q}).`,
     onlyPositive: (a: string, p: string, q: string) => `${a}: ${p} zustimmend, ${q} ablehnend.`,
+    pairFocus: (s: string, i: string, a: string, j: string, b: string, c: string) => `${s}: ${a} (${i}), ${b} (${j}), ${c}.`,
+    gapOf: (v: string) => `Abstand ${v}`,
+    itemRank: (a: string, v: string, k: number, n: number) => `${a}: ${v}, nach Größe Platz ${k} von ${n}.`,
   },
 } as const
 
@@ -749,7 +755,9 @@ function explainPairs(rows: readonly Row[], props: ExplainProps, tools: Tools, k
     facts.push({ kind: "change", series: pair.name, from: { index: a, value: pair.from, position: pair.position }, to: { index: b, value: pair.to, position: pair.position }, change, relative: pair.from > 0 ? change / pair.from : undefined })
   }
   const top = pairs.reduce((best, pair) => (pair.to > best.to ? pair : best))
+  const bottom = pairs.reduce((best, pair) => (pair.to < best.to ? pair : best))
   facts.push({ kind: "max", series: b, index: top.name, value: top.to, position: top.position })
+  facts.push({ kind: "min", series: b, index: bottom.name, value: bottom.to, position: bottom.position })
   const amount = (pair: Pair) => (pair.from > 0 ? percent((pair.to - pair.from) / pair.from, true) : signed(pair.to - pair.from))
 
   if (kind === "slope") {
@@ -827,7 +835,7 @@ function explainDiverging(rows: readonly Row[], props: ExplainProps, tools: Tool
     })
     .filter((item) => item.total > 0)
   if (!items.length) return { text: "", sentences, facts }
-  for (const item of items) facts.push({ kind: "share", index: item.name, value: item.plus, share: item.plus, position: item.position })
+  for (const item of items) facts.push({ kind: "share", index: item.name, value: item.plus, share: item.plus, position: item.position, negative: item.minus })
   if (items.length === 1) {
     sentences.push(t.onlyPositive(indexLabel(items[0].name), percent(items[0].plus), percent(items[0].minus)))
     return { text: sentences.join(" "), sentences, facts }
@@ -987,7 +995,51 @@ export function explain(
                 : kind === "tile-map"
                   ? explainTileMap(rows, props, tools)
                   : explainTrend(rows, props, tools)
-  return { ...result, text: result.sentences.join(" ") }
+  const lead = focusSentence(rows, kind, props, tools)
+  const sentences = lead ? [lead, ...result.sentences.filter((sentence) => sentence !== lead)].slice(0, 3) : result.sentences
+  return { ...result, sentences, text: sentences.join(" ") }
+}
+
+/**
+ * The charts whose `highlight` names rows (items, categories, questions) rather than series: the text leads with
+ * the highlighted row. Undefined when nothing, or more than one row, is highlighted.
+ */
+function focusSentence(rows: readonly Row[], kind: ExplainKind, props: ExplainProps, tools: Tools): string | undefined {
+  if (kind !== "pictogram" && kind !== "slope" && kind !== "dumbbell" && kind !== "diverging") return undefined
+  const { t, format, percent, signed, seriesLabel, indexLabel } = tools
+  const index = (kind === "pictogram" ? props.nameKey : props.index) ?? ""
+  const names = rows.map((row) => String(row[index] ?? ""))
+  const focus = focusKey(props, names)
+  if (focus === undefined) return undefined
+  const row = rows[names.indexOf(focus)]
+  const keys = seriesKeys(props)
+
+  if (kind === "pictogram") {
+    const key = props.valueKey ?? keys[0] ?? ""
+    const value = row[key]
+    if (!isNumber(value)) return undefined
+    const larger = rows.filter((other) => isNumber(other[key]) && (other[key] as number) > value).length
+    const counted = rows.filter((other) => isNumber(other[key])).length
+    return t.itemRank(indexLabel(focus), format(value), larger + 1, counted)
+  }
+  if (kind === "diverging") {
+    if (keys.length < 2) {
+      const value = row[keys[0] ?? ""]
+      return isNumber(value) ? t.single(indexLabel(focus), signed(value)) : undefined
+    }
+    const middle = props.neutral && keys.includes(props.neutral) ? props.neutral : keys.length % 2 === 1 ? keys[(keys.length - 1) / 2] : undefined
+    const at = middle ? keys.indexOf(middle) : keys.length / 2
+    const sum = (list: readonly string[]) => list.reduce((total, key) => total + (isNumber(row[key]) ? Math.abs(row[key] as number) : 0), 0)
+    const total = sum(keys)
+    if (!total) return undefined
+    return t.onlyPositive(indexLabel(focus), percent(sum(keys.slice(middle ? at + 1 : Math.ceil(at))) / total), percent(sum(keys.slice(0, Math.floor(at))) / total))
+  }
+  const [a, b] = keys
+  if (!a || !b || !isNumber(row[a]) || !isNumber(row[b])) return undefined
+  const from = row[a] as number
+  const to = row[b] as number
+  const tail = kind === "dumbbell" ? t.gapOf(format(Math.abs(to - from))) : from > 0 ? percent((to - from) / from, true) : signed(to - from)
+  return t.pairFocus(indexLabel(focus), seriesLabel(a), format(from), seriesLabel(b), format(to), tail)
 }
 
 /** What the automatic insight callouts can point at. */
@@ -997,7 +1049,8 @@ export type InsightKind = (typeof INSIGHT_KINDS)[number]
 /** The insights a chart type shows when `insights` is `true`. */
 export function defaultInsights(kind: ExplainKind): InsightKind[] {
   if (kind === "line" || kind === "area" || kind === "composed") return ["max", "change", "cross"]
-  if (kind === "bar" || kind === "radar") return ["max", "min"]
+  if (kind === "bar" || kind === "radar" || kind === "diverging") return ["max", "min"]
+  if (kind === "slope" || kind === "dumbbell") return ["change"]
   return ["max"]
 }
 
@@ -1011,6 +1064,9 @@ const INSIGHT_TEXT = {
     rise: "biggest rise",
     drop: "biggest drop",
     cross: (a: string, b: string) => `${a} passes ${b}`,
+    gap: "Largest gap",
+    mostPositive: "Most positive",
+    mostNegative: "Most negative",
   },
   de: {
     max: "Höchstwert",
@@ -1021,6 +1077,9 @@ const INSIGHT_TEXT = {
     rise: "größter Anstieg",
     drop: "größter Rückgang",
     cross: (a: string, b: string) => `${a} überholt ${b}`,
+    gap: "Größter Abstand",
+    mostPositive: "Am meisten Zustimmung",
+    mostNegative: "Am meisten Ablehnung",
   },
 } as const
 
@@ -1050,7 +1109,9 @@ export function insightAnnotations(
   const words = INSIGHT_TEXT[tools.locale]
   const { format, signed, seriesLabel } = tools
   const keys = new Set(explanation.facts.flatMap((fact) => ("series" in fact ? [fact.series] : [])))
-  const many = keys.size > 1 && kind !== "pie" && kind !== "radial"
+  // slope and dumbbell: the facts name rows, not series; one pair of values per row
+  const paired = kind === "slope" || kind === "dumbbell"
+  const many = keys.size > 1 && kind !== "pie" && kind !== "radial" && !paired
   const named = (series: string, text: string) => (many ? `${seriesLabel(series)}: ${text}` : text)
   const out: InsightAnnotation[] = []
   const at = (index: string) => (kind === "scatter" ? Number(index) : index)
@@ -1060,13 +1121,28 @@ export function insightAnnotations(
   const minWord = overTime ? words.min : words.lowest
 
   // with a highlighted series, its own extremes
-  const focus = kind === "pie" || kind === "radial" ? undefined : focusKey(options, [...keys])
+  const focus = kind === "pie" || kind === "radial" || paired ? undefined : focusKey(options, [...keys])
   const pick = (which: "max" | "min") => {
     const found = explanation.facts.filter(
       (fact): fact is Extract<ExplainFact, { kind: "max" | "min" }> => fact.kind === which && (!focus || fact.series === focus)
     )
     if (!found.length) return undefined
     return found.reduce((best, fact) => (which === "max" ? fact.value > best.value : fact.value < best.value) ? fact : best)
+  }
+
+  // a scale of answers: the rows with the most positive and the most negative share, on the side they measure
+  const shares = explanation.facts.filter((fact): fact is Extract<ExplainFact, { kind: "share" }> => fact.kind === "share")
+  if (kind === "diverging" && shares.length) {
+    const percent = (value: number) => new Intl.NumberFormat(tools.locale, { style: "percent", maximumFractionDigits: 0 }).format(value)
+    if (kinds.includes("max")) {
+      const best = shares.reduce((top, fact) => (fact.share > top.share ? fact : top))
+      out.push({ type: "point", x: best.index, series: "positive", label: `${words.mostPositive} ${percent(best.share)}`, priority: 3, insight: "max" })
+    }
+    if (kinds.includes("min")) {
+      const worst = shares.reduce((top, fact) => ((fact.negative ?? 0) > (top.negative ?? 0) ? fact : top))
+      if (worst.negative) out.push({ type: "point", x: worst.index, series: "negative", label: `${words.mostNegative} ${percent(worst.negative)}`, priority: 2, insight: "min" })
+    }
+    return out
   }
 
   if (kinds.includes("max")) {
@@ -1087,7 +1163,16 @@ export function insightAnnotations(
       out.push({ type: "point", x: at(min.index), series: min.series, label: named(min.series, `${minWord} ${format(min.value)}`), priority: 1, insight: "min" })
     }
   }
-  if (kinds.includes("change")) {
+  if (kinds.includes("change") && paired) {
+    // the row that moved most (slope) or has the widest gap (dumbbell), at its second value
+    const changes = explanation.facts.filter((fact): fact is Extract<ExplainFact, { kind: "change" }> => fact.kind === "change")
+    const most = changes.length ? changes.reduce((best, fact) => (Math.abs(fact.change) > Math.abs(best.change) ? fact : best)) : undefined
+    if (most && most.change !== 0 && !out.some((item) => item.x === most.series)) {
+      const text = kind === "dumbbell" ? `${words.gap} ${format(Math.abs(most.change))}` : `${signed(most.change)}, ${most.change > 0 ? words.rise : words.drop}`
+      out.push({ type: "point", x: most.series, series: most.to.index, label: text, priority: 2, insight: "change" })
+    }
+  }
+  if (kinds.includes("change") && !paired) {
     const jump = explanation.facts.find((fact): fact is Extract<ExplainFact, { kind: "jump" }> => fact.kind === "jump")
     if (jump && !out.some((item) => item.x === jump.to.index && item.series === jump.series)) {
       const text = `${signed(jump.change)}, ${jump.change > 0 ? words.rise : words.drop}`

@@ -30,7 +30,6 @@ export const slopeContract = defineChart({
       default: "direction",
       description: { en: "Colour the lines by rise and fall, give every item its own colour, or draw them all alike.", de: "Linien nach Anstieg und Rückgang färben, jedem Element eine eigene Farbe geben, oder alle gleich zeichnen." },
     },
-    highlight: { type: "object", description: { en: "Items to stand out; every other line turns grey.", de: "Elemente, die hervortreten; alle anderen Linien werden grau." } },
     showLabels: { type: "boolean", default: true, description: { en: "Write the item and its value at both ends.", de: "Element und Wert an beide Enden schreiben." } },
     showDots: { ...showDots, default: true },
     strokeWidth,

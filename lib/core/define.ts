@@ -156,8 +156,8 @@ export const FRAME_SETTINGS: Record<string, SettingContract> = {
     shape: "string | string[]",
     json: { oneOf: [{ type: "string" }, { type: "array", items: { type: "string" } }] },
     description: {
-      en: "Series keys (pie, radial: slice names) to keep in colour; the rest turns grey and the explanation leads with them.",
-      de: "Reihen (Kreis, Radial: Namen der Stücke), die farbig bleiben; der Rest wird grau, und die Erklärung beginnt mit ihnen.",
+      en: "Series keys to keep in colour (pie, radial: slice names; pictogram, slope, dumbbell, diverging: rows); the rest turns grey and the explanation leads with them.",
+      de: "Reihen, die farbig bleiben (Kreis, Radial: Namen der Stücke; Piktogramm, Slope, Hantel, Divergierend: Zeilen); der Rest wird grau, und die Erklärung beginnt mit ihnen.",
     },
   },
   insights: {
