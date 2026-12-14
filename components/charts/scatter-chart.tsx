@@ -25,6 +25,12 @@ import {
   useKeyboardTooltip,
   type ChartFrameProps,
 } from "@/components/charts/chart-frame"
+import {
+  CartesianAnnotationLayer,
+  highlightConfig,
+  useChartExplanation,
+  type ChartAnnotationProps,
+} from "@/components/charts/chart-annotations"
 import { useChartIssues } from "@/components/charts/chart-messages"
 import { scatterContract } from "@/lib/core/contracts/scatter"
 import {
@@ -68,7 +74,8 @@ export type ScatterChartProps<TData extends object> = {
   yFormatter?: (value: number) => string
   className?: string
 } & ChartFrameProps &
-  ChartStyleProps
+  ChartStyleProps &
+  ChartAnnotationProps
 
 /** The color of a name: from the config, else one of the five chart tokens by position. */
 function colorOf(config: ChartConfig, name: string, position: number) {
@@ -94,6 +101,9 @@ export function ScatterChart<TData extends object>({
   className,
   preset,
   tone,
+  annotations,
+  highlight,
+  insights,
   ...frame
 }: ScatterChartProps<TData>) {
   const style = useChartStyle({ preset, tone })
@@ -125,7 +135,8 @@ export function ScatterChart<TData extends object>({
     return [...byKey].map(([key, points]) => ({ key, points }))
   }, [points, group, y])
 
-  const shown = styledConfig(config, groups.map((item) => item.key), style)
+  const shown = highlightConfig(styledConfig(config, groups.map((item) => item.key), style), highlight, groups.map((item) => item.key))
+  const explained = useChartExplanation("scatter", points, { config, x, y, group, focus: highlight }, { format: yFormatter, annotations, insights })
   const showLegend = showLegendFor(style, ownLegend, groups.length)
   const legendPosition = style.legend === "top" ? "top" : "bottom"
   const label = (key: string) => shown[key]?.label ?? key
@@ -150,6 +161,7 @@ export function ScatterChart<TData extends object>({
       legend={showLegend}
       className={className}
       titleSize={style.titleSize}
+      explanation={explained}
       {...frame}
     >
       <ChartContainer
@@ -243,6 +255,16 @@ export function ScatterChart<TData extends object>({
               ) : null}
             </Scatter>
           ))}
+          <CartesianAnnotationLayer
+            annotations={annotations}
+            insights={explained.insights}
+            data={points}
+            index={x}
+            series={[y]}
+            scatterY={y}
+            fontSize={style.fontSize}
+            format={yFormatter}
+          />
         </RechartsScatterChart>
       </ChartContainer>
     </ChartFrame>

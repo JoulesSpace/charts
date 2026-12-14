@@ -2,6 +2,7 @@
 
 import * as React from "react"
 
+import { useChartExplanation } from "@/components/charts/chart-annotations"
 import { ChartFrame, type ChartFrameProps } from "@/components/charts/chart-frame"
 import { styleFormatter, type ChartStyleProps } from "@/components/charts/chart-style"
 import { MotionChart, rowsToSteps, useLayoutBySize, useMotion, useRaceMotion, type MotionSize, type RaceTiming } from "@/components/charts/motion-chart"
@@ -87,6 +88,7 @@ export function BarRaceChart<TData extends Record<string, unknown>>({
   const { style, timeline: timing, morph } = useMotion({ preset, tone, hold, transition })
   const keys = React.useMemo(() => Object.keys(config), [config])
   const valueFormat = format ?? styleFormatter(style) ?? defaultNumberFormat
+  const explained = useChartExplanation("bar-race", data, { config, index }, { format: valueFormat })
   const series = React.useMemo<RaceSeries[]>(
     () => keys.map((key) => ({ key, label: String(config[key]?.label ?? key), color: config[key]?.color })),
     [keys, config]
@@ -157,7 +159,7 @@ export function BarRaceChart<TData extends Record<string, unknown>>({
   }
 
   return (
-    <ChartFrame kind="bar-horizontal" label={name} empty={count === 0} titleSize={style.titleSize} className={className ?? "aspect-video"} {...frame}>
+    <ChartFrame kind="bar-horizontal" label={name} empty={count === 0} titleSize={style.titleSize} className={className ?? "aspect-video"} explanation={explained} {...frame}>
       <div data-slot="bar-race-chart" data-time={now.toFixed(3)} data-position={mode === "race" ? position.toFixed(3) : undefined} data-step={mode === "race" ? nearest : sample.index} data-flow={mode === "race" ? race.flow : "stepped"} className="grid w-full min-w-0 gap-2">
         <MotionChart
           frame={drawn}

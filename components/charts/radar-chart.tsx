@@ -26,6 +26,12 @@ import {
   shorten,
   type ChartFrameProps,
 } from "@/components/charts/chart-frame"
+import {
+  highlightConfig,
+  PolarAnnotationLayer,
+  useChartExplanation,
+  type ChartAnnotationProps,
+} from "@/components/charts/chart-annotations"
 import { useChartIssues } from "@/components/charts/chart-messages"
 import { radarContract } from "@/lib/core/contracts/radar"
 import {
@@ -66,7 +72,8 @@ export type RadarChartProps<TData extends object> = {
   indexFormatter?: (value: string) => string
   className?: string
 } & ChartFrameProps &
-  ChartStyleProps
+  ChartStyleProps &
+  ChartAnnotationProps
 
 /** One tooltip row with a formatted value, in the look of the default row. */
 function tooltipRow(
@@ -111,6 +118,9 @@ export function RadarChart<TData extends object>({
   className,
   preset,
   tone,
+  annotations,
+  highlight,
+  insights,
   ...frame
 }: RadarChartProps<TData>) {
   const style = useChartStyle({ preset, tone })
@@ -120,9 +130,10 @@ export function RadarChart<TData extends object>({
   const showLegend = showLegendFor(style, ownLegend, series.length)
   const valueFormatter = ownFormatter ?? styleFormatter(style)
   const legendPosition = style.legend === "top" ? "top" : "bottom"
-  const shown = styledConfig(config, series, style)
+  const shown = highlightConfig(styledConfig(config, series, style), highlight)
   const container = containerProps(style)
   const rows = React.useMemo(() => cleanRows(data, series), [data, series])
+  const explained = useChartExplanation("radar", rows, { config, index, series, focus: highlight }, { format: valueFormatter, formatIndex: indexFormatter, annotations, insights })
   const label = chartLabel("Radar chart", series.map((key) => config[key]?.label ?? key))
 
   const issues = useChartIssues(radarContract, { data, config, index, series, grid, strokeWidth, fillOpacity })
@@ -136,6 +147,7 @@ export function RadarChart<TData extends object>({
       legend={showLegend}
       className={className}
       titleSize={style.titleSize}
+      explanation={explained}
       {...frame}
     >
       <ChartContainer
@@ -195,6 +207,15 @@ export function RadarChart<TData extends object>({
               content={<ChartLegendList config={config} verticalAlign={legendPosition} />}
             />
           ) : null}
+          <PolarAnnotationLayer
+            annotations={annotations}
+            insights={explained.insights}
+            data={rows}
+            index={index}
+            series={series}
+            shape="radar"
+            fontSize={style.fontSize}
+          />
         </RechartsRadarChart>
       </ChartContainer>
     </ChartFrame>

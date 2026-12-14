@@ -33,6 +33,12 @@ import {
   shorten,
   type ChartFrameProps,
 } from "@/components/charts/chart-frame"
+import {
+  CartesianAnnotationLayer,
+  highlightConfig,
+  useChartExplanation,
+  type ChartAnnotationProps,
+} from "@/components/charts/chart-annotations"
 import { useChartIssues } from "@/components/charts/chart-messages"
 import { lineContract } from "@/lib/core/contracts/line"
 import {
@@ -86,7 +92,8 @@ export type LineChartProps<TData extends object> = {
   indexFormatter?: (value: string) => string
   className?: string
 } & ChartFrameProps &
-  ChartStyleProps
+  ChartStyleProps &
+  ChartAnnotationProps
 
 /** One tooltip row with a formatted value, in the look of the default row. */
 function tooltipRow(
@@ -147,6 +154,9 @@ export function LineChart<TData extends object>({
   className,
   preset,
   tone,
+  annotations,
+  highlight,
+  insights,
   ...frame
 }: LineChartProps<TData>) {
   const style = useChartStyle({ preset, tone })
@@ -158,9 +168,10 @@ export function LineChart<TData extends object>({
   const showValueAxis = ownValueAxis ?? (style.valueAxis || style.valueLabels === true)
   const valueFormatter = ownFormatter ?? styleFormatter(style)
   const legendPosition = style.legend === "top" ? "top" : "bottom"
-  const shown = styledConfig(config, series, style)
+  const shown = highlightConfig(styledConfig(config, series, style), highlight)
   const container = containerProps(style)
   const rows = React.useMemo(() => cleanRows(data, series), [data, series])
+  const explained = useChartExplanation("line", rows, { config, index, series, focus: highlight }, { format: valueFormatter, formatIndex: indexFormatter, annotations, insights })
   const label = chartLabel("Line chart", series.map((key) => config[key]?.label ?? key))
   // a single point, or one between two gaps, draws no line, so the points get dots
   const dots = showDots || rows.length === 1 || hasGaps(rows, series)
@@ -176,6 +187,7 @@ export function LineChart<TData extends object>({
       legend={showLegend}
       className={className}
       titleSize={style.titleSize}
+      explanation={explained}
       {...frame}
     >
       <ChartContainer
@@ -285,6 +297,15 @@ export function LineChart<TData extends object>({
               </Line>
             )
           })}
+          <CartesianAnnotationLayer
+            annotations={annotations}
+            insights={explained.insights}
+            data={rows}
+            index={index}
+            series={series}
+            fontSize={style.fontSize}
+            format={valueFormatter}
+          />
         </ComposedChart>
       </ChartContainer>
     </ChartFrame>

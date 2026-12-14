@@ -23,6 +23,12 @@ import {
   type ChartFrameProps,
   type ChartSelectProps,
 } from "@/components/charts/chart-frame"
+import {
+  highlightConfig,
+  PolarAnnotationLayer,
+  useChartExplanation,
+  type ChartAnnotationProps,
+} from "@/components/charts/chart-annotations"
 import { useChartIssues } from "@/components/charts/chart-messages"
 import { pieContract } from "@/lib/core/contracts/pie"
 import {
@@ -58,7 +64,8 @@ export type PieChartProps<TData extends object> = {
   className?: string
 } & ChartFrameProps &
   ChartSelectProps &
-  ChartStyleProps
+  ChartStyleProps &
+  ChartAnnotationProps
 
 /** The color of a name: from the config, else one of the five chart tokens by position. */
 function colorOf(config: ChartConfig, name: string, position: number) {
@@ -83,6 +90,9 @@ export function PieChart<TData extends object>({
   tone,
   onSelect,
   selected,
+  annotations,
+  highlight,
+  insights,
   ...frame
 }: PieChartProps<TData>) {
   const style = useChartStyle({ preset, tone })
@@ -93,8 +103,11 @@ export function PieChart<TData extends object>({
   const container = containerProps(style)
   // with a highlight palette the first slice keeps its colour and the others turn grey
   const shown = React.useMemo(
-    () => styledConfig(config, (Array.isArray(data) ? data : []).map((row) => String(row[nameKey])), style),
-    [config, data, nameKey, style]
+    () => {
+      const names = (Array.isArray(data) ? data : []).map((row) => String(row[nameKey]))
+      return highlightConfig(styledConfig(config, names, style), highlight, names)
+    },
+    [config, data, nameKey, style, highlight]
   )
   // every slice takes the color of its name from the config; names without one get a chart token.
   // A slice needs a size above zero: negative, zero and missing values are left out.
@@ -117,6 +130,7 @@ export function PieChart<TData extends object>({
     [slices, valueKey]
   )
   const { keyboard, tooltip } = useKeyboardTooltip(slices.length)
+  const explained = useChartExplanation("pie", slices, { config, nameKey, valueKey, focus: highlight }, { format: valueFormatter, annotations, insights })
   const showLegend = showLegendFor(style, ownLegend, slices.length)
   const label = chartLabel(
     "Pie chart",
@@ -140,6 +154,7 @@ export function PieChart<TData extends object>({
       legend={showLegend}
       className={className}
       titleSize={style.titleSize}
+      explanation={explained}
       {...frame}
     >
       <ChartContainer
@@ -238,6 +253,16 @@ export function PieChart<TData extends object>({
               content={<ChartLegendList config={config} nameKey={nameKey} verticalAlign={legendPosition} />}
             />
           ) : null}
+          <PolarAnnotationLayer
+            annotations={annotations}
+            insights={explained.insights}
+            data={slices}
+            index={nameKey}
+            series={[valueKey]}
+            shape="pie"
+            innerRadius={donut ? 0.6 : 0}
+            fontSize={style.fontSize}
+          />
         </RechartsPieChart>
       </ChartContainer>
     </ChartFrame>

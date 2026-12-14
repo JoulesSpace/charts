@@ -36,6 +36,12 @@ import {
   type ChartFrameProps,
   type ChartSelectProps,
 } from "@/components/charts/chart-frame"
+import {
+  CartesianAnnotationLayer,
+  highlightConfig,
+  useChartExplanation,
+  type ChartAnnotationProps,
+} from "@/components/charts/chart-annotations"
 import { useChartIssues } from "@/components/charts/chart-messages"
 import { barContract } from "@/lib/core/contracts/bar"
 import {
@@ -90,7 +96,8 @@ export type BarChartProps<TData extends object> = {
   className?: string
 } & ChartFrameProps &
   ChartSelectProps &
-  ChartStyleProps
+  ChartStyleProps &
+  ChartAnnotationProps
 
 /** One tooltip row with a formatted value, in the look of the default row. */
 function tooltipRow(
@@ -140,6 +147,9 @@ export function BarChart<TData extends object>({
   tone,
   onSelect,
   selected,
+  annotations,
+  highlight,
+  insights,
   ...frame
 }: BarChartProps<TData>) {
   const style = useChartStyle({ preset, tone })
@@ -152,10 +162,11 @@ export function BarChart<TData extends object>({
   const showValueAxis = ownValueAxis ?? (style.valueAxis || (style.valueLabels === true && !showLabels))
   const valueFormatter = ownFormatter ?? styleFormatter(style)
   const legendPosition = style.legend === "top" ? "top" : "bottom"
-  const shown = styledConfig(config, series, style)
+  const shown = highlightConfig(styledConfig(config, series, style), highlight)
   const container = containerProps(style)
   const horizontal = orientation === "horizontal"
   const rows = React.useMemo(() => cleanRows(data, series), [data, series])
+  const explained = useChartExplanation("bar", rows, { config, index, series, stacked, focus: highlight }, { format: valueFormatter, formatIndex: indexFormatter, annotations, insights })
   const label = chartLabel("Bar chart", series.map((key) => config[key]?.label ?? key))
   // long category names are cut; horizontal bars give them as much room as the longest needs, up to a limit
   const formatIndex = indexFormatter ?? ((value: string) => shorten(value, horizontal ? 16 : 12))
@@ -192,6 +203,7 @@ export function BarChart<TData extends object>({
       legend={showLegend}
       className={className}
       titleSize={style.titleSize}
+      explanation={explained}
       {...frame}
     >
       <ChartContainer
@@ -309,6 +321,18 @@ export function BarChart<TData extends object>({
               </Bar>
             )
           })}
+          <CartesianAnnotationLayer
+            annotations={annotations}
+            insights={explained.insights}
+            data={rows}
+            index={index}
+            series={series}
+            indexAxis={horizontal ? "y" : "x"}
+            stack={stacked ? "stacked" : "none"}
+            bars
+            fontSize={style.fontSize}
+            format={valueFormatter}
+          />
         </RechartsBarChart>
       </ChartContainer>
     </ChartFrame>

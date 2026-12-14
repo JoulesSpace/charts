@@ -25,6 +25,7 @@ import {
   hasValues,
   type ChartFrameProps,
 } from "@/components/charts/chart-frame"
+import { highlightConfig, useChartExplanation, type ChartAnnotationProps } from "@/components/charts/chart-annotations"
 import { useChartIssues } from "@/components/charts/chart-messages"
 import { radialContract } from "@/lib/core/contracts/radial"
 import {
@@ -63,7 +64,8 @@ export type RadialChartProps<TData extends object> = {
   valueFormatter?: (value: number) => string
   className?: string
 } & ChartFrameProps &
-  ChartStyleProps
+  ChartStyleProps &
+  ChartAnnotationProps
 
 /** The color of a name: from the config, else one of the five chart tokens by position. */
 function colorOf(config: ChartConfig, name: string, position: number) {
@@ -88,6 +90,9 @@ export function RadialChart<TData extends object>({
   className,
   preset,
   tone,
+  annotations,
+  highlight,
+  insights,
   ...frame
 }: RadialChartProps<TData>) {
   const style = useChartStyle({ preset, tone })
@@ -96,8 +101,11 @@ export function RadialChart<TData extends object>({
   const container = containerProps(style)
   // with a highlight palette the first ring keeps its colour and the others turn grey
   const shown = React.useMemo(
-    () => styledConfig(config, (Array.isArray(data) ? data : []).map((row) => String(row[nameKey])), style),
-    [config, data, nameKey, style]
+    () => {
+      const names = (Array.isArray(data) ? data : []).map((row) => String(row[nameKey]))
+      return highlightConfig(styledConfig(config, names, style), highlight, names)
+    },
+    [config, data, nameKey, style, highlight]
   )
   // every ring takes the color of its name from the config; a ring needs a value of zero or more
   const rings = React.useMemo(
@@ -113,6 +121,7 @@ export function RadialChart<TData extends object>({
         }),
     [data, shown, nameKey, valueKey]
   )
+  const explained = useChartExplanation("radial", Array.isArray(data) ? data : [], { config, nameKey, valueKey, max, focus: highlight }, { format: valueFormatter, annotations })
   const label = chartLabel(
     "Radial chart",
     rings.map((row) => config[String(row[nameKey])]?.label ?? String(row[nameKey]))
@@ -131,6 +140,7 @@ export function RadialChart<TData extends object>({
       legend={showLegend}
       className={className}
       titleSize={style.titleSize}
+      explanation={explained}
       {...frame}
     >
       <ChartContainer

@@ -3,7 +3,7 @@
 import * as React from "react"
 import { useActiveTooltipDataPoints } from "recharts"
 
-import { useChartProblem, useEmptyMessage } from "@/components/charts/chart-messages"
+import { useChartMessages, useChartProblem, useEmptyMessage } from "@/components/charts/chart-messages"
 import { ChartSkeleton, type ChartSkeletonKind } from "@/components/charts/chart-skeleton"
 import { chartMinHeight, legendEntry, type LegendEntry } from "@/components/charts/chart-style"
 import type { ChartConfig } from "@/components/ui/chart"
@@ -20,8 +20,13 @@ export type ChartFrameProps = {
   source?: React.ReactNode
   /** A remark below the chart, for example how a value was calculated. */
   note?: React.ReactNode
-  /** A text alternative: what the chart shows, in a sentence or two, for screen readers. */
+  /**
+   * A text alternative: what the chart shows, in a sentence or two, for screen readers. Without it the chart
+   * explains itself: a summary generated from the data it draws (trend, extremes, shares).
+   */
   description?: string
+  /** Show the generated explanation under the chart as a "How to read this" line. */
+  showExplanation?: boolean
   /** Show a placeholder in the shape of the chart while the data loads. */
   loading?: boolean
   /** Shown instead of the chart when there is nothing to draw. */
@@ -48,6 +53,11 @@ type FrameProps = ChartFrameProps & {
   titleSize?: "sm" | "md" | "lg"
   /** Size classes of the chart; the placeholder and the empty state take them too. */
   className?: string
+  /**
+   * The generated explanation of the chart, shown with `showExplanation`; with the labels of its annotations
+   * (`notes`) it is the text alternative when there is no `description`.
+   */
+  explanation?: { text: string; notes?: string }
   children: React.ReactNode
 }
 
@@ -69,7 +79,9 @@ export function ChartFrame({
   subtitle,
   source,
   note,
-  description,
+  description: ownDescription,
+  showExplanation = false,
+  explanation,
   loading = false,
   emptyMessage,
   messages,
@@ -91,6 +103,10 @@ export function ChartFrame({
     () => false
   )
   const pending = loading || !inBrowser
+  // generated after hydration only: numbers are formatted in the visitor's locale, which the server does not know
+  const generated = inBrowser ? [explanation?.text, explanation?.notes].filter(Boolean).join(" ") : ""
+  const description = ownDescription ?? (generated || undefined)
+  const { locale = "en" } = useChartMessages()
   const problem = useChartProblem(issues, messages)
   const defaultEmpty = useEmptyMessage(messages)
   const emptyText = emptyMessage ?? defaultEmpty
@@ -165,6 +181,12 @@ export function ChartFrame({
         </p>
       ) : null}
       {body}
+      {showExplanation && explanation?.text && !pending && !empty && !problem ? (
+        <p data-slot="chart-explanation" className="text-sm leading-relaxed text-muted-foreground">
+          <span className="font-medium text-foreground">{locale === "de" ? "So liest man das:" : "How to read this:"}</span>{" "}
+          {explanation.text}
+        </p>
+      ) : null}
       {source || note ? (
         <figcaption className="grid gap-0.5 text-xs leading-relaxed text-muted-foreground">
           {note ? <span data-slot="chart-note">{note}</span> : null}

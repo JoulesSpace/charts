@@ -2,6 +2,7 @@
 
 import * as React from "react"
 
+import { useChartExplanation } from "@/components/charts/chart-annotations"
 import { ChartFrame, type ChartFrameProps } from "@/components/charts/chart-frame"
 import { styleFormatter, type ChartStyleProps } from "@/components/charts/chart-style"
 import { MotionChart, useLayoutBySize, useRaceMotion, type MotionSize, type RaceTiming } from "@/components/charts/motion-chart"
@@ -81,6 +82,12 @@ export function TileMapChart<TData extends Record<string, unknown>>({
   const race = useRaceMotion({ preset, tone, hold, transition, easing })
   const style = race.style
   const valueFormat = format ?? styleFormatter(style) ?? defaultNumberFormat
+  const explained = useChartExplanation(
+    "tile-map",
+    data,
+    { index, series: tiles.map((tile) => tile.key) },
+    { format: valueFormat, labels: Object.fromEntries(tiles.map((tile) => [tile.key, tile.label ?? tile.key])) }
+  )
   const steps = React.useMemo<TileStep[]>(
     () =>
       (Array.isArray(data) ? data : []).map((row) => ({
@@ -132,7 +139,7 @@ export function TileMapChart<TData extends Record<string, unknown>>({
   const filled = step ? Object.values(step.values).filter((value) => value !== undefined).length : 0
 
   return (
-    <ChartFrame kind="bar" label={name} empty={steps.length === 0 || tiles.length === 0} titleSize={style.titleSize} className={className ?? "aspect-[4/3]"} {...frame}>
+    <ChartFrame kind="bar" label={name} empty={steps.length === 0 || tiles.length === 0} titleSize={style.titleSize} className={className ?? "aspect-[4/3]"} explanation={explained} {...frame}>
       <div data-slot="tile-map-chart" data-time={now.toFixed(3)} data-position={position.toFixed(3)} data-flow={race.flow} className="grid w-full min-w-0 gap-2">
         <MotionChart
           frame={(size) => frameAtPosition(layout(size), position)}

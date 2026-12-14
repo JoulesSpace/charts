@@ -31,6 +31,12 @@ import {
   shorten,
   type ChartFrameProps,
 } from "@/components/charts/chart-frame"
+import {
+  CartesianAnnotationLayer,
+  highlightConfig,
+  useChartExplanation,
+  type ChartAnnotationProps,
+} from "@/components/charts/chart-annotations"
 import { useChartIssues } from "@/components/charts/chart-messages"
 import { composedContract } from "@/lib/core/contracts/composed"
 import {
@@ -82,7 +88,8 @@ export type ComposedChartProps<TData extends object> = {
   indexFormatter?: (value: string) => string
   className?: string
 } & ChartFrameProps &
-  ChartStyleProps
+  ChartStyleProps &
+  ChartAnnotationProps
 
 export function ComposedChart<TData extends object>({
   data,
@@ -101,6 +108,9 @@ export function ComposedChart<TData extends object>({
   className,
   preset,
   tone,
+  annotations,
+  highlight,
+  insights,
   ...frame
 }: ComposedChartProps<TData>) {
   const style = useChartStyle({ preset, tone })
@@ -112,10 +122,11 @@ export function ComposedChart<TData extends object>({
   const valueFormatter = ownFormatter ?? styleFormatter(style)
   const rightValueFormatter = ownRightFormatter ?? valueFormatter
   const legendPosition = style.legend === "top" ? "top" : "bottom"
-  const shown = styledConfig(config, series.map((item) => item.key), style)
+  const shown = highlightConfig(styledConfig(config, series.map((item) => item.key), style), highlight)
   const container = containerProps(style)
   const keys = React.useMemo(() => series.map((item) => item.key), [series])
   const rows = React.useMemo(() => cleanRows(data, keys), [data, keys])
+  const explained = useChartExplanation("composed", rows, { config, index, series, focus: highlight }, { format: valueFormatter, formatIndex: indexFormatter, annotations, insights })
   const label = chartLabel("Composed chart", keys.map((key) => config[key]?.label ?? key))
   const leftKeys = series.filter((item) => item.axis !== "right").map((item) => item.key)
   const hasRightAxis = series.some((item) => item.axis === "right")
@@ -135,6 +146,7 @@ export function ComposedChart<TData extends object>({
       legend={showLegend}
       className={className}
       titleSize={style.titleSize}
+      explanation={explained}
       {...frame}
     >
       <ChartContainer
@@ -224,6 +236,19 @@ export function ComposedChart<TData extends object>({
               <Line key={key} dataKey={key} yAxisId={axis} type={curve} stroke={color} strokeWidth={strokeWidth} dot={rows.length === 1 || style.dots ? { r: strokeWidth + 1, fill: color } : false} {...animationProps(style)} />
             )
           })}
+          <CartesianAnnotationLayer
+            annotations={annotations}
+            insights={explained.insights}
+            data={rows}
+            index={index}
+            series={keys}
+            stacked={series.filter((item) => item.stack).map((item) => item.key)}
+            stack={series.some((item) => item.stack) ? "stacked" : "none"}
+            valueAxisId="left"
+            axisOf={(key) => series.find((item) => item.key === key)?.axis ?? "left"}
+            fontSize={style.fontSize}
+            format={valueFormatter}
+          />
         </RechartsComposedChart>
       </ChartContainer>
     </ChartFrame>

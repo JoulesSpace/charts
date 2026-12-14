@@ -2,6 +2,7 @@
 
 import * as React from "react"
 
+import { useChartExplanation } from "@/components/charts/chart-annotations"
 import { ChartFrame, type ChartFrameProps } from "@/components/charts/chart-frame"
 import { styleFormatter, type ChartStyleProps } from "@/components/charts/chart-style"
 import { MotionChart, rowsToSteps, useLayoutBySize, useRaceMotion, type MotionSize, type RaceTiming } from "@/components/charts/motion-chart"
@@ -90,6 +91,7 @@ export function LineRaceChart<TData extends Record<string, unknown>>({
   const domain = yDomain ?? race.motion.yDomain ?? "fixed"
   const keys = React.useMemo(() => Object.keys(config), [config])
   const valueFormat = format ?? styleFormatter(style) ?? defaultNumberFormat
+  const explained = useChartExplanation("line-race", data, { config, index }, { format: valueFormat })
   const series = React.useMemo<RaceSeries[]>(
     () => keys.map((key) => ({ key, label: String(config[key]?.label ?? key), color: config[key]?.color })),
     [keys, config]
@@ -135,7 +137,7 @@ export function LineRaceChart<TData extends Record<string, unknown>>({
     .sort((a, b) => b.value - a.value)[0]
 
   return (
-    <ChartFrame kind="line" label={name} empty={steps.length === 0} titleSize={style.titleSize} className={className ?? "aspect-video"} {...frame}>
+    <ChartFrame kind="line" label={name} empty={steps.length === 0} titleSize={style.titleSize} className={className ?? "aspect-video"} explanation={explained} {...frame}>
       <div
         data-slot="line-race-chart"
         data-time={now.toFixed(3)}
