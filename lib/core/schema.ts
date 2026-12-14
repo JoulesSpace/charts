@@ -28,6 +28,7 @@ type JsonSchema = Record<string, unknown>
 
 function settingSchema(setting: SettingContract): JsonSchema | undefined {
   const description = setting.description.en
+  if (setting.json) return { ...setting.json, description, ...(setting.default !== undefined ? { default: setting.default } : {}) }
   switch (setting.type) {
     case "enum":
       return { enum: setting.values, description, ...(setting.default !== undefined ? { default: setting.default } : {}) }

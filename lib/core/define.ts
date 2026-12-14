@@ -64,6 +64,10 @@ export type SettingContract = {
   description: Localized
   /** For settings inside a list item, such as `series[].type`. */
   item?: string
+  /** The type as the docs write it when `type` alone cannot say it, such as "Annotation[]". */
+  shape?: string
+  /** The JSON Schema of the value when `type` alone cannot say it (lists, either-or). */
+  json?: Record<string, unknown>
 }
 
 /** A situation the chart is wrong for, and what to use instead. */
@@ -110,6 +114,51 @@ export const FRAME_SETTINGS: Record<string, SettingContract> = {
     description: {
       en: "Replace the message of any error code for this chart.",
       de: "Die Meldung jedes Fehlercodes für dieses Diagramm ersetzen.",
+    },
+  },
+  showExplanation: {
+    type: "boolean",
+    default: false,
+    description: {
+      en: "Show the generated plain-language explanation under the chart (\"How to read this\"). Without a description it is also the text for screen readers.",
+      de: "Die erzeugte Erklärung in einfacher Sprache unter dem Diagramm zeigen („So liest man das“). Ohne description ist sie auch der Text für Screenreader.",
+    },
+  },
+  annotations: {
+    type: "object",
+    shape: "Annotation[]",
+    json: {
+      type: "array",
+      items: {
+        oneOf: [
+          { type: "object", required: ["type", "x", "label"], properties: { type: { const: "point" }, x: { type: ["string", "number"] }, y: { type: "number" }, series: { type: "string" }, label: { type: "string" }, priority: { type: "number" } } },
+          { type: "object", required: ["type", "value"], properties: { type: { const: "line" }, axis: { enum: ["index", "value"] }, value: { type: ["string", "number"] }, label: { type: "string" }, stroke: { enum: ["dashed", "solid"] } } },
+          { type: "object", required: ["type", "from", "to"], properties: { type: { const: "range" }, axis: { enum: ["index", "value"] }, from: { type: ["string", "number"] }, to: { type: ["string", "number"] }, label: { type: "string" } } },
+        ],
+      },
+    },
+    description: {
+      en: "Notes in data coordinates: { type: \"point\", x, label } (callout with a leader line), { type: \"line\", value, label } (threshold; axis \"index\" for an event), { type: \"range\", from, to, label } (band).",
+      de: "Anmerkungen in Datenkoordinaten: { type: \"point\", x, label } (Callout mit Führungslinie), { type: \"line\", value, label } (Schwelle; axis \"index\" für ein Ereignis), { type: \"range\", from, to, label } (Band).",
+    },
+  },
+  highlight: {
+    type: "string",
+    shape: "string | string[]",
+    json: { oneOf: [{ type: "string" }, { type: "array", items: { type: "string" } }] },
+    description: {
+      en: "Series keys (pie, radial: slice names) to keep in colour; the rest turns grey and the explanation leads with them.",
+      de: "Reihen (Kreis, Radial: Namen der Stücke), die farbig bleiben; der Rest wird grau, und die Erklärung beginnt mit ihnen.",
+    },
+  },
+  insights: {
+    type: "boolean",
+    shape: "boolean | (\"max\" | \"min\" | \"change\" | \"cross\")[]",
+    default: false,
+    json: { oneOf: [{ type: "boolean" }, { type: "array", items: { enum: ["max", "min", "change", "cross"] } }] },
+    description: {
+      en: "Label the most telling points automatically: maximum, minimum, biggest change, where one series overtakes another.",
+      de: "Die aussagekräftigsten Punkte selbst beschriften: Maximum, Minimum, größte Veränderung, wo eine Reihe eine andere überholt.",
     },
   },
 }

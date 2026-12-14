@@ -70,6 +70,21 @@
           "path": "lib/core/contracts/area.ts",
           "type": "registry:lib",
           "target": "lib/core/contracts/area.ts"
+        },
+        {
+          "path": "components/charts/chart-annotations.tsx",
+          "type": "registry:component",
+          "target": "components/charts/chart-annotations.tsx"
+        },
+        {
+          "path": "lib/core/annotations.ts",
+          "type": "registry:lib",
+          "target": "lib/core/annotations.ts"
+        },
+        {
+          "path": "lib/core/explain.ts",
+          "type": "registry:lib",
+          "target": "lib/core/explain.ts"
         }
       ],
       "categories": [
@@ -143,6 +158,21 @@
           "path": "lib/core/contracts/bar.ts",
           "type": "registry:lib",
           "target": "lib/core/contracts/bar.ts"
+        },
+        {
+          "path": "components/charts/chart-annotations.tsx",
+          "type": "registry:component",
+          "target": "components/charts/chart-annotations.tsx"
+        },
+        {
+          "path": "lib/core/annotations.ts",
+          "type": "registry:lib",
+          "target": "lib/core/annotations.ts"
+        },
+        {
+          "path": "lib/core/explain.ts",
+          "type": "registry:lib",
+          "target": "lib/core/explain.ts"
         }
       ],
       "categories": [
@@ -216,6 +246,21 @@
           "path": "lib/core/contracts/line.ts",
           "type": "registry:lib",
           "target": "lib/core/contracts/line.ts"
+        },
+        {
+          "path": "components/charts/chart-annotations.tsx",
+          "type": "registry:component",
+          "target": "components/charts/chart-annotations.tsx"
+        },
+        {
+          "path": "lib/core/annotations.ts",
+          "type": "registry:lib",
+          "target": "lib/core/annotations.ts"
+        },
+        {
+          "path": "lib/core/explain.ts",
+          "type": "registry:lib",
+          "target": "lib/core/explain.ts"
         }
       ],
       "categories": [
@@ -289,6 +334,21 @@
           "path": "lib/core/contracts/pie.ts",
           "type": "registry:lib",
           "target": "lib/core/contracts/pie.ts"
+        },
+        {
+          "path": "components/charts/chart-annotations.tsx",
+          "type": "registry:component",
+          "target": "components/charts/chart-annotations.tsx"
+        },
+        {
+          "path": "lib/core/annotations.ts",
+          "type": "registry:lib",
+          "target": "lib/core/annotations.ts"
+        },
+        {
+          "path": "lib/core/explain.ts",
+          "type": "registry:lib",
+          "target": "lib/core/explain.ts"
         }
       ],
       "categories": [
@@ -362,6 +422,21 @@
           "path": "lib/core/contracts/radar.ts",
           "type": "registry:lib",
           "target": "lib/core/contracts/radar.ts"
+        },
+        {
+          "path": "components/charts/chart-annotations.tsx",
+          "type": "registry:component",
+          "target": "components/charts/chart-annotations.tsx"
+        },
+        {
+          "path": "lib/core/annotations.ts",
+          "type": "registry:lib",
+          "target": "lib/core/annotations.ts"
+        },
+        {
+          "path": "lib/core/explain.ts",
+          "type": "registry:lib",
+          "target": "lib/core/explain.ts"
         }
       ],
       "categories": [
@@ -435,6 +510,21 @@
           "path": "lib/core/contracts/radial.ts",
           "type": "registry:lib",
           "target": "lib/core/contracts/radial.ts"
+        },
+        {
+          "path": "components/charts/chart-annotations.tsx",
+          "type": "registry:component",
+          "target": "components/charts/chart-annotations.tsx"
+        },
+        {
+          "path": "lib/core/annotations.ts",
+          "type": "registry:lib",
+          "target": "lib/core/annotations.ts"
+        },
+        {
+          "path": "lib/core/explain.ts",
+          "type": "registry:lib",
+          "target": "lib/core/explain.ts"
         }
       ],
       "categories": [
@@ -508,6 +598,21 @@
           "path": "lib/core/contracts/composed.ts",
           "type": "registry:lib",
           "target": "lib/core/contracts/composed.ts"
+        },
+        {
+          "path": "components/charts/chart-annotations.tsx",
+          "type": "registry:component",
+          "target": "components/charts/chart-annotations.tsx"
+        },
+        {
+          "path": "lib/core/annotations.ts",
+          "type": "registry:lib",
+          "target": "lib/core/annotations.ts"
+        },
+        {
+          "path": "lib/core/explain.ts",
+          "type": "registry:lib",
+          "target": "lib/core/explain.ts"
         }
       ],
       "categories": [
@@ -581,6 +686,21 @@
           "path": "lib/core/contracts/scatter.ts",
           "type": "registry:lib",
           "target": "lib/core/contracts/scatter.ts"
+        },
+        {
+          "path": "components/charts/chart-annotations.tsx",
+          "type": "registry:component",
+          "target": "components/charts/chart-annotations.tsx"
+        },
+        {
+          "path": "lib/core/annotations.ts",
+          "type": "registry:lib",
+          "target": "lib/core/annotations.ts"
+        },
+        {
+          "path": "lib/core/explain.ts",
+          "type": "registry:lib",
+          "target": "lib/core/explain.ts"
         }
       ],
       "categories": [
@@ -928,6 +1048,21 @@
           "path": "lib/core/contracts/scatter.ts",
           "type": "registry:lib",
           "target": "lib/core/contracts/scatter.ts"
+        },
+        {
+          "path": "components/charts/chart-annotations.tsx",
+          "type": "registry:component",
+          "target": "components/charts/chart-annotations.tsx"
+        },
+        {
+          "path": "lib/core/annotations.ts",
+          "type": "registry:lib",
+          "target": "lib/core/annotations.ts"
+        },
+        {
+          "path": "lib/core/explain.ts",
+          "type": "registry:lib",
+          "target": "lib/core/explain.ts"
         }
       ],
       "categories": [
@@ -948,6 +1083,65 @@
       ],
       "categories": [
         "theming"
+      ]
+    },
+    {
+      "name": "chart-annotations",
+      "type": "registry:component",
+      "title": "Chart annotations and explanations",
+      "description": "Callouts with leader lines, threshold and event lines, bands, automatic insight labels and a plain-language explanation generated from the data; ChartExplanation shows it anywhere.",
+      "dependencies": [
+        "recharts"
+      ],
+      "registryDependencies": [
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "components/charts/chart-annotations.tsx",
+          "type": "registry:component",
+          "target": "components/charts/chart-annotations.tsx"
+        },
+        {
+          "path": "components/charts/chart-messages.tsx",
+          "type": "registry:component",
+          "target": "components/charts/chart-messages.tsx"
+        },
+        {
+          "path": "components/charts/chart-style.ts",
+          "type": "registry:component",
+          "target": "components/charts/chart-style.ts"
+        },
+        {
+          "path": "lib/core/annotations.ts",
+          "type": "registry:lib",
+          "target": "lib/core/annotations.ts"
+        },
+        {
+          "path": "lib/core/explain.ts",
+          "type": "registry:lib",
+          "target": "lib/core/explain.ts"
+        },
+        {
+          "path": "lib/core/catalogue.ts",
+          "type": "registry:lib",
+          "target": "lib/core/catalogue.ts"
+        },
+        {
+          "path": "lib/core/data-types.ts",
+          "type": "registry:lib",
+          "target": "lib/core/data-types.ts"
+        },
+        {
+          "path": "lib/core/define.ts",
+          "type": "registry:lib",
+          "target": "lib/core/define.ts"
+        },
+        {
+          "path": "lib/core/validate.ts",
+          "type": "registry:lib",
+          "target": "lib/core/validate.ts"
+        }
       ]
     },
     {
@@ -1057,6 +1251,16 @@
           "path": "lib/core/schema.ts",
           "type": "registry:lib",
           "target": "lib/core/schema.ts"
+        },
+        {
+          "path": "lib/core/annotations.ts",
+          "type": "registry:lib",
+          "target": "lib/core/annotations.ts"
+        },
+        {
+          "path": "lib/core/explain.ts",
+          "type": "registry:lib",
+          "target": "lib/core/explain.ts"
         },
         {
           "path": "lib/core/all-contracts.ts",
@@ -1305,6 +1509,21 @@
           "path": "components/charts/chart-style.ts",
           "type": "registry:component",
           "target": "components/charts/chart-style.ts"
+        },
+        {
+          "path": "components/charts/chart-annotations.tsx",
+          "type": "registry:component",
+          "target": "components/charts/chart-annotations.tsx"
+        },
+        {
+          "path": "lib/core/annotations.ts",
+          "type": "registry:lib",
+          "target": "lib/core/annotations.ts"
+        },
+        {
+          "path": "lib/core/explain.ts",
+          "type": "registry:lib",
+          "target": "lib/core/explain.ts"
         }
       ],
       "categories": [
@@ -1668,6 +1887,21 @@
           "path": "lib/core/motion/index.ts",
           "type": "registry:lib",
           "target": "lib/core/motion/index.ts"
+        },
+        {
+          "path": "components/charts/chart-annotations.tsx",
+          "type": "registry:component",
+          "target": "components/charts/chart-annotations.tsx"
+        },
+        {
+          "path": "lib/core/annotations.ts",
+          "type": "registry:lib",
+          "target": "lib/core/annotations.ts"
+        },
+        {
+          "path": "lib/core/explain.ts",
+          "type": "registry:lib",
+          "target": "lib/core/explain.ts"
         }
       ],
       "categories": [
@@ -1814,6 +2048,21 @@
           "path": "lib/core/motion/index.ts",
           "type": "registry:lib",
           "target": "lib/core/motion/index.ts"
+        },
+        {
+          "path": "components/charts/chart-annotations.tsx",
+          "type": "registry:component",
+          "target": "components/charts/chart-annotations.tsx"
+        },
+        {
+          "path": "lib/core/annotations.ts",
+          "type": "registry:lib",
+          "target": "lib/core/annotations.ts"
+        },
+        {
+          "path": "lib/core/explain.ts",
+          "type": "registry:lib",
+          "target": "lib/core/explain.ts"
         }
       ],
       "categories": [
@@ -1960,6 +2209,21 @@
           "path": "lib/core/motion/index.ts",
           "type": "registry:lib",
           "target": "lib/core/motion/index.ts"
+        },
+        {
+          "path": "components/charts/chart-annotations.tsx",
+          "type": "registry:component",
+          "target": "components/charts/chart-annotations.tsx"
+        },
+        {
+          "path": "lib/core/annotations.ts",
+          "type": "registry:lib",
+          "target": "lib/core/annotations.ts"
+        },
+        {
+          "path": "lib/core/explain.ts",
+          "type": "registry:lib",
+          "target": "lib/core/explain.ts"
         }
       ],
       "categories": [

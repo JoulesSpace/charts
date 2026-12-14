@@ -22,7 +22,9 @@ problems with a stable code (`CHART_E_FIELD_MISSING`, `DATA_W_CSV_FIELD_COUNT`) 
 4. **Write the call** with the minimal code of [components](references/components.md): `data` (one object per row),
    `config` (label and color per series), and the channel props (`index`, `series`, `nameKey`, `valueKey`, `x`, `y`).
 5. **Say what it shows**: `title` is the takeaway as a sentence ("Visitors doubled since March"), not the
-   column names; `source` names where the data comes from.
+   column names; `source` names where the data comes from. Mark what a reader would ask about with
+   `annotations` (an event, a target, a period), keep the series of the story in colour with `highlight`, and add
+   `showExplanation` for a generated "How to read this" line. See [annotations and explanations](#annotations-and-explanations).
 6. **Pick a preset** for where the chart lives instead of tuning settings: `research`, `business`, `marketing`, `editorial`, `dashboard`; `tone` `serious`, `neutral`, `playful`.
    See [presets](references/presets.md).
 7. **Read the console.** A chart that cannot draw shows a short message to the user and logs the code, the
@@ -67,6 +69,37 @@ need a top N plus "Other", or a table.
 - Colors come from the theme tokens `var(--chart-1)` to `var(--chart-5)`; never hard-code hex colors, so
   light and dark mode and the user's brand keep working.
 - Missing values stay missing (a gap), they are not zero.
+
+## Annotations and explanations
+
+Every chart describes itself: without a `description`, the text for screen readers is generated from the
+data it draws (trend, extremes, shares, crossings), in the language of `ChartMessagesProvider`. Do not write a
+`description` that only repeats the numbers; write one when the point is something the data cannot say.
+
+```tsx
+<LineChart
+  data={rows}
+  config={config}
+  index="month"
+  title="Sign-ups doubled after the launch"
+  annotations={[
+    { type: "line", axis: "index", value: "Apr", label: "Launch" },
+    { type: "line", value: 400, label: "Target" },
+    { type: "range", from: "Jun", to: "Aug", label: "Campaign" },
+    { type: "point", x: "Feb", label: "Outage" },
+  ]}
+  insights={["max"]}
+  showExplanation
+/>
+```
+
+- `annotations`: positions are data values (a category of `index`, a number on the value axis), never pixels;
+  callouts place themselves without overlapping. Labels: a few words. Pie: `point` on a slice name; radar:
+  `point` with `series`; radial: none.
+- `highlight`: one or two keys, the rest turns grey; use it instead of a palette with many strong colors.
+- `insights`: `true` or `["max", "min", "change", "cross"]`; automatic callouts make room for yours.
+- `explain(rows, contract, props, { locale })` from `@/lib/core/explain` returns the same text and its facts
+  without React (registry item `chart-core`); `ChartExplanation` shows it anywhere (registry item `chart-annotations`).
 
 ## Data each chart takes
 

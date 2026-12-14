@@ -11,6 +11,8 @@ Generated from the chart contracts; every sample below is checked against its co
   `group` values get the colors. Colors: `var(--chart-1)` to `var(--chart-5)`.
 - `className`: the chart fills its parent's width; give it a height (`h-72`) when the parent has none.
 - `preset`: `research`, `business`, `marketing`, `editorial`, `dashboard`; `tone`: `serious`, `neutral`, `playful`. See [presets](presets.md).
+- `annotations`, `highlight`, `insights`, `showExplanation`: notes in data coordinates, one series in
+  colour, automatic callouts and a generated explanation; see the table and the skill's "Annotations and explanations".
 
 | Prop | Type | Default | What it does |
 | --- | --- | --- | --- |
@@ -22,6 +24,10 @@ Generated from the chart contracts; every sample below is checked against its co
 | `loading` | boolean | `false` | Show a placeholder while the data loads. |
 | `emptyMessage` | string |  | Shown when there is nothing to draw. |
 | `messages` | object |  | Replace the message of any error code for this chart. |
+| `showExplanation` | boolean | `false` | Show the generated plain-language explanation under the chart ("How to read this"). Without a description it is also the text for screen readers. |
+| `annotations` | `Annotation[]` |  | Notes in data coordinates: { type: "point", x, label } (callout with a leader line), { type: "line", value, label } (threshold; axis "index" for an event), { type: "range", from, to, label } (band). |
+| `highlight` | `string \| string[]` |  | Series keys (pie, radial: slice names) to keep in colour; the rest turns grey and the explanation leads with them. |
+| `insights` | `boolean \| ("max" \| "min" \| "change" \| "cross")[]` | `false` | Label the most telling points automatically: maximum, minimum, biggest change, where one series overtakes another. |
 
 ## AreaChart
 

@@ -27,6 +27,7 @@ The charts are shadcn/ui registry items: the CLI copies their source into the pr
 | `chart-dashboard` | Chart cards on a grid: drag and resize with pointer or keyboard, saved layout as JSON, stacked on phones, presentation mode, linked filters. | https://joulesspace.github.io/charts/r/chart-dashboard.json |
 | `all` | Every chart of the registry in one install. | https://joulesspace.github.io/charts/r/all.json |
 | `chart-style` | Style presets for every chart: research, business, marketing, editorial and dashboard, each serious, neutral or playful. ChartStyleProvider sets them for a page or an app. | https://joulesspace.github.io/charts/r/chart-style.json |
+| `chart-annotations` | Callouts with leader lines, threshold and event lines, bands, automatic insight labels and a plain-language explanation generated from the data; ChartExplanation shows it anywhere. | https://joulesspace.github.io/charts/r/chart-annotations.json |
 | `chart-palette` | Import a palette from shadcn CSS, Tailwind names, design tokens or a colour list; generate one from a brand colour; check contrast and colour-vision deficiencies. | https://joulesspace.github.io/charts/r/chart-palette.json |
 | `series-colors` | A stable chart colour per series name, the same in every chart. | https://joulesspace.github.io/charts/r/series-colors.json |
 | `chart-core` | Data types, chart contracts, type detection, CSV reader, validation, error catalogue and auto-select, without React. | https://joulesspace.github.io/charts/r/chart-core.json |
