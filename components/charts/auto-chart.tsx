@@ -13,6 +13,11 @@ import { PieChart } from "@/components/charts/pie-chart"
 import { RadarChart } from "@/components/charts/radar-chart"
 import { RadialChart } from "@/components/charts/radial-chart"
 import { ScatterChart } from "@/components/charts/scatter-chart"
+import { PictogramChart } from "@/components/charts/pictogram-chart"
+import { SlopeChart } from "@/components/charts/slope-chart"
+import { DumbbellChart } from "@/components/charts/dumbbell-chart"
+import { PyramidChart } from "@/components/charts/pyramid-chart"
+import { DivergingChart } from "@/components/charts/diverging-chart"
 import { formatIssue, severityOf } from "@/lib/core/catalogue"
 import type { Locale } from "@/lib/core/data-types"
 import type { ChartName, Intent } from "@/lib/core/define"
@@ -57,7 +62,9 @@ function configFor(suggestion: Pick<Suggestion, "chart" | "props">, rows: Record
         : Array.isArray(props.series)
           ? (props.series as string[])
           : []
-  fields.forEach((field, i) => (config[field] = { label: labels[field] ?? field, color: COLORS[i % COLORS.length] }))
+  // the levels of a diverging chart take its own palette, from negative to positive
+  const ownColors = suggestion.chart === "diverging" && fields.length > 1
+  fields.forEach((field, i) => (config[field] = ownColors ? { label: labels[field] ?? field } : { label: labels[field] ?? field, color: COLORS[i % COLORS.length] }))
   if (suggestion.chart === "scatter" && props.group) {
     // group values are config keys too; scatter reads their color directly, so they keep their text
     const groups = [...new Set(rows.map((row) => String(row[String(props.group)])))]
@@ -108,6 +115,16 @@ function renderChart(name: ChartName, props: Record<string, unknown>) {
       return <ComposedChart {...p} />
     case "scatter":
       return <ScatterChart {...p} />
+    case "pictogram":
+      return <PictogramChart {...p} />
+    case "slope":
+      return <SlopeChart {...p} />
+    case "dumbbell":
+      return <DumbbellChart {...p} />
+    case "pyramid":
+      return <PyramidChart {...p} />
+    case "diverging":
+      return <DivergingChart {...p} />
   }
 }
 

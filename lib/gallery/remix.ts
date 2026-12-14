@@ -48,7 +48,9 @@ export function configFor(suggestion: Pick<Suggestion, "chart" | "props">, rows:
       : Array.isArray(props.series)
         ? (props.series as string[])
         : []
-  fields.forEach((field, i) => (config[field] = { label: field, color: COLORS[i % COLORS.length] }))
+  // the levels of a diverging chart take its own palette, from negative to positive
+  const ownColors = suggestion.chart === "diverging" && fields.length > 1
+  fields.forEach((field, i) => (config[field] = ownColors ? { label: field } : { label: field, color: COLORS[i % COLORS.length] }))
   return config
 }
 

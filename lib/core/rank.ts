@@ -105,6 +105,37 @@ const sameUnit = (columns: DetectedColumn[]) =>
 /** The values add up to about 1 or 100: shares of a whole. */
 const isShareLike = (c: DetectedColumn) => (c.negatives ?? 0) === 0 && c.sum !== undefined && (Math.abs(c.sum - 1) < 0.02 || Math.abs(c.sum - 100) < 2)
 
+/** Words in two column names that make them a pair of groups (women and men, plan and actual). */
+const SEX_WORDS = [["female", "male"], ["women", "men"], ["woman", "man"], ["girls", "boys"], ["frauen", "männer"], ["weiblich", "männlich"], ["w", "m"], ["f", "m"]]
+const PAIR_WORDS = [["min", "max"], ["low", "high"], ["plan", "actual"], ["plan", "ist"], ["soll", "ist"], ["target", "actual"], ["urban", "rural"], ["stadt", "land"]]
+/** Words in two column names that make them a start and an end. */
+const CHANGE_WORDS = [["before", "after"], ["then", "now"], ["start", "end"], ["old", "new"], ["vorher", "nachher"], ["alt", "neu"], ["damals", "heute"], ["first", "last"]]
+/** A column named like a point in time: 2020, y2020, FY2020, 2020-Q1. */
+const YEAR_KEY = /^(?:[a-z]{0,3}[\s_-]?)?(?:1[6-9]|20)\d{2}(?:\s*-?\s*(?:Q[1-4]|M?\d{2}|W\d{2}))?$/i
+/** Levels of an answer scale in column names; the sign says on which side of the centre they go. */
+const LIKERT_NEGATIVE = /disagree|dissatisfied|unsatisfied|unlikely|\bpoor\b|\bbad\b|\bnever\b|\brarely\b|ablehn|lehne|unzufrieden|nicht zufrieden|\bschlecht|\bnie\b|selten|unwahrscheinlich|stimme nicht|stimme eher nicht|stimme gar nicht/i
+const LIKERT_POSITIVE = /agree|satisfied|likely|\bgood\b|excellent|\bgreat\b|\balways\b|\boften\b|zustimm|stimme zu|stimme voll|stimme eher zu|zufrieden|\bgut\b|sehr gut|\bimmer\b|\boft\b|häufig|wahrscheinlich/i
+const LIKERT_NEUTRAL = /neutral|neither|undecided|unsure|weder|teils|unentschieden|weiß nicht/i
+/** Words in a name that make a count of people: one icon per person reads well. */
+const PEOPLE_WORDS = ["people", "persons", "population", "residents", "inhabitants", "users", "patients", "students", "children", "employees", "staff", "voters", "visitors", "deaths", "menschen", "personen", "einwohner", "bevölkerung", "nutzer", "patienten", "kinder", "beschäftigte", "mitarbeitende", "schüler", "wähler", "besucher", "todesfälle"]
+/** Words in a name that make the bands of a pyramid. */
+const BAND_WORDS = ["age", "ages", "alter", "altersgruppe", "altersklasse", "band", "cohort", "jahrgang", "bracket", "stufe", "klasse"]
+
+const hasPair = (a: DetectedColumn, b: DetectedColumn, pairs: string[][]) => {
+  const [x, y] = [nameTokens(a.key), nameTokens(b.key)]
+  return pairs.some(([one, two]) => (x.includes(one) && y.includes(two)) || (x.includes(two) && y.includes(one)))
+}
+/** The side of a scale level: -1 left of the centre, 0 on it, 1 right; undefined for no level. ("disagree" holds "agree": negative first.) */
+const likertSide = (c: DetectedColumn) => (LIKERT_NEGATIVE.test(c.key) ? -1 : LIKERT_NEUTRAL.test(c.key) ? 0 : LIKERT_POSITIVE.test(c.key) ? 1 : undefined)
+const isLikertLevel = (c: DetectedColumn) => likertSide(c) !== undefined
+/** One unit per icon at most 100 icons in all: 1, 2, 5, 10, 20, 50 ... */
+function iconUnit(total: number) {
+  const raw = total / 100
+  if (raw <= 1) return 1
+  const power = 10 ** Math.floor(Math.log10(raw))
+  return ([1, 2, 5, 10].find((factor) => factor * power >= raw) ?? 10) * power
+}
+
 function line(locale: Locale, channel: string, column: DetectedColumn) {
   return `${channel}: ${column.key} (${describeColumn(column, locale)})`
 }
@@ -209,6 +240,70 @@ function drafts(d: DetectionResult, locale: Locale): { drafts: Draft[]; rejected
       const maxes = profiles.map((p) => (typeof p.max === "number" ? Math.abs(p.max) : 0)).filter((m) => m > 0)
       const sameScale = maxes.length > 0 && Math.max(...maxes) / Math.min(...maxes) < 5
       out.push({ chart: "radar", score: profiles.length >= 2 && sameScale ? 0.6 : 0.4, props: { index: group.key, series: profiles.map((p) => p.key) }, fields: [group.key, ...profiles.map((p) => p.key)], reasons: [line(locale, "index", group), seriesLine(locale, profiles), rule("radar", 0)] })
+    }
+  }
+
+  // the newer types: each one fires only on its own signals (an age band, a pair of years, levels of a scale), so the
+  // classic charts keep the data they were made for
+  const unique = groups.find((g) => g.isUnique)
+  if (unique && measures.length) {
+    const others = measures.filter((m) => m.key !== unique.key)
+    const pair = others.length === 2 ? sameUnit(others) : []
+    const [first, second] = pair.length === 2 ? pair : []
+
+    // two groups over ordered bands: a population pyramid
+    const bandLike = unique.type === "ordinal" || nameTokens(unique.key).some((t) => BAND_WORDS.includes(t)) || unique.reasons.some((r) => r.code === "ordinalRanges")
+    if (first && second && bandLike && unique.cardinality >= 3 && unique.cardinality <= 25) {
+      const sexes = hasPair(first, second, SEX_WORDS)
+      const reasons = [line(locale, "index", unique), seriesLine(locale, [first, second]), rule("pyramid", sexes ? 0 : 1)]
+      reasons.push(sexes ? T(locale, `${first.key} and ${second.key} are two groups: one grows left, the other right, over the ordered bands of ${unique.key}.`, `${first.key} und ${second.key} sind zwei Gruppen: eine wächst nach links, die andere nach rechts, über die geordneten Stufen von ${unique.key}.`) : T(locale, `${unique.key} has an order, so two groups can stand back to back.`, `${unique.key} hat eine Reihenfolge, so können zwei Gruppen Rücken an Rücken stehen.`))
+      out.push({ chart: "pyramid", score: sexes ? 0.95 : 0.68, props: { index: unique.key, series: [first.key, second.key] }, fields: [unique.key, first.key, second.key], reasons })
+    }
+
+    // a start and an end per item: slope, or a dumbbell for many items and for two groups
+    if (first && second) {
+      const years = YEAR_KEY.test(first.key.trim()) && YEAR_KEY.test(second.key.trim())
+      const change = years || hasPair(first, second, CHANGE_WORDS)
+      const [start, end] = years && Number(second.key.replace(/\D/g, "")) < Number(first.key.replace(/\D/g, "")) ? [second, first] : [first, second]
+      if (change && unique.cardinality <= 20) {
+        const reasons = [line(locale, "index", unique), seriesLine(locale, [start, end]), rule("slope", 0), T(locale, `${start.key} and ${end.key} are a start and an end: one line per item shows who rose, who fell and who overtook whom.`, `${start.key} und ${end.key} sind ein Anfang und ein Ende: eine Linie je Element zeigt, wer stieg, wer fiel und wer wen überholte.`)]
+        out.push({ chart: "slope", score: 0.91, props: { index: unique.key, series: [start.key, end.key] }, fields: [unique.key, start.key, end.key], reasons })
+      } else if (change) {
+        reject("slope", avoid("slope", 1))
+      }
+      const groupsPair = hasPair(first, second, SEX_WORDS) || hasPair(first, second, PAIR_WORDS)
+      const many = unique.cardinality >= 10
+      const reasons = [line(locale, "index", unique), seriesLine(locale, [start, end]), rule("dumbbell", change ? 1 : groupsPair ? 0 : 2)]
+      if (many) reasons.push(T(locale, `${unique.cardinality} categories: two dots per row take less room than two bars.`, `${unique.cardinality} Kategorien: zwei Punkte je Zeile brauchen weniger Platz als zwei Balken.`))
+      const score = change && unique.cardinality > 20 ? 0.92 : 0.7 + (many ? 0.1 : 0) + (groupsPair || change ? 0.06 : 0)
+      if (!bandLike || !hasPair(first, second, SEX_WORDS)) {
+        out.push({ chart: "dumbbell", score, props: { index: unique.key, series: [start.key, end.key], ...(change ? { arrow: true } : {}) }, fields: [unique.key, start.key, end.key], reasons })
+      }
+    } else if (others.length === 3 && measures.every((m) => YEAR_KEY.test(m.key.trim()))) {
+      reject("slope", avoid("slope", 0))
+    }
+
+    // levels of an answer scale: a Likert chart; one value with both signs: a diverging bar
+    const found = sameUnit(others.filter(isLikertLevel))
+    // the chart reads the levels from negative to positive; a table that starts with "agree" is turned around
+    const levels = likertSide(found[0] ?? measures[0]) === 1 && likertSide(found[found.length - 1] ?? measures[0]) === -1 ? [...found].reverse() : found
+    if (levels.length >= 3 && levels.length <= 7 && levels.every((m) => (m.negatives ?? 0) === 0) && unique.cardinality <= 20) {
+      const reasons = [line(locale, "index", unique), seriesLine(locale, levels), rule("diverging", 0), T(locale, "The columns are levels of an answer scale: the negative ones go left of the centre line, the positive ones right.", "Die Spalten sind Stufen einer Antwortskala: die ablehnenden gehen links der Mittellinie, die zustimmenden rechts.")]
+      out.push({ chart: "diverging", score: 0.94, props: { index: unique.key, series: levels.map((m) => m.key) }, fields: [unique.key, ...levels.map((m) => m.key)], reasons })
+    }
+    const signed = others.length === 1 && (others[0].negatives ?? 0) > 0 && typeof others[0].max === "number" && others[0].max > 0
+    if (signed && unique.cardinality <= 20) {
+      const value = others[0]
+      out.push({ chart: "diverging", score: 0.86, props: { index: unique.key, series: [value.key] }, fields: [unique.key, value.key], reasons: [line(locale, "index", unique), seriesLine(locale, [value]), rule("diverging", 2)] })
+    }
+
+    // a few counts: a pictogram, one icon per unit
+    const count = others.find((m) => (m.negatives ?? 0) === 0 && m.type !== "percent" && m.samples.length > 0 && m.samples.every((x) => /^\d[\d.,'’\s]*$/.test(x.trim())))
+    if (count && unique.cardinality <= 8 && others.length <= 2) {
+      const people = nameTokens(count.key).some((t) => PEOPLE_WORDS.includes(t))
+      const unit = iconUnit(typeof count.sum === "number" ? count.sum : typeof count.max === "number" ? count.max * unique.cardinality : 100)
+      const reasons = [line(locale, "nameKey", unique), line(locale, "valueKey", count), rule("pictogram", people ? 0 : 1), T(locale, `One icon stands for ${unit.toLocaleString("en")}, so the largest row stays countable.`, `Ein Symbol steht für ${unit.toLocaleString("de")}, so bleibt die längste Reihe zählbar.`)]
+      out.push({ chart: "pictogram", score: people ? 0.8 : 0.56, props: { nameKey: unique.key, valueKey: count.key, unit }, fields: [unique.key, count.key], reasons })
     }
   }
 
