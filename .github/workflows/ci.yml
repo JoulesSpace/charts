@@ -27,6 +27,8 @@ jobs:
       - run: pnpm lint
       # the agent skill and AGENTS.md are generated from the contracts; fail when they are stale
       - run: pnpm agent:check
+      # the payload schema, the Python models and the shared fixtures follow lib/core/payload; fail when they drift
+      - run: pnpm payload:check
       - run: pnpm test
       - run: pnpm types:check
       - run: pnpm build
@@ -45,3 +47,24 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm registry:build
       - run: pnpm registry:install-check
+
+  # the Python package: lint and tests on the shared payload fixtures, including the ten-million-row DuckDB run
+  python:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.12"]
+    defaults:
+      run:
+        working-directory: python
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+          cache-dependency-path: python/pyproject.toml
+      - run: pip install -e ".[dev]"
+      - run: ruff check .
+      - run: ruff format --check .
+      - run: pytest -q -s
