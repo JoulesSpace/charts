@@ -6,7 +6,7 @@ import type { ChartConfig } from "@/components/ui/chart"
 import { ChartFrame, ChartLegendList, cleanRows, hasValues, selectOpacity, shorten, type ChartFrameProps, type ChartSelectProps } from "@/components/charts/chart-frame"
 import { SvgAnnotationLayer, useChartExplanation, type ChartAnnotationProps } from "@/components/charts/chart-annotations"
 import { useChartIssues, useChartMessages } from "@/components/charts/chart-messages"
-import { containerProps, contextColor, styledConfig, styleFormatter, useChartStyle, type ChartStyleProps } from "@/components/charts/chart-style"
+import { charsThatFit, containerProps, contextColor, styledConfig, styleFormatter, useChartStyle, type ChartStyleProps } from "@/components/charts/chart-style"
 import { chartColor, chartKeyLabel, formatNumber, niceTicks, plainText, SvgChartBox, SvgTooltip, textWidth, useChartSize, useMarkFocus } from "@/components/charts/chart-svg"
 import { dumbbellContract } from "@/lib/core/contracts/dumbbell"
 
@@ -135,6 +135,8 @@ export function DumbbellChart<TData extends object>({
   const values = rows.flatMap((row) => [row.from, row.to]).filter((value): value is number => value !== null)
   const { ticks, min, max } = niceTicks(values.length ? Math.min(...values) : 0, values.length ? Math.max(...values) : 1, width < 420 ? 3 : 5)
   const labelWidth = Math.min(width * 0.34, Math.max(32, ...rows.map((row) => textWidth(shorten(row.label, 18), fontSize))) + 12)
+  // a name longer than its column is cut (the tooltip shows it whole)
+  const nameChars = Math.min(18, charsThatFit(labelWidth - 12, fontSize))
   // room for the value labels beside the dots, and for half a tick label at both ends of the axis
   const tickRoom = showValueAxis ? Math.max(...ticks.map((tick) => textWidth(formatNumber(tick, valueFormatter), fontSize))) / 2 + 2 : 0
   const pad = Math.max(tickRoom, showLabels ? Math.max(...values.map((value) => textWidth(formatNumber(value, valueFormatter), fontSize)), 16) + 10 : radius + 4)
@@ -242,7 +244,7 @@ export function DumbbellChart<TData extends object>({
               >
                 <rect x={0} y={position * rowHeight} width={width} height={rowHeight} fill="transparent" />
                 <text x={labelWidth - 10} y={y} dy="0.35em" textAnchor="end" fontSize={fontSize} className={highlighted.has(row.name) ? "fill-foreground" : "fill-muted-foreground"} fontWeight={highlighted.has(row.name) ? 500 : undefined}>
-                  {shorten(row.label, 18)}
+                  {shorten(row.label, nameChars)}
                 </text>
                 {a !== null && b !== null && end !== null ? (
                   <line x1={a} x2={end} y1={y} y2={y} stroke="var(--muted-foreground)" strokeOpacity={0.6} strokeWidth={Math.max(2, style.strokeWidth)} markerEnd={arrow ? `url(#${markerId})` : undefined} />

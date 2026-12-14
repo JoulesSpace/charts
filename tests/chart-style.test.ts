@@ -156,7 +156,9 @@ describe("room for the plot next to a legend", () => {
   })
 
   test("names are cut to the width of the axis", () => {
-    assert.equal(charsThatFit(100, 12), 13)
+    assert.equal(charsThatFit(100, 12), 14)
+    // a name that sized its column fits it again
+    assert.equal(charsThatFit("Engineers".length * 12 * 0.58, 12), 9)
     assert.equal(charsThatFit(10, 12), 4)
   })
 })

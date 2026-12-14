@@ -6,7 +6,7 @@ import type { ChartConfig } from "@/components/ui/chart"
 import { ChartFrame, ChartLegendList, cleanRows, hasValues, selectOpacity, shorten, useChartLabel, type ChartFrameProps, type ChartSelectProps } from "@/components/charts/chart-frame"
 import { highlightConfig, SvgAnnotationLayer, useChartExplanation, type ChartAnnotationProps } from "@/components/charts/chart-annotations"
 import { useChartIssues } from "@/components/charts/chart-messages"
-import { styledConfig, styleFormatter, useChartStyle, containerProps, type ChartStyle, type ChartStyleProps } from "@/components/charts/chart-style"
+import { charsThatFit, styledConfig, styleFormatter, useChartStyle, containerProps, type ChartStyle, type ChartStyleProps } from "@/components/charts/chart-style"
 import { chartColor, chartKeyLabel, formatNumber, plainText, SvgChartBox, SvgTooltip, textWidth, useChartSize, useMarkFocus } from "@/components/charts/chart-svg"
 import type { PointAnnotation } from "@/lib/core/annotations"
 import { pictogramContract } from "@/lib/core/contracts/pictogram"
@@ -136,14 +136,18 @@ export function PictogramChart<TData extends object>({
 
   const width = size.width || 480
   const gap = gapOf(style)
-  const labelWidth = stack ? 0 : Math.min(width * 0.32, Math.max(32, ...names.map((name) => textWidth(shorten(name, 18), fontSize))) + 12)
+  const nameTexts = names.map((name) => plainText(chartKeyLabel(config, name), name))
+  const labelWidth = stack ? 0 : Math.min(width * 0.32, Math.max(32, ...nameTexts.map((name) => textWidth(shorten(name, 18), fontSize))) + 12)
+  // a name longer than its column is cut (the tooltip shows it whole)
+  const nameChars = Math.min(18, charsThatFit(labelWidth - 12, fontSize))
   const values = rows.map((row) => {
     const value = (row as Record<string, unknown>)[valueKey]
     return typeof value === "number" && Number.isFinite(value) ? value : 0
   })
   const valueWidth = showLabels && !stack ? Math.max(24, ...values.map((value) => textWidth(formatNumber(value, valueFormatter), fontSize))) + 10 : 0
-  // callouts need room beside the rows: the icons give up a column for them
-  const noteRoom = !stack && (annotations?.length || explained.insights.length) ? Math.min(150, width * 0.28) : 0
+  // callouts need room beside the rows: on a wide chart the icons give up a column for them (a narrow one keeps
+  // its icons readable and lets the callouts find a gap)
+  const noteRoom = !stack && width >= 480 && (annotations?.length || explained.insights.length) ? Math.min(150, width * 0.28) : 0
   const iconArea = Math.max(40, width - labelWidth - valueWidth - noteRoom - 4)
   const cell = Math.max(6, Math.min(40, iconArea / columns))
   const iconSize = cell * (1 - gap)
@@ -286,7 +290,7 @@ export function PictogramChart<TData extends object>({
                     {/* the whole row is the target, also between and after the icons */}
                     <rect x={0} y={c.y} width={width} height={c.height} fill="transparent" />
                     <text x={labelWidth - 10} y={c.y + cell / 2} dy="0.35em" textAnchor="end" className="fill-muted-foreground" fontSize={fontSize}>
-                      {shorten(plainText(c.label, c.name), 18)}
+                      {shorten(plainText(c.label, c.name), nameChars)}
                     </text>
                   </>
                 ) : null}

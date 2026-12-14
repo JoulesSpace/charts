@@ -585,5 +585,8 @@ export const chartMinHeight = (legendHeight: number, plotHeight = 0) => Math.cei
  */
 export const rowsPlotHeight = (rows: number, fontSize: number) => Math.ceil(rows * (fontSize + 6))
 
-/** How many characters of a name fit `width` px at `fontSize` (about; the label is cut with an ellipsis). */
-export const charsThatFit = (width: number, fontSize: number) => Math.max(4, Math.floor(width / (fontSize * 0.6)))
+/**
+ * How many characters of a name fit `width` px at `fontSize`, by the same estimate the charts use to size their
+ * label columns (0.58 of the font size per character), so a name that sized its column always fits it.
+ */
+export const charsThatFit = (width: number, fontSize: number) => Math.max(4, Math.floor(width / (fontSize * 0.58) + 1e-6))
