@@ -61,7 +61,10 @@ export type ChartCardProps = {
   emptyMessage?: React.ReactNode
   /** The toolbar, or `false` for none. Takes the toolbar's props, for example `actions` or `onReset`. */
   toolbar?: false | Omit<ChartToolbarProps, "target" | "data" | "columns" | "view" | "onViewChange" | "renderPicture">
-  /** Items of the actions menu (`DropdownMenuItem`s). Without them there is no menu. */
+  /**
+   * Items of the "More actions" menu (`DropdownMenuItem`s). With the toolbar they share its menu, below the actions
+   * that did not fit.
+   */
   menu?: React.ReactNode
   /** Chart or data view, controlled. */
   view?: ChartView
@@ -311,7 +314,7 @@ export function ChartCard({
             ) : null}
           </div>
           {showToolbar || menu ? (
-            <div className="-my-1 -mr-2 flex shrink-0 items-center">
+            <div className="-my-1 -mr-2 flex max-w-[calc(100%+0.5rem)] min-w-0 items-center justify-end">
               {showToolbar ? (
                 <ChartToolbar
                   {...toolbar}
@@ -321,17 +324,26 @@ export function ChartCard({
                   view={view}
                   onViewChange={setView}
                   renderPicture={renderPicture}
-                  labels={toolbar?.labels as Partial<ChartToolbarLabels> | undefined}
+                  // one "More actions" menu: the card's items go below the actions that did not fit
+                  menu={menu || toolbar?.menu ? (
+                    <>
+                      {toolbar?.menu}
+                      {menu}
+                    </>
+                  ) : undefined}
+                  labels={{
+                    ...(ownLabels?.more ? { more: ownLabels.more } : {}),
+                    ...(toolbar?.labels as Partial<ChartToolbarLabels> | undefined),
+                  }}
                 />
-              ) : null}
-              {menu ? (
+              ) : menu ? (
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <Button variant="ghost" size="icon-sm" aria-label={labels.more} title={labels.more} className="text-muted-foreground">
                       <MoreHorizontal />
                     </Button>
                   </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end">{menu}</DropdownMenuContent>
+                  <DropdownMenuContent align="end" className="motion-reduce:data-open:animate-none motion-reduce:data-closed:animate-none">{menu}</DropdownMenuContent>
                 </DropdownMenu>
               ) : null}
             </div>

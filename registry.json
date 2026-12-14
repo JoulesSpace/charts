@@ -645,6 +645,11 @@
           "path": "lib/chart-export.ts",
           "type": "registry:lib",
           "target": "lib/chart-export.ts"
+        },
+        {
+          "path": "lib/chart-toolbar-fit.ts",
+          "type": "registry:lib",
+          "target": "lib/chart-toolbar-fit.ts"
         }
       ],
       "categories": [
@@ -680,6 +685,11 @@
           "path": "lib/chart-export.ts",
           "type": "registry:lib",
           "target": "lib/chart-export.ts"
+        },
+        {
+          "path": "lib/chart-toolbar-fit.ts",
+          "type": "registry:lib",
+          "target": "lib/chart-toolbar-fit.ts"
         }
       ],
       "categories": [

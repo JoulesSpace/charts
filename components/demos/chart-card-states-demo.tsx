@@ -45,6 +45,7 @@ export const germanToolbarLabels: ChartToolbarLabels = {
   fullScreen: 'Vollbild',
   exitFullScreen: 'Vollbild beenden',
   reset: 'Zurücksetzen',
+  more: 'Weitere Aktionen',
 };
 
 export const germanCardLabels: ChartCardLabels = {

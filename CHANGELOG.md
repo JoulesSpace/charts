@@ -102,6 +102,13 @@ All notable changes to this project are documented here. The format loosely foll
 - Frames for video: `exportFrames` returns one standalone SVG per frame at exact frame times, `sceneStream` the
   same animation as JSON Lines of shapes; theme tokens resolve to plain colours, mixes are computed in oklab.
   No video encoding in this library.
+- `ChartToolbar` overflow menu: the toolbar measures the width of its container and moves the actions that do not
+  fit into a "More actions" menu (three dots, icon and label) at the end. Actions take `priority` (download and data
+  view stay longest; copy, reset and full screen go first) and `overflow: "auto" | "always" | "never"`; `menu` adds
+  items of your own, `collapseBelow` (80 px) leaves only the menu. The menu button is part of the toolbar's arrow
+  key navigation; the label `more` translates it. No layout jumps on resize, 44 px touch targets, menus without
+  motion under reduced motion. `ChartCard` puts its `menu` into the same menu. Fit calculation in
+  `lib/chart-toolbar-fit.ts` with tests; docs example with a resizable box (en, de).
 
 ### Changed
 - Default chart palette "Vivid" for the docs, checked for lightness, chroma, color-vision deficiency and contrast
