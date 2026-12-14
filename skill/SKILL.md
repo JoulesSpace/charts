@@ -27,7 +27,10 @@ problems with a stable code (`CHART_E_FIELD_MISSING`, `DATA_W_CSV_FIELD_COUNT`) 
    `showExplanation` for a generated "How to read this" line. See [annotations and explanations](#annotations-and-explanations).
 6. **Pick a preset** for where the chart lives instead of tuning settings: `research`, `business`, `marketing`, `editorial`, `dashboard`; `tone` `serious`, `neutral`, `playful`.
    See [presets](references/presets.md).
-7. **Read the console.** A chart that cannot draw shows a short message to the user and logs the code, the
+7. **Large data or a backend?** Do not send millions of rows to the browser: build a chart payload (aggregated,
+   binned, top N, downsampled) on the server with `buildPayload` (TypeScript) or `charts.build_payload` (Python:
+   pandas, Polars, DuckDB) and load it with `useChartData(url)`. See [backend data](references/backend-data.md).
+8. **Read the console.** A chart that cannot draw shows a short message to the user and logs the code, the
    developer message, the fix and a docs link. Look the code up in [errors](references/errors.md), fix the props
    or the data, never silence it.
 
@@ -135,6 +138,8 @@ data it draws (trend, extremes, shares, crossings), in the language of `ChartMes
 - [errors.md](references/errors.md): every error code, what it means and how to fix it
 - [install.md](references/install.md): registry items and setup
 - [auto-select.md](references/auto-select.md): detection and ranking in code, and the local CLI
+- [backend-data.md](references/backend-data.md): chart payloads built on a server (TypeScript, Python), zoom round trips
 
 Machine-readable: https://joulesspace.github.io/charts/schema/contracts.json (contracts, types, errors) and
-https://joulesspace.github.io/charts/schema/chart-props.schema.json (JSON Schema of `{ chart, props }`).
+https://joulesspace.github.io/charts/schema/chart-props.schema.json (JSON Schema of `{ chart, props }`), and
+https://joulesspace.github.io/charts/schema/payload.v1.schema.json (the chart payload a backend sends).

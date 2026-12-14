@@ -8,6 +8,7 @@ import { Example } from '@/components/example';
 import { ChartCardStatesDemo } from '@/components/demos/chart-card-states-demo';
 import { ChartToolbarOverflowDemo } from '@/components/demos/chart-toolbar-overflow-demo';
 import { AutoChartDemo } from '@/components/demos/auto-chart-demo';
+import { BackendDataDemo } from '@/components/demos/backend-data-demo';
 import { DashboardDemo } from '@/components/demos/dashboard-demo';
 import { ExplainDemo } from '@/components/demos/explain-demo';
 import { ScrollytellingDemo } from '@/components/demos/scrollytelling-demo';
@@ -47,6 +48,7 @@ export function getMDXComponents(components?: MDXComponents) {
     ChartCardStatesDemo,
     ChartToolbarOverflowDemo,
     AutoChartDemo,
+    BackendDataDemo,
     DashboardDemo,
     ExplainDemo,
     ScrollytellingDemo,

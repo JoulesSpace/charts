@@ -11,6 +11,7 @@ import { CHART_CONTRACTS } from "@/lib/core/all-contracts"
 import { CATALOGUE, ERROR_CODES, docsLink, errorsFor, type ErrorCode } from "@/lib/core/catalogue"
 import { DATA_TYPE_INFO, DATA_TYPES, GEO_KINDS, MEASURE_TYPES, CATEGORY_TYPES, TEMPORAL_GRANULARITIES, parseTypeSpec } from "@/lib/core/data-types"
 import { CHART_NAMES, FRAME_SETTINGS, INTENTS, INTENT_NAMES, type ChannelContract, type ChartContract, type ChartName, type SettingContract } from "@/lib/core/define"
+import { AGGREGATES, DOWNSAMPLE_METHODS, PAYLOAD_VERSION } from "@/lib/core/payload/types"
 import { REASON_TEXTS } from "@/lib/core/reasons"
 import { SPEC_VERSION } from "@/lib/core/schema"
 import { validateChart } from "@/lib/core/validate"
@@ -374,7 +375,10 @@ problems with a stable code (${code("CHART_E_FIELD_MISSING")}, ${code("DATA_W_CS
    ${code("showExplanation")} for a generated "How to read this" line. See [annotations and explanations](#annotations-and-explanations).
 6. **Pick a preset** for where the chart lives instead of tuning settings: ${chartPresets.map(code).join(", ")}; ${code("tone")} ${chartTones.map(code).join(", ")}.
    See [presets](references/presets.md).
-7. **Read the console.** A chart that cannot draw shows a short message to the user and logs the code, the
+7. **Large data or a backend?** Do not send millions of rows to the browser: build a chart payload (aggregated,
+   binned, top N, downsampled) on the server with ${code("buildPayload")} (TypeScript) or ${code("charts.build_payload")} (Python:
+   pandas, Polars, DuckDB) and load it with ${code("useChartData(url)")}. See [backend data](references/backend-data.md).
+8. **Read the console.** A chart that cannot draw shows a short message to the user and logs the code, the
    developer message, the fix and a docs link. Look the code up in [errors](references/errors.md), fix the props
    or the data, never silence it.
 
@@ -457,9 +461,11 @@ ${table(
 - [errors.md](references/errors.md): every error code, what it means and how to fix it
 - [install.md](references/install.md): registry items and setup
 - [auto-select.md](references/auto-select.md): detection and ranking in code, and the local CLI
+- [backend-data.md](references/backend-data.md): chart payloads built on a server (TypeScript, Python), zoom round trips
 
 Machine-readable: ${SITE_URL}/schema/contracts.json (contracts, types, errors) and
-${SITE_URL}/schema/chart-props.schema.json (JSON Schema of ${code("{ chart, props }")}).
+${SITE_URL}/schema/chart-props.schema.json (JSON Schema of ${code("{ chart, props }")}), and
+${SITE_URL}/schema/payload.v1.schema.json (the chart payload a backend sends).
 `
 }
 
@@ -760,6 +766,70 @@ cannot be drawn.
 `
 }
 
+function backendDataMd(): string {
+  return `# Backend data: chart payloads built on a server
+
+A chart should not get a million rows. Build a **chart payload** where the data lives (an API route, a worker, a
+notebook, a nightly job) and send the browser a few thousand prepared points. The payload (version ${PAYLOAD_VERSION}) names the
+chart, says which field feeds which channel (${code("encoding")}: the chart's own props), carries the data as rows or
+columns, describes every field (type, label, unit, number format, time step) and lists what was done
+(${code("meta.transforms")}). ${code("aggregates")} hold count, sum, min, max and mean of every measure over all source rows, so
+totals stay honest after downsampling. JSON Schema: ${SITE_URL}/schema/payload.v1.schema.json.
+
+## TypeScript (registry item ${code("chart-data")})
+
+${"```ts"}
+import { buildPayload } from "@/lib/core/payload/build"
+
+const payload = buildPayload(rowsOrColumns, {
+  chart: "line", index: "time", series: ["value"],
+  points: 1000,                 // most rows a long series keeps
+  window: [from, to],           // the visible part, from the request (zoom)
+  digits: 2,
+})
+${"```"}
+
+Options: ${code("chart")}, channels (${code("index")}/${code("series")}, ${code("nameKey")}/${code("valueKey")}, ${code("x")}/${code("y")}/${code("size")}/${code("group")}, ${code("errors")}),
+${code("groupBy")} + ${code("maxSeries")} (a long table: one series per category, the rest as "Others"), ${code("aggregate")}
+(${AGGREGATES.map(code).join(", ")}), ${code("timeUnit")} (year to second, weeks start on Monday), ${code("bin")} (${code("{ step }")} or
+${code("{ maxBins }")}, counts per bin, empty bins kept), ${code("topN")} (${code("{ n, others, by }")}), ${code("sort")}
+(${code("index")}, ${code("value-desc")}, ${code("value-asc")}), ${code("window")}, ${code("points")}, ${code("downsample")} (${DOWNSAMPLE_METHODS.map(code).join(", ")},
+${code("{ method: \"mean\", envelope: true }")} adds the range as an error band), ${code("layout")} (${code("rows")}, ${code("columns")}), ${code("fields")} (type,
+label, unit, format, color per field), ${code("digits")}, ${code("props")} (title, source, ... travel with the data).
+
+Use ${code("timeUnit")} plus ${code("aggregate")} for bars over time, ${code("bin")} for a distribution (histogram as bars), ${code("topN")} for
+many categories, ${code("downsample")} (default LTTB on line, area and composed charts) for long series. Problems throw
+${code("PayloadError")} with a catalogue code (${code("DATA_E_PAYLOAD_OPTION")}, ${code("CHART_E_FIELD_MISSING")}).
+
+## Python (folder ${code("python/")} of the repository)
+
+${"```python"}
+import charts
+payload = charts.build_payload(df_or_duckdb_relation, "line", index="time", series=["value"], points=1000)
+charts.to_json(payload)    # or charts.to_arrow(payload) with pyarrow
+${"```"}
+
+Same options in snake_case (${code("group_by")}, ${code("time_unit")}, ${code("top_n")}, ...). pandas, Polars and DuckDB: large tables are
+reduced inside the engine (partial aggregates per group; first, last, lowest and highest point per bucket for long
+series), small ones give exactly the TypeScript payload.
+
+## In the browser
+
+${"```tsx"}
+import { useChartData } from "@/components/charts/use-chart-data"
+
+const chart = useChartData("/api/sensor", { width: 800 })   // or a function (request, signal) => payload, or a payload
+<LineChart index="time" {...chart.props} />                   // data, config, channels, formatters, loading, issue
+${"```"}
+
+The hook shows the skeleton while loading and the catalogue message on failure (${code("DATA_E_PAYLOAD_FETCH")},
+${code("DATA_E_PAYLOAD_INVALID")}, ${code("DATA_E_PAYLOAD_VERSION")}). Zoom and pan with ${code("chart.zoom(0.5)")}, ${code("chart.pan(0.25)")},
+${code("chart.setWindow([from, to])")}, ${code("chart.reset()")}: it asks for the window as ${code("?from=&to=&points=")} (points in time as ISO
+text), caches answers, serves a narrower window from a detailed answer and keeps the old picture while loading.
+Write the endpoint to read those three query parameters and pass them to the builder as ${code("window")} and ${code("points")}.
+`
+}
+
 /** The files of the skill, paths relative to the skill folder. */
 export function skillFiles(registry: RegistryItem[]): GeneratedFile[] {
   return [
@@ -771,6 +841,7 @@ export function skillFiles(registry: RegistryItem[]): GeneratedFile[] {
     { path: "references/errors.md", content: errorsMd() },
     { path: "references/install.md", content: installMd(registry) },
     { path: "references/auto-select.md", content: autoSelectMd() },
+    { path: "references/backend-data.md", content: backendDataMd() },
   ]
 }
 
@@ -794,7 +865,10 @@ Pages). Charts: ${CHART_NAMES.map((name) => `${code(CHART_CONTRACTS[name].compon
 - ${code("components/charts/")}: the chart components and their shared frame, style, messages and skeleton.
 - ${code("lib/core/")}: framework-free data core. ${code("contracts/")} (one contract per chart: use and avoid rules, channels,
   settings), ${code("data-types.ts")}, ${code("detect.ts")} (type detection), ${code("csv.ts")}, ${code("validate.ts")}, ${code("rank.ts")} (auto-select),
-  ${code("catalogue.ts")} (every error code, en and de).
+  ${code("catalogue.ts")} (every error code, en and de), ${code("payload/")} (the chart payload: builder, reader, zoom round trips,
+  JSON Schema).
+- ${code("python/")}: the Python package (same payload; pandas, Polars, DuckDB); models and schema generated by
+  ${code("pnpm payload:generate")}, tests with ${code("pytest")}, lint with ${code("ruff")}. ${code("tests/payload-fixtures/")}: shared fixtures both builders must match.
 - ${code("content/docs/")}: docs pages, ${code("page.mdx")} in English and ${code("page.de.mdx")} in German side by side.
 - ${code("registry.json")}: the registry items; every file an item imports must ship with it.
 - ${code("skill/")}, ${code("AGENTS.md")}: generated agent docs. ${code("tests/")}: ${code("node --test")} suites, ${code("tests/real-csv/")} real open-data CSVs.
@@ -812,6 +886,9 @@ test the GitHub Pages path (on Windows set it from PowerShell; Git Bash rewrites
 - The contracts are the single source of chart rules. Change a rule there, then run ${code("pnpm agent:generate")}; CI fails
   when ${code("skill/")} or ${code("AGENTS.md")} is stale.
 - A new error goes into ${code("lib/core/catalogue.ts")} with user, dev and fix texts in English and German.
+- The payload format, its schema and the Python models change together: edit ${code("lib/core/payload/")}, run
+  ${code("pnpm payload:generate")} (also part of ${code("agent:generate")}), and keep the Python builder in step until both pass the
+  shared fixtures.
 - Every docs page exists in English and German.
 - Never hard-code colors in charts; use ${code("var(--chart-1)")} to ${code("var(--chart-5)")} and the theme tokens.
 - A registry item ships every local file it imports and lists every package in ${code("dependencies")}

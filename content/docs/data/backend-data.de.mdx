@@ -1,0 +1,163 @@
+---
+title: Daten aus dem Backend
+description: Von der CSV im Browser bis zu Millionen Zeilen auf dem Server - eine kleine Diagramm-Payload dort bauen, wo die Daten liegen.
+---
+
+Ein Diagramm braucht ein paar tausend Punkte, nie eine Million: ein Bildschirm ist etwa zweitausend Pixel breit.
+Sind die Daten klein, bekommt das Diagramm die Zeilen, wie sie sind. Sind sie groß, werden sie dort vorbereitet,
+wo sie liegen - in einer API-Route, einem Worker, einem Notebook, einer Datenbank - und der Browser bekommt eine
+**Diagramm-Payload**: das Diagramm, die vorbereiteten Daten und was mit ihnen gemacht wurde. Dasselbe Format kommt
+aus dem TypeScript-Builder und aus dem Python-Paket, so kümmern sich Backend, Frontend und Design je um ihren Teil.
+
+Das Diagramm unten zeichnet etwa zwei Millionen Messwerte, die in deinem Browser erfunden werden. Eine Funktion
+spielt den Server: sie liest den sichtbaren Ausschnitt und baut eine Payload mit höchstens anderthalb Punkten je
+Pixel. Beim Hineinzoomen fragt sie den Ausschnitt in voller Auflösung neu ab; beim Herauszoomen kommt die Antwort
+aus dem Cache.
+
+<BackendDataDemo lang="de" />
+
+## Die Payload
+
+```json
+{
+  "version": 1,
+  "chart": "line",
+  "encoding": { "index": "time", "series": ["value"] },
+  "data": { "rows": [{ "time": "2025-01-01T00:00:00", "value": 0 }] },
+  "meta": {
+    "fields": {
+      "time": { "type": "temporal", "granularity": "second" },
+      "value": { "type": "quantitative", "label": "Output", "unit": "kW", "format": { "decimals": 1 } }
+    },
+    "rows": 1000,
+    "sourceRows": 2102400,
+    "transforms": [{ "op": "downsample", "field": "time", "method": "lttb", "from": 2102400, "to": 1000 }],
+    "extent": ["2025-01-01T00:00:00", "2025-12-31T23:59:45"]
+  },
+  "aggregates": { "value": { "count": 2102400, "sum": 23496270.86, "min": 0, "max": 96.66, "mean": 11.18 } }
+}
+```
+
+- `encoding` verwendet die Props des Diagramms (`index`, `series`, `nameKey`, `valueKey`, `x`, `y`, ...), so passt
+  die Payload direkt auf das Diagramm.
+- `data` enthält Zeilen oder Spalten (`{ "columns": { "time": [...], "value": [...] } }`, etwa ein Drittel kleiner).
+- `meta.fields` beschreibt jedes Feld mit den [Datentypen](/docs/data/data-types) der Bibliothek: Beschriftung,
+  Einheit, Zahlenformat und die Stufe von Zeitpunkten. Der Browser macht daraus Formatierer.
+- `meta.transforms` nennt der Reihe nach, was gemacht wurde: Ausschnitt, Zeiteinheit, Klassen, Zusammenfassung,
+  Pivot, Top N, Sortierung, Ausdünnen. Ein Diagramm kann „Monatsmittel aus 2,1 Millionen Messwerten“ sagen, statt
+  es zu verschweigen.
+- `aggregates` enthält Anzahl, Summe, Minimum, Maximum und Mittel jeder Kennzahl über alle eingegangenen Zeilen,
+  damit Summen auch nach dem Ausdünnen stimmen.
+
+Das [JSON-Schema](https://joulesspace.github.io/charts/schema/payload.v1.schema.json) wird aus den
+Diagramm-Verträgen erzeugt; ein Backend in jeder Sprache kann seine Ausgabe dagegen prüfen.
+
+## TypeScript-Builder
+
+```npm
+npx shadcn@latest add https://joulesspace.github.io/charts/r/chart-data.json
+```
+
+```ts
+import { buildPayload } from "@/lib/core/payload/build"
+
+// in einem Route-Handler, einem Worker oder im Browser
+const payload = buildPayload(rows, {
+  chart: "line",
+  index: "time",
+  series: ["value"],
+  points: 1000,
+  window: [from, to], // aus der Anfrage
+  digits: 2,
+})
+```
+
+Er nimmt Zeilen, oder Spalten als Arrays oder typisierte Arrays. Die Schritte, der Reihe nach:
+
+| Option | Was sie tut |
+| --- | --- |
+| `window` | Behält den sichtbaren Teil der Indexachse, plus einen Punkt jenseits jeder Kante, damit die Linie bis zum Rand reicht. |
+| `timeUnit` | Rundet Zeitpunkte ab auf `year`, `quarter`, `month`, `week` (ab Montag), `day`, `hour`, `minute` oder `second`. |
+| `bin` | Teilt Zahlen in gleich breite Klassen (`{ step }` oder `{ maxBins }`), zählt je Klasse, behält leere Klassen: ein Histogramm als Balken. |
+| `aggregate` | `sum`, `mean`, `median`, `min`, `max`, `count`, `first` oder `last` je Indexwert. |
+| `groupBy`, `maxSeries` | Macht aus einer langen Tabelle eine Reihe je Kategorie; der Rest wird als „Others“ addiert. |
+| `topN` | Behält die größten Kategorien; der Rest wird eine Zeile „Others“, immer zuletzt. |
+| `sort` | `index`, `value-desc` oder `value-asc`. |
+| `downsample`, `points` | Dünnt eine lange Reihe aus: `lttb` (Standard für Linien und Flächen), `minmax` (behält jede Spitze), `{ method: "mean", envelope: true }` (Mittel je Abschnitt mit der Spanne als Band), `stride` (Streudiagramm). |
+| `fields`, `props` | Typ, Beschriftung, Einheit, Format und Farbe je Feld; Diagramm-Einstellungen wie `title`, die mit den Daten reisen. |
+
+Spaltennamen, die keine gültigen CSS-Variablennamen sind („Umsatz €“), werden zu sicheren Schlüsseln mit dem Namen
+als Beschriftung. Falsche Optionen werfen einen `PayloadError` mit einem Code aus dem
+[Fehlerkatalog](/docs/data/errors), etwa `DATA_E_PAYLOAD_OPTION` oder `CHART_E_FIELD_MISSING` mit „Meinten Sie“.
+
+Eine Million Zeilen einer Minutenreihe werden in Node in etwa einer Drittelsekunde zu einer Payload unter 60 KB.
+
+## Python-Builder
+
+Das Repository enthält ein Python-Paket mit derselben Payload (`python/`, MIT, reines Python; noch nicht auf PyPI).
+Es liest Zeilen, Spalten, DataFrames von pandas und Polars und Relationen von DuckDB:
+
+```python
+import charts
+
+payload = charts.build_payload(con.table("readings"), "line", index="time", series=["value"], points=1000)
+charts.to_json(payload)   # JSON für den Browser
+charts.to_arrow(payload)  # Arrow IPC, mit pyarrow
+```
+
+Die Optionen heißen gleich, in snake_case (`group_by`, `time_unit`, `top_n`, `max_series`). Große Tabellen
+verlassen die Engine nie als Ganzes: gruppierte Diagramme fragen Teilsummen je Gruppe ab, lange Reihen den ersten,
+letzten, tiefsten und höchsten Punkt jedes Abschnitts, den der Builder dann wie gewohnt ausdünnt. Zehn Millionen
+Zeilen in DuckDB werden in unter einer halben Sekunde zu einer Linie von 45 KB, oder zu 10 KB für Tagesmittel je
+Sensor. Für kleine Tabellen schreibt das Python-Paket genau das, was der TypeScript-Builder schreibt: beide laufen in
+der CI auf denselben Fixtures, und die Python-Modelle werden aus dem JSON-Schema erzeugt.
+
+## Laden: `useChartData`
+
+```tsx
+import { LineChart } from "@/components/charts/line-chart"
+import { useChartData } from "@/components/charts/use-chart-data"
+
+export function Readings() {
+  const chart = useChartData("/api/readings", { width: 800 })
+  return <LineChart index="time" {...chart.props} />
+}
+```
+
+`chart.props` enthält die Zeilen, eine Config mit Beschriftungen und Theme-Farben, die Kanäle, Zahl- und
+Datumsformatierer aus den Feldformaten und die Einstellungen der Payload. Solange die erste Antwort lädt, zeigt das
+Diagramm seinen [Lade-Platzhalter](/docs/loading); schlägt eine Anfrage fehl, steht an seiner Stelle die Meldung von
+`DATA_E_PAYLOAD_FETCH`, `DATA_E_PAYLOAD_INVALID` oder `DATA_E_PAYLOAD_VERSION`. Die Quelle kann auch eine Funktion
+`(request, signal) => payload` sein, oder eine Payload selbst (beim Build gebaut und als statische Datei
+ausgeliefert).
+
+## Zoomen mit Nachladen
+
+`chart.zoom(0.5)`, `chart.pan(0.25)`, `chart.setWindow([from, to])` und `chart.reset()` ändern den sichtbaren
+Ausschnitt. Der Hook fragt ihn als `?from=…&to=…&points=…` ab (Zeitpunkte als ISO-Text) und:
+
+- wartet eine kurze Pause (150 ms), bevor er fragt, und bricht eine Anfrage ab, die von einer neueren überholt wird;
+- behält das alte Bild, auf den neuen Ausschnitt zugeschnitten, solange das schärfere lädt (`chart.refining`);
+- speichert Antworten und bedient einen engeren Ausschnitt aus einer Antwort, die nicht ausgedünnt wurde;
+- verwirft eine späte Antwort auf eine ältere Anfrage.
+
+Auf dem Server die drei Parameter weitergeben:
+
+```ts
+// app/api/readings/route.ts
+export async function GET(request: Request) {
+  const url = new URL(request.url)
+  const from = url.searchParams.get("from")
+  const to = url.searchParams.get("to")
+  const payload = buildPayload(await loadReadings(), {
+    chart: "line",
+    index: "time",
+    series: ["value"],
+    window: from && to ? [from, to] : null,
+    points: Number(url.searchParams.get("points") ?? 1000),
+  })
+  return Response.json(payload)
+}
+```
+
+Das Python-Paket hat ein FastAPI-Beispiel desselben Endpunkts in `python/examples/`.

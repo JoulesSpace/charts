@@ -1715,7 +1715,7 @@
       "name": "chart-core",
       "type": "registry:lib",
       "title": "Chart data core",
-      "description": "Data types, chart contracts, type detection, CSV reader, validation, error catalogue and auto-select, without React.",
+      "description": "Data types, chart contracts, type detection, CSV reader, validation, error catalogue, auto-select and the chart payload builder, without React.",
       "files": [
         {
           "path": "lib/core/data-types.ts",
@@ -1781,6 +1781,41 @@
           "path": "lib/core/explain.ts",
           "type": "registry:lib",
           "target": "lib/core/explain.ts"
+        },
+        {
+          "path": "lib/core/payload/types.ts",
+          "type": "registry:lib",
+          "target": "lib/core/payload/types.ts"
+        },
+        {
+          "path": "lib/core/payload/time.ts",
+          "type": "registry:lib",
+          "target": "lib/core/payload/time.ts"
+        },
+        {
+          "path": "lib/core/payload/downsample.ts",
+          "type": "registry:lib",
+          "target": "lib/core/payload/downsample.ts"
+        },
+        {
+          "path": "lib/core/payload/build.ts",
+          "type": "registry:lib",
+          "target": "lib/core/payload/build.ts"
+        },
+        {
+          "path": "lib/core/payload/read.ts",
+          "type": "registry:lib",
+          "target": "lib/core/payload/read.ts"
+        },
+        {
+          "path": "lib/core/payload/window.ts",
+          "type": "registry:lib",
+          "target": "lib/core/payload/window.ts"
+        },
+        {
+          "path": "lib/core/payload/schema.ts",
+          "type": "registry:lib",
+          "target": "lib/core/payload/schema.ts"
         },
         {
           "path": "lib/core/all-contracts.ts",
@@ -1861,6 +1896,157 @@
           "path": "lib/core/contracts/diverging.ts",
           "type": "registry:lib",
           "target": "lib/core/contracts/diverging.ts"
+        }
+      ],
+      "categories": [
+        "data"
+      ]
+    },
+    {
+      "name": "chart-data",
+      "type": "registry:hook",
+      "title": "Chart data",
+      "description": "Chart payloads for large data: a builder that aggregates, bins, keeps the top N and downsamples on a server, and useChartData, which loads a payload and fetches the visible window on zoom.",
+      "files": [
+        {
+          "path": "components/charts/chart-messages.tsx",
+          "type": "registry:component",
+          "target": "components/charts/chart-messages.tsx"
+        },
+        {
+          "path": "components/charts/use-chart-data.ts",
+          "type": "registry:hook",
+          "target": "components/charts/use-chart-data.ts"
+        },
+        {
+          "path": "lib/core/all-contracts.ts",
+          "type": "registry:lib",
+          "target": "lib/core/all-contracts.ts"
+        },
+        {
+          "path": "lib/core/catalogue.ts",
+          "type": "registry:lib",
+          "target": "lib/core/catalogue.ts"
+        },
+        {
+          "path": "lib/core/contracts/area.ts",
+          "type": "registry:lib",
+          "target": "lib/core/contracts/area.ts"
+        },
+        {
+          "path": "lib/core/contracts/bar.ts",
+          "type": "registry:lib",
+          "target": "lib/core/contracts/bar.ts"
+        },
+        {
+          "path": "lib/core/contracts/composed.ts",
+          "type": "registry:lib",
+          "target": "lib/core/contracts/composed.ts"
+        },
+        {
+          "path": "lib/core/contracts/diverging.ts",
+          "type": "registry:lib",
+          "target": "lib/core/contracts/diverging.ts"
+        },
+        {
+          "path": "lib/core/contracts/dumbbell.ts",
+          "type": "registry:lib",
+          "target": "lib/core/contracts/dumbbell.ts"
+        },
+        {
+          "path": "lib/core/contracts/line.ts",
+          "type": "registry:lib",
+          "target": "lib/core/contracts/line.ts"
+        },
+        {
+          "path": "lib/core/contracts/pictogram.ts",
+          "type": "registry:lib",
+          "target": "lib/core/contracts/pictogram.ts"
+        },
+        {
+          "path": "lib/core/contracts/pie.ts",
+          "type": "registry:lib",
+          "target": "lib/core/contracts/pie.ts"
+        },
+        {
+          "path": "lib/core/contracts/pyramid.ts",
+          "type": "registry:lib",
+          "target": "lib/core/contracts/pyramid.ts"
+        },
+        {
+          "path": "lib/core/contracts/radar.ts",
+          "type": "registry:lib",
+          "target": "lib/core/contracts/radar.ts"
+        },
+        {
+          "path": "lib/core/contracts/radial.ts",
+          "type": "registry:lib",
+          "target": "lib/core/contracts/radial.ts"
+        },
+        {
+          "path": "lib/core/contracts/scatter.ts",
+          "type": "registry:lib",
+          "target": "lib/core/contracts/scatter.ts"
+        },
+        {
+          "path": "lib/core/contracts/shared.ts",
+          "type": "registry:lib",
+          "target": "lib/core/contracts/shared.ts"
+        },
+        {
+          "path": "lib/core/contracts/slope.ts",
+          "type": "registry:lib",
+          "target": "lib/core/contracts/slope.ts"
+        },
+        {
+          "path": "lib/core/data-types.ts",
+          "type": "registry:lib",
+          "target": "lib/core/data-types.ts"
+        },
+        {
+          "path": "lib/core/define.ts",
+          "type": "registry:lib",
+          "target": "lib/core/define.ts"
+        },
+        {
+          "path": "lib/core/keys.ts",
+          "type": "registry:lib",
+          "target": "lib/core/keys.ts"
+        },
+        {
+          "path": "lib/core/payload/build.ts",
+          "type": "registry:lib",
+          "target": "lib/core/payload/build.ts"
+        },
+        {
+          "path": "lib/core/payload/downsample.ts",
+          "type": "registry:lib",
+          "target": "lib/core/payload/downsample.ts"
+        },
+        {
+          "path": "lib/core/payload/read.ts",
+          "type": "registry:lib",
+          "target": "lib/core/payload/read.ts"
+        },
+        {
+          "path": "lib/core/payload/time.ts",
+          "type": "registry:lib",
+          "target": "lib/core/payload/time.ts"
+        },
+        {
+          "path": "lib/core/payload/types.ts",
+          "type": "registry:lib",
+          "target": "lib/core/payload/types.ts"
+        },
+        {
+          "path": "lib/core/payload/window.ts",
+          "type": "registry:lib",
+          "target": "lib/core/payload/window.ts"
+        },
+        {
+          "path": "lib/core/validate.ts",
+          "type": "registry:lib",
+          "target": "lib/core/validate.ts"
         }
       ],
       "categories": [
@@ -2146,6 +2332,11 @@
           "path": "skill/references/auto-select.md",
           "type": "registry:file",
           "target": "~/.claude/skills/charts/references/auto-select.md"
+        },
+        {
+          "path": "skill/references/backend-data.md",
+          "type": "registry:file",
+          "target": "~/.claude/skills/charts/references/backend-data.md"
         },
         {
           "path": "skill/references/components.md",

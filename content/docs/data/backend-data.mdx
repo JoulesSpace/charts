@@ -1,0 +1,160 @@
+---
+title: Backend data
+description: From a CSV in the browser to millions of rows on a server - build a small chart payload where the data lives.
+---
+
+A chart needs a few thousand points, never a million: a screen is about two thousand pixels wide. When the data is
+small, pass the rows to the chart as they are. When it is large, prepare it where it lives - an API route, a
+worker, a notebook, a database - and send the browser a **chart payload**: the chart, the prepared data and what
+was done to it. The same format comes out of the TypeScript builder and the Python package, so the backend,
+the frontend and the design can each own their part.
+
+The chart below draws about two million readings made up in your browser. A function stands in for the server:
+it reads the visible window and builds a payload of at most one point and a half per pixel. Zoom in, and it asks
+for the window again at full detail; zoom back out, and the answer comes from the cache.
+
+<BackendDataDemo />
+
+## The payload
+
+```json
+{
+  "version": 1,
+  "chart": "line",
+  "encoding": { "index": "time", "series": ["value"] },
+  "data": { "rows": [{ "time": "2025-01-01T00:00:00", "value": 0 }] },
+  "meta": {
+    "fields": {
+      "time": { "type": "temporal", "granularity": "second" },
+      "value": { "type": "quantitative", "label": "Output", "unit": "kW", "format": { "decimals": 1 } }
+    },
+    "rows": 1000,
+    "sourceRows": 2102400,
+    "transforms": [{ "op": "downsample", "field": "time", "method": "lttb", "from": 2102400, "to": 1000 }],
+    "extent": ["2025-01-01T00:00:00", "2025-12-31T23:59:45"]
+  },
+  "aggregates": { "value": { "count": 2102400, "sum": 23496270.86, "min": 0, "max": 96.66, "mean": 11.18 } }
+}
+```
+
+- `encoding` uses the chart's own props (`index`, `series`, `nameKey`, `valueKey`, `x`, `y`, ...), so the payload
+  spreads straight onto the chart.
+- `data` holds rows, or columns (`{ "columns": { "time": [...], "value": [...] } }`, about a third smaller).
+- `meta.fields` describes every field with the [data types](/docs/data/data-types) of the library: the label, the
+  unit, a number format and the step of points in time. The browser turns them into formatters.
+- `meta.transforms` lists what was done, in order: window, time unit, bins, aggregation, pivot, top N, sort,
+  downsampling. A chart can say "monthly means of 2.1 million readings" instead of hiding it.
+- `aggregates` hold count, sum, min, max and mean of every measure over all rows that went in, so totals stay
+  honest after a series was thinned out.
+
+The [JSON Schema](https://joulesspace.github.io/charts/schema/payload.v1.schema.json) is built from the chart
+contracts; a backend in any language can check its output against it.
+
+## TypeScript builder
+
+```npm
+npx shadcn@latest add https://joulesspace.github.io/charts/r/chart-data.json
+```
+
+```ts
+import { buildPayload } from "@/lib/core/payload/build"
+
+// in a route handler, a worker or the browser
+const payload = buildPayload(rows, {
+  chart: "line",
+  index: "time",
+  series: ["value"],
+  points: 1000,
+  window: [from, to], // from the request
+  digits: 2,
+})
+```
+
+It takes rows, or columns as arrays or typed arrays. The steps, in order:
+
+| Option | What it does |
+| --- | --- |
+| `window` | Keeps the visible part of the index axis, plus one point beyond each edge so the line reaches the border. |
+| `timeUnit` | Rounds points in time down to `year`, `quarter`, `month`, `week` (from Monday), `day`, `hour`, `minute` or `second`. |
+| `bin` | Cuts numbers into bins of equal width (`{ step }` or `{ maxBins }`), counts per bin, keeps empty bins: a histogram as bars. |
+| `aggregate` | `sum`, `mean`, `median`, `min`, `max`, `count`, `first` or `last` per index value. |
+| `groupBy`, `maxSeries` | Turns a long table into one series per category; the rest are added up as "Others". |
+| `topN` | Keeps the largest categories; the rest become one "Others" row, always last. |
+| `sort` | `index`, `value-desc` or `value-asc`. |
+| `downsample`, `points` | Thins out a long series: `lttb` (default for lines and areas), `minmax` (keeps every spike), `{ method: "mean", envelope: true }` (bucket means with the range as a band), `stride` (scatter). |
+| `fields`, `props` | Type, label, unit, format and colour per field; chart settings such as `title` that travel with the data. |
+
+Column names that are no valid CSS variable names ("Umsatz €") become safe keys with the name as label. Wrong
+options throw a `PayloadError` with a code of the [error catalogue](/docs/data/errors), such as
+`DATA_E_PAYLOAD_OPTION` or `CHART_E_FIELD_MISSING` with a "did you mean".
+
+A million rows of a minute series become a payload of under 60 KB in about a third of a second in Node.
+
+## Python builder
+
+The repository holds a Python package with the same payload (`python/`, MIT, pure Python; not on PyPI yet). It
+reads rows, columns, pandas and Polars DataFrames and DuckDB relations:
+
+```python
+import charts
+
+payload = charts.build_payload(con.table("readings"), "line", index="time", series=["value"], points=1000)
+charts.to_json(payload)   # JSON for the browser
+charts.to_arrow(payload)  # Arrow IPC, with pyarrow
+```
+
+Options are the same in snake_case (`group_by`, `time_unit`, `top_n`, `max_series`). Large tables never leave the
+engine as a whole: grouped charts ask it for partial aggregates per group, long series for the first, last,
+lowest and highest point of every bucket, which the builder then thins out as usual. Ten million rows in DuckDB
+become a 45 KB line in under half a second, or a 10 KB chart of daily means per sensor. For small tables the
+Python package writes exactly what the TypeScript builder writes: both run on the same fixtures in CI, and the
+Python models are generated from the JSON Schema.
+
+## Loading it: `useChartData`
+
+```tsx
+import { LineChart } from "@/components/charts/line-chart"
+import { useChartData } from "@/components/charts/use-chart-data"
+
+export function Readings() {
+  const chart = useChartData("/api/readings", { width: 800 })
+  return <LineChart index="time" {...chart.props} />
+}
+```
+
+`chart.props` carries the rows, a config with labels and theme colours, the channels, number and date formatters
+from the field formats, and the payload's settings. While the first answer loads, the chart shows its
+[loading skeleton](/docs/loading); when a request fails, it shows the message of `DATA_E_PAYLOAD_FETCH`,
+`DATA_E_PAYLOAD_INVALID` or `DATA_E_PAYLOAD_VERSION` in place of the chart. The source can also be a function
+`(request, signal) => payload`, or a payload object (built at build time and served as a static file).
+
+## Zoom round trips
+
+`chart.zoom(0.5)`, `chart.pan(0.25)`, `chart.setWindow([from, to])` and `chart.reset()` change the visible window.
+The hook asks for it as `?from=…&to=…&points=…` (points in time as ISO text) and:
+
+- waits for a short pause (150 ms) before asking, and cancels a request that is overtaken by a newer one;
+- keeps the old picture, cut to the new window, while the sharper one loads (`chart.refining`);
+- caches answers, and serves a narrower window from an answer that was not thinned out;
+- drops a late answer to an older request.
+
+On the server, pass the three parameters on:
+
+```ts
+// app/api/readings/route.ts
+export async function GET(request: Request) {
+  const url = new URL(request.url)
+  const from = url.searchParams.get("from")
+  const to = url.searchParams.get("to")
+  const payload = buildPayload(await loadReadings(), {
+    chart: "line",
+    index: "time",
+    series: ["value"],
+    window: from && to ? [from, to] : null,
+    points: Number(url.searchParams.get("points") ?? 1000),
+  })
+  return Response.json(payload)
+}
+```
+
+The Python package has a FastAPI example of the same endpoint in `python/examples/`.

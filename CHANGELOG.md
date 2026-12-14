@@ -169,6 +169,26 @@ All notable changes to this project are documented here. The format loosely foll
 - Error codes `CHART_E_TOO_FEW_SERIES` (a slope, dumbbell or pyramid with one value field) and
   `CHART_W_TOO_MANY_ICONS` (a pictogram over 200 icons); contracts can declare `minFields`, `positive` number
   settings and `maxUnits`.
+- Backend data: a versioned chart payload (chart, encoding with the chart's own props, rows or columns, field
+  meta with type, label, unit, number format and time step, the steps taken, count/sum/min/max/mean per measure),
+  with a JSON Schema built from the contracts (`/schema/payload.v1.schema.json`). `buildPayload` in
+  `lib/core/payload/` (framework-free) prepares raw rows: window with one point beyond each edge, calendar units,
+  bins, aggregation (sum, mean, median, min, max, count, first, last), long-to-wide with "Others", top N with
+  "Others", sorting and downsampling (LTTB, min-max, bucket means with a range band, stride). A million rows
+  become a payload under 60 KB in about a third of a second.
+- `useChartData(source)` (registry item `chart-data`): loads a payload from a URL, a function or an object, shows
+  the loading skeleton and catalogue messages, and keeps long series in step with zoom and pan: debounced and
+  cancelled requests for the visible window at the detail of the plot width, a cache that serves narrower windows
+  from detailed answers, the old picture while a new one loads. Charts take an `issue` prop for problems found
+  outside them. Error codes `DATA_E_PAYLOAD_INVALID`, `DATA_E_PAYLOAD_VERSION`, `DATA_E_PAYLOAD_FETCH`,
+  `DATA_E_PAYLOAD_OPTION`.
+- Python package in `python/` (pure Python, MIT, not published yet): the same payload from rows, columns, pandas,
+  Polars and DuckDB, with models generated from the JSON Schema, export as JSON or Arrow IPC, and push-down for
+  large tables (partial aggregates per group, M4 per bucket). Ten million rows in DuckDB become a 45 KB line in
+  under half a second. Shared fixtures keep the TypeScript and Python output identical; a FastAPI example sits in
+  `python/examples/`.
+- Docs page "Backend data" with a live demo of two million readings generated in the browser; the agent skill
+  explains the backend path (`references/backend-data.md`).
 
 ### Changed
 - Default chart palette "Vivid" for the docs, checked for lightness, chroma, color-vision deficiency and contrast

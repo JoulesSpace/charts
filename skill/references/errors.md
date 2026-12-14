@@ -332,3 +332,39 @@ warning, auto, outside a chart (CSV, schema, auto-select).
 - User sees: The chosen chart does not fit this data well.
 - Fix: Let the auto-select choose, or set the fields yourself.
 - Docs: https://joulesspace.github.io/charts/docs/data/errors#data-w-chart-unfit
+
+## DATA_E_PAYLOAD_INVALID
+
+error, data, outside a chart (CSV, schema, auto-select).
+
+- Developer: The chart payload is not valid: {problem}.
+- User sees: This chart got data it cannot read.
+- Fix: Build the payload with `buildPayload` (TypeScript) or `charts.build_payload` (Python), or check it against `/schema/payload.v1.schema.json`.
+- Docs: https://joulesspace.github.io/charts/docs/data/errors#data-e-payload-invalid
+
+## DATA_E_PAYLOAD_VERSION
+
+error, data, outside a chart (CSV, schema, auto-select).
+
+- Developer: The chart payload has version {found}; this library reads version {supported}.
+- User sees: This chart got data in a format it does not know.
+- Fix: Update the library on the side that is older, so server and browser speak the same payload version.
+- Docs: https://joulesspace.github.io/charts/docs/data/errors#data-e-payload-version
+
+## DATA_E_PAYLOAD_FETCH
+
+error, data, outside a chart (CSV, schema, auto-select).
+
+- Developer: Loading the chart payload failed ({status}) for {url}.
+- User sees: The data for this chart could not be loaded.
+- Fix: Check that the endpoint answers with the payload as JSON, and that the browser may reach it (CORS, credentials).
+- Docs: https://joulesspace.github.io/charts/docs/data/errors#data-e-payload-fetch
+
+## DATA_E_PAYLOAD_OPTION
+
+error, data, outside a chart (CSV, schema, auto-select).
+
+- Developer: The payload builder cannot use `{option}`: {problem}.
+- User sees: This chart is not set up completely yet.
+- Fix: Change the option as the message says; every option is listed on the docs page "Backend data".
+- Docs: https://joulesspace.github.io/charts/docs/data/errors#data-e-payload-option
