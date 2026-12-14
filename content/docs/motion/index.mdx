@@ -110,7 +110,7 @@ oklab, like the browser's `color-mix`.
 shapes themselves, one JSON object per line: the header, one line per frame, the end:
 
 ```json
-{"type":"header","format":"scene/0","width":1080,"height":1920,"fps":30,"durationInFrames":901,"background":"#0a0a0a","fonts":[],"audio":[],"meta":{}}
+{"type":"header","format":"scene/0","width":1080,"height":1920,"fps":30,"durationInFrames":901,"background":"#0a0a0a","fonts":[{"family":"Inter","weight":400,"style":"normal"},{"family":"Inter","weight":600,"style":"normal"}],"audio":[],"meta":{}}
 {"type":"frame","index":0,"root":{"kind":"group","children":[{"kind":"rect","id":"bar:a","x":120,"y":40,"w":800,"h":64,"radius":8,"fill":"#3987e5"}]}}
 {"type":"end","frames":901}
 ```
@@ -118,7 +118,11 @@ shapes themselves, one JSON object per line: the header, one line per frame, the
 Nodes are `rect` (`x`, `y`, `w`, `h`, `radius`, `fill`, `stroke`), `ellipse` (`cx`, `cy`, `rx`, `ry`), `path`
 (`d`, `stroke`) and `text` (`x`, `y` at the baseline, `anchor`, `text`, `font`, `fill`, a `stroke` with
 `paintOrder: "stroke-fill"` for halos, `features: ["tnum"]` for tabular digits). Every node may have `opacity`
-and `id` (the mark's key). Colours are plain hex; a stroke is `{ "paint", "width", "join", "cap" }`.
+and `id` (the mark's key). Colours are plain hex; a stroke is `{ "paint", "width", "join", "cap" }`. Units are
+output pixels with the origin at the top left, font sizes in px. Nodes paint in their order, later ones on top.
+The header's `fonts` lists every face the text nodes use (`family`, `weight`, `style`), so a renderer can load its
+font files before the first frame. Tokens missing from your `colors` table fall back to the light theme, so a
+file never holds a CSS variable.
 
 ## Same time, same picture
 

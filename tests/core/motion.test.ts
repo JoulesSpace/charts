@@ -254,6 +254,41 @@ describe("ladder", () => {
   })
 })
 
+describe("tall layouts", () => {
+  // a 9:16 frame with large type, as for a phone video
+  const tall = { width: 1080, height: 1920, fontSize: 40 }
+  const planets = ["a", "b", "c", "d", "e", "f", "g", "h"].map((key, index) => ({ key, value: (index + 1) * 18000 }))
+  const bars = (frame: Frame) => frame.marks.filter((mark) => mark.kind === "rect" && mark.key.startsWith("bar:"))
+
+  test("bars are capped at three times the font size and stay centred in their rows", () => {
+    const last = ladderFrames(planets, tall).at(-1)!
+    const heights = bars(last).map((mark) => (mark.kind === "rect" ? mark.height : 0))
+    assert.equal(heights.length, 8)
+    assert.ok(heights.every((height) => Math.abs(height - 120) < 1e-9), `heights ${heights}`)
+    const [first, second] = bars(last).map((mark) => (mark.kind === "rect" ? mark.y : 0)).sort((a, b) => a - b)
+    assert.ok(second - first > 200, "rows keep their spacing")
+  })
+
+  test("maxBarHeight sets the cap; small layouts are not affected", () => {
+    const capped = bars(ladderFrames(planets, { ...tall, maxBarHeight: 60 }).at(-1)!)
+    assert.ok(capped.every((mark) => mark.kind === "rect" && mark.height === 60))
+    // 150 px high, 3 rows of 41 px: under the cap, the bars fill 74 % of a row as before
+    const small = bars(barRaceFrames(steps, series, { width: 600, height: 150, top: 4 })[0])
+    const band = (146 - (12 * 1.8 + 2)) / 3
+    assert.ok(small.length === 3 && small.every((mark) => mark.kind === "rect" && Math.abs(mark.height - band * 0.74) < 1e-9))
+  })
+
+  test("axis labels never print over each other", () => {
+    const frame = ladderFrames(planets, tall)[0]
+    const ticks = frame.marks.filter((mark) => mark.kind === "text" && mark.key.startsWith("tick:"))
+    assert.ok(ticks.length >= 2)
+    const spans = ticks
+      .map((mark) => (mark.kind === "text" ? { x: mark.x, half: (mark.text.length * mark.size * 0.58) / 2 } : { x: 0, half: 0 }))
+      .sort((a, b) => a.x - b.x)
+    spans.slice(1).forEach((span, index) => assert.ok(span.x - span.half > spans[index].x + spans[index].half, "labels overlap"))
+  })
+})
+
 describe("line race", () => {
   const options = { width: 600, height: 300 }
 
@@ -328,5 +363,31 @@ describe("determinism and export", () => {
     assert.equal(frame.root.kind, "group")
     assert.ok(!lines[1].includes("var("))
     assert.deepEqual(JSON.parse(lines[12]), { type: "end", frames: 11 })
+  })
+
+  test("scene stream header lists the font faces of the text nodes", () => {
+    const lines = sceneStream(source, 1, { fps: 10, fontFamily: "Inter" })
+    const header = JSON.parse(lines[0])
+    const used = new Set<string>()
+    const walk = (node: { kind: string; children?: unknown[]; font?: { family: string; weight: number } }) => {
+      if (node.font) used.add(`${node.font.family}|${node.font.weight}`)
+      node.children?.forEach((child) => walk(child as typeof node))
+    }
+    lines.slice(1, -1).forEach((line) => walk(JSON.parse(line).root))
+    assert.deepEqual(
+      header.fonts.map((face: { family: string; weight: number }) => `${face.family}|${face.weight}`),
+      [...used].sort()
+    )
+    assert.ok(header.fonts.length >= 2, "regular and the leader's semibold")
+    assert.ok(header.fonts.every((face: { style: string }) => face.style === "normal"))
+  })
+
+  test("a colour table without some tokens still gives plain colours", () => {
+    const lines = sceneStream(source, 0.5, { fps: 10, colors: { background: "#101010", "chart-1": "#ff0000" } })
+    assert.ok(lines.every((line) => !line.includes("var(") && !line.includes("color-mix")))
+    assert.equal(JSON.parse(lines[0]).background, "#101010")
+    assert.ok(lines.some((line) => line.includes("#ff0000")))
+    const svg = exportFrames(source, 0.2, { fps: 10, colors: { "chart-1": "#ff0000" } })
+    assert.ok(svg.every((frame) => !frame.svg.includes("var(")))
   })
 })

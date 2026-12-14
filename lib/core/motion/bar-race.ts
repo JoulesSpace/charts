@@ -38,6 +38,11 @@ export type RankedBarsOptions = {
   fontSize?: number
   /** Corner radius of bars (default 4). */
   radius?: number
+  /**
+   * The thickest a bar gets in px (default 3 times `fontSize`). In tall layouts (9:16) the rows are high, and bars
+   * filling 74 % of them would turn into blocks; capped bars stay centred in their rows.
+   */
+  maxBarHeight?: number
   /** The value axis on top with grid lines (default true). */
   axis?: boolean
   /** The big time label in the corner (default true for races). */
@@ -65,7 +70,8 @@ function layoutOf(options: RankedBarsOptions, labels: string[], values: number[]
   const plotTop = axisHeight + 2
   const plotBottom = Math.max(plotTop + 10, height - 4)
   const band = (plotBottom - plotTop) / top
-  const barHeight = band * 0.74
+  const maxBarHeight = Number.isFinite(options.maxBarHeight) ? Math.max(1, options.maxBarHeight as number) : fontSize * 3
+  const barHeight = Math.min(band * 0.74, maxBarHeight)
   const labelSize = Math.max(8, Math.min(fontSize, barHeight * 0.75))
   const longest = Math.max(0, ...labels.map((label) => textWidth(label, labelSize)))
   const labelWidth = Math.min(width * 0.34, longest + 10)
@@ -79,11 +85,27 @@ function layoutOf(options: RankedBarsOptions, labels: string[], values: number[]
 const scaleX = (layout: Layout, value: number) =>
   layout.x0 + (Math.max(0, Math.min(value, layout.max * 1.5)) / layout.max) * (layout.x1 - layout.x0)
 
+/**
+ * The ticks of the value axis: at least 90 px apart and wide enough for their labels, so large numbers or large
+ * fonts never print over each other. Fewer ticks are tried until the labels fit.
+ */
+function axisTicks(layout: Layout): number[] {
+  const span = layout.x1 - layout.x0
+  const tickSize = layout.fontSize * 0.92
+  for (let count = Math.max(2, Math.round(span / 90)); count >= 1; count--) {
+    const ticks = niceTicks(0, layout.max, count)
+    if (ticks.length < 2) return ticks
+    const gap = ((ticks[1] - ticks[0]) / layout.max) * span
+    const widest = Math.max(...ticks.map((tick) => textWidth(layout.format(tick), tickSize)))
+    if (gap >= widest + tickSize) return ticks
+  }
+  return [0, layout.max]
+}
+
 /** Grid lines and tick labels of the value axis: the same in every frame. */
 function axisMarks(layout: Layout): Mark[] {
   if (!layout.axis) return []
-  const count = Math.max(2, Math.round((layout.x1 - layout.x0) / 90))
-  return niceTicks(0, layout.max, count).flatMap<Mark>((tick) => {
+  return axisTicks(layout).flatMap<Mark>((tick) => {
     const x = scaleX(layout, tick)
     return [
       { kind: "path", key: `grid:${tick}`, points: [[x, layout.axisHeight], [x, layout.plotBottom]], stroke: "border", strokeWidth: 1 },

@@ -112,7 +112,7 @@ deine eigene. Farbmischungen werden in oklab berechnet, wie `color-mix` im Brows
 Formen selbst zeichnen, ein JSON-Objekt pro Zeile: der Kopf, eine Zeile pro Bild, das Ende:
 
 ```json
-{"type":"header","format":"scene/0","width":1080,"height":1920,"fps":30,"durationInFrames":901,"background":"#0a0a0a","fonts":[],"audio":[],"meta":{}}
+{"type":"header","format":"scene/0","width":1080,"height":1920,"fps":30,"durationInFrames":901,"background":"#0a0a0a","fonts":[{"family":"Inter","weight":400,"style":"normal"},{"family":"Inter","weight":600,"style":"normal"}],"audio":[],"meta":{}}
 {"type":"frame","index":0,"root":{"kind":"group","children":[{"kind":"rect","id":"bar:a","x":120,"y":40,"w":800,"h":64,"radius":8,"fill":"#3987e5"}]}}
 {"type":"end","frames":901}
 ```
@@ -121,7 +121,11 @@ Knoten sind `rect` (`x`, `y`, `w`, `h`, `radius`, `fill`, `stroke`), `ellipse` (
 `path` (`d`, `stroke`) und `text` (`x`, `y` auf der Grundlinie, `anchor`, `text`, `font`, `fill`, ein `stroke`
 mit `paintOrder: "stroke-fill"` für Umrandungen, `features: ["tnum"]` für gleich breite Ziffern). Jeder Knoten
 kann `opacity` und `id` (den Schlüssel der Marke) haben. Farben sind Hex-Werte; ein Strich ist
-`{ "paint", "width", "join", "cap" }`.
+`{ "paint", "width", "join", "cap" }`. Einheiten sind Pixel des Ausgabebilds mit dem Ursprung oben links,
+Schriftgrößen in px. Knoten werden in ihrer Reihenfolge gezeichnet, spätere liegen oben. `fonts` im Kopf nennt
+jeden Schriftschnitt der Textknoten (`family`, `weight`, `style`), damit ein Renderer seine Schriftdateien vor dem
+ersten Bild laden kann. Tokens, die in deiner `colors`-Tabelle fehlen, nehmen die Farbe des hellen Themes, so
+steht in einer Datei nie eine CSS-Variable.
 
 ## Gleiche Zeit, gleiches Bild
 

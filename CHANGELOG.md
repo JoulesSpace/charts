@@ -102,6 +102,11 @@ All notable changes to this project are documented here. The format loosely foll
 - Frames for video: `exportFrames` returns one standalone SVG per frame at exact frame times, `sceneStream` the
   same animation as JSON Lines of shapes; theme tokens resolve to plain colours, mixes are computed in oklab.
   No video encoding in this library.
+- Scene streams name their fonts: the header's `fonts` lists every face the text nodes use, sorted, and tokens
+  missing from a custom `colors` table fall back to the light theme in scenes and SVG frames (never a `var(...)`).
+- Bar races and ladders in tall layouts (9:16): bars are capped at `maxBarHeight` (default 3 times `fontSize`) and
+  stay centred in their rows; the value axis spaces its ticks by the width of their labels, so large numbers and
+  large type no longer print over each other.
 - `ChartToolbar` overflow menu: the toolbar measures the width of its container and moves the actions that do not
   fit into a "More actions" menu (three dots, icon and label) at the end. Actions take `priority` (download and data
   view stay longest; copy, reset and full screen go first) and `overflow: "auto" | "always" | "never"`; `menu` adds

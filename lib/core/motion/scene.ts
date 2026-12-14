@@ -4,12 +4,16 @@
  * pure `(seconds) => Frame` function at exact frame times, so the same input always gives the same files.
  *
  * Scene stream: line 1 is a header `{"type":"header","format":"scene/0","width","height","fps",
- * "durationInFrames","background","fonts":[],"audio":[],"meta":{}}`, then one line per frame
+ * "durationInFrames","background","fonts":[...],"audio":[],"meta":{}}`, then one line per frame
  * `{"type":"frame","index":i,"root":{"kind":"group","children":[...]}}`, then `{"type":"end","frames":n}`. Nodes
  * are `rect` (x, y, w, h, radius, fill, stroke), `ellipse` (cx, cy, rx, ry, fill, stroke), `path` (d, fill,
  * stroke) and `text` (x, y as baseline, anchor, text, font, fill, stroke, paintOrder, features), each with an
- * optional `opacity` and `id` (the mark's key). Colours are plain (`#rrggbb`); a stroke is
- * `{"paint","width","join","cap"}`.
+ * optional `opacity` and `id` (the mark's key). Colours are plain (`#rrggbb` or `#rrggbbaa`); a stroke is
+ * `{"paint","width","join","cap"}`. Units are output pixels (origin top left, y down), font sizes in px; nodes
+ * paint in document order, later ones on top (no z-index). `fonts` lists every face the text nodes use,
+ * `{"family","weight","style":"normal"}`, sorted, so a renderer can load or check its font files before the
+ * first frame. Tokens a custom colour table does not know fall back to the light theme, so a scene never holds a
+ * CSS variable.
  */
 import { cssColor, lightTokenColors, type ColorResolver } from "@/lib/core/motion/color"
 import type { Frame, Mark } from "@/lib/core/motion/frame"
@@ -41,7 +45,7 @@ const colorsOf = (options: ExportFramesOptions) => options.colors ?? lightTokenC
 
 /** Every frame of an animation as SVG, at exact times i / fps from 0 to `duration`. */
 export function exportFrames(source: FrameSource, duration: number, options: ExportFramesOptions = {}): ExportedFrame[] {
-  const colors = colorsOf(options)
+  const colors = plainColors(colorsOf(options))
   const background = options.background === false ? undefined : (options.background ?? "background")
   return frameTimes(duration, options.fps ?? 30).map((time, index) => ({
     index,
@@ -73,6 +77,23 @@ export type SceneNode =
     }
 
 type SceneOptions = { colors: ColorResolver; fontFamily: string }
+
+/** A resolver that never leaves a token unresolved: the given colours first, then the light theme. */
+function plainColors(colors: ColorResolver): ColorResolver {
+  if (!colors || colors === lightTokenColors) return lightTokenColors
+  return (token: string) => (typeof colors === "function" ? colors(token) : colors[token]) ?? lightTokenColors[token]
+}
+
+export type SceneFontFace = { family: string; weight: number; style: "normal" }
+
+/** The font faces the text nodes of a scene tree use, added to `faces` (keyed "family|weight"). */
+export function collectFonts(node: SceneNode, faces: Map<string, SceneFontFace>) {
+  if (node.kind === "group") for (const child of node.children) collectFonts(child, faces)
+  else if (node.kind === "text") faces.set(`${node.font.family}|${node.font.weight}`, { family: node.font.family, weight: node.font.weight, style: "normal" })
+}
+
+const sortFaces = (faces: Map<string, SceneFontFace>) =>
+  [...faces.values()].sort((a, b) => (a.family < b.family ? -1 : a.family > b.family ? 1 : a.weight - b.weight))
 
 function markToScene(mark: Mark, options: SceneOptions): SceneNode | undefined {
   const opacity = mark.opacity ?? 1
@@ -129,7 +150,7 @@ function markToScene(mark: Mark, options: SceneOptions): SceneNode | undefined {
 
 /** One frame as a scene node tree with plain colours. */
 export function frameToScene(frame: Frame, options: { colors?: ColorResolver; fontFamily?: string } = {}): SceneNode {
-  const scene: SceneOptions = { colors: options.colors ?? lightTokenColors, fontFamily: options.fontFamily ?? "Inter" }
+  const scene: SceneOptions = { colors: plainColors(options.colors), fontFamily: options.fontFamily ?? "Inter" }
   const children: SceneNode[] = []
   for (const mark of frame.marks) {
     const node = markToScene(mark, scene)
@@ -149,10 +170,17 @@ export type SceneStreamOptions = ExportFramesOptions & {
 /** An animation as a scene stream: the header, one JSON line per frame, the end line. */
 export function sceneStream(source: FrameSource, duration: number, options: SceneStreamOptions = {}): string[] {
   const fps = options.fps ?? 30
-  const colors = colorsOf(options)
+  const colors = plainColors(colorsOf(options))
   const times = frameTimes(duration, fps)
   const first = source(0)
   const background = options.background === false ? "#00000000" : cssColor(options.background ?? "background", colors)
+  const fontFamily = options.fontFamily ?? "Inter"
+  const faces = new Map<string, SceneFontFace>()
+  const frames = times.map((time, index) => {
+    const root = frameToScene(source(time), { colors, fontFamily })
+    collectFonts(root, faces)
+    return JSON.stringify({ type: "frame", index, root })
+  })
   const header = {
     type: "header",
     format: "scene/0",
@@ -161,15 +189,9 @@ export function sceneStream(source: FrameSource, duration: number, options: Scen
     fps,
     durationInFrames: times.length,
     background,
-    fonts: [],
+    fonts: sortFaces(faces),
     audio: [],
     meta: options.meta ?? {},
   }
-  const fontFamily = options.fontFamily ?? "Inter"
-  const lines = [JSON.stringify(header)]
-  times.forEach((time, index) => {
-    lines.push(JSON.stringify({ type: "frame", index, root: frameToScene(source(time), { colors, fontFamily }) }))
-  })
-  lines.push(JSON.stringify({ type: "end", frames: times.length }))
-  return lines
+  return [JSON.stringify(header), ...frames, JSON.stringify({ type: "end", frames: times.length })]
 }
