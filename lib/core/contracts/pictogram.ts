@@ -51,7 +51,7 @@ export const pictogramContract = defineChart({
       default: "rows",
       description: { en: "One row of icons per category, or all categories in one block (for \"3 in 10\").", de: "Eine Reihe Symbole je Kategorie, oder alle Kategorien in einem Block (für „3 von 10“)." },
     },
-    columns: { type: "number", default: 10, positive: true, description: { en: "Icons per line before they wrap.", de: "Symbole je Zeile, bevor sie umbrechen." } },
+    columns: { type: "number", default: 10, positive: true, description: { en: "Icons per line before they wrap; a narrow chart puts fewer on a line so icons stay readable.", de: "Symbole je Zeile, bevor sie umbrechen; ein schmales Diagramm setzt weniger in eine Zeile, damit sie lesbar bleiben." } },
     unitLabel: { type: "string", description: { en: "What one icon stands for, in the key: \"1 million people\". Defaults to the unit.", de: "Wofür ein Symbol steht, im Schlüssel: „1 Million Menschen“. Standard: die Einheit." } },
     showLabels: { type: "boolean", default: true, description: { en: "Write the value at the end of every row.", de: "Den Wert ans Ende jeder Reihe schreiben." } },
     showLegend: { type: "boolean", default: true, description: { en: "Show the key (what one icon stands for) and, when stacked, the categories.", de: "Den Schlüssel zeigen (wofür ein Symbol steht) und, wenn gestapelt, die Kategorien." } },

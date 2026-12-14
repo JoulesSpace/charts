@@ -30,7 +30,7 @@ export type PictogramChartProps<TData extends object> = {
   icon?: PictogramIcon
   /** "rows": one row of icons per category (Isotype). "stack": every category in one block, for "3 in 10". */
   layout?: "rows" | "stack"
-  /** Icons per line before they wrap. */
+  /** Icons per line before they wrap. A narrow chart puts fewer on a line so every icon cell stays at least 16 px. */
   columns?: number
   /** What one icon stands for, in the key below the chart: "1 million people". Defaults to the unit. */
   unitLabel?: string
@@ -89,6 +89,21 @@ function iconShares(value: number, unit: number) {
   return shares
 }
 
+/** Below this icon cell (px) a narrow chart wraps its icons onto more lines instead of shrinking them. */
+const MIN_CELL = 16
+
+/**
+ * The icons per line that fit `area` with cells of at least `MIN_CELL`, at most `columns`. A divisor of `columns`
+ * keeps the lines easy to count (10 becomes 5) when it gives up little room.
+ */
+function columnsThatFit(columns: number, area: number) {
+  const fit = Math.floor(area / MIN_CELL)
+  if (fit >= columns) return columns
+  if (fit <= 1) return 1
+  for (let divisor = fit; divisor >= Math.ceil(fit * 0.75); divisor -= 1) if (columns % divisor === 0) return divisor
+  return fit
+}
+
 /**
  * Counts as icons, one icon per `unit`: rows of icons per category in the manner of Isotype, or one block of
  * every category for shares told as "3 in 10". Plain SVG, sized to its box; the height follows the rows.
@@ -120,7 +135,7 @@ export function PictogramChart<TData extends object>({
   const valueFormatter = ownFormatter ?? styleFormatter(style)
   const showLegend = ownLegend ?? style.legend !== "none"
   const container = containerProps(style)
-  const columns = Math.max(1, Math.round(Number.isFinite(ownColumns) && ownColumns > 0 ? ownColumns : 10))
+  const askedColumns = Math.max(1, Math.round(Number.isFinite(ownColumns) && ownColumns > 0 ? ownColumns : 10))
   const perIcon = Number.isFinite(unit) && unit > 0 ? unit : 1
   const stack = layout === "stack"
   const fontSize = style.fontSize
@@ -149,6 +164,8 @@ export function PictogramChart<TData extends object>({
   // its icons readable and lets the callouts find a gap)
   const noteRoom = !stack && width >= 480 && (annotations?.length || explained.insights.length) ? Math.min(150, width * 0.28) : 0
   const iconArea = Math.max(40, width - labelWidth - valueWidth - noteRoom - 4)
+  // a narrow chart wraps its icons onto more lines so they stay readable
+  const columns = columnsThatFit(askedColumns, iconArea)
   const cell = Math.max(6, Math.min(40, iconArea / columns))
   const iconSize = cell * (1 - gap)
 
@@ -191,10 +208,32 @@ export function PictogramChart<TData extends object>({
   const offsetX = stack ? (width - blockWidth) / 2 : noteRoom ? 0 : Math.max(0, (width - rowsWidth) / 2)
   // The same height as CSS, for the placeholder before the width is known: every length that follows the width
   // is written in cqw, so the placeholder is exactly as tall as the drawn chart at any width.
-  const cellCss = `clamp(6px, (100cqw - ${stack ? "0px" : `min(32cqw, ${Math.max(32, ...nameTexts.map((name) => textWidth(shorten(name, 18), fontSize))) + 12}px)`} - ${valueWidth}px - ${noteRoom ? "min(150px, 28cqw)" : "0px"} - 4px) / ${columns}, 40px)`
-  const cellsHigh = stack
-    ? Math.max(1, Math.ceil(slot / columns))
-    : categories.reduce((sum, c) => sum + Math.max(1, Math.ceil(c.spots.length / columns)), 0) + 0.5 * Math.max(0, categories.length - 1)
+  // the room for callouts only from 480 px up, as above
+  const areaCss = `max(40px, 100cqw - ${stack ? "0px" : `min(32cqw, ${Math.max(32, ...nameTexts.map((name) => textWidth(shorten(name, 18), fontSize))) + 12}px)`} - ${valueWidth}px - ${noteRoom ? "clamp(0px, (100cqw - 479.5px) * 1000, min(150px, 28cqw))" : "0px"} - 4px)`
+  const iconCounts = categories.map((c) => c.spots.length)
+  const linesAt = (perLine: number) =>
+    stack
+      ? Math.max(1, Math.ceil(slot / perLine))
+      : iconCounts.reduce((sum, count) => sum + Math.max(1, Math.ceil(count / perLine)), 0) + 0.5 * Math.max(0, categories.length - 1)
+  const heightAt = (perLine: number) => `${linesAt(perLine)} * clamp(6px, ${areaCss} / ${perLine}, 40px)`
+  // The icons per line follow the width in steps (`columnsThatFit`): one height per step, each valid on its own
+  // range of widths. A step outside its range gets a huge penalty, so `min()` picks the one that applies.
+  const steps: { perLine: number; from: number }[] = []
+  for (let fit = 1; fit <= askedColumns; fit += 1) {
+    const perLine = columnsThatFit(askedColumns, fit * MIN_CELL)
+    if (!steps.length || steps[steps.length - 1].perLine !== perLine) steps.push({ perLine, from: fit * MIN_CELL })
+  }
+  const drawnCss =
+    steps.length < 2
+      ? heightAt(askedColumns)
+      : `min(${steps
+          .map(({ perLine, from }, k) => {
+            const next = steps[k + 1]?.from
+            const below = k === 0 ? "" : ` + max(0px, (${from}px - ${areaCss}) * 1000)`
+            const above = next === undefined ? "" : ` + max(0px, (${areaCss} - ${next}px) * 1000)`
+            return `${heightAt(perLine)}${below}${above}`
+          })
+          .join(", ")})`
 
   const title = typeof frame.title === "string" ? frame.title : undefined
   const typeLabel = useChartLabel("Pictogram chart", categories.map((c) => plainText(c.label, c.name)))
@@ -273,7 +312,7 @@ export function PictogramChart<TData extends object>({
       empty={!hasValues(rows, [valueKey])}
       legend={showLegend}
       // the drawn height plus the legend row below it (28 px and the 4 px gap)
-      skeletonHeight={`calc(8px + ${cellsHigh} * ${cellCss} + ${showLegend ? 32 : 0}px)`}
+      skeletonHeight={`calc(8px + ${drawnCss} + ${showLegend ? 32 : 0}px)`}
       className={className}
       titleSize={style.titleSize}
       {...frame}
