@@ -27,6 +27,24 @@ Die Farbe reicht von der gedämpften Farbe des Themes bis `chart-1` (oder `color
 größten Wert aller Jahre; Kacheln ohne Wert bleiben leer. Eine `note`-Spalte nennt, was in einem Jahr geschah;
 die Notiz blendet unter dem Jahr ein.
 
+## Flüssig oder in Schritten
+
+Standardmäßig fließen die Farben ohne Pause von Jahr zu Jahr, und die Karte bleibt an jedem Jahr mit einer neuen
+Notiz einen Moment stehen (`noteHold`, 1 s), damit man sie lesen kann. Mit `hold` über 0 bleibt jedes Jahr stehen,
+und die Farben gleiten weich von einem Jahr zum nächsten. Ändere die Einstellungen im Panel unter dem Beispiel,
+um zu vergleichen.
+
+| Prop | Standard | Was sie tut |
+|---|---|---|
+| `hold` | `0` (vom Preset) | Sekunden, die jedes Jahr stehen bleibt. `0` fließt durchgehend, über `0` geht es in Schritten. |
+| `transition` | `0.8` (vom Preset) | Sekunden von einem Jahr zum nächsten. |
+| `easing` | `"auto"` | Verlauf jedes Übergangs: `linear` beim Fließen, der des Presets in Schritten. |
+| `noteHold` | `1` | Sekunden, die die Karte beim Fließen an einem Jahr mit neuer Notiz stehen bleibt; `0` hält nie an. |
+
+Die Farbe einer Kachel wird zwischen den beiden Jahren gemischt, also ändert sie sich so gleichmäßig wie die
+Werte; eine Kachel, die einen Wert bekommt, blendet aus dem Leeren ein. Bei reduzierter Bewegung zeigt die Karte
+das letzte Jahr.
+
 ## Installation
 
 ```npm

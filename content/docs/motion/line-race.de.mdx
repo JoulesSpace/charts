@@ -19,12 +19,35 @@ description: Linien, die sich entlang der Zeit zeichnen, mit Name und Wert an de
 ## Ehrlich von Haus aus
 
 - **Die Achsen bleiben stehen.** Die ganze Zeitachse ist von Anfang an da, und die Werteskala reicht von null bis
-  zum größten Wert aller Schritte, also wachsen die Linien, ohne dass die Achsen unter ihnen springen.
+  zum größten Wert aller Schritte, also wachsen die Linien, ohne dass die Achsen unter ihnen springen (`yDomain`
+  ändert das).
 - **Nur die vordere Linie ist farbig**; `highlight="all"` färbt jede Linie.
 - **Beschriftungen überlappen nie:** die Namen an den Spitzen werden auseinandergeschoben und bleiben bei ihrer
   Linie.
-- **Gleichmäßiges Tempo:** die Linien wachsen gleichmäßig; das Stil-Preset legt das Tempo fest, das Preset
-  research und reduzierte Bewegung springen von Punkt zu Punkt.
+- **Gleichmäßiges Tempo, keine Knicke:** die Linien wachsen gleichmäßig auf einer weichen Kurve; das Stil-Preset
+  legt das Tempo fest, das Preset research und reduzierte Bewegung springen von Punkt zu Punkt.
+
+## Flüssig oder in Schritten
+
+Ändere die Einstellungen im Panel unter dem ersten Beispiel, um zu vergleichen. Standardmäßig wandert die Spitze
+jeder Linie in gleichmäßigem Tempo auf einer weichen Kurve zum nächsten Punkt, also wächst die Linie ohne Knick an
+den Datenpunkten; die Namen an den Spitzen gleiten aneinander vorbei, wenn sich Linien kreuzen, und die Farbe des
+Führenden geht allmählich über.
+
+| Prop | Standard | Was sie tut |
+|---|---|---|
+| `hold` | `0` (vom Preset) | Sekunden, die jeder Datenpunkt stehen bleibt. `0` fließt durchgehend, über `0` geht es in Schritten. |
+| `transition` | `0.8` (vom Preset) | Sekunden von einem Datenpunkt zum nächsten. |
+| `easing` | `"auto"` | Verlauf jedes Übergangs: `linear` beim Fließen, der des Presets in Schritten. |
+| `curve` | `"monotone"` | `monotone` ist weich und läuft zwischen zwei Punkten nie über die Daten hinaus, `linear` zeichnet gerade Linien, `step` hält jeden Wert bis zum nächsten Punkt. |
+| `yDomain` | `"fixed"` (marketing `"ease"`) | `fixed`: null bis zum größten Wert aller Schritte. `grow`: der größte Wert bisher, in runden Schritten. `ease`: gleitet zu jedem neuen Höchstwert, kurz bevor die Linie ihn erreicht. |
+| `interpolation` | `"realtime"` | `precomputed` berechnet jedes Bild bei `fps` (Standard 60) vorab und schlägt es nach: dieselben Bilder, zwischengespeichert, für lange Reihen und Exporte. |
+| `smoothing` | `1` | Ein zentrierter gleitender Mittelwert über so viele Punkte vor dem Zeichnen; die Beschriftungen zeigen die gemittelten Werte. |
+
+Eine feste Achse ist der ehrliche Standard: die Linien wachsen, ohne dass sich die Skala unter ihnen bewegt. Eine
+wachsende Achse füllt früh die Höhe, lässt frühe Änderungen aber größer aussehen, als sie sind; `ease` springt
+wenigstens nie. Vorab berechnet und in Echtzeit ergeben zu jeder Bildzeit genau dasselbe Bild. Bei reduzierter
+Bewegung zeigt das Diagramm den Endzustand.
 
 ## Installation
 
@@ -44,6 +67,15 @@ Eine Zeile pro Zeitschritt, `index` nennt die Zeitspalte, jeder Schlüssel von `
 Werte lassen eine Linie weg, bis sie Daten hat. `autoPlay`, `loop`, `time` und die Bedienelemente funktionieren
 wie beim [Balkenrennen](/docs/motion/bar-race).
 
+## Beispiele
+
+### In Schritten und gerade
+
+`hold={0.4}`, `easing="ease"`, `curve="linear"` und `yDomain="grow"`: die Linien halten an jedem Spieltag, laufen
+gerade zum nächsten, und die Achse wächst in runden Schritten, wenn ein neuer Höchstwert kommt.
+
+<Example name="line-race-stepped" />
+
 ## Daten
 
-Das Beispiel nutzt erfundene Mannschaften und Ergebnisse.
+Die Beispiele nutzen erfundene Mannschaften und Ergebnisse.

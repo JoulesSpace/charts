@@ -18,11 +18,31 @@ description: Lines that draw along time, with the name and value at the head and
 ## Honest by default
 
 - **The axes stay put.** The whole time axis is there from the start and the value scale runs from zero to the
-  largest value of all steps, so lines grow without the axes jumping under them.
+  largest value of all steps, so lines grow without the axes jumping under them (`yDomain` changes that).
 - **Only the line in front is in colour**; `highlight="all"` colours every line.
 - **Labels never overlap:** the names at the heads are pushed apart and stay next to their line.
-- **A steady pace:** the lines grow at an even speed; the style preset sets the pace, and the research preset
-  and reduced motion step from point to point.
+- **A steady pace, no kinks:** the lines grow at an even speed along a smooth curve; the style preset sets the
+  pace, and the research preset and reduced motion step from point to point.
+
+## Smooth or stepped
+
+Change the settings in the panel under the first example to compare. By default the head of each line moves
+along a smooth curve to the next point at an even pace, so the line grows without a kink at the data points; the
+names at the heads glide past each other when lines cross, and the leader's colour passes on gradually.
+
+| Prop | Default | What it does |
+|---|---|---|
+| `hold` | `0` (from the preset) | Seconds each data point stays. `0` flows continuously, above `0` is stepped. |
+| `transition` | `0.8` (from the preset) | Seconds from one data point to the next. |
+| `easing` | `"auto"` | Easing of each move: `linear` when continuous, the preset's when stepped. |
+| `curve` | `"monotone"` | `monotone` is smooth and never runs past the data between two points, `linear` draws straight lines, `step` holds each value until the next point. |
+| `yDomain` | `"fixed"` (marketing `"ease"`) | `fixed`: zero to the largest value of all steps. `grow`: the largest value so far, in round steps. `ease`: glides towards each new high, a little before the line reaches it. |
+| `interpolation` | `"realtime"` | `precomputed` computes every frame at `fps` (default 60) up front and looks them up: the same frames, cached, for long series and exports. |
+| `smoothing` | `1` | A centred moving average over this many points before drawing; the labels show the averaged values. |
+
+A fixed axis is the honest default: the lines grow without the scale moving under them. A growing axis fills the
+height early on, but makes early changes look bigger than they are; `ease` at least never jumps. Precomputed and
+realtime give exactly the same frame at every frame time. With reduced motion the chart shows the end state.
 
 ## Installation
 
@@ -42,6 +62,15 @@ One row per step of time, `index` names the time column, every key of `config` i
 leave a line out until it has data. `autoPlay`, `loop`, `time` and the controls work as in the
 [bar race](/docs/motion/bar-race).
 
+## Examples
+
+### Stepped and straight
+
+`hold={0.4}`, `easing="ease"`, `curve="linear"` and `yDomain="grow"`: the lines stop at every matchday, run
+straight to the next, and the axis grows in round steps when a new high arrives.
+
+<Example name="line-race-stepped" />
+
 ## Data
 
-The example uses made-up teams and results.
+The examples use made-up teams and results.

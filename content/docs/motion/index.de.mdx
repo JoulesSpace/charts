@@ -65,17 +65,19 @@ fertigen Diagramme nehmen dafür die Prop `time` in Sekunden.
 
 ## Bewegung der Stil-Presets
 
-Die [Stil-Presets](/docs/style-presets) legen fest, wie sich animierte Diagramme bewegen. Die Props `hold` und
-`transition` überschreiben das.
+Die [Stil-Presets](/docs/style-presets) legen fest, wie sich animierte Diagramme bewegen. Die Props `hold`,
+`transition` und `easing` überschreiben das. Rennen und Karten über die Zeit fließen standardmäßig durchgehend
+(kein Halt, gleichmäßiges Tempo durch die Daten); ein Preset in Schritten oder `hold` über 0 hält an jedem
+Schritt.
 
-| Preset | Bewegung |
-|---|---|
-| research | keine: die Zustände wechseln ohne Übergang |
-| business | ruhig: Übergänge von 0,7 s, weich ein und aus |
-| marketing | verspielt: leichtes Überschwingen, Marken starten nacheinander |
-| editorial | ruhig, längeres Stehenbleiben zum Lesen |
-| dashboard | schnell: kurze Übergänge |
-| ohne Preset | ruhig, 0,8 s |
+| Preset | Bewegung | Rennen und Karten über die Zeit |
+|---|---|---|
+| research | keine: die Zustände wechseln ohne Übergang | in Schritten, ohne Übergänge |
+| business | ruhig: Übergänge von 0,7 s, weich ein und aus | fließend, 0,7 s pro Schritt, ruhige Platzwechsel |
+| marketing | verspielt: leichtes Überschwingen, Marken starten nacheinander | fließend, Balken schwingen beim Überholen über, die Achse des Linienrennens gleitet |
+| editorial | ruhig, längeres Stehenbleiben zum Lesen | in Schritten: 0,9 s Halt, weiche Übergänge |
+| dashboard | schnell: kurze Übergänge | fließend, 0,35 s pro Schritt, schnelle Platzwechsel |
+| ohne Preset | ruhig, 0,8 s | fließend, 0,8 s pro Schritt |
 
 `tone="serious"` hält die Übergänge an, `tone="playful"` fügt das Überschwingen hinzu. **Reduzierte Bewegung
 gewinnt immer:** mit `prefers-reduced-motion` zeigen die Diagramme den Endzustand, spielen nie von selbst ab, und
@@ -89,18 +91,24 @@ Wahl kodieren. Diese Bibliothek kodiert kein Video.
 
 ```ts
 import { exportFrames, sceneStream } from "@/lib/core/motion/scene"
-import { barRaceFrames } from "@/lib/core/motion/bar-race"
-import { timelineFrame } from "@/lib/core/motion/frame"
+import { barRaceFrameAt, barRaceModel } from "@/lib/core/motion/bar-race"
 import { darkTokenColors } from "@/lib/core/motion/color"
-import { buildTimeline } from "@/lib/core/motion/timeline"
+import { buildTimeline, positionAt } from "@/lib/core/motion/timeline"
 
-const frames = barRaceFrames(steps, series, { width: 1080, height: 1920, fontSize: 36 })
-const timeline = buildTimeline({ count: frames.length, hold: 0.4, transition: 0.8 })
-const source = (seconds: number) => timelineFrame(frames, timeline, seconds, { easing: "cubic-in-out" })
+// a continuous race: no holds, an even pace, bars swapping places in half a step
+const race = barRaceModel(steps, series, { width: 1080, height: 1920, fontSize: 36, rankTransition: 0.5 })
+const timeline = buildTimeline({ count: steps.length, hold: 0, transition: 0.8 })
+const source = (seconds: number) => barRaceFrameAt(race, positionAt(timeline, seconds))
 
 const svgs = exportFrames(source, timeline.duration, { fps: 30, colors: darkTokenColors })
 // [{ index: 0, time: 0, svg: "<svg ..." }, ...]
 ```
+
+Für ein Rennen in Schritten gib der Zeitleiste ein `hold`, lass die Position weich laufen
+(`positionAt(timeline, seconds, "ease")`) und lege das Rennen mit `rankSnap: true` an, damit ein gehaltener Schritt
+nie Balken auf halbem Weg zeigt. Ein Linienrennen geht genauso mit `lineRaceModel`, `lineRaceState` und
+`lineRaceStateFrame`; `precompute(state, duration, fps)` berechnet die Zustände aller Bilder vorab und gibt zu den
+Bildzeiten genau dieselben zurück.
 
 Dateien können die CSS-Variablen deiner Seite nicht lesen, deshalb löst der Export Theme-Tokens (`chart-1`,
 `muted-foreground`) über eine Farbtabelle auf: standardmäßig `lightTokenColors`, oder `darkTokenColors`, oder

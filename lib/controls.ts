@@ -24,6 +24,18 @@ const axes = (showValueAxis = false) => [
   toggle('showValueAxis', showValueAxis),
 ];
 
+/** How races and maps over time move: 0 s hold flows continuously, above 0 holds at every step. */
+const raceTiming: Control[] = [
+  { prop: 'hold', type: 'number', default: 0, min: 0, max: 3, step: 0.1 },
+  { prop: 'transition', type: 'number', default: 0.8, min: 0.1, max: 3, step: 0.1 },
+  {
+    prop: 'easing',
+    type: 'select',
+    options: ['auto', 'linear', 'ease', 'cubic-in-out', 'cubic-out', 'back-out', 'spring'],
+    default: 'auto',
+  },
+];
+
 /** Text and states every chart shares (see components/charts/chart-frame.tsx). */
 const frame: Control[] = [
   { prop: 'title', type: 'text', default: '' },
@@ -88,6 +100,9 @@ export const controls: Record<string, Control[]> = {
   composed: [curve, strokeWidth, ...axes(true), ...frame],
   scatter: [toggle('showGrid', true), toggle('showLegend'), ...frame],
   'bar-race': [
+    ...raceTiming,
+    { prop: 'rankTransition', type: 'number', default: 0.5, min: 0, max: 2, step: 0.1 },
+    { prop: 'rankOvershoot', type: 'number', default: 0, min: 0, max: 1, step: 0.05 },
     { prop: 'top', type: 'number', default: 10, min: 1, max: 20, step: 1 },
     { prop: 'highlight', type: 'select', options: ['leader', 'all'], default: 'leader' },
     toggle('loop'),
@@ -95,10 +110,15 @@ export const controls: Record<string, Control[]> = {
     ...frame,
   ],
   'line-race': [
+    ...raceTiming,
+    { prop: 'curve', type: 'select', options: ['linear', 'monotone', 'step'], default: 'monotone' },
+    { prop: 'yDomain', type: 'select', options: ['fixed', 'grow', 'ease'], default: 'fixed' },
+    { prop: 'interpolation', type: 'select', options: ['realtime', 'precomputed'], default: 'realtime' },
+    { prop: 'smoothing', type: 'number', default: 1, min: 1, max: 9, step: 2 },
     { prop: 'highlight', type: 'select', options: ['leader', 'all'], default: 'leader' },
     toggle('loop'),
     toggle('controls', true),
     ...frame,
   ],
-  'tile-map': [toggle('loop'), toggle('controls', true), ...frame],
+  'tile-map': [...raceTiming, { prop: 'noteHold', type: 'number', default: 1, min: 0, max: 4, step: 0.25 }, toggle('loop'), toggle('controls', true), ...frame],
 };

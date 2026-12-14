@@ -27,6 +27,22 @@ The colour runs from the muted colour of the theme to `chart-1` (or `color`) bet
 largest value of all years; tiles without a value stay empty. A `note` column names what happened in a year;
 the note fades in under the year.
 
+## Smooth or stepped
+
+By default the colours flow from year to year with no pause, and the map stays a moment (`noteHold`, 1 s) at
+every year with a new note, so it can be read. With `hold` above 0 every year stays and the colours ease from
+one year to the next. Change the settings in the panel under the example to compare.
+
+| Prop | Default | What it does |
+|---|---|---|
+| `hold` | `0` (from the preset) | Seconds each year stays. `0` flows continuously, above `0` is stepped. |
+| `transition` | `0.8` (from the preset) | Seconds from one year to the next. |
+| `easing` | `"auto"` | Easing of each move: `linear` when continuous, the preset's when stepped. |
+| `noteHold` | `1` | Seconds the map stays at a year with a new note while it flows; `0` never stops. |
+
+The colour of a tile is mixed between the two years, so it changes as evenly as the values; a tile that gets a
+value fades in from empty. With reduced motion the map shows the last year.
+
 ## Installation
 
 ```npm

@@ -21,8 +21,8 @@ description: A bar chart race over time, or a size ladder that saves the biggest
 - **One scale from zero** for every step. A bar's length means the same number from the first year to the last,
   so growth looks like growth. Set `max` only to give several charts the same scale.
 - **Only the leader is in colour**, the rest stay grey; `highlight="all"` colours every series.
-- **Values count** from one step to the next instead of jumping, and the time label counts along when it is a
-  year.
+- **Smooth by default:** time flows through the data at an even pace, values and ranks interpolate between the
+  data points, bars overtake mid-way and the value labels count. The time label counts along when it is a year.
 - **A source line** goes with every example; it stays on screenshots.
 
 ## Installation
@@ -44,13 +44,37 @@ chart shows the `top` largest bars (default 10). It plays with the controls belo
 own (never with reduced motion), `loop` starts again at the end, `time` drives it from outside, for example
 from a scroll position.
 
-How it moves comes from the [style preset](/docs/motion#motion-of-the-style-presets); `hold` and `transition`
-set the seconds per step.
+## Smooth or stepped
+
+Change the settings in the panel under the first example to compare. By default the race flows: no pause at the
+data points, a linear pace, and bars that swap places in half a step around the moment their values cross. With
+`hold` above 0 every step stays for that many seconds and the moves between steps are eased: the stepped feel of
+classic bar races (example below). The [style preset](/docs/motion#motion-of-the-style-presets) sets the
+defaults; the props win.
+
+| Prop | Default | What it does |
+|---|---|---|
+| `hold` | `0` (from the preset) | Seconds each data point stays. `0` flows continuously, above `0` is stepped. |
+| `transition` | `0.8` (from the preset) | Seconds from one data point to the next. |
+| `easing` | `"auto"` | Easing of each move: `linear` when continuous, the preset's when stepped; `ease`, `cubic-in-out`, `cubic-out`, `back-out` or `spring` to choose. |
+| `rankTransition` | `0.5` (`1` when stepped) | Steps a swap of two bars takes, centred on the moment they cross. `0` swaps at once. |
+| `rankOvershoot` | `0` (marketing `0.35`) | How far a bar runs past its new place before it settles, 0 to 1. |
+
+Every frame is still a pure function of the time, at any frame rate: a player at 144 Hz and a video export at
+30 fps show the same picture at the same moment. With reduced motion the chart shows the end state, and play
+steps through the years without moves.
 
 In tall frames, such as a 9:16 video, a bar is at most three times the type size thick and stays in the middle of
 its row (`maxBarHeight` in `barRaceFrames` and `ladderFrames`), and the value axis keeps its labels apart.
 
 ## Examples
+
+### Stepped
+
+`hold={0.6}` and `easing="ease"`: every year stays for a moment, then the bars ease to the next year and swap
+places on the way (`rankTransition={1}`).
+
+<Example name="bar-race-stepped" />
 
 ### Size ladder, smallest first
 
@@ -61,7 +85,8 @@ the smallest to the biggest; the newest one is in colour. Data: NASA Planetary F
 
 ### Marketing preset
 
-Lively motion for a social post: the bars overshoot a little and settle, and they start one after another.
+Lively motion for a social post: the race flows, and bars that overtake run a little past their new place
+before they settle (`rankOvershoot`).
 
 <Example name="bar-race-marketing" />
 

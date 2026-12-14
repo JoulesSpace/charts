@@ -123,6 +123,19 @@ All notable changes to this project are documented here. The format loosely foll
   "how to build this" in English and German, and "Remix": paste a CSV, the chart is set up for it, or the
   catalogue message says why it does not fit and the better chart is drawn. Share links keep a remix in the
   address (deflated, after `#remix=`), no server.
+- Smooth, configurable races. `BarRaceChart` flows continuously by default: values and ranks interpolate between
+  the data points with no pause, bars overtake mid-way, value labels count and the year counts along. New props
+  `easing` (`"auto"`, linear when continuous), `rankTransition` (steps a swap takes) and `rankOvershoot`; a `hold`
+  above 0 gives the stepped feel with ranks exact at every step. `LineRaceChart`: the head moves along the curve to
+  the next point, `curve` (`"monotone"` default, `"linear"`, `"step"`), `yDomain` (`"fixed"`, `"grow"`, `"ease"`),
+  names that glide past each other when lines cross, a leader colour that passes on gradually,
+  `interpolation="precomputed"` (every frame at `fps` up front, the same frames as realtime) and `smoothing`.
+  `TileMapChart` flows from year to year with `noteHold` at years with a new note. Core: `barRaceModel`,
+  `barRaceFrameAt`, `lineRaceModel`, `lineRaceState`, `lineRaceStateFrame`, `precompute` and the smoothing
+  helpers in `lib/core/motion/smooth.ts`; the named easing `ease`. Preset motion gains `flow`, `rankTransition`,
+  `rankOvershoot` and `yDomain`: research steps without moves, business flows calmly, marketing overshoots on
+  swaps, editorial holds, dashboard is quick. Docs: settings panels and props tables on the Bar Race, Line Race
+  and Map over Time pages, stepped examples (en, de).
 
 ### Changed
 - Default chart palette "Vivid" for the docs, checked for lightness, chroma, color-vision deficiency and contrast

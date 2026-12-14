@@ -22,8 +22,9 @@ description: Ein Balkenrennen über die Zeit oder eine Größenleiter, die das G
 - **Eine Skala ab null** für jeden Schritt. Eine Balkenlänge bedeutet vom ersten bis zum letzten Jahr dieselbe
   Zahl, also sieht Wachstum wie Wachstum aus. Setze `max` nur, um mehreren Diagrammen dieselbe Skala zu geben.
 - **Nur der Führende ist farbig**, der Rest bleibt grau; `highlight="all"` färbt jede Reihe.
-- **Werte zählen** von einem Schritt zum nächsten, statt zu springen, und die Zeitangabe zählt mit, wenn sie
-  ein Jahr ist.
+- **Von Haus aus flüssig:** die Zeit läuft gleichmäßig durch die Daten, Werte und Ränge werden zwischen den
+  Datenpunkten interpoliert, Balken überholen mittendrin und die Wertbeschriftungen zählen mit. Die Zeitangabe
+  zählt mit, wenn sie ein Jahr ist.
 - **Eine Quellzeile** gehört zu jedem Beispiel; sie bleibt auf Screenshots.
 
 ## Installation
@@ -45,14 +46,39 @@ Balken. Das Diagramm zeigt die `top` größten Balken (Standard 10). Es spielt m
 ab; `autoPlay` startet von selbst (nie bei reduzierter Bewegung), `loop` beginnt am Ende von vorn, `time` steuert
 es von außen, zum Beispiel über die Scrollposition.
 
-Wie es sich bewegt, kommt vom [Stil-Preset](/docs/motion#bewegung-der-stil-presets); `hold` und `transition`
-setzen die Sekunden pro Schritt.
+## Flüssig oder in Schritten
+
+Ändere die Einstellungen im Panel unter dem ersten Beispiel, um zu vergleichen. Standardmäßig fließt das Rennen:
+keine Pause an den Datenpunkten, ein gleichmäßiges Tempo, und Balken tauschen ihre Plätze in einem halben Schritt
+um den Moment, in dem sich ihre Werte kreuzen. Mit `hold` über 0 bleibt jeder Schritt so viele Sekunden stehen
+und die Übergänge dazwischen werden weich ein- und ausgeblendet: das schrittweise Gefühl klassischer
+Balkenrennen (Beispiel unten). Das [Stil-Preset](/docs/motion#bewegung-der-stil-presets) setzt die Standards;
+die Props gewinnen.
+
+| Prop | Standard | Was sie tut |
+|---|---|---|
+| `hold` | `0` (vom Preset) | Sekunden, die jeder Datenpunkt stehen bleibt. `0` fließt durchgehend, über `0` geht es in Schritten. |
+| `transition` | `0.8` (vom Preset) | Sekunden von einem Datenpunkt zum nächsten. |
+| `easing` | `"auto"` | Verlauf jedes Übergangs: `linear` beim Fließen, der des Presets in Schritten; zur Wahl `ease`, `cubic-in-out`, `cubic-out`, `back-out` oder `spring`. |
+| `rankTransition` | `0.5` (`1` in Schritten) | Schritte, die ein Platztausch zweier Balken dauert, zentriert auf den Moment des Kreuzens. `0` tauscht sofort. |
+| `rankOvershoot` | `0` (marketing `0.35`) | Wie weit ein Balken über seinen neuen Platz hinausläuft, bevor er sich setzt, 0 bis 1. |
+
+Jedes Bild bleibt eine reine Funktion der Zeit, bei jeder Bildrate: ein Player mit 144 Hz und ein Videoexport mit
+30 fps zeigen im selben Moment dasselbe Bild. Bei reduzierter Bewegung zeigt das Diagramm den Endzustand, und
+Abspielen geht ohne Übergänge durch die Jahre.
 
 In hohen Bildern, etwa einem Video im Format 9:16, ist ein Balken höchstens dreimal so dick wie die Schriftgröße
 und bleibt in der Mitte seiner Zeile (`maxBarHeight` in `barRaceFrames` und `ladderFrames`), und die Werteachse
 hält ihre Beschriftungen auseinander.
 
 ## Beispiele
+
+### In Schritten
+
+`hold={0.6}` und `easing="ease"`: jedes Jahr bleibt einen Moment stehen, dann gleiten die Balken zum nächsten
+Jahr und tauschen unterwegs die Plätze (`rankTransition={1}`).
+
+<Example name="bar-race-stepped" />
 
 ### Größenleiter, das Kleinste zuerst
 
@@ -63,8 +89,8 @@ erscheinen vom kleinsten zum größten; der neueste ist farbig. Daten: NASA Plan
 
 ### Preset marketing
 
-Lebhafte Bewegung für einen Social-Media-Post: die Balken schwingen leicht über und kommen zur Ruhe, und sie
-starten nacheinander.
+Lebhafte Bewegung für einen Social-Media-Post: das Rennen fließt, und Balken, die überholen, laufen ein Stück über
+ihren neuen Platz hinaus, bevor sie sich setzen (`rankOvershoot`).
 
 <Example name="bar-race-marketing" />
 

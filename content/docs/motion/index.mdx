@@ -64,16 +64,18 @@ take a `time` prop in seconds for this.
 
 ## Motion of the style presets
 
-The [style presets](/docs/style-presets) set how animated charts move. Props `hold` and `transition` override them.
+The [style presets](/docs/style-presets) set how animated charts move. Props `hold`, `transition` and `easing`
+override them. Races and maps over time flow continuously by default (no hold, an even pace through the data);
+a stepped preset or a `hold` above 0 stops at every step.
 
-| Preset | Motion |
-|---|---|
-| research | none: states cut from one to the next |
-| business | calm: 0.7 s moves, eased in and out |
-| marketing | playful: a little overshoot, marks start one after another |
-| editorial | calm, a longer hold for reading |
-| dashboard | quick: short moves |
-| no preset | calm, 0.8 s |
+| Preset | Motion | Races and maps over time |
+|---|---|---|
+| research | none: states cut from one to the next | stepped, no moves |
+| business | calm: 0.7 s moves, eased in and out | continuous, 0.7 s per step, calm swaps |
+| marketing | playful: a little overshoot, marks start one after another | continuous, bars overshoot on swaps, the line race axis eases |
+| editorial | calm, a longer hold for reading | stepped: 0.9 s hold, eased moves |
+| dashboard | quick: short moves | continuous, 0.35 s per step, quick swaps |
+| no preset | calm, 0.8 s | continuous, 0.8 s per step |
 
 `tone="serious"` stops the moves, `tone="playful"` adds the overshoot. **Reduced motion always wins:** with
 `prefers-reduced-motion` the charts show the end state, never play by themselves, and moves become cuts when the
@@ -87,18 +89,23 @@ like. Nothing in this library encodes video.
 
 ```ts
 import { exportFrames, sceneStream } from "@/lib/core/motion/scene"
-import { barRaceFrames } from "@/lib/core/motion/bar-race"
-import { timelineFrame } from "@/lib/core/motion/frame"
+import { barRaceFrameAt, barRaceModel } from "@/lib/core/motion/bar-race"
 import { darkTokenColors } from "@/lib/core/motion/color"
-import { buildTimeline } from "@/lib/core/motion/timeline"
+import { buildTimeline, positionAt } from "@/lib/core/motion/timeline"
 
-const frames = barRaceFrames(steps, series, { width: 1080, height: 1920, fontSize: 36 })
-const timeline = buildTimeline({ count: frames.length, hold: 0.4, transition: 0.8 })
-const source = (seconds: number) => timelineFrame(frames, timeline, seconds, { easing: "cubic-in-out" })
+// a continuous race: no holds, an even pace, bars swapping places in half a step
+const race = barRaceModel(steps, series, { width: 1080, height: 1920, fontSize: 36, rankTransition: 0.5 })
+const timeline = buildTimeline({ count: steps.length, hold: 0, transition: 0.8 })
+const source = (seconds: number) => barRaceFrameAt(race, positionAt(timeline, seconds))
 
 const svgs = exportFrames(source, timeline.duration, { fps: 30, colors: darkTokenColors })
 // [{ index: 0, time: 0, svg: "<svg ..." }, ...]
 ```
+
+For a stepped race, give the timeline a `hold`, ease the position (`positionAt(timeline, seconds, "ease")`) and
+lay the race out with `rankSnap: true`, so a held step never shows bars half-way. A line race works the same way
+with `lineRaceModel`, `lineRaceState` and `lineRaceStateFrame`; `precompute(state, duration, fps)` computes the
+states of every frame up front and returns exactly the same ones at the frame times.
 
 Files cannot read your page's CSS variables, so the export resolves theme tokens (`chart-1`, `muted-foreground`)
 with a colour table: `lightTokenColors` by default, `darkTokenColors`, or your own. Colour mixes are computed in
