@@ -22,6 +22,26 @@ export const chartTones: readonly ChartTone[] = ["serious", "neutral", "playful"
 /** Recharts' easing names. */
 export type ChartEasing = "ease" | "ease-in" | "ease-out" | "ease-in-out" | "linear"
 
+/**
+ * How animated charts move (races, maps over time, morphs): the length of a move between two states, how long a
+ * state stays, the easing and whether marks start one after another. Data only, read by the animated charts.
+ */
+export type ChartMotion = {
+  /** `false` cuts from one state to the next without moving in between. */
+  tween: boolean
+  /** Seconds of a move between two states. */
+  transition: number
+  /** Seconds a state stays before the next move. */
+  hold: number
+  /** "calm" eases in and out, "quick" eases out fast, "lively" overshoots a little and settles, "linear" is steady. */
+  easing: "linear" | "calm" | "quick" | "lively"
+  /** 0 moves every mark together; up to 1 they start one after another. */
+  stagger: number
+}
+
+/** The motion of charts without a preset. */
+export const defaultChartMotion: ChartMotion = { tween: true, transition: 0.8, hold: 0.6, easing: "calm", stagger: 0 }
+
 export type ChartExportDefaults = {
   /** Formats offered first, in order. */
   formats: ("png" | "svg" | "pdf" | "csv")[]
@@ -85,6 +105,8 @@ export type ChartStyle = {
   errorBars: "standard" | "emphasis"
   /** Recharts' entry animation; `false` for none, `undefined` for Recharts' own. */
   animation?: { duration: number; easing: ChartEasing } | false
+  /** How animated charts move; `undefined` takes `defaultChartMotion`. Read it with `chartMotion(style)`. */
+  motion?: ChartMotion
   /** Size of the title above the chart. */
   titleSize: "sm" | "md" | "lg"
   /** What an export of this chart starts with. */
@@ -142,6 +164,7 @@ export const presetStyles: Record<ChartPreset, ChartStyle> = {
     areaOpacity: 0.15,
     errorBars: "emphasis",
     animation: false,
+    motion: { tween: false, transition: 0, hold: 1.2, easing: "linear", stagger: 0 },
     titleSize: "sm",
     export: { formats: ["svg", "pdf", "png"], width: 1050, height: 700, scale: 3, theme: "light", source: true, credit: false },
   },
@@ -171,6 +194,7 @@ export const presetStyles: Record<ChartPreset, ChartStyle> = {
     areaOpacity: 0.2,
     errorBars: "standard",
     animation: { duration: 450, easing: "ease-out" },
+    motion: { tween: true, transition: 0.7, hold: 0.8, easing: "calm", stagger: 0 },
     titleSize: "md",
     export: { formats: ["png", "csv"], width: 1600, height: 900, scale: 2, theme: "current", source: true, credit: false },
   },
@@ -200,6 +224,7 @@ export const presetStyles: Record<ChartPreset, ChartStyle> = {
     areaOpacity: 0.5,
     errorBars: "standard",
     animation: { duration: 900, easing: "ease-out" },
+    motion: { tween: true, transition: 0.9, hold: 0.5, easing: "lively", stagger: 0.25 },
     titleSize: "lg",
     export: { formats: ["png"], width: 1080, height: 1350, scale: 2, theme: "current", source: false, credit: true },
   },
@@ -229,6 +254,7 @@ export const presetStyles: Record<ChartPreset, ChartStyle> = {
     areaOpacity: 0.25,
     errorBars: "standard",
     animation: { duration: 600, easing: "ease-in-out" },
+    motion: { tween: true, transition: 0.8, hold: 0.9, easing: "calm", stagger: 0 },
     titleSize: "lg",
     export: { formats: ["png", "svg"], width: 1200, height: 1200, scale: 2, theme: "light", source: true, credit: false },
   },
@@ -258,6 +284,7 @@ export const presetStyles: Record<ChartPreset, ChartStyle> = {
     areaOpacity: 0.25,
     errorBars: "standard",
     animation: { duration: 250, easing: "ease-out" },
+    motion: { tween: true, transition: 0.35, hold: 0.4, easing: "quick", stagger: 0 },
     titleSize: "sm",
     export: { formats: ["csv", "png"], width: 1200, height: 600, scale: 2, theme: "current", source: false, credit: false },
   },
@@ -276,6 +303,7 @@ export function withTone(style: ChartStyle, tone: ChartTone): ChartStyle {
   const corner = (value: number) =>
     steps > 0 ? Math.round(Math.max(value, 2) * 1.8 ** steps) : Math.round(value * 0.4 ** -steps)
   const duration = style.animation ? style.animation.duration : 500
+  const motion = chartMotion(style)
 
   return {
     ...style,
@@ -291,8 +319,17 @@ export function withTone(style: ChartStyle, tone: ChartTone): ChartStyle {
         : tone === "playful"
           ? { duration: Math.max(800, duration), easing: "ease-out" }
           : { duration: Math.min(600, Math.max(300, duration)), easing: "ease-out" },
+    motion:
+      tone === "serious"
+        ? { ...motion, tween: false, transition: 0, stagger: 0 }
+        : tone === "playful"
+          ? { ...motion, tween: true, transition: Math.max(0.8, motion.transition), easing: "lively", stagger: 0.25 }
+          : { ...motion, tween: true, transition: Math.min(0.8, Math.max(0.4, motion.transition || 0.7)), easing: "calm", stagger: 0 },
   }
 }
+
+/** The motion of a style, with the library default where it sets none. */
+export const chartMotion = (style: Pick<ChartStyle, "motion">): ChartMotion => style.motion ?? defaultChartMotion
 
 /** A preset at a tone (its own tone by default). */
 export function presetStyle(preset: ChartPreset, tone?: ChartTone): ChartStyle {
@@ -362,7 +399,7 @@ export function useChartStyle({ preset, tone }: ChartStyleProps = {}): ChartStyl
   const reduced = useReducedMotion()
   return React.useMemo(() => {
     const style = resolveChartStyle(provider, { preset, tone })
-    return reduced ? { ...style, animation: false } : style
+    return reduced ? { ...style, animation: false, motion: { ...chartMotion(style), tween: false, transition: 0, stagger: 0 } } : style
   }, [provider, preset, tone, reduced])
 }
 
