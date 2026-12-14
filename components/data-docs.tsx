@@ -166,7 +166,9 @@ export function WhichChart({ lang = "en" }: Lang) {
             <div className="mt-3 text-sm font-medium">{de ? "Verwenden für" : "Use for"}</div>
             <ul className="mt-1 list-disc space-y-1 pl-5 text-sm">
               {contract.useFor.map((rule) => (
-                <li key={rule.en}>{rule[lang]}</li>
+                <li key={rule.en}>
+                  <Rich text={rule[lang]} />
+                </li>
               ))}
             </ul>
             <div className="mt-3 text-sm font-medium">{de ? "Vermeiden bei" : "Avoid for"}</div>

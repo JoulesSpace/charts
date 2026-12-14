@@ -32,7 +32,7 @@ export const lineContract = defineChart({
     { when: { en: "Categories without an order (products, teams): a line between them suggests a trend that is not there.", de: "Kategorien ohne Reihenfolge (Produkte, Teams): eine Linie dazwischen deutet einen Verlauf an, den es nicht gibt." }, instead: "bar" },
     { when: { en: "Parts of a whole.", de: "Anteile an einem Ganzen." }, instead: "pie", hint: { en: "a pie chart, or a stacked area chart over time", de: "ein Kreisdiagramm, oder ein gestapeltes Flächendiagramm über die Zeit" } },
     { when: { en: "More than about eight series: the lines tangle.", de: "Mehr als etwa acht Reihen: die Linien verknäulen sich." }, hint: { en: "small multiples, or highlight two and grey out the rest", de: "kleine Vielfache, oder zwei hervorheben und den Rest grau zeigen" } },
-    { when: { en: "A single number.", de: "Eine einzelne Zahl." }, instead: "radial", hint: { en: "a key figure, or a radial chart for progress towards a goal", de: "eine Kennzahl, oder ein Ringdiagramm für den Fortschritt zu einem Ziel" } },
+    { when: { en: "A single number.", de: "Eine einzelne Zahl." }, instead: "radial", hint: { en: "a key figure, or a radial chart for progress towards a goal", de: "eine Kennzahl, oder ein Radialdiagramm für den Fortschritt zu einem Ziel" } },
   ],
   channels: {
     index: indexChannel(["temporal", "ordinal", "quantitative"], { sorted: true }),

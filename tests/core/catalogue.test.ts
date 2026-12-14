@@ -37,8 +37,8 @@ describe("error catalogue", () => {
   })
 
   it("filters codes per chart", () => {
-    assert.ok(errorsFor("pie").includes("CHART_E_NEGATIVE_SHARE"))
-    assert.ok(!errorsFor("line").includes("CHART_E_NEGATIVE_SHARE"))
+    assert.ok(errorsFor("pie").includes("CHART_W_NEGATIVE_SHARE"))
+    assert.ok(!errorsFor("line").includes("CHART_W_NEGATIVE_SHARE"))
     assert.ok(errorsFor("line").includes("CHART_E_FIELD_MISSING"))
     for (const chart of CHART_NAMES) assert.equal(errorsFor(chart).every((code) => code.startsWith("CHART_")), true)
   })

@@ -105,9 +105,9 @@
       },
       "expect": {
         "codes": [
-          "CHART_E_NEGATIVE_SHARE"
+          "CHART_W_NEGATIVE_SHARE"
         ],
-        "blocks": "CHART_E_NEGATIVE_SHARE"
+        "blocks": null
       }
     },
     {

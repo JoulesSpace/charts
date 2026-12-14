@@ -203,7 +203,7 @@ function checkValues(contract: ChartContract, channel: ChannelContract, field: s
     const nums = values.filter((value): value is number => typeof value === "number" && Number.isFinite(value))
     if (channel.nonNegative) {
       const negatives = nums.filter((value) => value < 0)
-      if (negatives.length) issues.push(issue("CHART_E_NEGATIVE_SHARE", { chart, prop, field, count: negatives.length, example: negatives[0] }))
+      if (negatives.length) issues.push(issue("CHART_W_NEGATIVE_SHARE", { chart, prop, field, count: negatives.length, example: negatives[0] }))
     }
     if (channel.atMostSetting) {
       const max = props[channel.atMostSetting] ?? contract.settings[channel.atMostSetting]?.default

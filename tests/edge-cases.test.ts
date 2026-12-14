@@ -58,9 +58,7 @@ describe("shared fixtures draw without errors", () => {
       test(`${chart}: ${set}`, () => {
         const issues = validateChart(CHART_CONTRACTS[chart], props[chart](set))
         const errors = issues.filter((issue) => issue.severity === "error").map((issue) => issue.code)
-        // negative parts of a whole are refused on purpose: the chart says why instead of drawing nonsense
-        const expected = set === "negative" && (chart === "pie" || chart === "radial") ? ["CHART_E_NEGATIVE_SHARE"] : []
-        assert.deepEqual(errors, expected)
+        assert.deepEqual(errors, [])
       })
     }
   }

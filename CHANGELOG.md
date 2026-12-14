@@ -63,7 +63,6 @@ All notable changes to this project are documented here. The format loosely foll
 - Public edge-case suite (`tests/edge-cases/`, run in CI) and the issue template "Edge case found".
 
 ### Changed
-- Pie and radial charts refuse values below zero with a message instead of drawing nonsense.
 - Default chart palette "Vivid" for the docs, checked for lightness, chroma, color-vision deficiency and contrast
   in light and dark mode.
 - Chart registry items now also install `chart-frame.tsx` and `chart-skeleton.tsx`, and depend on `utils`.

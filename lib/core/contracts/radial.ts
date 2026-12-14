@@ -5,7 +5,7 @@ export const radialContract = defineChart({
   name: "radial",
   component: "RadialChart",
   registry: "radial-chart",
-  title: { en: "Radial chart", de: "Ringdiagramm" },
+  title: { en: "Radial chart", de: "Radialdiagramm" },
   description: { en: "Progress towards a goal, as rings.", de: "Fortschritt zu einem Ziel, als Ringe." },
   intents: ["progress", "share"],
   useFor: [

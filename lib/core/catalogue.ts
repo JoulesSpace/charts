@@ -138,13 +138,13 @@ export const CATALOGUE = {
     dev: { en: "\"{field}\" (`{prop}` of the {chart} chart) has only {count} different values; the chart needs at least {min}.", de: "„{field}“ (`{prop}` des Diagramms {chart}) hat nur {count} verschiedene Werte; das Diagramm braucht mindestens {min}." },
     fix: { en: "Add categories, or use a {instead} chart.", de: "Kategorien ergänzen, oder ein Diagramm vom Typ {instead} nehmen." },
   },
-  CHART_E_NEGATIVE_SHARE: {
-    severity: "error",
+  CHART_W_NEGATIVE_SHARE: {
+    severity: "warning",
     area: "data",
     charts: ["pie", "radial", "scatter"],
     params: ["chart", "prop", "field", "count", "example"],
-    user: { en: "This chart cannot show values below zero.", de: "Dieses Diagramm kann keine Werte unter null zeigen." },
-    dev: { en: "\"{field}\" (`{prop}` of the {chart} chart) has {count} values below zero, such as {example}. A part of a whole, a ring or a point size cannot be negative.", de: "„{field}“ (`{prop}` des Diagramms {chart}) hat {count} Werte unter null, etwa {example}. Ein Anteil, ein Ring oder eine Punktgröße kann nicht negativ sein." },
+    user: { en: "Values below zero are left out of this chart.", de: "Werte unter null fehlen in diesem Diagramm." },
+    dev: { en: "\"{field}\" (`{prop}` of the {chart} chart) has {count} values below zero, such as {example}. They are left out: a part of a whole, a ring or a point size cannot be negative.", de: "„{field}“ (`{prop}` des Diagramms {chart}) hat {count} Werte unter null, etwa {example}. Sie fehlen: ein Anteil, ein Ring oder eine Punktgröße kann nicht negativ sein." },
     fix: { en: "Use a bar chart, which has a zero line for negative values; for point sizes, use the absolute value or another field.", de: "Ein Balkendiagramm nehmen, es hat eine Nulllinie für negative Werte; für Punktgrößen den Betrag oder ein anderes Feld nehmen." },
   },
   CHART_W_ABOVE_MAX: {
