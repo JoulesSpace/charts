@@ -234,3 +234,16 @@ All notable changes to this project are documented here. The format loosely foll
   view scrolls both ways in one box.
 - A legend that wraps onto several lines in a narrow card no longer squeezes the plot flat: the chart grows to the
   legend plus a least plot height.
+- The pictogram, slope, dumbbell, pyramid and diverging charts take `annotations`, `insights` and the shared
+  `highlight` like the other charts (which kinds fit each chart: docs page "Annotations"); a highlighted row leads
+  the explanation, and slope's `highlight` takes one item as well as a list.
+- Exported pictures keep legend icons, so the pictogram's key ("= 100 million people") is in the PNG and SVG.
+- Diverging and pyramid charts label every row in a narrow card: names are cut to the axis width (the tooltip
+  shows them whole) and the plot grows with the number of rows. Pictogram and dumbbell names no longer run past
+  the left edge at 390 px.
+- German pages: the plain docs examples (Desktop/Mobil, months, the chart card, export and toolbar demos) show
+  German texts and labels, every chart on the site follows the page language (explanations and insight labels in
+  German, with German series names), and the screen-reader texts of the races, the tile map and the charts'
+  accessible names are German ("führt mit", "von 27 mit Wert", "Balkendiagramm").
+- The chart card's data view formats each column by its detected type, like the data editor: years, ids and
+  codes as written ("1958"), amounts with the grouping of the language.
