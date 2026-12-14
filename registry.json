@@ -1339,6 +1339,588 @@
           "target": "~/.claude/skills/charts/references/which-chart.md"
         }
       ]
+    },
+    {
+      "name": "motion-core",
+      "type": "registry:lib",
+      "title": "Motion core",
+      "description": "Deterministic animation without React: easing and springs, timelines with holds and transitions, keyed marks that morph, SVG frames, bar and line races, tile maps over time, and frame export for video.",
+      "files": [
+        {
+          "path": "lib/core/motion/ease.ts",
+          "type": "registry:lib",
+          "target": "lib/core/motion/ease.ts"
+        },
+        {
+          "path": "lib/core/motion/timeline.ts",
+          "type": "registry:lib",
+          "target": "lib/core/motion/timeline.ts"
+        },
+        {
+          "path": "lib/core/motion/color.ts",
+          "type": "registry:lib",
+          "target": "lib/core/motion/color.ts"
+        },
+        {
+          "path": "lib/core/motion/frame.ts",
+          "type": "registry:lib",
+          "target": "lib/core/motion/frame.ts"
+        },
+        {
+          "path": "lib/core/motion/svg.ts",
+          "type": "registry:lib",
+          "target": "lib/core/motion/svg.ts"
+        },
+        {
+          "path": "lib/core/motion/scale.ts",
+          "type": "registry:lib",
+          "target": "lib/core/motion/scale.ts"
+        },
+        {
+          "path": "lib/core/motion/bar-race.ts",
+          "type": "registry:lib",
+          "target": "lib/core/motion/bar-race.ts"
+        },
+        {
+          "path": "lib/core/motion/line-race.ts",
+          "type": "registry:lib",
+          "target": "lib/core/motion/line-race.ts"
+        },
+        {
+          "path": "lib/core/motion/tile-map.ts",
+          "type": "registry:lib",
+          "target": "lib/core/motion/tile-map.ts"
+        },
+        {
+          "path": "lib/core/motion/scene.ts",
+          "type": "registry:lib",
+          "target": "lib/core/motion/scene.ts"
+        },
+        {
+          "path": "lib/core/motion/index.ts",
+          "type": "registry:lib",
+          "target": "lib/core/motion/index.ts"
+        }
+      ],
+      "categories": [
+        "motion"
+      ]
+    },
+    {
+      "name": "motion-chart",
+      "type": "registry:component",
+      "title": "Motion Chart",
+      "description": "Draws frames of keyed marks as SVG at any time, with useTimeline (play, pause, scrub, speed, reduced motion) and the TimelinePlayer controls.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "button",
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "components/charts/motion-chart.tsx",
+          "type": "registry:component",
+          "target": "components/charts/motion-chart.tsx"
+        },
+        {
+          "path": "components/charts/use-timeline.ts",
+          "type": "registry:component",
+          "target": "components/charts/use-timeline.ts"
+        },
+        {
+          "path": "components/charts/timeline-player.tsx",
+          "type": "registry:component",
+          "target": "components/charts/timeline-player.tsx"
+        },
+        {
+          "path": "components/charts/chart-style.ts",
+          "type": "registry:component",
+          "target": "components/charts/chart-style.ts"
+        },
+        {
+          "path": "lib/core/motion/ease.ts",
+          "type": "registry:lib",
+          "target": "lib/core/motion/ease.ts"
+        },
+        {
+          "path": "lib/core/motion/timeline.ts",
+          "type": "registry:lib",
+          "target": "lib/core/motion/timeline.ts"
+        },
+        {
+          "path": "lib/core/motion/color.ts",
+          "type": "registry:lib",
+          "target": "lib/core/motion/color.ts"
+        },
+        {
+          "path": "lib/core/motion/frame.ts",
+          "type": "registry:lib",
+          "target": "lib/core/motion/frame.ts"
+        },
+        {
+          "path": "lib/core/motion/svg.ts",
+          "type": "registry:lib",
+          "target": "lib/core/motion/svg.ts"
+        },
+        {
+          "path": "lib/core/motion/scale.ts",
+          "type": "registry:lib",
+          "target": "lib/core/motion/scale.ts"
+        },
+        {
+          "path": "lib/core/motion/bar-race.ts",
+          "type": "registry:lib",
+          "target": "lib/core/motion/bar-race.ts"
+        },
+        {
+          "path": "lib/core/motion/line-race.ts",
+          "type": "registry:lib",
+          "target": "lib/core/motion/line-race.ts"
+        },
+        {
+          "path": "lib/core/motion/tile-map.ts",
+          "type": "registry:lib",
+          "target": "lib/core/motion/tile-map.ts"
+        },
+        {
+          "path": "lib/core/motion/scene.ts",
+          "type": "registry:lib",
+          "target": "lib/core/motion/scene.ts"
+        },
+        {
+          "path": "lib/core/motion/index.ts",
+          "type": "registry:lib",
+          "target": "lib/core/motion/index.ts"
+        }
+      ],
+      "categories": [
+        "motion"
+      ]
+    },
+    {
+      "name": "bar-race-chart",
+      "type": "registry:component",
+      "title": "Bar Race Chart",
+      "description": "A bar chart race over time or a size ladder, smallest first: one scale from zero, the leader highlighted, values counting.",
+      "dependencies": [
+        "lucide-react",
+        "recharts"
+      ],
+      "registryDependencies": [
+        "button",
+        "chart",
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "components/charts/bar-race-chart.tsx",
+          "type": "registry:component",
+          "target": "components/charts/bar-race-chart.tsx"
+        },
+        {
+          "path": "components/charts/motion-chart.tsx",
+          "type": "registry:component",
+          "target": "components/charts/motion-chart.tsx"
+        },
+        {
+          "path": "components/charts/use-timeline.ts",
+          "type": "registry:component",
+          "target": "components/charts/use-timeline.ts"
+        },
+        {
+          "path": "components/charts/timeline-player.tsx",
+          "type": "registry:component",
+          "target": "components/charts/timeline-player.tsx"
+        },
+        {
+          "path": "components/charts/chart-style.ts",
+          "type": "registry:component",
+          "target": "components/charts/chart-style.ts"
+        },
+        {
+          "path": "components/charts/chart-frame.tsx",
+          "type": "registry:component",
+          "target": "components/charts/chart-frame.tsx"
+        },
+        {
+          "path": "components/charts/chart-skeleton.tsx",
+          "type": "registry:component",
+          "target": "components/charts/chart-skeleton.tsx"
+        },
+        {
+          "path": "components/charts/chart-messages.tsx",
+          "type": "registry:component",
+          "target": "components/charts/chart-messages.tsx"
+        },
+        {
+          "path": "lib/core/catalogue.ts",
+          "type": "registry:lib",
+          "target": "lib/core/catalogue.ts"
+        },
+        {
+          "path": "lib/core/data-types.ts",
+          "type": "registry:lib",
+          "target": "lib/core/data-types.ts"
+        },
+        {
+          "path": "lib/core/define.ts",
+          "type": "registry:lib",
+          "target": "lib/core/define.ts"
+        },
+        {
+          "path": "lib/core/validate.ts",
+          "type": "registry:lib",
+          "target": "lib/core/validate.ts"
+        },
+        {
+          "path": "lib/core/contracts/shared.ts",
+          "type": "registry:lib",
+          "target": "lib/core/contracts/shared.ts"
+        },
+        {
+          "path": "lib/core/motion/ease.ts",
+          "type": "registry:lib",
+          "target": "lib/core/motion/ease.ts"
+        },
+        {
+          "path": "lib/core/motion/timeline.ts",
+          "type": "registry:lib",
+          "target": "lib/core/motion/timeline.ts"
+        },
+        {
+          "path": "lib/core/motion/color.ts",
+          "type": "registry:lib",
+          "target": "lib/core/motion/color.ts"
+        },
+        {
+          "path": "lib/core/motion/frame.ts",
+          "type": "registry:lib",
+          "target": "lib/core/motion/frame.ts"
+        },
+        {
+          "path": "lib/core/motion/svg.ts",
+          "type": "registry:lib",
+          "target": "lib/core/motion/svg.ts"
+        },
+        {
+          "path": "lib/core/motion/scale.ts",
+          "type": "registry:lib",
+          "target": "lib/core/motion/scale.ts"
+        },
+        {
+          "path": "lib/core/motion/bar-race.ts",
+          "type": "registry:lib",
+          "target": "lib/core/motion/bar-race.ts"
+        },
+        {
+          "path": "lib/core/motion/line-race.ts",
+          "type": "registry:lib",
+          "target": "lib/core/motion/line-race.ts"
+        },
+        {
+          "path": "lib/core/motion/tile-map.ts",
+          "type": "registry:lib",
+          "target": "lib/core/motion/tile-map.ts"
+        },
+        {
+          "path": "lib/core/motion/scene.ts",
+          "type": "registry:lib",
+          "target": "lib/core/motion/scene.ts"
+        },
+        {
+          "path": "lib/core/motion/index.ts",
+          "type": "registry:lib",
+          "target": "lib/core/motion/index.ts"
+        }
+      ],
+      "categories": [
+        "motion",
+        "charts"
+      ]
+    },
+    {
+      "name": "line-race-chart",
+      "type": "registry:component",
+      "title": "Line Race Chart",
+      "description": "Lines that draw along time with name and value at the head, the leader highlighted.",
+      "dependencies": [
+        "lucide-react",
+        "recharts"
+      ],
+      "registryDependencies": [
+        "button",
+        "chart",
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "components/charts/line-race-chart.tsx",
+          "type": "registry:component",
+          "target": "components/charts/line-race-chart.tsx"
+        },
+        {
+          "path": "components/charts/motion-chart.tsx",
+          "type": "registry:component",
+          "target": "components/charts/motion-chart.tsx"
+        },
+        {
+          "path": "components/charts/use-timeline.ts",
+          "type": "registry:component",
+          "target": "components/charts/use-timeline.ts"
+        },
+        {
+          "path": "components/charts/timeline-player.tsx",
+          "type": "registry:component",
+          "target": "components/charts/timeline-player.tsx"
+        },
+        {
+          "path": "components/charts/chart-style.ts",
+          "type": "registry:component",
+          "target": "components/charts/chart-style.ts"
+        },
+        {
+          "path": "components/charts/chart-frame.tsx",
+          "type": "registry:component",
+          "target": "components/charts/chart-frame.tsx"
+        },
+        {
+          "path": "components/charts/chart-skeleton.tsx",
+          "type": "registry:component",
+          "target": "components/charts/chart-skeleton.tsx"
+        },
+        {
+          "path": "components/charts/chart-messages.tsx",
+          "type": "registry:component",
+          "target": "components/charts/chart-messages.tsx"
+        },
+        {
+          "path": "lib/core/catalogue.ts",
+          "type": "registry:lib",
+          "target": "lib/core/catalogue.ts"
+        },
+        {
+          "path": "lib/core/data-types.ts",
+          "type": "registry:lib",
+          "target": "lib/core/data-types.ts"
+        },
+        {
+          "path": "lib/core/define.ts",
+          "type": "registry:lib",
+          "target": "lib/core/define.ts"
+        },
+        {
+          "path": "lib/core/validate.ts",
+          "type": "registry:lib",
+          "target": "lib/core/validate.ts"
+        },
+        {
+          "path": "lib/core/contracts/shared.ts",
+          "type": "registry:lib",
+          "target": "lib/core/contracts/shared.ts"
+        },
+        {
+          "path": "lib/core/motion/ease.ts",
+          "type": "registry:lib",
+          "target": "lib/core/motion/ease.ts"
+        },
+        {
+          "path": "lib/core/motion/timeline.ts",
+          "type": "registry:lib",
+          "target": "lib/core/motion/timeline.ts"
+        },
+        {
+          "path": "lib/core/motion/color.ts",
+          "type": "registry:lib",
+          "target": "lib/core/motion/color.ts"
+        },
+        {
+          "path": "lib/core/motion/frame.ts",
+          "type": "registry:lib",
+          "target": "lib/core/motion/frame.ts"
+        },
+        {
+          "path": "lib/core/motion/svg.ts",
+          "type": "registry:lib",
+          "target": "lib/core/motion/svg.ts"
+        },
+        {
+          "path": "lib/core/motion/scale.ts",
+          "type": "registry:lib",
+          "target": "lib/core/motion/scale.ts"
+        },
+        {
+          "path": "lib/core/motion/bar-race.ts",
+          "type": "registry:lib",
+          "target": "lib/core/motion/bar-race.ts"
+        },
+        {
+          "path": "lib/core/motion/line-race.ts",
+          "type": "registry:lib",
+          "target": "lib/core/motion/line-race.ts"
+        },
+        {
+          "path": "lib/core/motion/tile-map.ts",
+          "type": "registry:lib",
+          "target": "lib/core/motion/tile-map.ts"
+        },
+        {
+          "path": "lib/core/motion/scene.ts",
+          "type": "registry:lib",
+          "target": "lib/core/motion/scene.ts"
+        },
+        {
+          "path": "lib/core/motion/index.ts",
+          "type": "registry:lib",
+          "target": "lib/core/motion/index.ts"
+        }
+      ],
+      "categories": [
+        "motion",
+        "charts"
+      ]
+    },
+    {
+      "name": "tile-map-chart",
+      "type": "registry:component",
+      "title": "Tile Map Chart",
+      "description": "A choropleth over time on a tile grid map, with a note for what happened; no map geometry needed.",
+      "dependencies": [
+        "lucide-react",
+        "recharts"
+      ],
+      "registryDependencies": [
+        "button",
+        "chart",
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "components/charts/tile-map-chart.tsx",
+          "type": "registry:component",
+          "target": "components/charts/tile-map-chart.tsx"
+        },
+        {
+          "path": "components/charts/motion-chart.tsx",
+          "type": "registry:component",
+          "target": "components/charts/motion-chart.tsx"
+        },
+        {
+          "path": "components/charts/use-timeline.ts",
+          "type": "registry:component",
+          "target": "components/charts/use-timeline.ts"
+        },
+        {
+          "path": "components/charts/timeline-player.tsx",
+          "type": "registry:component",
+          "target": "components/charts/timeline-player.tsx"
+        },
+        {
+          "path": "components/charts/chart-style.ts",
+          "type": "registry:component",
+          "target": "components/charts/chart-style.ts"
+        },
+        {
+          "path": "components/charts/chart-frame.tsx",
+          "type": "registry:component",
+          "target": "components/charts/chart-frame.tsx"
+        },
+        {
+          "path": "components/charts/chart-skeleton.tsx",
+          "type": "registry:component",
+          "target": "components/charts/chart-skeleton.tsx"
+        },
+        {
+          "path": "components/charts/chart-messages.tsx",
+          "type": "registry:component",
+          "target": "components/charts/chart-messages.tsx"
+        },
+        {
+          "path": "lib/core/catalogue.ts",
+          "type": "registry:lib",
+          "target": "lib/core/catalogue.ts"
+        },
+        {
+          "path": "lib/core/data-types.ts",
+          "type": "registry:lib",
+          "target": "lib/core/data-types.ts"
+        },
+        {
+          "path": "lib/core/define.ts",
+          "type": "registry:lib",
+          "target": "lib/core/define.ts"
+        },
+        {
+          "path": "lib/core/validate.ts",
+          "type": "registry:lib",
+          "target": "lib/core/validate.ts"
+        },
+        {
+          "path": "lib/core/contracts/shared.ts",
+          "type": "registry:lib",
+          "target": "lib/core/contracts/shared.ts"
+        },
+        {
+          "path": "lib/core/motion/ease.ts",
+          "type": "registry:lib",
+          "target": "lib/core/motion/ease.ts"
+        },
+        {
+          "path": "lib/core/motion/timeline.ts",
+          "type": "registry:lib",
+          "target": "lib/core/motion/timeline.ts"
+        },
+        {
+          "path": "lib/core/motion/color.ts",
+          "type": "registry:lib",
+          "target": "lib/core/motion/color.ts"
+        },
+        {
+          "path": "lib/core/motion/frame.ts",
+          "type": "registry:lib",
+          "target": "lib/core/motion/frame.ts"
+        },
+        {
+          "path": "lib/core/motion/svg.ts",
+          "type": "registry:lib",
+          "target": "lib/core/motion/svg.ts"
+        },
+        {
+          "path": "lib/core/motion/scale.ts",
+          "type": "registry:lib",
+          "target": "lib/core/motion/scale.ts"
+        },
+        {
+          "path": "lib/core/motion/bar-race.ts",
+          "type": "registry:lib",
+          "target": "lib/core/motion/bar-race.ts"
+        },
+        {
+          "path": "lib/core/motion/line-race.ts",
+          "type": "registry:lib",
+          "target": "lib/core/motion/line-race.ts"
+        },
+        {
+          "path": "lib/core/motion/tile-map.ts",
+          "type": "registry:lib",
+          "target": "lib/core/motion/tile-map.ts"
+        },
+        {
+          "path": "lib/core/motion/scene.ts",
+          "type": "registry:lib",
+          "target": "lib/core/motion/scene.ts"
+        },
+        {
+          "path": "lib/core/motion/index.ts",
+          "type": "registry:lib",
+          "target": "lib/core/motion/index.ts"
+        }
+      ],
+      "categories": [
+        "motion",
+        "charts"
+      ]
     }
   ]
 }

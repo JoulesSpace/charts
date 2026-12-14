@@ -87,4 +87,18 @@ export const controls: Record<string, Control[]> = {
   ],
   composed: [curve, strokeWidth, ...axes(true), ...frame],
   scatter: [toggle('showGrid', true), toggle('showLegend'), ...frame],
+  'bar-race': [
+    { prop: 'top', type: 'number', default: 10, min: 1, max: 20, step: 1 },
+    { prop: 'highlight', type: 'select', options: ['leader', 'all'], default: 'leader' },
+    toggle('loop'),
+    toggle('controls', true),
+    ...frame,
+  ],
+  'line-race': [
+    { prop: 'highlight', type: 'select', options: ['leader', 'all'], default: 'leader' },
+    toggle('loop'),
+    toggle('controls', true),
+    ...frame,
+  ],
+  'tile-map': [toggle('loop'), toggle('controls', true), ...frame],
 };
