@@ -17,6 +17,7 @@ import {
   type ChartPicture,
   type CsvColumn,
 } from "@/lib/chart-export"
+import { formatCellValue, numberFormats } from "@/lib/column-format"
 import { cn } from "@/lib/utils"
 
 /** Texts of the card. Pass your own to translate them (toolbar texts go in `toolbar.labels`). */
@@ -108,16 +109,12 @@ export function chartColumns(props: ChartElementProps, rows: readonly object[]):
   })
 }
 
-function formatCell(value: unknown): string {
-  if (value === null || value === undefined) return "-"
-  if (typeof value === "number") return Number.isFinite(value) ? value.toLocaleString() : "-"
-  if (Array.isArray(value)) return value.map(formatCell).join(" / ")
-  if (value instanceof Date) return value.toLocaleDateString()
-  return String(value)
-}
-
-/** The rows as a plain table, numbers right aligned. */
+/**
+ * The rows as a plain table, numbers right aligned. Each column is formatted by its detected type: years, ids and
+ * codes as written ("1958"), amounts with the grouping of the reader's language.
+ */
 function DataView({ rows, columns, caption }: { rows: readonly object[]; columns: readonly CsvColumn[]; caption: string }) {
+  const formats = React.useMemo(() => numberFormats(rows as readonly Record<string, unknown>[]), [rows])
   return (
     // one box scrolls both ways (the table has no scrolling wrapper of its own), reachable with Tab for the arrow keys
     <div
@@ -148,7 +145,7 @@ function DataView({ rows, columns, caption }: { rows: readonly object[]; columns
                     key={column.key}
                     className={cn(position > 0 && "text-right", typeof value === "number" && "tabular-nums")}
                   >
-                    {formatCell(value)}
+                    {formatCellValue(value, formats[column.key])}
                   </TableCell>
                 )
               })}

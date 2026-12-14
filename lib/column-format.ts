@@ -20,3 +20,15 @@ export function numberFormats(rows: readonly Record<string, unknown>[]): Record<
   if (!rows.length) return {}
   return Object.fromEntries(detectColumns([...rows]).columns.map((column) => [column.key, numberFormatFor(column.type)]))
 }
+
+/**
+ * A cell of a data table as text: numbers in the format of their column (see `numberFormats`) and the reader's
+ * language, lists joined with " / ", dates as dates, nothing as "-".
+ */
+export function formatCellValue(value: unknown, format?: Intl.NumberFormatOptions, locale?: string): string {
+  if (value === null || value === undefined) return "-"
+  if (typeof value === "number") return Number.isFinite(value) ? value.toLocaleString(locale, format) : "-"
+  if (Array.isArray(value)) return value.map((item) => formatCellValue(item, format, locale)).join(" / ")
+  if (value instanceof Date) return value.toLocaleDateString(locale)
+  return String(value)
+}

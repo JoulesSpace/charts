@@ -3,7 +3,7 @@
 import assert from "node:assert/strict"
 import { describe, test } from "node:test"
 
-import { numberFormatFor, numberFormats, plainDigits } from "@/lib/column-format"
+import { formatCellValue, numberFormatFor, numberFormats, plainDigits } from "@/lib/column-format"
 
 describe("numbers in the data editor", () => {
   test("years, ids and codes are written without grouping, amounts keep it", () => {
@@ -25,5 +25,22 @@ describe("numbers in the data editor", () => {
   test("the year column of the map example shows 1958, not 1.958", () => {
     const rows = Array.from({ length: 68 }, (_, index) => ({ year: 1958 + index, DE: index + 1 }))
     assert.equal(new Intl.NumberFormat("de-DE", numberFormats(rows).year).format(1958), "1958")
+  })
+
+  test("the chart card's data view: a year column stays 1958 in German, amounts are grouped", () => {
+    const rows = [
+      { year: 1958, members: 6, people: 167000000 },
+      { year: 1973, members: 9, people: 255000000 },
+      { year: 1981, members: 10, people: 273000000 },
+      { year: 1986, members: 12, people: 322000000 },
+      { year: 1995, members: 15, people: 372000000 },
+    ]
+    const formats = numberFormats(rows)
+    assert.equal(formatCellValue(1958, formats.year, "de-DE"), "1958")
+    assert.equal(formatCellValue(167000000, formats.people, "de-DE"), "167.000.000")
+    assert.equal(formatCellValue(null, formats.year, "de-DE"), "-")
+    assert.equal(formatCellValue(Number.NaN, undefined, "de-DE"), "-")
+    assert.equal(formatCellValue([1.5, 2], undefined, "de-DE"), "1,5 / 2")
+    assert.equal(formatCellValue("Jan", undefined, "de-DE"), "Jan")
   })
 })

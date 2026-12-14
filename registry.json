@@ -1275,6 +1275,46 @@
           "path": "lib/chart-toolbar-fit.ts",
           "type": "registry:lib",
           "target": "lib/chart-toolbar-fit.ts"
+        },
+        {
+          "path": "lib/column-format.ts",
+          "type": "registry:lib",
+          "target": "lib/column-format.ts"
+        },
+        {
+          "path": "lib/core/detect.ts",
+          "type": "registry:lib",
+          "target": "lib/core/detect.ts"
+        },
+        {
+          "path": "lib/core/csv.ts",
+          "type": "registry:lib",
+          "target": "lib/core/csv.ts"
+        },
+        {
+          "path": "lib/core/catalogue.ts",
+          "type": "registry:lib",
+          "target": "lib/core/catalogue.ts"
+        },
+        {
+          "path": "lib/core/data-types.ts",
+          "type": "registry:lib",
+          "target": "lib/core/data-types.ts"
+        },
+        {
+          "path": "lib/core/define.ts",
+          "type": "registry:lib",
+          "target": "lib/core/define.ts"
+        },
+        {
+          "path": "lib/core/geo-names.ts",
+          "type": "registry:lib",
+          "target": "lib/core/geo-names.ts"
+        },
+        {
+          "path": "lib/core/reasons.ts",
+          "type": "registry:lib",
+          "target": "lib/core/reasons.ts"
         }
       ],
       "categories": [
