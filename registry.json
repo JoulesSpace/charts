@@ -1185,6 +1185,11 @@
           "path": "lib/core/contracts/scatter.ts",
           "type": "registry:lib",
           "target": "lib/core/contracts/scatter.ts"
+        },
+        {
+          "path": "components/charts/chart-style.ts",
+          "type": "registry:component",
+          "target": "components/charts/chart-style.ts"
         }
       ],
       "categories": [
