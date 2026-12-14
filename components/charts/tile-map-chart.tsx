@@ -6,19 +6,31 @@ import { useChartExplanation } from "@/components/charts/chart-annotations"
 import { ChartFrame, type ChartFrameProps } from "@/components/charts/chart-frame"
 import { useChartMessages } from "@/components/charts/chart-messages"
 import { styleFormatter, type ChartStyleProps } from "@/components/charts/chart-style"
-import { MotionChart, useLayoutBySize, useRaceMotion, type MotionSize, type RaceTiming } from "@/components/charts/motion-chart"
+import {
+  beatMarkers as markersOf,
+  MotionChart,
+  useBeatsReport,
+  useLayoutBySize,
+  useRaceMotion,
+  type MotionSize,
+  type RaceAnnotationProps,
+  type RaceTiming,
+} from "@/components/charts/motion-chart"
 import { TimelinePlayer, type TimelinePlayerLabels } from "@/components/charts/timeline-player"
 import { useTimeline } from "@/components/charts/use-timeline"
+import { activeAnnotations, annotateFrame } from "@/lib/core/motion/annotations"
+import { tileMapBeats } from "@/lib/core/motion/beats"
 import { frameAtPosition } from "@/lib/core/motion/frame"
 import { defaultNumberFormat } from "@/lib/core/motion/scale"
-import { tileMapFrames, type Tile, type TileStep } from "@/lib/core/motion/tile-map"
+import { tileMapAnnotationPlace, tileMapFrames, type Tile, type TileStep } from "@/lib/core/motion/tile-map"
 import { buildTimeline, positionAt } from "@/lib/core/motion/timeline"
 
 export type { Tile }
 
 export type TileMapChartProps<TData extends Record<string, unknown>> = ChartFrameProps &
   ChartStyleProps &
-  RaceTiming & {
+  RaceTiming &
+  RaceAnnotationProps & {
     /** The regions: a key (the column in `data`), a short label and a place on the grid. */
     tiles: Tile[]
     /** One row per step of time: the `index` column and one value column per tile key. */
@@ -77,6 +89,9 @@ export function TileMapChart<TData extends Record<string, unknown>>({
   transition,
   easing,
   noteHold,
+  annotations,
+  beatMarkers,
+  onBeats,
   className,
   ...frame
 }: TileMapChartProps<TData>) {
@@ -133,6 +148,11 @@ export function TileMapChart<TData extends Record<string, unknown>>({
       [tiles, steps, min, max, valueFormat, color, legendTitle, legendEmpty, style.fontSize, style.radius]
     )
   )
+  const beats = React.useMemo(() => tileMapBeats(steps, timeline, { easing: race.easing, annotations }), [steps, timeline, race.easing, annotations])
+  useBeatsReport(beats, onBeats)
+  const markers = React.useMemo(() => markersOf(beats, beatMarkers), [beats, beatMarkers])
+  const labelsOfSteps = React.useMemo(() => steps.map((item) => item.label), [steps])
+
   const position = positionAt(timeline, now, race.easing)
   const step = steps[Math.max(0, Math.min(steps.length - 1, Math.round(position)))]
   const label = step?.label ?? ""
@@ -144,12 +164,15 @@ export function TileMapChart<TData extends Record<string, unknown>>({
     <ChartFrame kind="bar" label={name} empty={steps.length === 0 || tiles.length === 0} titleSize={style.titleSize} className={className ?? "aspect-[4/3]"} explanation={explained} {...frame}>
       <div data-slot="tile-map-chart" data-time={now.toFixed(3)} data-position={position.toFixed(3)} data-flow={race.flow} className="grid w-full min-w-0 gap-2">
         <MotionChart
-          frame={(size) => frameAtPosition(layout(size), position)}
+          frame={(size) => annotateFrame(frameAtPosition(layout(size), position), annotations, labelsOfSteps, position, tileMapAnnotationPlace({ ...size, fontSize: style.fontSize }))}
           label={`${name}, ${label}`}
-          description={`${label}${step?.note ? `: ${step.note}` : ""}. ${filled} ${de ? "von" : "of"} ${tiles.length} ${de ? "mit Wert" : "with a value"}.`}
+          description={[
+            `${label}${step?.note ? `: ${step.note}` : ""}. ${filled} ${de ? "von" : "of"} ${tiles.length} ${de ? "mit Wert" : "with a value"}.`,
+            ...activeAnnotations(annotations, labelsOfSteps, position),
+          ].join(" ")}
           className={className ?? "aspect-[4/3]"}
         />
-        {controls && time === undefined ? <TimelinePlayer player={player} label={label} labels={labels} /> : null}
+        {controls && time === undefined ? <TimelinePlayer player={player} label={label} labels={labels} markers={markers} /> : null}
       </div>
     </ChartFrame>
   )

@@ -40,8 +40,15 @@ export type TimelinePlayerProps = {
   /** Speeds the speed button cycles through (default 0.5, 1, 2). */
   speeds?: number[]
   labels?: Partial<TimelinePlayerLabels>
+  /**
+   * Marks on the scrubber, such as the beats of a race (`barRaceBeats`): a tick at each time with its label on
+   * hover; a click seeks there.
+   */
+  markers?: readonly TimelineMarker[]
   className?: string
 }
+
+export type TimelineMarker = { time: number; label?: string; kind?: string }
 
 const seconds = (value: number) => `${value.toFixed(1)} s`
 
@@ -49,7 +56,7 @@ const seconds = (value: number) => `${value.toFixed(1)} s`
  * Controls of a timeline: play or pause, a slider to scrub, the current time and the speed. Space on the slider
  * plays or pauses; arrow keys step a tenth of the length, Home and End jump to the ends.
  */
-export function TimelinePlayer({ player, label, speeds = [0.5, 1, 2], labels: own, className }: TimelinePlayerProps) {
+export function TimelinePlayer({ player, label, speeds = [0.5, 1, 2], labels: own, markers, className }: TimelinePlayerProps) {
   const shared = React.useContext(TimelinePlayerLabelsContext)
   const labels = { ...defaultTimelinePlayerLabels, ...shared, ...own }
   const atEnd = player.time >= player.duration && player.duration > 0
@@ -81,6 +88,7 @@ export function TimelinePlayer({ player, label, speeds = [0.5, 1, 2], labels: ow
       >
         {player.playing ? <Pause /> : atEnd ? <RotateCcw /> : <Play />}
       </Button>
+      <div className="relative flex min-w-0 flex-1 items-center">
       <input
         type="range"
         min={0}
@@ -96,6 +104,31 @@ export function TimelinePlayer({ player, label, speeds = [0.5, 1, 2], labels: ow
         onKeyDown={onKeyDown}
         className="h-1.5 min-w-0 flex-1 cursor-pointer accent-primary"
       />
+      {markers?.length && player.duration > 0 ? (
+        // ticks under the track; the inset matches the thumb's half width, so a tick sits where the thumb would
+        <div className="pointer-events-none absolute inset-x-2 -bottom-2 h-2" data-slot="timeline-markers">
+          {markers.map((marker, index) => (
+            <button
+              key={`${marker.time}-${index}`}
+              type="button"
+              tabIndex={-1}
+              aria-hidden="true"
+              data-kind={marker.kind}
+              onClick={() => player.seek(marker.time)}
+              className="group pointer-events-auto absolute top-0 h-2 w-2 -translate-x-1/2 cursor-pointer"
+              style={{ left: `${(Math.max(0, Math.min(player.duration, marker.time)) / player.duration) * 100}%` }}
+            >
+              <span className="mx-auto block h-2 w-px bg-muted-foreground/70 group-hover:bg-foreground" />
+              {marker.label ? (
+                <span className="pointer-events-none absolute bottom-3 left-1/2 z-10 hidden -translate-x-1/2 rounded border bg-popover px-1.5 py-0.5 text-[10px] whitespace-nowrap text-popover-foreground shadow-sm group-hover:block">
+                  {marker.label}
+                </span>
+              ) : null}
+            </button>
+          ))}
+        </div>
+      ) : null}
+      </div>
       <span className="min-w-12 text-right text-xs text-muted-foreground tabular-nums" aria-hidden="true">
         {text}
       </span>

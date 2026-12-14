@@ -29,6 +29,20 @@ export const examplesGerman: Record<string, ExampleTexts> = {
     source: madeUpCities,
     props: player,
   },
+  "bar-race-annotations": {
+    title: "Riverton wuchs, nachdem die Bahnlinie eröffnet wurde",
+    subtitle: "Einwohner in Tausend",
+    source: "Quelle: erfundene Städte, Zahlen und Ereignisse für dieses Beispiel",
+    props: {
+      ...player,
+      annotations: [
+        { label: "Die neue Bahnlinie wird eröffnet", from: 2006, to: 2010, target: "riverton" },
+        { label: "Riverton wird Hauptstadt der Region", from: 2014, to: 2018 },
+        { label: "Größte Stadt", from: 2021, to: 2024, target: "riverton" },
+      ],
+    },
+  },
+  "bar-race-portrait": { title: "Riverton ist jetzt die größte Stadt", source: madeUpCities, props: player },
   "bar-race-marketing": { title: "Riverton ist jetzt die größte Stadt", source: madeUpCities, props: player },
   "bar-race-research": { title: "Einwohner von sieben Städten, 2000 bis 2024", source: madeUpCities, props: player },
   "bar-race-ladder": {
@@ -57,6 +71,18 @@ export const examplesGerman: Record<string, ExampleTexts> = {
     subtitle: "Punkte nach jedem Spieltag",
     source: madeUpTeams,
     props: player,
+  },
+  "line-race-annotations": {
+    title: "Rovers übernahmen nach der Winterpause die Führung",
+    subtitle: "Punkte nach jedem Spieltag",
+    source: "Quelle: erfundene Mannschaften, Ergebnisse und Ereignisse für dieses Beispiel",
+    props: {
+      ...player,
+      annotations: [
+        { label: "Winterpause", from: 10, at: 10, to: 20 },
+        { label: "Neuer Stürmer", from: 12, to: 16, target: "rovers" },
+      ],
+    },
   },
   "line-race-stepped": {
     title: "Rovers übernahmen am letzten Spieltag die Führung",

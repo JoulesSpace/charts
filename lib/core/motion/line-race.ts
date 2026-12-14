@@ -8,6 +8,7 @@
  * can be computed up front with `precompute`), `lineRaceStateFrame` draws it. `lineRaceFrame` does all three.
  */
 import { seriesColor, contextFill, raceTimeLabel, type RaceSeries, type RaceStep } from "@/lib/core/motion/bar-race"
+import { annotateFrame, type AnnotationPlace, type MotionAnnotation } from "@/lib/core/motion/annotations"
 import { mixColor } from "@/lib/core/motion/color"
 import { clamp01, lerp } from "@/lib/core/motion/ease"
 import type { Frame, Mark } from "@/lib/core/motion/frame"
@@ -42,6 +43,8 @@ export type LineRaceOptions = {
   domainTransition?: number
   /** Steps labels and the leader's colour take to pass each other (default 0.6). */
   labelTransition?: number
+  /** Room kept free above and below the race in px, for a title over it and a text under it (default 0). */
+  insets?: { top?: number; bottom?: number }
 }
 
 /** Pushes labels apart so none overlap: sorted by position, each at least `gap` below the one above. */
@@ -196,8 +199,8 @@ export function lineRaceModel(steps: readonly RaceStep[], series: readonly RaceS
   const longestHead = Math.max(0, ...series.map((item) => textWidth(`${item.label ?? item.key} ${format(max)}`, fontSize)))
   const x0 = tickWidth + 10
   const x1 = Math.max(x0 + 20, width - Math.min(width * 0.38, longestHead + 16))
-  const y0 = fontSize
-  const y1 = Math.max(y0 + 20, height - fontSize * 2.2)
+  const y0 = Math.max(0, options.insets?.top ?? 0) + fontSize
+  const y1 = Math.max(y0 + 20, height - fontSize * 2.2 - Math.max(0, options.insets?.bottom ?? 0))
   const model: LineRaceModel = {
     steps,
     series,
@@ -315,7 +318,7 @@ export function lerpLineRaceState(a: LineRaceState, b: LineRaceState, t: number)
 }
 
 /** Draws a state of the race. */
-export function lineRaceStateFrame(model: LineRaceModel, state: LineRaceState): Frame {
+export function lineRaceStateFrame(model: LineRaceModel, state: LineRaceState, annotations?: readonly MotionAnnotation[]): Frame {
   const { steps, series, options, last } = model
   const { x0, x1, y0, y1, fontSize, strokeWidth, format, tickCount } = model.layout
   const { width, height } = options
@@ -326,7 +329,7 @@ export function lineRaceStateFrame(model: LineRaceModel, state: LineRaceState): 
 
   // the big time label behind everything
   if (options.timeLabel ?? true) {
-    const timeSize = Math.max(20, Math.min(height * 0.16, width * 0.12, 110))
+    const timeSize = timeSizeOf(options)
     marks.push({ kind: "text", key: "time", x: x0 + 8, y: y0 + timeSize * 0.9, text: raceTimeLabel(steps, p, model.numeric), size: timeSize, weight: 700, fill: "muted-foreground", opacity: 0.35, tabular: true })
   }
 
@@ -379,7 +382,28 @@ export function lineRaceStateFrame(model: LineRaceModel, state: LineRaceState): 
       }
     )
   }
-  return { width, height, marks }
+  const frame = { width, height, marks }
+  return annotations?.length ? annotateFrame(frame, annotations, steps.map((step) => step.label), p, lineRaceAnnotationPlace(model)) : frame
+}
+
+/** The big time label's size: one place, for the frame and the notes under it. */
+const timeSizeOf = (options: LineRaceOptions) => Math.max(20, Math.min(options.height * 0.16, options.width * 0.12, 110))
+
+/**
+ * Where a line race puts its annotations: notes under the big time label at the top left, event lines on the
+ * time axis from the top of the plot to its bottom, labels with a `target` next to that line's head.
+ */
+export function lineRaceAnnotationPlace(model: LineRaceModel): AnnotationPlace {
+  const { x0, x1, y0, y1, fontSize } = model.layout
+  const { width, height } = model.options
+  const show = model.options.timeLabel ?? true
+  return {
+    width,
+    height,
+    fontSize,
+    note: { x: x0 + 8, y: y0 + (show ? timeSizeOf(model.options) * 0.9 + fontSize * 1.6 : fontSize), anchor: "start", width: (x1 - x0) * 0.5 },
+    event: { x: (position) => (model.last ? x0 + (position / model.last) * (x1 - x0) : x0), top: y0, bottom: y1 },
+  }
 }
 
 let lastModel: { steps: readonly RaceStep[]; series: readonly RaceSeries[]; options: LineRaceOptions; model: LineRaceModel } | undefined

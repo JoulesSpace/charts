@@ -65,6 +65,14 @@ const tiles = [
 <TileMapChart tiles={tiles} data={rows} index="year" note="event" legend={{ title: "Jahre als Mitglied", empty: "Kein Mitglied" }} />
 ```
 
+## Anmerkungen
+
+Neben der Spalte `note` fügt `annotations` zeitgesteuerte Beschriftungen hinzu, wie beim
+[Balkenrennen](/docs/motion/bar-race#anmerkungen): eine Notiz oben rechts, oder mit `target` (ein Kachelschlüssel)
+ein Text über dieser Kachel mit einem Ring darum, etwa `{ label: "Führt den Euro ein", from: 2002, to: 2005,
+target: "DE" }`. Neue Notizen der Spalte `note` sind ebenfalls Beats und bekommen einen Strich auf der Zeitleiste.
+Für echte Grenzen ohne Bewegung gibt es das [Kartendiagramm](/docs/charts/map).
+
 ## Daten
 
 Mitglieder der Europäischen Gemeinschaften und der Europäischen Union nach Beitrittsjahr, und der Austritt des

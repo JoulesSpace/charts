@@ -63,6 +63,13 @@ const tiles = [
 <TileMapChart tiles={tiles} data={rows} index="year" note="event" legend={{ title: "Years as a member", empty: "Not a member" }} />
 ```
 
+## Annotations
+
+Besides the `note` column, `annotations` adds timed labels as on the [bar race](/docs/motion/bar-race#annotations):
+a note at the top right, or with `target` (a tile key) a label above that tile with a ring around it, such as
+`{ label: "Joins the euro", from: 2002, to: 2005, target: "DE" }`. New notes of the `note` column are beats too and
+get a tick on the scrubber. For real borders without motion, see the [map chart](/docs/charts/map).
+
 ## Data
 
 Members of the European Communities and the European Union by year of joining, and the United Kingdom leaving

@@ -135,6 +135,45 @@ The header's `fonts` lists every face the text nodes use (`family`, `weight`, `s
 font files before the first frame. Tokens missing from your `colors` table fall back to the light theme, so a
 file never holds a CSS variable.
 
+## Annotations
+
+Timed labels for any animation: `annotationMarks(annotations, stepLabels, position, frame, place)` returns marks
+to add to a frame (`annotateFrame` adds them), so they morph, fade and export like the rest. Each annotation is
+`{ label, from, to?, at?, target? }` with times as step labels or positions; `place` says where notes go and, for
+event lines, where a position lies on the time axis. The races and the map over time take `annotations` directly
+and have their own places (`barRaceAnnotationPlace`, `lineRaceAnnotationPlace`, `tileMapAnnotationPlace`);
+`MotionChart` takes `annotations`, `position` and `steps`.
+
+## Beats
+
+Beats say when things happen, in seconds on the timeline, so an editor can put markers there and snap clips to
+them without working out the timing again. They come from the same code as the frames: the timeline's segments,
+its easing (inverted), and the race's values and lead.
+
+```ts
+import { barRaceBeats, snapToBeat } from "@/lib/core/motion/beats"
+
+const beats = barRaceBeats(race, timeline, { easing: "linear", annotations })
+// [{ time: 0, kind: "step-start", label: "2000", step: 0, position: 0 },
+//  { time: 4.98, kind: "overtake", key: "northport", label: "Northport > Lakeside", step: 6, position: 6.23 },
+//  { time: 4.98, kind: "leader-change", key: "northport", ... }, ..., { time: 20.7, kind: "end", ... }]
+snapToBeat(5.05, beats) // 4.98: the nearest beat within 0.15 s
+```
+
+| Kind | When |
+|---|---|
+| `step-start` | the timeline reaches a step of the data |
+| `bar-lands` | the bars settle at a step (only where the timeline holds); in a size ladder, a bar has grown to its value |
+| `overtake` | two bars on screen pass each other: their values are equal (`key` is the one passing) |
+| `leader-change` | a new series leads (bar race: values cross; line race: the leader's colour passes half-way) |
+| `annotation-start`, `annotation-end` | an annotation appears or goes; in the map over time also each new note |
+| `end` | the end of the timeline |
+
+`barRaceBeats`, `ladderBeats`, `lineRaceBeats` and `tileMapBeats` compute them; `timeAtPosition(timeline, position,
+easing)` is the time a position is reached and `stepTimes(timeline)` the time of every step. The charts show the
+leader changes and annotations as ticks on the scrubber (`beatMarkers`, `TimelinePlayer`'s `markers`) and report
+all beats through `onBeats`.
+
 ## Same time, same picture
 
 The tests render a bar race at one time, then at other times, then at the first time again, and compare the

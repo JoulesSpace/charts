@@ -6,18 +6,32 @@ import { useChartExplanation } from "@/components/charts/chart-annotations"
 import { ChartFrame, type ChartFrameProps } from "@/components/charts/chart-frame"
 import { useChartMessages } from "@/components/charts/chart-messages"
 import { styleFormatter, type ChartStyleProps } from "@/components/charts/chart-style"
-import { MotionChart, rowsToSteps, useLayoutBySize, useMotion, useRaceMotion, type MotionSize, type RaceTiming } from "@/components/charts/motion-chart"
+import {
+  beatMarkers as markersOf,
+  MotionChart,
+  rowsToSteps,
+  useBeatsReport,
+  useLayoutBySize,
+  useMotion,
+  useRaceMotion,
+  type MotionSize,
+  type RaceAnnotationProps,
+  type RaceTiming,
+} from "@/components/charts/motion-chart"
 import { TimelinePlayer, type TimelinePlayerLabels } from "@/components/charts/timeline-player"
 import { useTimeline } from "@/components/charts/use-timeline"
 import type { ChartConfig } from "@/components/ui/chart"
-import { barRaceFrameAt, barRaceModel, ladderFrames, raceTimeLabel, raceValueAt, type RaceSeries } from "@/lib/core/motion/bar-race"
+import { activeAnnotations } from "@/lib/core/motion/annotations"
+import { barRaceFrameAt, barRaceModel, ladderFrames, raceTimeLabel, raceValueAt, type RaceSeries, type RankedBarsOptions } from "@/lib/core/motion/bar-race"
+import { barRaceBeats, ladderBeats } from "@/lib/core/motion/beats"
 import { timelineFrame } from "@/lib/core/motion/frame"
 import { defaultNumberFormat } from "@/lib/core/motion/scale"
 import { buildTimeline, positionAt, sampleTimeline } from "@/lib/core/motion/timeline"
 
 export type BarRaceChartProps<TData extends Record<string, unknown>> = ChartFrameProps &
   ChartStyleProps &
-  RaceTiming & {
+  RaceTiming &
+  RaceAnnotationProps & {
     data: TData[]
     /** "race": `index` is the time column, every `config` key a competitor. "ladder": `index` names the items. */
     index: keyof TData & string
@@ -49,6 +63,13 @@ export type BarRaceChartProps<TData extends Record<string, unknown>> = ChartFram
     onTimeChange?: (seconds: number) => void
     /** Texts of the controls. */
     labels?: Partial<TimelinePlayerLabels>
+    /**
+     * "fill": rows take all the height and names and values grow with them, for tall frames such as 9:16.
+     * Default "fit".
+     */
+    fit?: RankedBarsOptions["fit"]
+    /** Room kept free above and below the bars in px, for a title over them and a text under them. */
+    insets?: RankedBarsOptions["insets"]
     /** Size classes of the drawing (default `aspect-video`). */
     className?: string
   }
@@ -82,6 +103,11 @@ export function BarRaceChart<TData extends Record<string, unknown>>({
   easing,
   rankTransition,
   rankOvershoot,
+  annotations,
+  beatMarkers,
+  onBeats,
+  fit,
+  insets,
   className,
   ...frame
 }: BarRaceChartProps<TData>) {
@@ -125,14 +151,25 @@ export function BarRaceChart<TData extends Record<string, unknown>>({
   const layout = useLayoutBySize(
     React.useCallback(
       (size: MotionSize) => {
-        const options = { ...size, top, highlight, format: valueFormat, fontSize: style.fontSize, radius: Math.min(style.radius, 8) }
+        const options = { ...size, top, highlight, format: valueFormat, fontSize: style.fontSize, radius: Math.min(style.radius, 8), fit, insets }
         return mode === "race"
           ? { race: barRaceModel(steps, series, { ...options, rankTransition: ranks, rankOvershoot: overshoot, rankSnap: race.flow === "stepped" }), ladder: [] }
           : { race: undefined, ladder: ladderFrames(items, options) }
       },
-      [mode, steps, items, series, top, highlight, valueFormat, style.fontSize, style.radius, ranks, overshoot, race.flow]
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+      [mode, steps, items, series, top, highlight, valueFormat, style.fontSize, style.radius, ranks, overshoot, race.flow, fit, insets?.top, insets?.bottom]
     )
   )
+
+  // the beats come from the same timeline and race model as the frames (laid out at a nominal size: only the
+  // number of bars on screen matters for them)
+  const beats = React.useMemo(() => {
+    if (mode === "ladder") return ladderBeats(sortedItems, timeline)
+    const model = barRaceModel(steps, series, { width: 640, height: 360, top, rankTransition: ranks, rankSnap: race.flow === "stepped" })
+    return barRaceBeats(model, timeline, { easing: race.easing, annotations })
+  }, [mode, sortedItems, steps, series, top, ranks, race.flow, race.easing, timeline, annotations])
+  useBeatsReport(beats, onBeats)
+  const markers = React.useMemo(() => markersOf(beats, beatMarkers), [beats, beatMarkers])
 
   const de = useChartMessages().locale === "de"
   const sample = sampleTimeline(timeline, now)
@@ -159,7 +196,7 @@ export function BarRaceChart<TData extends Record<string, unknown>>({
         : ""
   const drawn = (size: MotionSize) => {
     const laid = layout(size)
-    return laid.race ? barRaceFrameAt(laid.race, position) : timelineFrame(laid.ladder, timeline, now, morph)
+    return laid.race ? barRaceFrameAt(laid.race, position, annotations) : timelineFrame(laid.ladder, timeline, now, morph)
   }
 
   return (
@@ -168,10 +205,10 @@ export function BarRaceChart<TData extends Record<string, unknown>>({
         <MotionChart
           frame={drawn}
           label={`${name}, ${label}`}
-          description={nowDescription}
+          description={[nowDescription, ...(mode === "race" ? activeAnnotations(annotations, steps.map((step) => step.label), position) : [])].join(" ")}
           className={className ?? "aspect-video"}
         />
-        {controls && time === undefined ? <TimelinePlayer player={player} label={label} labels={labels} /> : null}
+        {controls && time === undefined ? <TimelinePlayer player={player} label={label} labels={labels} markers={markers} /> : null}
       </div>
     </ChartFrame>
   )

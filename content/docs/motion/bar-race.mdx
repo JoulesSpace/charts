@@ -67,6 +67,44 @@ steps through the years without moves.
 In tall frames, such as a 9:16 video, a bar is at most three times the type size thick and stays in the middle of
 its row (`maxBarHeight` in `barRaceFrames` and `ladderFrames`), and the value axis keeps its labels apart.
 
+## Annotations
+
+`annotations` adds timed labels: each shows from `from` to `to` (step labels such as `2006`, or positions; `to`
+defaults to two steps later, and a `to` at the last step keeps it to the end). With `target` the label sits next
+to that series' bar and moves with it; without, it is a note in the lower right corner. Labels fade in and out
+over a fifth of a step. They are marks of the frame like the bars, so scrubbing to a time always shows the same
+notes, the text alternative reads them, and `exportFrames` writes them into the video frames
+(`barRaceFrameAt(model, position, annotations)`).
+
+```tsx
+<BarRaceChart
+  data={rows}
+  index="year"
+  config={config}
+  annotations={[
+    { label: "The new rail line opens", from: 2006, to: 2010, target: "riverton" },
+    { label: "Riverton becomes the regional capital", from: 2014, to: 2018 },
+  ]}
+/>
+```
+
+<Example name="bar-race-annotations" />
+
+The scrubber shows a tick at every change of the leader and every annotation; hover a tick for its label, click
+it to jump there. `beatMarkers` picks the kinds (`false` for none), `onBeats` hands you all beats (see
+[Beats](/docs/motion#beats)).
+
+## Tall frames (9:16)
+
+By default a bar is at most three times the font size thick, which suits a 16:9 box. In a tall frame the rows are
+high and the bars look thin. `fit="fill"` lets the rows take all the height there is (the free height divided by
+the bars shown), the bars fill most of each row, and names and values grow with the rows and turn bold.
+`insets={{ top, bottom }}` keeps room above and below the bars free, for a title and a closing text laid over a
+video. Both work in the frame export (`barRaceModel(steps, series, { width: 1080, height: 1920, fit: "fill",
+insets: { top: 240, bottom: 320 } })`).
+
+<Example name="bar-race-portrait" />
+
 ## Examples
 
 ### Stepped

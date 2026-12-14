@@ -62,6 +62,22 @@ One row per step of time, `index` names the time column, every key of `config` i
 leave a line out until it has data. `autoPlay`, `loop`, `time` and the controls work as in the
 [bar race](/docs/motion/bar-race).
 
+## Annotations
+
+`annotations` adds timed labels, as on the [bar race](/docs/motion/bar-race#annotations). With `at` a label
+becomes an event line: a dashed line on the time axis at that step, drawn once the lines reach it, with the
+label at its top. With `target` it sits at the head of that line and follows it; otherwise it is a note under
+the big time label. `insets={{ top, bottom }}` keeps room free above and below the plot.
+
+```tsx
+annotations={[
+  { label: "Winter break", from: 10, at: 10, to: 20 },
+  { label: "New striker", from: 12, to: 16, target: "rovers" },
+]}
+```
+
+<Example name="line-race-annotations" />
+
 ## Examples
 
 ### Stepped and straight

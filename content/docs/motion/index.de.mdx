@@ -140,6 +140,46 @@ jeden Schriftschnitt der Textknoten (`family`, `weight`, `style`), damit ein Ren
 ersten Bild laden kann. Tokens, die in deiner `colors`-Tabelle fehlen, nehmen die Farbe des hellen Themes, so
 steht in einer Datei nie eine CSS-Variable.
 
+## Anmerkungen
+
+Zeitgesteuerte Beschriftungen für jede Animation: `annotationMarks(annotations, stepLabels, position, frame, place)`
+liefert Marken für ein Bild (`annotateFrame` fügt sie hinzu), die wie der Rest morphen, ein- und ausblenden und
+exportiert werden. Jede Anmerkung ist `{ label, from, to?, at?, target? }` mit Zeiten als Schrittnamen oder
+Positionen; `place` sagt, wohin Notizen kommen und für Ereignislinien, wo eine Position auf der Zeitachse liegt.
+Die Rennen und die Karte im Zeitverlauf nehmen `annotations` direkt und haben eigene Plätze
+(`barRaceAnnotationPlace`, `lineRaceAnnotationPlace`, `tileMapAnnotationPlace`); `MotionChart` nimmt
+`annotations`, `position` und `steps`.
+
+## Beats
+
+Beats sagen, wann etwas passiert, in Sekunden auf der Zeitleiste: Ein Schnittprogramm kann dort Marker setzen und
+Clips einrasten lassen, ohne das Timing nachzurechnen. Sie kommen aus demselben Code wie die Bilder: den Segmenten
+der Zeitleiste, ihrer Easing-Kurve (umgekehrt) und den Werten und der Führung des Rennens.
+
+```ts
+import { barRaceBeats, snapToBeat } from "@/lib/core/motion/beats"
+
+const beats = barRaceBeats(race, timeline, { easing: "linear", annotations })
+// [{ time: 0, kind: "step-start", label: "2000", step: 0, position: 0 },
+//  { time: 4.98, kind: "overtake", key: "northport", label: "Northport > Lakeside", step: 6, position: 6.23 },
+//  { time: 4.98, kind: "leader-change", key: "northport", ... }, ..., { time: 20.7, kind: "end", ... }]
+snapToBeat(5.05, beats) // 4.98: der nächste Beat innerhalb von 0,15 s
+```
+
+| Art | Wann |
+|---|---|
+| `step-start` | die Zeitleiste erreicht einen Schritt der Daten |
+| `bar-lands` | die Balken kommen bei einem Schritt zur Ruhe (nur wo die Zeitleiste hält); in einer Größenleiter ist ein Balken auf seinen Wert gewachsen |
+| `overtake` | zwei sichtbare Balken überholen sich: ihre Werte sind gleich (`key` ist der überholende) |
+| `leader-change` | eine neue Reihe führt (Balkenrennen: Werte kreuzen sich; Linienrennen: die Farbe der Führung ist halb übergegangen) |
+| `annotation-start`, `annotation-end` | eine Anmerkung erscheint oder geht; in der Karte im Zeitverlauf auch jede neue Notiz |
+| `end` | das Ende der Zeitleiste |
+
+`barRaceBeats`, `ladderBeats`, `lineRaceBeats` und `tileMapBeats` berechnen sie; `timeAtPosition(timeline,
+position, easing)` ist die Zeit, zu der eine Position erreicht wird, `stepTimes(timeline)` die Zeit jedes
+Schritts. Die Diagramme zeigen Führungswechsel und Anmerkungen als Striche auf der Zeitleiste (`beatMarkers`,
+`markers` des `TimelinePlayer`) und melden alle Beats über `onBeats`.
+
 ## Gleiche Zeit, gleiches Bild
 
 Die Tests zeichnen ein Balkenrennen zu einer Zeit, dann zu anderen Zeiten, dann wieder zur ersten, und vergleichen

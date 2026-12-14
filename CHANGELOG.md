@@ -211,6 +211,17 @@ All notable changes to this project are documented here. The format loosely foll
   same height for every panel and a grid that drops to one column on a phone. `valueDomain` on the line, area,
   bar and composed charts fixes the value axis. Registry item `small-multiples`; docs page "Small multiples" (en/de).
 
+- Timed annotations in the motion charts: `annotations` on `BarRaceChart`, `LineRaceChart`, `TileMapChart` and
+  `MotionChart` show a label from one step to another (a note in the corner, an event line on the line race's
+  time axis, a label at a bar, line head or tile). Part of every frame, so scrubbing and `exportFrames` show them.
+  Core: `lib/core/motion/annotations.ts`.
+- Beats: `barRaceBeats`, `ladderBeats`, `lineRaceBeats`, `tileMapBeats` list when steps start, bars land, bars
+  overtake, the lead changes, annotations start and end and the animation ends, from the same timing as the
+  frames (`timeAtPosition` inverts `positionAt`); `snapToBeat` for editors. The races mark leader changes and
+  annotations on the scrubber (`beatMarkers`, `TimelinePlayer` `markers`) and report all beats with `onBeats`.
+- `fit="fill"` and `insets` on the bar race (and `insets` on the line race): rows take a tall 9:16 frame's whole
+  height with type that grows with them, and room stays free for a title and a closing text; also in the export.
+
 ### Changed
 - Default chart palette "Vivid" for the docs, checked for lightness, chroma, color-vision deficiency and contrast
   in light and dark mode.

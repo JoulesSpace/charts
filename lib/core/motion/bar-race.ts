@@ -7,6 +7,7 @@
  * Both use one zero-based scale for every frame (bars stay comparable across time) and colour only the leader;
  * the rest stay grey.
  */
+import { annotateFrame, type AnnotationPlace, type MotionAnnotation } from "@/lib/core/motion/annotations"
 import { mixColor, type MarkColor } from "@/lib/core/motion/color"
 import { backOut, clamp01 } from "@/lib/core/motion/ease"
 import type { Frame, Mark } from "@/lib/core/motion/frame"
@@ -51,6 +52,15 @@ export type RankedBarsOptions = {
   axis?: boolean
   /** The big time label in the corner (default true for races). */
   timeLabel?: boolean
+  /**
+   * "fill" lets the rows take all the height there is: each row is the free height divided by the bars shown,
+   * the bars fill most of it and names and values grow with the rows (bolder too), up to 3.2 times `fontSize`.
+   * For tall frames (9:16) where the default leaves the lower half empty. Default "fit": rows capped by
+   * `maxBarHeight`.
+   */
+  fit?: "fit" | "fill"
+  /** Room kept free above and below the race in px, for a title over it and a text under it (default 0). */
+  insets?: { top?: number; bottom?: number }
 }
 
 /** Grey for every bar but the leader: works on light and dark backgrounds. */
@@ -67,23 +77,37 @@ function layoutOf(options: RankedBarsOptions, labels: string[], values: number[]
   const format = options.format ?? defaultNumberFormat
   // no empty rows below: with fewer bars than `top`, the bars take the room
   const top = Math.max(1, Math.min(Math.floor(options.top ?? 10), most))
-  const fontSize = options.fontSize ?? 12
+  const fill = options.fit === "fill"
+  const insetTop = Math.max(0, options.insets?.top ?? 0)
+  const insetBottom = Math.max(0, options.insets?.bottom ?? 0)
   const axis = options.axis ?? true
   const max = options.max ?? niceMax(values)
+  // filled rows: the row height first (from a first guess of the axis), then type that grows with it
+  const baseSize = options.fontSize ?? 12
+  const guessBand = (height - insetTop - insetBottom - (axis ? baseSize * 1.8 : 0) - 6) / top
+  const fontSize = fill ? Math.max(baseSize, Math.min(baseSize * 2.2, guessBand * 0.32, width / 28)) : baseSize
   const axisHeight = axis ? fontSize * 1.8 : 0
-  const plotTop = axisHeight + 2
-  const plotBottom = Math.max(plotTop + 10, height - 4)
+  const plotTop = insetTop + axisHeight + 2
+  const plotBottom = Math.max(plotTop + 10, height - 4 - insetBottom)
   const band = (plotBottom - plotTop) / top
-  const maxBarHeight = Number.isFinite(options.maxBarHeight) ? Math.max(1, options.maxBarHeight as number) : fontSize * 3
-  const barHeight = Math.min(band * 0.74, maxBarHeight)
-  const labelSize = Math.max(8, Math.min(fontSize, barHeight * 0.75))
+  const maxBarHeight = Number.isFinite(options.maxBarHeight) ? Math.max(1, options.maxBarHeight as number) : fill ? Infinity : fontSize * 3
+  const barHeight = Math.min(band * (fill ? 0.72 : 0.74), maxBarHeight)
+  // filled type grows with the rows, but the longest name keeps within 30 % and the widest value within 22 % of
+  // the width, so a narrow frame never cuts them
+  const perPx = (text: string) => textWidth(text, 100) / 100
+  const widestName = Math.max(1e-9, ...labels.map(perPx))
+  const widestValue = Math.max(1e-9, ...values.map((value) => perPx(format(value))), perPx(format(max)))
+  const roomSize = Math.min((width * 0.3 - 10) / widestName, (width * 0.22 - 10) / widestValue)
+  const labelSize = fill
+    ? Math.max(Math.min(baseSize, roomSize), Math.min(baseSize * 3.2, barHeight * 0.46, roomSize))
+    : Math.max(8, Math.min(fontSize, barHeight * 0.75))
   const longest = Math.max(0, ...labels.map((label) => textWidth(label, labelSize)))
   const labelWidth = Math.min(width * 0.34, longest + 10)
   const valueRoom = Math.min(width * 0.25, Math.max(...values.map((value) => textWidth(format(value), labelSize)), textWidth(format(max), labelSize)) + 10)
   const x0 = labelWidth
   const x1 = Math.max(x0 + 10, width - valueRoom)
   const timeSize = Math.max(20, Math.min(height * 0.16, width * 0.13, 120))
-  return { width, height, format, top, fontSize, labelSize, axis, max, axisHeight, plotTop, plotBottom, band, barHeight, x0, x1, timeSize, showTime, radius: options.radius ?? 4 }
+  return { width, height, format, top, fontSize, labelSize, axis, max, axisHeight, plotTop, plotBottom, band, barHeight, x0, x1, timeSize, showTime, radius: options.radius ?? 4, fill, insetTop }
 }
 
 const scaleX = (layout: Layout, value: number) =>
@@ -112,8 +136,8 @@ function axisMarks(layout: Layout): Mark[] {
   return axisTicks(layout).flatMap<Mark>((tick) => {
     const x = scaleX(layout, tick)
     return [
-      { kind: "path", key: `grid:${tick}`, points: [[x, layout.axisHeight], [x, layout.plotBottom]], stroke: "border", strokeWidth: 1 },
-      { kind: "text", key: `tick:${tick}`, x, y: layout.fontSize, text: layout.format(tick), size: layout.fontSize * 0.92, anchor: "middle", fill: "muted-foreground", tabular: true },
+      { kind: "path", key: `grid:${tick}`, points: [[x, layout.insetTop + layout.axisHeight], [x, layout.plotBottom]], stroke: "border", strokeWidth: 1 },
+      { kind: "text", key: `tick:${tick}`, x, y: layout.insetTop + layout.fontSize, text: layout.format(tick), size: layout.fontSize * 0.92, anchor: "middle", fill: "muted-foreground", tabular: true },
     ]
   })
 }
@@ -398,7 +422,7 @@ export function raceTimeLabel(steps: readonly RaceStep[], position: number, nume
  * overtake each other smoothly when their values cross, value labels count, the leader's colour passes on as it
  * is overtaken. A pure function of the position: no holds, no clock.
  */
-export function barRaceFrameAt(model: BarRaceModel, position: number): Frame {
+export function barRaceFrameAt(model: BarRaceModel, position: number, annotations?: readonly MotionAnnotation[]): Frame {
   const { steps, series, layout, options } = model
   const last = Math.max(0, steps.length - 1)
   const p = Math.max(0, Math.min(last, Number.isFinite(position) ? position : 0))
@@ -436,7 +460,7 @@ export function barRaceFrameAt(model: BarRaceModel, position: number): Frame {
         baseline: "middle",
         text: label,
         size: layout.labelSize,
-        weight: strong ? 600 : 400,
+        weight: layout.fill ? (strong ? 700 : 600) : strong ? 600 : 400,
         anchor: "end",
         fill: mixColor("muted-foreground", "foreground", entry.lead),
         opacity,
@@ -451,12 +475,34 @@ export function barRaceFrameAt(model: BarRaceModel, position: number): Frame {
         value: entry.value,
         format: layout.format,
         size: layout.labelSize,
-        weight: strong ? 600 : 400,
+        weight: layout.fill ? 700 : strong ? 600 : 400,
         fill: mixColor("muted-foreground", "foreground", entry.lead),
         tabular: true,
         opacity,
       }
     )
   }
-  return { width: layout.width, height: layout.height, marks }
+  const frame = { width: layout.width, height: layout.height, marks }
+  return annotations?.length ? annotateFrame(frame, annotations, steps.map((step) => step.label), p, barRaceAnnotationPlace(model)) : frame
+}
+
+/**
+ * Where a bar race puts its annotations: notes at the bottom right, above the big time label and over the short
+ * bars at the bottom (with a halo, so they stay legible on a bar); labels with a `target` next to that bar.
+ */
+export function barRaceAnnotationPlace(model: BarRaceModel): AnnotationPlace {
+  const { layout } = model
+  const size = Math.max(layout.fontSize, layout.labelSize * 0.8)
+  const lines = 3
+  return {
+    width: layout.width,
+    height: layout.height,
+    fontSize: size,
+    note: {
+      x: layout.width - 6,
+      y: Math.max(layout.plotTop + size, layout.plotBottom - layout.timeSize * 1.05 - (lines - 1) * size * 1.3),
+      anchor: "end",
+      width: Math.min(layout.width * 0.5, 320 * (size / 12)),
+    },
+  }
 }

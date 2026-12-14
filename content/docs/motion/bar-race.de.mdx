@@ -71,6 +71,44 @@ In hohen Bildern, etwa einem Video im Format 9:16, ist ein Balken höchstens dre
 und bleibt in der Mitte seiner Zeile (`maxBarHeight` in `barRaceFrames` und `ladderFrames`), und die Werteachse
 hält ihre Beschriftungen auseinander.
 
+## Anmerkungen
+
+`annotations` fügt zeitgesteuerte Beschriftungen hinzu: Jede erscheint von `from` bis `to` (Schrittnamen wie
+`2006` oder Positionen; ohne `to` zwei Schritte lang, ein `to` am letzten Schritt hält sie bis zum Ende). Mit
+`target` steht sie neben dem Balken dieser Reihe und wandert mit ihm; ohne steht sie als Notiz unten rechts. Sie
+blenden in einem Fünftel Schritt ein und aus. Sie sind Marken des Bilds wie die Balken: Springen zu einer Zeit
+zeigt immer dieselben Notizen, die Textalternative liest sie vor, und `exportFrames` schreibt sie in die
+Videobilder (`barRaceFrameAt(model, position, annotations)`).
+
+```tsx
+<BarRaceChart
+  data={rows}
+  index="year"
+  config={config}
+  annotations={[
+    { label: "Die neue Bahnlinie wird eröffnet", from: 2006, to: 2010, target: "riverton" },
+    { label: "Riverton wird Hauptstadt der Region", from: 2014, to: 2018 },
+  ]}
+/>
+```
+
+<Example name="bar-race-annotations" />
+
+Die Zeitleiste zeigt einen Strich bei jedem Führungswechsel und jeder Anmerkung; mit der Maus darüber erscheint
+ihr Text, ein Klick springt hin. `beatMarkers` wählt die Arten (`false` für keine), `onBeats` liefert alle Beats
+(siehe [Beats](/docs/motion#beats)).
+
+## Hohe Formate (9:16)
+
+Standardmäßig ist ein Balken höchstens dreimal so dick wie die Schrift groß ist, passend für 16:9. In einem hohen
+Format sind die Zeilen hoch und die Balken wirken dünn. `fit="fill"` lässt die Zeilen die ganze Höhe nutzen (die
+freie Höhe geteilt durch die sichtbaren Balken), die Balken füllen den Großteil jeder Zeile, Namen und Werte
+wachsen mit und werden fett. `insets={{ top, bottom }}` hält oben und unten Platz frei, für einen Titel und einen
+Schlusstext über einem Video. Beides gilt auch im Bildexport (`barRaceModel(steps, series, { width: 1080,
+height: 1920, fit: "fill", insets: { top: 240, bottom: 320 } })`).
+
+<Example name="bar-race-portrait" />
+
 ## Beispiele
 
 ### In Schritten

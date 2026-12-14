@@ -4,6 +4,8 @@ import * as React from "react"
 
 import { chartMotion, useChartStyle, type ChartMotion, type ChartStyle, type ChartStyleProps } from "@/components/charts/chart-style"
 import { easings, type EasingName } from "@/lib/core/motion/ease"
+import { annotateFrame, type AnnotationPlace, type MotionAnnotation } from "@/lib/core/motion/annotations"
+import type { BeatKind, MotionBeat } from "@/lib/core/motion/beats"
 import type { Frame, MorphOptions } from "@/lib/core/motion/frame"
 import { frameToNodes, type SvgNode } from "@/lib/core/motion/svg"
 import type { TimelineOptions } from "@/lib/core/motion/timeline"
@@ -64,6 +66,15 @@ export type MotionChartProps = {
   description?: string
   /** Size classes; the chart fills the box (default `aspect-video w-full`). */
   className?: string
+  /**
+   * Timed labels drawn over the frame: with `position` (the place on the steps, such as
+   * `positionAt(timeline, time)`) and `steps` (their labels) they show from `from` to `to`; notes sit at the top
+   * left unless `annotationPlace` says otherwise, `target` names a mark key.
+   */
+  annotations?: readonly MotionAnnotation[]
+  position?: number
+  steps?: readonly string[]
+  annotationPlace?: (size: MotionSize) => AnnotationPlace
 }
 
 /**
@@ -71,10 +82,16 @@ export type MotionChartProps = {
  * current time (from `useTimeline`, a scroll position or a test), and the same time always draws the same SVG.
  * Colours are theme tokens, so it follows light and dark mode.
  */
-export function MotionChart({ frame, label, description, className }: MotionChartProps) {
+export function MotionChart({ frame, label, description, className, annotations, position = 0, steps = [], annotationPlace }: MotionChartProps) {
   const [ref, size] = useSize<HTMLDivElement>()
   const ready = size.width > 0 && size.height > 0
-  const nodes = ready ? frameToNodes(frame(size)) : []
+  const drawn = (current: MotionSize) => {
+    const picture = frame(current)
+    if (!annotations?.length) return picture
+    const place = annotationPlace?.(current) ?? { ...current, fontSize: 12, note: { x: 8, y: 20, anchor: "start" as const, width: current.width * 0.5 } }
+    return annotateFrame(picture, annotations, steps, position, place)
+  }
+  const nodes = ready ? frameToNodes(drawn(size)) : []
   return (
     <div ref={ref} data-slot="motion-chart" className={cn("relative aspect-video w-full min-w-0", className)}>
       {ready ? (
@@ -214,4 +231,34 @@ export function rowsToSteps(data: readonly Record<string, unknown>[], index: str
       })
     ),
   }))
+}
+
+/** Beat kinds the races mark on their scrubber by default: the moments a viewer notices. */
+export const defaultBeatMarkers: readonly BeatKind[] = ["leader-change", "annotation-start"]
+
+/** The beats of `kinds` as scrubber markers. */
+export function beatMarkers(beats: readonly MotionBeat[], kinds: readonly BeatKind[] | false | undefined) {
+  if (kinds === false) return undefined
+  const shown = new Set(kinds ?? defaultBeatMarkers)
+  return beats.filter((beat) => shown.has(beat.kind)).map((beat) => ({ time: beat.time, label: beat.label, kind: beat.kind }))
+}
+
+export type RaceAnnotationProps = {
+  /**
+   * Timed labels: `{ label, from, to?, at?, target? }` with times as step labels ("2008") or positions. A note in
+   * the corner, an event line at `at` (line race), or a label at the bar, line or tile named by `target`. They are
+   * part of every frame, so scrubbing and the frame export show them too.
+   */
+  annotations?: MotionAnnotation[]
+  /** Which beats get a tick on the scrubber (default leader changes and annotations); `false` for none. */
+  beatMarkers?: BeatKind[] | false
+  /** Called with the beats of the race whenever they change: step starts, overtakes, leader changes, notes, the end. */
+  onBeats?: (beats: MotionBeat[]) => void
+}
+
+/** Reports beats to `onBeats` when they change. */
+export function useBeatsReport(beats: MotionBeat[], onBeats?: (beats: MotionBeat[]) => void) {
+  React.useEffect(() => {
+    onBeats?.(beats)
+  }, [beats, onBeats])
 }

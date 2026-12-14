@@ -6,11 +6,23 @@ import { useChartExplanation } from "@/components/charts/chart-annotations"
 import { ChartFrame, type ChartFrameProps } from "@/components/charts/chart-frame"
 import { useChartMessages } from "@/components/charts/chart-messages"
 import { styleFormatter, type ChartStyleProps } from "@/components/charts/chart-style"
-import { MotionChart, rowsToSteps, useLayoutBySize, useRaceMotion, type MotionSize, type RaceTiming } from "@/components/charts/motion-chart"
+import {
+  beatMarkers as markersOf,
+  MotionChart,
+  rowsToSteps,
+  useBeatsReport,
+  useLayoutBySize,
+  useRaceMotion,
+  type MotionSize,
+  type RaceAnnotationProps,
+  type RaceTiming,
+} from "@/components/charts/motion-chart"
 import { TimelinePlayer, type TimelinePlayerLabels } from "@/components/charts/timeline-player"
 import { useTimeline } from "@/components/charts/use-timeline"
 import type { ChartConfig } from "@/components/ui/chart"
+import { activeAnnotations } from "@/lib/core/motion/annotations"
 import { raceTimeLabel, type RaceSeries } from "@/lib/core/motion/bar-race"
+import { lineRaceBeats } from "@/lib/core/motion/beats"
 import {
   lerpLineRaceState,
   lineRaceModel,
@@ -18,6 +30,7 @@ import {
   lineRaceStateFrame,
   type LineRaceCurve,
   type LineRaceDomain,
+  type LineRaceOptions,
 } from "@/lib/core/motion/line-race"
 import { defaultNumberFormat } from "@/lib/core/motion/scale"
 import { precompute } from "@/lib/core/motion/smooth"
@@ -25,7 +38,8 @@ import { buildTimeline, positionAt } from "@/lib/core/motion/timeline"
 
 export type LineRaceChartProps<TData extends Record<string, unknown>> = ChartFrameProps &
   ChartStyleProps &
-  RaceTiming & {
+  RaceTiming &
+  RaceAnnotationProps & {
     data: TData[]
     /** The time column: one row per step. */
     index: keyof TData & string
@@ -54,6 +68,8 @@ export type LineRaceChartProps<TData extends Record<string, unknown>> = ChartFra
     time?: number
     onTimeChange?: (seconds: number) => void
     labels?: Partial<TimelinePlayerLabels>
+    /** Room kept free above and below the plot in px, for a title over it and a text under it. */
+    insets?: LineRaceOptions["insets"]
     className?: string
   }
 
@@ -84,6 +100,10 @@ export function LineRaceChart<TData extends Record<string, unknown>>({
   hold,
   transition,
   easing,
+  annotations,
+  beatMarkers,
+  onBeats,
+  insets,
   className,
   ...frame
 }: LineRaceChartProps<TData>) {
@@ -118,15 +138,25 @@ export function LineRaceChart<TData extends Record<string, unknown>>({
           curve,
           yDomain: domain,
           smoothing,
+          insets,
         })
         const stateAt = (seconds: number) => lineRaceState(model, positionAt(timeline, seconds, ease))
         // precomputed: every frame at `fps` once, then looked up; the same states as computed on the fly
         const keyframes = interpolation === "precomputed" ? precompute(stateAt, timeline.duration, fps, lerpLineRaceState) : undefined
         return { model, state: keyframes ?? stateAt }
       },
-      [steps, series, highlight, valueFormat, style.fontSize, style.strokeWidth, curve, domain, smoothing, timeline, ease, interpolation, fps]
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+      [steps, series, highlight, valueFormat, style.fontSize, style.strokeWidth, curve, domain, smoothing, timeline, ease, interpolation, fps, insets?.top, insets?.bottom]
     )
   )
+
+  // the beats from the same timeline and model as the frames, laid out at a nominal size
+  const beats = React.useMemo(
+    () => lineRaceBeats(lineRaceModel(steps, series, { width: 640, height: 360, curve, smoothing }), timeline, { easing: ease, annotations }),
+    [steps, series, curve, smoothing, timeline, ease, annotations]
+  )
+  useBeatsReport(beats, onBeats)
+  const markers = React.useMemo(() => markersOf(beats, beatMarkers), [beats, beatMarkers])
 
   const position = positionAt(timeline, now, ease)
   const nearest = Math.max(0, Math.min(steps.length - 1, Math.round(position)))
@@ -150,17 +180,16 @@ export function LineRaceChart<TData extends Record<string, unknown>>({
         <MotionChart
           frame={(size) => {
             const laid = layout(size)
-            return lineRaceStateFrame(laid.model, laid.state(now))
+            return lineRaceStateFrame(laid.model, laid.state(now), annotations)
           }}
           label={`${name}, ${label}`}
-          description={
-            current
-              ? `${steps[nearest]?.label ?? label}: ${current.item.label} ${de ? "führt mit" : "leads with"} ${valueFormat(current.value)}.`
-              : label
-          }
+          description={[
+            current ? `${steps[nearest]?.label ?? label}: ${current.item.label} ${de ? "führt mit" : "leads with"} ${valueFormat(current.value)}.` : label,
+            ...activeAnnotations(annotations, steps.map((step) => step.label), position),
+          ].join(" ")}
           className={className ?? "aspect-video"}
         />
-        {controls && time === undefined ? <TimelinePlayer player={player} label={label} labels={labels} /> : null}
+        {controls && time === undefined ? <TimelinePlayer player={player} label={label} labels={labels} markers={markers} /> : null}
       </div>
     </ChartFrame>
   )

@@ -67,6 +67,22 @@ Eine Zeile pro Zeitschritt, `index` nennt die Zeitspalte, jeder Schlüssel von `
 Werte lassen eine Linie weg, bis sie Daten hat. `autoPlay`, `loop`, `time` und die Bedienelemente funktionieren
 wie beim [Balkenrennen](/docs/motion/bar-race).
 
+## Anmerkungen
+
+`annotations` fügt zeitgesteuerte Beschriftungen hinzu, wie beim [Balkenrennen](/docs/motion/bar-race#anmerkungen).
+Mit `at` wird daraus eine Ereignislinie: eine gestrichelte Linie auf der Zeitachse bei diesem Schritt, sobald die
+Linien ihn erreichen, mit dem Text oben. Mit `target` steht sie am Kopf dieser Linie und folgt ihm; sonst als
+Notiz unter der großen Zeitangabe. `insets={{ top, bottom }}` hält oben und unten Platz frei.
+
+```tsx
+annotations={[
+  { label: "Winterpause", from: 10, at: 10, to: 20 },
+  { label: "Neuer Stürmer", from: 12, to: 16, target: "rovers" },
+]}
+```
+
+<Example name="line-race-annotations" />
+
 ## Beispiele
 
 ### In Schritten und gerade

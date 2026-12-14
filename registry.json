@@ -2838,6 +2838,16 @@
           "path": "lib/core/motion/index.ts",
           "type": "registry:lib",
           "target": "lib/core/motion/index.ts"
+        },
+        {
+          "path": "lib/core/motion/annotations.ts",
+          "type": "registry:lib",
+          "target": "lib/core/motion/annotations.ts"
+        },
+        {
+          "path": "lib/core/motion/beats.ts",
+          "type": "registry:lib",
+          "target": "lib/core/motion/beats.ts"
         }
       ],
       "categories": [
@@ -2936,6 +2946,16 @@
           "path": "lib/core/motion/index.ts",
           "type": "registry:lib",
           "target": "lib/core/motion/index.ts"
+        },
+        {
+          "path": "lib/core/motion/annotations.ts",
+          "type": "registry:lib",
+          "target": "lib/core/motion/annotations.ts"
+        },
+        {
+          "path": "lib/core/motion/beats.ts",
+          "type": "registry:lib",
+          "target": "lib/core/motion/beats.ts"
         }
       ],
       "categories": [
@@ -3101,6 +3121,16 @@
           "path": "lib/chart-explanation-report.ts",
           "type": "registry:lib",
           "target": "lib/chart-explanation-report.ts"
+        },
+        {
+          "path": "lib/core/motion/annotations.ts",
+          "type": "registry:lib",
+          "target": "lib/core/motion/annotations.ts"
+        },
+        {
+          "path": "lib/core/motion/beats.ts",
+          "type": "registry:lib",
+          "target": "lib/core/motion/beats.ts"
         }
       ],
       "categories": [
@@ -3267,6 +3297,16 @@
           "path": "lib/chart-explanation-report.ts",
           "type": "registry:lib",
           "target": "lib/chart-explanation-report.ts"
+        },
+        {
+          "path": "lib/core/motion/annotations.ts",
+          "type": "registry:lib",
+          "target": "lib/core/motion/annotations.ts"
+        },
+        {
+          "path": "lib/core/motion/beats.ts",
+          "type": "registry:lib",
+          "target": "lib/core/motion/beats.ts"
         }
       ],
       "categories": [
@@ -3433,6 +3473,16 @@
           "path": "lib/chart-explanation-report.ts",
           "type": "registry:lib",
           "target": "lib/chart-explanation-report.ts"
+        },
+        {
+          "path": "lib/core/motion/annotations.ts",
+          "type": "registry:lib",
+          "target": "lib/core/motion/annotations.ts"
+        },
+        {
+          "path": "lib/core/motion/beats.ts",
+          "type": "registry:lib",
+          "target": "lib/core/motion/beats.ts"
         }
       ],
       "categories": [

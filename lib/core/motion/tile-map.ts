@@ -3,6 +3,7 @@
  * value, one frame per step. A tile grid needs no map geometry, gives small regions the same room as big ones
  * and morphs cleanly; colours fade between steps, a note names what happened.
  */
+import type { AnnotationPlace } from "@/lib/core/motion/annotations"
 import { mix, type MarkColor } from "@/lib/core/motion/color"
 import type { Frame, Mark } from "@/lib/core/motion/frame"
 import { defaultNumberFormat, labelsAreNumbers, textWidth } from "@/lib/core/motion/scale"
@@ -185,4 +186,18 @@ export function tileMapFrames(tiles: readonly Tile[], steps: readonly TileStep[]
     }
     return { width, height, marks: [...marks, ...legend] }
   })
+}
+
+/**
+ * Where a map over time puts its annotations: notes at the top right, beside the big time label; labels with a
+ * `target` (a tile key) above that tile, with a ring around it.
+ */
+export function tileMapAnnotationPlace(options: Pick<TileMapOptions, "width" | "height" | "fontSize">): AnnotationPlace {
+  const fontSize = options.fontSize ?? 12
+  return {
+    width: options.width,
+    height: options.height,
+    fontSize,
+    note: { x: options.width, y: fontSize * 1.1, anchor: "end", width: options.width * 0.45 },
+  }
 }
