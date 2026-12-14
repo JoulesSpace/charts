@@ -1,0 +1,107 @@
+---
+title: Slope Chart
+description: Then and now for many items, one line each.
+---
+
+<Example name="slope-chart-demo" open />
+
+## When to use
+
+<UseFor chart="slope" />
+
+## When to avoid
+
+<AvoidFor chart="slope" />
+
+## Installation
+
+<Tabs items={['CLI', 'Manual']}>
+<Tab value="CLI">
+
+```npm
+npx shadcn@latest add https://joulesspace.github.io/charts/r/slope-chart.json
+```
+
+</Tab>
+<Tab value="Manual">
+<Steps>
+<Step>
+
+Add the `chart` component the chart builds on. This also installs `recharts`.
+
+```npm
+npx shadcn@latest add chart
+```
+
+</Step>
+<Step>
+
+Copy the chart and the shared files it uses into your project: `chart-svg.tsx` (size, tooltip, keyboard), `chart-frame.tsx` (title, source, empty data) and `chart-skeleton.tsx` (loading state).
+
+<include lang="tsx" meta='title="components/charts/slope-chart.tsx"'>../../../components/charts/slope-chart.tsx</include>
+
+<include lang="tsx" meta='title="components/charts/chart-svg.tsx"'>../../../components/charts/chart-svg.tsx</include>
+
+<include lang="tsx" meta='title="components/charts/chart-frame.tsx"'>../../../components/charts/chart-frame.tsx</include>
+
+<include lang="tsx" meta='title="components/charts/chart-skeleton.tsx"'>../../../components/charts/chart-skeleton.tsx</include>
+
+It also needs `components/charts/chart-style.ts`, `chart-messages.tsx` and, from the data core, `lib/core/catalogue.ts`, `data-types.ts`, `define.ts`, `validate.ts`, `contracts/shared.ts` and `contracts/slope.ts`. Copy them from the [repository](https://github.com/JoulesSpace/charts/tree/main/lib/core); the CLI does this for you.
+
+</Step>
+<Step>
+
+Update the import paths to match your project.
+
+</Step>
+</Steps>
+</Tab>
+</Tabs>
+
+## Usage
+
+```tsx
+import { SlopeChart, type SlopeChartProps } from "@/components/charts/slope-chart"
+```
+
+Give it one row per item with `index` and two value fields in `series`, start first (by default the first two keys of `config`, whose labels head the two axes). Lines that rise and lines that fall get two colours; `highlight` greys out every item but the named ones. Labels at both ends are spread so they never overlap; on a narrow screen the names move to the right end only.
+
+The chart draws plain SVG, no Recharts. Hover a line or step through the items with the arrow keys: the tooltip and the screen reader give both values and the change.
+
+## Examples
+
+### Highlight the story
+
+`highlight` keeps the named items in colour and greys the rest: Africa and Asia gained the most years since 1950.
+
+<Example name="slope-chart-highlight" />
+
+### One colour per item
+
+`colorBy="item"` takes the colour of every item from `config`, for a few items that people know by colour.
+
+<Example name="slope-chart-items" />
+
+## Data it accepts
+
+<Accepts chart="slope" />
+
+## Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `data` | `TData[]` |  | One object per item. |
+| `config` | `ChartConfig` |  | Labels of the two points; colours per item for `colorBy="item"`. |
+| `index` | `keyof TData` |  | The item field: one line per item. |
+| `series` | `(keyof TData)[]` | first two keys of `config` | Start and end. |
+| `colorBy` | `"direction" \| "item" \| "none"` | `"direction"` | Colour by rise and fall, per item, or all alike. |
+| `highlight` | `string[]` |  | Items to stand out; the rest turn grey. |
+| `showLabels` | `boolean` | `true` | Item names and values at both ends. |
+| `showDots` | `boolean` | `true` | A dot at both ends of every line. |
+| `strokeWidth` | `number` | preset | Width of the lines in pixels. |
+| `valueFormatter` | `(value: number) => string` |  | Formats the values. |
+| `indexFormatter` | `(value: string) => string` |  | Formats the item names. |
+| `title`, `subtitle`, `source`, `note`, `description`, `loading`, `emptyMessage` | |  | Title, subtitle, source, note, text alternative, loading state and the text for empty data. See [Titles and sources](/docs/chart-text) and [Loading](/docs/loading). |
+| `preset`, `tone` | |  | Style preset and tone. See [Style presets](/docs/style-presets). |
+| `onSelect`, `selected` | |  | Select a row with a click or with Enter, for linked charts. See [Dashboard](/docs/dashboard). |
+| `className` | `string` |  | Classes for the chart box, for example a height. |

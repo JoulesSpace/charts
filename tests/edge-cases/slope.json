@@ -1,0 +1,526 @@
+{
+  "chart": "slope",
+  "cases": [
+    {
+      "name": "regular data",
+      "description": "Three stores, two years.",
+      "props": {
+        "data": [
+          {
+            "store": "Berlin",
+            "y2025": 42,
+            "y2026": 51
+          },
+          {
+            "store": "Hamburg",
+            "y2025": 38,
+            "y2026": 35
+          },
+          {
+            "store": "Munich",
+            "y2025": 30,
+            "y2026": 44
+          }
+        ],
+        "config": {
+          "y2025": {
+            "label": "2025"
+          },
+          "y2026": {
+            "label": "2026"
+          }
+        },
+        "index": "store"
+      },
+      "expect": {
+        "codes": [],
+        "blocks": null
+      }
+    },
+    {
+      "name": "empty data",
+      "description": "No rows.",
+      "props": {
+        "data": [],
+        "config": {
+          "y2025": {
+            "label": "2025"
+          },
+          "y2026": {
+            "label": "2026"
+          }
+        },
+        "index": "store"
+      },
+      "expect": {
+        "codes": [
+          "CHART_I_NO_ROWS"
+        ],
+        "blocks": null
+      }
+    },
+    {
+      "name": "one point only",
+      "description": "A slope needs a start and an end.",
+      "props": {
+        "data": [
+          {
+            "store": "Berlin",
+            "y2025": 42,
+            "y2026": 51
+          },
+          {
+            "store": "Hamburg",
+            "y2025": 38,
+            "y2026": 35
+          },
+          {
+            "store": "Munich",
+            "y2025": 30,
+            "y2026": 44
+          }
+        ],
+        "config": {
+          "y2025": {
+            "label": "2025"
+          },
+          "y2026": {
+            "label": "2026"
+          }
+        },
+        "index": "store",
+        "series": [
+          "y2025"
+        ]
+      },
+      "expect": {
+        "codes": [
+          "CHART_E_TOO_FEW_SERIES"
+        ],
+        "blocks": "CHART_E_TOO_FEW_SERIES"
+      }
+    },
+    {
+      "name": "one key in config",
+      "description": "Without series the keys of config are used: one is not enough.",
+      "props": {
+        "data": [
+          {
+            "store": "Berlin",
+            "y2025": 42,
+            "y2026": 51
+          },
+          {
+            "store": "Hamburg",
+            "y2025": 38,
+            "y2026": 35
+          },
+          {
+            "store": "Munich",
+            "y2025": 30,
+            "y2026": 44
+          }
+        ],
+        "config": {
+          "y2025": {
+            "label": "2025"
+          }
+        },
+        "index": "store"
+      },
+      "expect": {
+        "codes": [
+          "CHART_E_TOO_FEW_SERIES"
+        ],
+        "blocks": "CHART_E_TOO_FEW_SERIES"
+      }
+    },
+    {
+      "name": "three points",
+      "description": "Only the first two are drawn; three points want a line chart.",
+      "props": {
+        "data": [
+          {
+            "store": "Berlin",
+            "y2025": 42,
+            "y2026": 51,
+            "y2027": 54
+          },
+          {
+            "store": "Hamburg",
+            "y2025": 38,
+            "y2026": 35,
+            "y2027": 38
+          },
+          {
+            "store": "Munich",
+            "y2025": 30,
+            "y2026": 44,
+            "y2027": 47
+          }
+        ],
+        "config": {
+          "y2025": {
+            "label": "2025"
+          },
+          "y2026": {
+            "label": "2026"
+          },
+          "y2027": {
+            "label": "2027"
+          }
+        },
+        "index": "store"
+      },
+      "expect": {
+        "codes": [
+          "CHART_W_TOO_MANY_SERIES"
+        ],
+        "blocks": null
+      }
+    },
+    {
+      "name": "25 items",
+      "description": "Lines and labels tangle.",
+      "props": {
+        "data": [
+          {
+            "store": "Store 0",
+            "y2025": 0,
+            "y2026": 25
+          },
+          {
+            "store": "Store 1",
+            "y2025": 1,
+            "y2026": 24
+          },
+          {
+            "store": "Store 2",
+            "y2025": 2,
+            "y2026": 23
+          },
+          {
+            "store": "Store 3",
+            "y2025": 3,
+            "y2026": 22
+          },
+          {
+            "store": "Store 4",
+            "y2025": 4,
+            "y2026": 21
+          },
+          {
+            "store": "Store 5",
+            "y2025": 5,
+            "y2026": 20
+          },
+          {
+            "store": "Store 6",
+            "y2025": 6,
+            "y2026": 19
+          },
+          {
+            "store": "Store 7",
+            "y2025": 7,
+            "y2026": 18
+          },
+          {
+            "store": "Store 8",
+            "y2025": 8,
+            "y2026": 17
+          },
+          {
+            "store": "Store 9",
+            "y2025": 9,
+            "y2026": 16
+          },
+          {
+            "store": "Store 10",
+            "y2025": 10,
+            "y2026": 15
+          },
+          {
+            "store": "Store 11",
+            "y2025": 11,
+            "y2026": 14
+          },
+          {
+            "store": "Store 12",
+            "y2025": 12,
+            "y2026": 13
+          },
+          {
+            "store": "Store 13",
+            "y2025": 13,
+            "y2026": 12
+          },
+          {
+            "store": "Store 14",
+            "y2025": 14,
+            "y2026": 11
+          },
+          {
+            "store": "Store 15",
+            "y2025": 15,
+            "y2026": 10
+          },
+          {
+            "store": "Store 16",
+            "y2025": 16,
+            "y2026": 9
+          },
+          {
+            "store": "Store 17",
+            "y2025": 17,
+            "y2026": 8
+          },
+          {
+            "store": "Store 18",
+            "y2025": 18,
+            "y2026": 7
+          },
+          {
+            "store": "Store 19",
+            "y2025": 19,
+            "y2026": 6
+          },
+          {
+            "store": "Store 20",
+            "y2025": 20,
+            "y2026": 5
+          },
+          {
+            "store": "Store 21",
+            "y2025": 21,
+            "y2026": 4
+          },
+          {
+            "store": "Store 22",
+            "y2025": 22,
+            "y2026": 3
+          },
+          {
+            "store": "Store 23",
+            "y2025": 23,
+            "y2026": 2
+          },
+          {
+            "store": "Store 24",
+            "y2025": 24,
+            "y2026": 1
+          }
+        ],
+        "config": {
+          "y2025": {
+            "label": "2025"
+          },
+          "y2026": {
+            "label": "2026"
+          }
+        },
+        "index": "store"
+      },
+      "expect": {
+        "codes": [
+          "CHART_W_TOO_MANY_CATEGORIES"
+        ],
+        "blocks": null
+      }
+    },
+    {
+      "name": "end field misspelt",
+      "description": "The second field is not in the data.",
+      "props": {
+        "data": [
+          {
+            "store": "Berlin",
+            "y2025": 42,
+            "y2026": 51
+          },
+          {
+            "store": "Hamburg",
+            "y2025": 38,
+            "y2026": 35
+          },
+          {
+            "store": "Munich",
+            "y2025": 30,
+            "y2026": 44
+          }
+        ],
+        "config": {
+          "y2025": {
+            "label": "2025"
+          },
+          "y2026": {
+            "label": "2026"
+          }
+        },
+        "index": "store",
+        "series": [
+          "y2025",
+          "y2062"
+        ]
+      },
+      "expect": {
+        "codes": [
+          "CHART_E_FIELD_MISSING"
+        ],
+        "blocks": "CHART_E_FIELD_MISSING"
+      }
+    },
+    {
+      "name": "unknown colour mode",
+      "description": "colorBy takes direction, item or none.",
+      "props": {
+        "data": [
+          {
+            "store": "Berlin",
+            "y2025": 42,
+            "y2026": 51
+          },
+          {
+            "store": "Hamburg",
+            "y2025": 38,
+            "y2026": 35
+          },
+          {
+            "store": "Munich",
+            "y2025": 30,
+            "y2026": 44
+          }
+        ],
+        "config": {
+          "y2025": {
+            "label": "2025"
+          },
+          "y2026": {
+            "label": "2026"
+          }
+        },
+        "index": "store",
+        "colorBy": "rainbow"
+      },
+      "expect": {
+        "codes": [
+          "CHART_E_SETTING_VALUE"
+        ],
+        "blocks": "CHART_E_SETTING_VALUE"
+      }
+    },
+    {
+      "name": "duplicate item",
+      "description": "The same store twice draws two lines with one label.",
+      "props": {
+        "data": [
+          {
+            "store": "Berlin",
+            "y2025": 42,
+            "y2026": 51
+          },
+          {
+            "store": "Hamburg",
+            "y2025": 38,
+            "y2026": 35
+          },
+          {
+            "store": "Munich",
+            "y2025": 30,
+            "y2026": 44
+          },
+          {
+            "store": "Berlin",
+            "y2025": 42,
+            "y2026": 51
+          }
+        ],
+        "config": {
+          "y2025": {
+            "label": "2025"
+          },
+          "y2026": {
+            "label": "2026"
+          }
+        },
+        "index": "store"
+      },
+      "expect": {
+        "codes": [
+          "CHART_W_DUPLICATE_INDEX"
+        ],
+        "blocks": null
+      }
+    },
+    {
+      "name": "missing end value",
+      "description": "An item without an end draws its start dot only.",
+      "props": {
+        "data": [
+          {
+            "store": "Berlin",
+            "y2025": 42,
+            "y2026": 51
+          },
+          {
+            "store": "Hamburg",
+            "y2025": 38,
+            "y2026": 35
+          },
+          {
+            "store": "Munich",
+            "y2025": 30,
+            "y2026": null
+          }
+        ],
+        "config": {
+          "y2025": {
+            "label": "2025"
+          },
+          "y2026": {
+            "label": "2026"
+          }
+        },
+        "index": "store"
+      },
+      "expect": {
+        "codes": [],
+        "blocks": null
+      }
+    },
+    {
+      "name": "series without config",
+      "description": "Named fields without labels.",
+      "props": {
+        "data": [
+          {
+            "store": "Berlin",
+            "y2025": 42,
+            "y2026": 51
+          },
+          {
+            "store": "Hamburg",
+            "y2025": 38,
+            "y2026": 35
+          },
+          {
+            "store": "Munich",
+            "y2025": 30,
+            "y2026": 44
+          }
+        ],
+        "config": {},
+        "index": "store",
+        "series": [
+          "y2025",
+          "y2026"
+        ]
+      },
+      "expect": {
+        "codes": [
+          "CHART_W_CONFIG_MISSING"
+        ],
+        "blocks": null
+      }
+    }
+  ]
+}

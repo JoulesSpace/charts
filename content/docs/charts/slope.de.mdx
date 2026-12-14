@@ -1,0 +1,107 @@
+---
+title: Steigungsdiagramm
+description: Damals und heute für viele Elemente, je eine Linie.
+---
+
+<Example name="slope-chart-demo" open />
+
+## Wann verwenden
+
+<UseFor chart="slope" lang="de" />
+
+## Wann nicht
+
+<AvoidFor chart="slope" lang="de" />
+
+## Installation
+
+<Tabs items={['CLI', 'Manuell']}>
+<Tab value="CLI">
+
+```npm
+npx shadcn@latest add https://joulesspace.github.io/charts/r/slope-chart.json
+```
+
+</Tab>
+<Tab value="Manuell">
+<Steps>
+<Step>
+
+Füge die Komponente `chart` hinzu, auf der das Diagramm aufbaut. Das installiert auch `recharts`.
+
+```npm
+npx shadcn@latest add chart
+```
+
+</Step>
+<Step>
+
+Kopiere das Diagramm und die gemeinsamen Dateien, die es nutzt, in dein Projekt: `chart-svg.tsx` (Größe, Tooltip, Tastatur), `chart-frame.tsx` (Titel, Quelle, leere Daten) und `chart-skeleton.tsx` (Ladezustand).
+
+<include lang="tsx" meta='title="components/charts/slope-chart.tsx"'>../../../components/charts/slope-chart.tsx</include>
+
+<include lang="tsx" meta='title="components/charts/chart-svg.tsx"'>../../../components/charts/chart-svg.tsx</include>
+
+<include lang="tsx" meta='title="components/charts/chart-frame.tsx"'>../../../components/charts/chart-frame.tsx</include>
+
+<include lang="tsx" meta='title="components/charts/chart-skeleton.tsx"'>../../../components/charts/chart-skeleton.tsx</include>
+
+Dazu kommen `components/charts/chart-style.ts`, `chart-messages.tsx` und aus dem Datenkern `lib/core/catalogue.ts`, `data-types.ts`, `define.ts`, `validate.ts`, `contracts/shared.ts` und `contracts/slope.ts`. Kopiere sie aus dem [Repository](https://github.com/JoulesSpace/charts/tree/main/lib/core); die CLI erledigt das für dich.
+
+</Step>
+<Step>
+
+Passe die Importpfade an dein Projekt an.
+
+</Step>
+</Steps>
+</Tab>
+</Tabs>
+
+## Verwendung
+
+```tsx
+import { SlopeChart, type SlopeChartProps } from "@/components/charts/slope-chart"
+```
+
+Gib eine Zeile je Element mit `index` und zwei Wertefelder in `series` an, den Anfang zuerst (Standard: die ersten zwei Schlüssel der `config`, deren Beschriftungen über den beiden Achsen stehen). Steigende und fallende Linien bekommen zwei Farben; `highlight` macht alle Elemente außer den genannten grau. Die Beschriftungen an beiden Enden werden auseinandergeschoben, sie überlappen nie; auf schmalen Bildschirmen stehen die Namen nur am rechten Ende.
+
+Das Diagramm zeichnet reines SVG, ohne Recharts. Fahre über eine Linie oder gehe mit den Pfeiltasten durch die Elemente: Tooltip und Screenreader nennen beide Werte und die Veränderung.
+
+## Beispiele
+
+### Die Geschichte hervorheben
+
+`highlight` lässt die genannten Elemente farbig und macht den Rest grau: Afrika und Asien haben seit 1950 die meisten Jahre gewonnen.
+
+<Example name="slope-chart-highlight" />
+
+### Eine Farbe je Element
+
+`colorBy="item"` nimmt die Farbe jedes Elements aus der `config`, für wenige Elemente, die man an der Farbe erkennt.
+
+<Example name="slope-chart-items" />
+
+## Welche Daten es nimmt
+
+<Accepts chart="slope" lang="de" />
+
+## Props
+
+| Prop | Typ | Standard | Beschreibung |
+| --- | --- | --- | --- |
+| `data` | `TData[]` |  | Ein Objekt je Element. |
+| `config` | `ChartConfig` |  | Beschriftungen der zwei Zeitpunkte; Farben je Element für `colorBy="item"`. |
+| `index` | `keyof TData` |  | Das Feld mit den Elementen: eine Linie je Element. |
+| `series` | `(keyof TData)[]` | erste zwei Schlüssel von `config` | Anfang und Ende. |
+| `colorBy` | `"direction" \| "item" \| "none"` | `"direction"` | Nach Anstieg und Rückgang, je Element, oder alle gleich färben. |
+| `highlight` | `string[]` |  | Elemente, die hervortreten; der Rest wird grau. |
+| `showLabels` | `boolean` | `true` | Namen und Werte an beiden Enden. |
+| `showDots` | `boolean` | `true` | Ein Punkt an beiden Enden jeder Linie. |
+| `strokeWidth` | `number` | Vorlage | Breite der Linien in Pixeln. |
+| `valueFormatter` | `(value: number) => string` |  | Formatiert die Werte. |
+| `indexFormatter` | `(value: string) => string` |  | Formatiert die Namen der Elemente. |
+| `title`, `subtitle`, `source`, `note`, `description`, `loading`, `emptyMessage` | |  | Titel, Untertitel, Quelle, Anmerkung, Alternativtext, Ladezustand und der Text bei leeren Daten. Siehe [Titel und Quellen](/docs/chart-text) und [Laden](/docs/loading). |
+| `preset`, `tone` | |  | Stilvorlage und Ton. Siehe [Stilvorlagen](/docs/style-presets). |
+| `onSelect`, `selected` | |  | Eine Zeile per Klick oder mit Enter auswählen, für verknüpfte Diagramme. Siehe [Dashboard](/docs/dashboard). |
+| `className` | `string` |  | Klassen für den Diagrammkasten, etwa eine Höhe. |
