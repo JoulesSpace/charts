@@ -171,3 +171,13 @@ All notable changes to this project are documented here. The format loosely foll
 - Docs at 320 px: the previous/next buttons, long German titles and long inline code no longer push the page
   sideways.
 - Tile map: a long note wraps onto two lines instead of running past a narrow chart.
+- German pages: the gallery charts, their makeover "before" charts and the motion examples show German titles,
+  subtitles, notes, sources, labels, category names, map notes, player buttons and number formats; the example
+  files people copy stay English and the numbers stay as they are.
+- The data editor under an example shows years, ids and codes as written ("1958", not "1.958"), using the
+  detected data type; real quantities keep the grouping of the language.
+- Scrolling tables (data docs, Markdown tables, detected columns), the gallery code box and the chart card's data
+  view are reachable with Tab and named for screen readers, with a focus ring for keyboard focus only; the data
+  view scrolls both ways in one box.
+- A legend that wraps onto several lines in a narrow card no longer squeezes the plot flat: the chart grows to the
+  legend plus a least plot height.
