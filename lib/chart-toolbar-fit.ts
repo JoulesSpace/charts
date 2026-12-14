@@ -37,10 +37,11 @@ export type ToolbarFit = {
   showMenu: boolean
 }
 
-/** Priorities of the built-in actions: download and data view stay longest, full screen goes first. */
+/** Priorities of the built-in actions: download, data view and explanation stay longest, full screen goes first. */
 export const defaultActionPriority: Record<string, number> = {
   download: 100,
   data: 90,
+  explain: 80,
   copy: 30,
   reset: 20,
   fullscreen: 10,

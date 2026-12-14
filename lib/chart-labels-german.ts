@@ -23,6 +23,7 @@ export const germanToolbarLabels: ChartToolbarLabels = {
   downloaded: 'Heruntergeladen',
   failed: 'Das hat nicht geklappt',
   dataView: 'Daten anzeigen',
+  explainView: 'Diagramm erklären',
   fullScreen: 'Vollbild',
   exitFullScreen: 'Vollbild beenden',
   reset: 'Zurücksetzen',
@@ -35,4 +36,6 @@ export const germanCardLabels: ChartCardLabels = {
   error: 'Das Diagramm konnte nicht geladen werden.',
   retry: 'Erneut versuchen',
   table: 'Daten des Diagramms',
+  explanation: 'So liest man das',
+  noExplanation: 'Für dieses Diagramm gibt es noch keine Erklärung.',
 };

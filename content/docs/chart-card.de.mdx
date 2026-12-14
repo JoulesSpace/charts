@@ -32,12 +32,27 @@ import { ChartCard } from "@/components/charts/chart-card"
 - **Titel, Untertitel, Quelle, Hinweis:** die Kernaussage oben, die Herkunft der Daten unten. Alles davon kommt
   auch in Downloads.
 - **Werkzeugleiste:** herunterladen (PNG, SVG, CSV in vier Größen, hell oder dunkel), Bild kopieren, Datenansicht,
-  Vollbild. `toolbar={false}` blendet sie aus; `toolbar={{ onReset, actions }}` gibt ihr Props.
+  Erklärung, Vollbild. `toolbar={false}` blendet sie aus; `toolbar={{ onReset, actions }}` gibt ihr Props.
 - **Aktionsmenü:** `menu` nimmt `DropdownMenuItem`s und zeigt sie hinter dem Knopf "Weitere Aktionen" (drei
   Punkte). Es ist das Menü der Werkzeugleiste: Wird die Karte schmal, wandern Aktionen, die nicht mehr passen,
   ebenfalls hinein (siehe [Werkzeugleiste](/docs/chart-toolbar#wenn-die-leiste-voll-wird)).
 - **Datenansicht:** die Zeilen des Diagramms als einfache Tabelle, Zahlen rechtsbündig. Das Diagramm bleibt
   eingehängt und behält seinen Zustand, wenn du zurückwechselst.
+- **Erklärung:** „Diagramm erklären“ in der Werkzeugleiste zeigt die [Erklärung](/docs/explain) des Diagramms in
+  Worten, an seiner Stelle und in seiner Höhe. Das Diagramm schreibt sie aus seinen eigenen Zahlen; der Knopf
+  erscheint also nur, wenn es etwas zu sagen gibt. Mit `explanation` steht dort dein eigener Text.
+
+## Welche Ansichten
+
+`views` legt fest, was die Werkzeugleiste außer dem Diagramm anbietet. Standard sind alle; lässt du eine weg,
+verschwindet ihr Knopf.
+
+```tsx
+<ChartCard views={["chart", "explain"]}>   {/* ohne Datenansicht */}
+<ChartCard views={["chart", "data"]}>      {/* ohne Erklärung */}
+<ChartCard views={["chart"]}>              {/* nur das Diagramm */}
+<ChartCard explanation="Nach der Frühjahrskampagne haben sich die Bestellungen verdoppelt und sind geblieben.">
+```
 
 ## Zustände
 
@@ -80,6 +95,8 @@ mit Enter oder Leertaste und schließen mit Escape. Vollbild endet mit Escape.
 | `emptyMessage` | `ReactNode` |  | Erscheint, wenn es nichts zu zeichnen gibt. |
 | `toolbar` | `false` oder Props der Werkzeugleiste |  | Werkzeugleiste ausblenden oder einstellen. |
 | `menu` | `ReactNode` |  | Einträge des Aktionsmenüs. |
-| `view`, `defaultView`, `onViewChange` | `"chart" \| "data"` | `"chart"` | Diagramm- oder Datenansicht. |
+| `views` | `("chart" \| "data" \| "explain")[]` | alle | Die Ansichten in der Werkzeugleiste. |
+| `explanation` | `ReactNode` | erzeugt | Dein eigener Text für die Erklärung. |
+| `view`, `defaultView`, `onViewChange` | `"chart" \| "data" \| "explain"` | `"chart"` | Die gezeigte Ansicht. |
 | `exportRef` | `Ref<ChartCardExport>` |  | `picture(options)` für eigene Export-Knöpfe, siehe [Export](/docs/export). |
 | `labels` | `Partial<ChartCardLabels>` |  | Eigene Texte. |

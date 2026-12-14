@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import { flushSync } from "react-dom"
-import { Check, Copy, Download, Maximize2, Minimize2, MoreHorizontal, RotateCcw, Table2 } from "lucide-react"
+import { Check, Copy, Download, Maximize2, MessageSquareText, Minimize2, MoreHorizontal, RotateCcw, Table2 } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import {
@@ -68,6 +68,7 @@ export type ChartToolbarLabels = {
   downloaded: string
   failed: string
   dataView: string
+  explainView: string
   fullScreen: string
   exitFullScreen: string
   reset: string
@@ -94,6 +95,7 @@ export const defaultToolbarLabels: ChartToolbarLabels = {
   downloaded: "Downloaded",
   failed: "That did not work",
   dataView: "Show data",
+  explainView: "Explain chart",
   fullScreen: "Full screen",
   exitFullScreen: "Exit full screen",
   reset: "Reset",
@@ -109,7 +111,7 @@ export type ChartExportSettings = {
 
 /** One action of the toolbar: a button, or anything you render yourself. */
 export type ChartAction = {
-  /** "download", "copy", "data", "fullscreen" and "reset" are the built-in ones. */
+  /** "download", "copy", "data", "explain", "fullscreen" and "reset" are the built-in ones. */
   id: string
   label: string
   icon?: React.ReactNode
@@ -120,7 +122,7 @@ export type ChartAction = {
   /** Renders the action instead of a button, for example a menu. */
   render?: () => React.ReactNode
   /**
-   * Higher stays in the row longer when space runs out. Built-in: download 100, data 90, copy 30, reset 20,
+   * Higher stays in the row longer when space runs out. Built-in: download 100, data 90, explain 80, copy 30, reset 20,
    * full screen 10; your own actions 50.
    */
   priority?: number
@@ -133,6 +135,9 @@ export type ChartAction = {
   renderMenuItem?: () => React.ReactNode
 }
 
+/** What a chart card shows: the chart, its rows as a table, or its explanation in words. */
+export type ChartView = "chart" | "data" | "explain"
+
 export type ChartToolbarProps = {
   /** The element that holds the chart (a chart frame or a card). Needed for pictures and full screen. */
   target?: React.RefObject<HTMLElement | null>
@@ -144,9 +149,12 @@ export type ChartToolbarProps = {
   columns?: readonly CsvColumn[]
   /** Makes the picture yourself, for example from a chart drawn at the export size. Default: `chartPicture(target)`. */
   renderPicture?: (options: ChartExportOptions) => Promise<ChartPicture> | ChartPicture
-  /** Shows the "data" toggle: the current view and what happens when it is pressed. */
-  view?: "chart" | "data"
-  onViewChange?: (view: "chart" | "data") => void
+  /** The current view, for the view toggles. */
+  view?: ChartView
+  /** Shows the view toggles: what happens when one is pressed (pressed again, it goes back to the chart). */
+  onViewChange?: (view: ChartView) => void
+  /** Which view toggles to show with `onViewChange`. Default: `["data"]`. */
+  views?: readonly Exclude<ChartView, "chart">[]
   /** The element that goes full screen; default `target`. */
   fullScreenTarget?: React.RefObject<HTMLElement | null>
   /** Shows a reset button, for example to undo zoom or filters. */
@@ -233,6 +241,7 @@ export function ChartToolbar({
   renderPicture,
   view,
   onViewChange,
+  views = ["data"],
   fullScreenTarget = target,
   onReset,
   actions,
@@ -384,12 +393,20 @@ export function ChartToolbar({
     },
   ]
 
-  if (onViewChange) {
+  if (onViewChange && views.includes("data")) {
     defaults.push({
       id: "data",
       label: labels.dataView,
       icon: <Table2 />,
       pressed: view === "data",
+    })
+  }
+  if (onViewChange && views.includes("explain")) {
+    defaults.push({
+      id: "explain",
+      label: labels.explainView,
+      icon: <MessageSquareText />,
+      pressed: view === "explain",
     })
   }
   if (fullScreenTarget && canFullScreen) {
@@ -404,7 +421,7 @@ export function ChartToolbar({
 
   const builtIn = (id: string) => {
     if (id === "copy") void run(() => copyPicture(picture()), labels.copied, "copy")
-    if (id === "data") onViewChange?.(view === "data" ? "chart" : "data")
+    if (id === "data" || id === "explain") onViewChange?.(view === id ? "chart" : id)
     if (id === "reset") onReset?.()
     if (id === "fullscreen") {
       if (fullScreen) void document.exitFullscreen()

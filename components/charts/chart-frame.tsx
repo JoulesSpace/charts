@@ -9,6 +9,7 @@ import { chartMinHeight, legendEntry, type LegendEntry } from "@/components/char
 import type { ChartConfig } from "@/components/ui/chart"
 import type { ErrorOverrides, Issue } from "@/lib/core/catalogue"
 import { cn } from "@/lib/utils"
+import { ChartExplanationReport } from "@/lib/chart-explanation-report"
 
 /** Text around a chart and its states, shared by every chart. */
 export type ChartFrameProps = {
@@ -117,6 +118,14 @@ export function ChartFrame({
   const problem = useChartProblem(allIssues, messages)
   const defaultEmpty = useEmptyMessage(messages)
   const emptyText = emptyMessage ?? defaultEmpty
+
+  // a surrounding card shows the explanation in its "Explain" view
+  const report = React.useContext(ChartExplanationReport)
+  const reported = !pending && !empty && !problem ? (explanation?.text ?? "") : ""
+  React.useEffect(() => {
+    report?.(reported)
+    return () => report?.("")
+  }, [report, reported])
 
   let body: React.ReactNode = children
   if (pending) {

@@ -4,7 +4,7 @@ import * as React from "react"
 import { createPortal } from "react-dom"
 import { AlertCircle, MoreHorizontal } from "lucide-react"
 
-import { ChartToolbar, type ChartToolbarLabels, type ChartToolbarProps } from "@/components/charts/chart-toolbar"
+import { ChartToolbar, type ChartToolbarLabels, type ChartToolbarProps, type ChartView } from "@/components/charts/chart-toolbar"
 import { Button } from "@/components/ui/button"
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
@@ -17,6 +17,7 @@ import {
   type ChartPicture,
   type CsvColumn,
 } from "@/lib/chart-export"
+import { ChartExplanationReport } from "@/lib/chart-explanation-report"
 import { formatCellValue, numberFormats } from "@/lib/column-format"
 import { cn } from "@/lib/utils"
 
@@ -26,6 +27,10 @@ export type ChartCardLabels = {
   error: string
   retry: string
   table: string
+  /** Heading of the "Explain" view. */
+  explanation: string
+  /** Shown in the "Explain" view while the chart has no explanation (for example while it loads). */
+  noExplanation: string
 }
 
 export const defaultCardLabels: ChartCardLabels = {
@@ -33,9 +38,13 @@ export const defaultCardLabels: ChartCardLabels = {
   error: "The chart could not be loaded.",
   retry: "Try again",
   table: "Data of the chart",
+  explanation: "How to read this",
+  noExplanation: "There is no explanation for this chart yet.",
 }
 
-type ChartView = "chart" | "data"
+export type { ChartView }
+
+const allViews: readonly ChartView[] = ["chart", "data", "explain"]
 
 export type ChartCardProps = {
   /** The takeaway, as a sentence. Also the file name of downloads. */
@@ -67,7 +76,17 @@ export type ChartCardProps = {
    * that did not fit.
    */
   menu?: React.ReactNode
-  /** Chart or data view, controlled. */
+  /**
+   * Which views the toolbar offers besides the chart: `"data"` (the rows as a table) and `"explain"` (the chart's
+   * explanation in words, shown when there is one). Default: all of them; `["chart"]` for none.
+   */
+  views?: readonly ChartView[]
+  /**
+   * Your own text for the "Explain" view, instead of the one the chart generates from its numbers (charts
+   * without a generated explanation, or a text written for your readers).
+   */
+  explanation?: React.ReactNode
+  /** Chart, data or explain view, controlled. */
   view?: ChartView
   defaultView?: ChartView
   onViewChange?: (view: ChartView) => void
@@ -217,10 +236,29 @@ function ExportStage({ stage, children, onDone }: { stage: Stage; children: Reac
   )
 }
 
+/** The chart's explanation in words, as large as the chart it stands for. */
+function ExplainView({ heading, minHeight, children }: { heading: string; minHeight?: number; children: React.ReactNode }) {
+  const id = React.useId()
+  return (
+    <div
+      data-slot="chart-card-explanation"
+      role="region"
+      aria-labelledby={id}
+      style={{ minHeight }}
+      className="flex flex-col justify-center gap-2 rounded-lg bg-muted/50 p-4 sm:p-6"
+    >
+      <p id={id} className="text-sm font-medium text-muted-foreground">
+        {heading}
+      </p>
+      <div className="max-w-prose text-base leading-relaxed text-pretty">{children}</div>
+    </div>
+  )
+}
+
 /**
- * A card around one chart: title, subtitle, source and note, a toolbar (download, copy, data view, full screen),
- * an optional actions menu, and the states loading, empty and error. The data view shows the chart's rows as a
- * table. Downloads in a fixed size draw the chart again in that shape.
+ * A card around one chart: title, subtitle, source and note, a toolbar (download, copy, data view, explanation,
+ * full screen), an optional actions menu, and the states loading, empty and error. The data view shows the chart's
+ * rows as a table, the explain view the chart's explanation in words. Downloads in a fixed size draw the chart again in that shape.
  */
 export function ChartCard({
   title,
@@ -236,6 +274,8 @@ export function ChartCard({
   emptyMessage,
   toolbar,
   menu,
+  views = allViews,
+  explanation: ownExplanation,
   view: controlledView,
   defaultView = "chart",
   onViewChange,
@@ -250,6 +290,13 @@ export function ChartCard({
   const [ownView, setOwnView] = React.useState<ChartView>(defaultView)
   const view = controlledView ?? ownView
   const [stage, setStage] = React.useState<Stage | null>(null)
+  // the explanation the chart inside generates (reported by its frame), for the "Explain" view
+  const [generated, setGenerated] = React.useState("")
+  const explanation = ownExplanation ?? (generated || null)
+  const offered = views.filter((v): v is Exclude<ChartView, "chart"> => v === "data" || (v === "explain" && Boolean(explanation)))
+  // the views keep the chart's height, so the card does not jump when switching
+  const chartBox = React.useRef<HTMLDivElement>(null)
+  const [chartHeight, setChartHeight] = React.useState<number | undefined>(undefined)
   const endStage = React.useCallback(() => setStage(null), [])
 
   const chartProps = (React.isValidElement(children) ? children.props : {}) as ChartElementProps
@@ -257,6 +304,9 @@ export function ChartCard({
   const tableColumns = columns ?? chartColumns(chartProps, rows)
 
   const setView = (next: ChartView) => {
+    // measured while the chart still shows
+    const height = view === "chart" ? chartBox.current?.getBoundingClientRect().height : undefined
+    if (height) setChartHeight(height)
     setOwnView(next)
     onViewChange?.(next)
   }
@@ -326,7 +376,8 @@ export function ChartCard({
                   data={rows.length ? rows : undefined}
                   columns={tableColumns}
                   view={view}
-                  onViewChange={setView}
+                  onViewChange={offered.length ? setView : undefined}
+                  views={offered}
                   renderPicture={renderPicture}
                   // one "More actions" menu: the card's items go below the actions that did not fit
                   menu={menu || toolbar?.menu ? (
@@ -371,8 +422,15 @@ export function ChartCard({
           </div>
         ) : (
           <>
-            <div hidden={view === "data"}>{chart}</div>
+            <div ref={chartBox} hidden={view !== "chart"}>
+              <ChartExplanationReport.Provider value={setGenerated}>{chart}</ChartExplanationReport.Provider>
+            </div>
             {view === "data" ? <DataView rows={rows} columns={tableColumns} caption={labels.table} /> : null}
+            {view === "explain" ? (
+              <ExplainView heading={labels.explanation} minHeight={chartHeight}>
+                {explanation ?? labels.noExplanation}
+              </ExplainView>
+            ) : null}
           </>
         )}
       </div>

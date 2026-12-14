@@ -85,6 +85,11 @@
           "path": "lib/core/explain.ts",
           "type": "registry:lib",
           "target": "lib/core/explain.ts"
+        },
+        {
+          "path": "lib/chart-explanation-report.ts",
+          "type": "registry:lib",
+          "target": "lib/chart-explanation-report.ts"
         }
       ],
       "categories": [
@@ -173,6 +178,11 @@
           "path": "lib/core/explain.ts",
           "type": "registry:lib",
           "target": "lib/core/explain.ts"
+        },
+        {
+          "path": "lib/chart-explanation-report.ts",
+          "type": "registry:lib",
+          "target": "lib/chart-explanation-report.ts"
         }
       ],
       "categories": [
@@ -261,6 +271,11 @@
           "path": "lib/core/explain.ts",
           "type": "registry:lib",
           "target": "lib/core/explain.ts"
+        },
+        {
+          "path": "lib/chart-explanation-report.ts",
+          "type": "registry:lib",
+          "target": "lib/chart-explanation-report.ts"
         }
       ],
       "categories": [
@@ -349,6 +364,11 @@
           "path": "lib/core/explain.ts",
           "type": "registry:lib",
           "target": "lib/core/explain.ts"
+        },
+        {
+          "path": "lib/chart-explanation-report.ts",
+          "type": "registry:lib",
+          "target": "lib/chart-explanation-report.ts"
         }
       ],
       "categories": [
@@ -437,6 +457,11 @@
           "path": "lib/core/explain.ts",
           "type": "registry:lib",
           "target": "lib/core/explain.ts"
+        },
+        {
+          "path": "lib/chart-explanation-report.ts",
+          "type": "registry:lib",
+          "target": "lib/chart-explanation-report.ts"
         }
       ],
       "categories": [
@@ -525,6 +550,11 @@
           "path": "lib/core/explain.ts",
           "type": "registry:lib",
           "target": "lib/core/explain.ts"
+        },
+        {
+          "path": "lib/chart-explanation-report.ts",
+          "type": "registry:lib",
+          "target": "lib/chart-explanation-report.ts"
         }
       ],
       "categories": [
@@ -613,6 +643,11 @@
           "path": "lib/core/explain.ts",
           "type": "registry:lib",
           "target": "lib/core/explain.ts"
+        },
+        {
+          "path": "lib/chart-explanation-report.ts",
+          "type": "registry:lib",
+          "target": "lib/chart-explanation-report.ts"
         }
       ],
       "categories": [
@@ -701,6 +736,11 @@
           "path": "lib/core/explain.ts",
           "type": "registry:lib",
           "target": "lib/core/explain.ts"
+        },
+        {
+          "path": "lib/chart-explanation-report.ts",
+          "type": "registry:lib",
+          "target": "lib/chart-explanation-report.ts"
         }
       ],
       "categories": [
@@ -794,6 +834,11 @@
           "path": "lib/core/explain.ts",
           "type": "registry:lib",
           "target": "lib/core/explain.ts"
+        },
+        {
+          "path": "lib/chart-explanation-report.ts",
+          "type": "registry:lib",
+          "target": "lib/chart-explanation-report.ts"
         }
       ],
       "categories": [
@@ -887,6 +932,11 @@
           "path": "lib/core/explain.ts",
           "type": "registry:lib",
           "target": "lib/core/explain.ts"
+        },
+        {
+          "path": "lib/chart-explanation-report.ts",
+          "type": "registry:lib",
+          "target": "lib/chart-explanation-report.ts"
         }
       ],
       "categories": [
@@ -980,6 +1030,11 @@
           "path": "lib/core/explain.ts",
           "type": "registry:lib",
           "target": "lib/core/explain.ts"
+        },
+        {
+          "path": "lib/chart-explanation-report.ts",
+          "type": "registry:lib",
+          "target": "lib/chart-explanation-report.ts"
         }
       ],
       "categories": [
@@ -1073,6 +1128,11 @@
           "path": "lib/core/explain.ts",
           "type": "registry:lib",
           "target": "lib/core/explain.ts"
+        },
+        {
+          "path": "lib/chart-explanation-report.ts",
+          "type": "registry:lib",
+          "target": "lib/chart-explanation-report.ts"
         }
       ],
       "categories": [
@@ -1166,6 +1226,11 @@
           "path": "lib/core/explain.ts",
           "type": "registry:lib",
           "target": "lib/core/explain.ts"
+        },
+        {
+          "path": "lib/chart-explanation-report.ts",
+          "type": "registry:lib",
+          "target": "lib/chart-explanation-report.ts"
         }
       ],
       "categories": [
@@ -1315,6 +1380,11 @@
           "path": "lib/core/reasons.ts",
           "type": "registry:lib",
           "target": "lib/core/reasons.ts"
+        },
+        {
+          "path": "lib/chart-explanation-report.ts",
+          "type": "registry:lib",
+          "target": "lib/chart-explanation-report.ts"
         }
       ],
       "categories": [
@@ -1623,6 +1693,11 @@
           "path": "lib/core/explain.ts",
           "type": "registry:lib",
           "target": "lib/core/explain.ts"
+        },
+        {
+          "path": "lib/chart-explanation-report.ts",
+          "type": "registry:lib",
+          "target": "lib/chart-explanation-report.ts"
         }
       ],
       "categories": [
@@ -2350,6 +2425,11 @@
           "path": "lib/core/explain.ts",
           "type": "registry:lib",
           "target": "lib/core/explain.ts"
+        },
+        {
+          "path": "lib/chart-explanation-report.ts",
+          "type": "registry:lib",
+          "target": "lib/chart-explanation-report.ts"
         }
       ],
       "categories": [
@@ -2733,6 +2813,11 @@
           "path": "lib/core/explain.ts",
           "type": "registry:lib",
           "target": "lib/core/explain.ts"
+        },
+        {
+          "path": "lib/chart-explanation-report.ts",
+          "type": "registry:lib",
+          "target": "lib/chart-explanation-report.ts"
         }
       ],
       "categories": [
@@ -2894,6 +2979,11 @@
           "path": "lib/core/explain.ts",
           "type": "registry:lib",
           "target": "lib/core/explain.ts"
+        },
+        {
+          "path": "lib/chart-explanation-report.ts",
+          "type": "registry:lib",
+          "target": "lib/chart-explanation-report.ts"
         }
       ],
       "categories": [
@@ -3055,6 +3145,11 @@
           "path": "lib/core/explain.ts",
           "type": "registry:lib",
           "target": "lib/core/explain.ts"
+        },
+        {
+          "path": "lib/chart-explanation-report.ts",
+          "type": "registry:lib",
+          "target": "lib/chart-explanation-report.ts"
         }
       ],
       "categories": [

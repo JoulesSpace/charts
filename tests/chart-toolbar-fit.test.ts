@@ -117,3 +117,8 @@ describe("fullWidth", () => {
     assert.equal(fullWidth([...builtIns, { id: "x", width: 32, overflow: "always" }], options), 202)
   })
 })
+
+test("the explain view stays in the row after the data view and before copy", () => {
+  assert.ok(defaultActionPriority.explain < defaultActionPriority.data)
+  assert.ok(defaultActionPriority.explain > defaultActionPriority.copy)
+})

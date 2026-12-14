@@ -31,13 +31,28 @@ import { ChartCard } from "@/components/charts/chart-card"
 
 - **Title, subtitle, source, note:** the takeaway on top, where the data comes from below. All of them go into
   downloads too.
-- **Toolbar:** download (PNG, SVG, CSV in four sizes, light or dark), copy the picture, data view, full screen.
+- **Toolbar:** download (PNG, SVG, CSV in four sizes, light or dark), copy the picture, data view, explain view,
+  full screen.
   `toolbar={false}` hides it; `toolbar={{ onReset, actions }}` passes props to it.
 - **Actions menu:** `menu` takes `DropdownMenuItem`s and shows them behind the "More actions" button (three dots).
   It is the toolbar's menu: when the card gets narrow, toolbar actions that no longer fit move into it too (see
   [Chart Toolbar](/docs/chart-toolbar#when-the-row-gets-full)).
 - **Data view:** the chart's rows as a simple table, numbers right aligned. The chart stays mounted, so it keeps
   its state when you switch back.
+- **Explain view:** "Explain chart" in the toolbar shows the chart's [explanation](/docs/explain) in words, in the
+  chart's place and at its height. The chart writes it from its own numbers, so the button only appears when there
+  is something to say. `explanation` puts your own text there instead.
+
+## Which views
+
+`views` picks what the toolbar offers besides the chart. All of them by default; leave one out to hide its button.
+
+```tsx
+<ChartCard views={["chart", "explain"]}>   {/* no data view */}
+<ChartCard views={["chart", "data"]}>      {/* no explain view */}
+<ChartCard views={["chart"]}>              {/* the chart only */}
+<ChartCard explanation="Orders doubled after the spring campaign and stayed there.">
+```
 
 ## States
 
@@ -79,6 +94,8 @@ Space and close with Escape. Full screen ends with Escape.
 | `emptyMessage` | `ReactNode` |  | Shown when there is nothing to draw. |
 | `toolbar` | `false` or toolbar props |  | Hide the toolbar or configure it. |
 | `menu` | `ReactNode` |  | Items of the actions menu. |
-| `view`, `defaultView`, `onViewChange` | `"chart" \| "data"` | `"chart"` | Chart or data view. |
+| `views` | `("chart" \| "data" \| "explain")[]` | all | The views the toolbar offers. |
+| `explanation` | `ReactNode` | generated | Your own text for the explain view. |
+| `view`, `defaultView`, `onViewChange` | `"chart" \| "data" \| "explain"` | `"chart"` | The view shown. |
 | `exportRef` | `Ref<ChartCardExport>` |  | `picture(options)` for your own export buttons, see [Export](/docs/export). |
 | `labels` | `Partial<ChartCardLabels>` |  | Your own texts. |
