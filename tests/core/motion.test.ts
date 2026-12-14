@@ -34,6 +34,7 @@ import {
   truncatePolyline,
   type Frame,
   type RaceStep,
+  wrapLines,
 } from "@/lib/core/motion/index"
 
 const close = (actual: number, expected: number, digits = 6) =>
@@ -320,6 +321,17 @@ describe("tile map", () => {
     const full = frames[1].marks.find((mark) => mark.key === "tile:A")
     assert.ok(full && full.kind === "rect" && full.fill === "chart-1")
     assert.ok(frames[1].marks.some((mark) => mark.key === "note:B joins"))
+  })
+
+  test("a long note wraps onto two lines inside a narrow chart and is cut after them", () => {
+    const note = "Six countries found the European Economic Community"
+    const narrow = tileMapFrames(tiles, [{ label: "1958", values: { A: 1 }, note }], { width: 240, height: 300 })
+    const lines = narrow[0].marks.filter((mark) => mark.kind === "text" && mark.key.startsWith("note:"))
+    assert.equal(lines.length, 2)
+    for (const line of lines) assert.ok(line.kind === "text" && line.text.length * line.size * 0.58 <= 240)
+    const cut = wrapLines("one two three four five six", 10, 60, 2)
+    assert.equal(cut.length, 2)
+    assert.ok(cut[1].endsWith("…"))
   })
 })
 

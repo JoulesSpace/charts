@@ -38,6 +38,29 @@ export type TileMapOptions = {
   legend?: { title?: string; empty?: string }
 }
 
+/** Words of `text` on at most `max` lines of `width`; the last line ends with an ellipsis when the text is longer. */
+export function wrapLines(text: string, size: number, width: number, max: number): string[] {
+  const lines: string[] = []
+  let line = ""
+  for (const word of text.split(/\s+/).filter(Boolean)) {
+    const next = line ? `${line} ${word}` : word
+    if (!line || textWidth(next, size) <= width) line = next
+    else {
+      lines.push(line)
+      line = word
+    }
+  }
+  if (line) lines.push(line)
+  const kept = lines.slice(0, max)
+  const fit = (l: string, more: boolean) => {
+    if (!more && textWidth(l, size) <= width) return l
+    let cut = l
+    while (cut.length > 1 && textWidth(`${cut}…`, size) > width) cut = cut.slice(0, -1)
+    return `${cut.trimEnd()}…`
+  }
+  return kept.map((l, i) => fit(l, i === kept.length - 1 && lines.length > max))
+}
+
 /** The fill of a value: 20 % of the colour at the minimum up to 100 % at the maximum. */
 export const tileFill = (share: number, color: MarkColor = "chart-1") => mix(color, 0.2 + 0.8 * Math.max(0, Math.min(1, share)), "muted")
 
@@ -52,7 +75,11 @@ export function tileMapFrames(tiles: readonly Tile[], steps: readonly TileStep[]
   const share = (value: number) => (max > min ? (value - min) / (max - min) : 1)
 
   const timeSize = Math.max(20, Math.min(height * 0.12, width * 0.11, 96))
-  const headerHeight = timeSize * 1.05 + fontSize * 1.8
+  // a note that is wider than the chart wraps onto a second line (and is cut after it), never past the edge
+  const noteSize = fontSize * 1.1
+  const notes = new Map(steps.filter((step) => step.note).map((step) => [step.note!, wrapLines(step.note!, noteSize, width, 2)]))
+  const noteLines = Math.max(1, ...[...notes.values()].map((lines) => lines.length))
+  const headerHeight = timeSize * 1.05 + fontSize * 1.8 + (noteLines - 1) * noteSize * 1.25
 
   // the legend: title, min, five swatches, max, then the empty tile; the empty tile wraps when it does not fit
   const legendSize = fontSize * 0.92
@@ -118,7 +145,10 @@ export function tileMapFrames(tiles: readonly Tile[], steps: readonly TileStep[]
       },
     ]
     if (step.note) {
-      marks.push({ kind: "text", key: `note:${step.note}`, x: 0, y: timeSize * 1.05 + fontSize * 0.9, text: step.note, size: fontSize * 1.1, weight: 600, fill: color })
+      notes.get(step.note)!.forEach((line, index) => {
+        const key = index ? `note:${step.note}:${index}` : `note:${step.note}`
+        marks.push({ kind: "text", key, x: 0, y: timeSize * 1.05 + fontSize * 0.9 + index * noteSize * 1.25, text: line, size: noteSize, weight: 600, fill: color })
+      })
     }
     for (const tile of tiles) {
       const value = step.values[tile.key]
