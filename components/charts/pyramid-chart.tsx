@@ -24,10 +24,12 @@ import { useChartSize } from "@/components/charts/chart-svg"
 import {
   animationProps,
   axisProps,
+  charsThatFit,
   chartMargin,
   containerProps,
   gridProps,
   indexLabel,
+  rowsPlotHeight,
   styledConfig,
   styleFormatter,
   useChartStyle,
@@ -154,10 +156,13 @@ export function PyramidChart<TData extends object>({
   const container = containerProps(style)
   const rows = React.useMemo(() => pyramidRows(data, index, series, { percent, order }), [data, index, series, percent, order])
   const label = chartLabel("Population pyramid", series.map((key) => config[key]?.label ?? key))
-  const formatIndex = indexFormatter ?? ((value: string) => shorten(value, 16))
+  const fullIndex = indexFormatter ?? ((value: string) => value)
   // the names take at most a third of a narrow chart
   const [measureRef, size] = useChartSize<HTMLDivElement>()
-  const indexWidth = Math.min(120, size.width ? Math.max(48, size.width * 0.34) : 120, Math.max(36, ...rows.map((row) => String(formatIndex(String(row[index] ?? ""))).length * 7 + 20)))
+  const indexWidth = Math.min(120, size.width ? Math.max(48, size.width * 0.34) : 120, Math.max(36, ...rows.map((row) => Math.min(16, String(fullIndex(String(row[index] ?? ""))).length) * 7 + 20)))
+  // every band keeps its name: cut to the room there is (the tooltip shows it whole), and the plot grows with the bands
+  const formatIndex = (value: string) => shorten(fullIndex(value), Math.min(16, charsThatFit(indexWidth - 12, style.fontSize)))
+  const minPlot = rowsPlotHeight(rows.length, style.fontSize) + (ownValueAxis ?? true ? style.fontSize + 16 : 8)
   const select = useChartSelect(onSelect, index)
   const muted = Boolean(selected?.length)
 
@@ -184,7 +189,8 @@ export function PyramidChart<TData extends object>({
       <ChartContainer
         config={shown}
         className={`${chartFocusRing} ${container.tabular} ${className ?? ""}`}
-        style={container.style}
+        style={{ minHeight: minPlot, ...container.style }}
+        data-min-plot={minPlot}
         data-chart-preset={container["data-chart-preset"]}
         data-chart-tone={container["data-chart-tone"]}
         onKeyDown={select.active ? select.onKeyDown : undefined}
@@ -211,7 +217,7 @@ export function PyramidChart<TData extends object>({
             {...axisProps(style, "value")}
             tickFormatter={valueFormatter}
           />
-          <YAxis dataKey={index} type="category" width={indexWidth} {...axisProps(style, "index")} tickFormatter={formatIndex} />
+          <YAxis dataKey={index} type="category" width={indexWidth} interval={0} {...axisProps(style, "index")} tickFormatter={formatIndex} />
           <ReferenceLine x={0} stroke="var(--muted-foreground)" strokeOpacity={0.6} />
           <ChartTooltip
             cursor={false}

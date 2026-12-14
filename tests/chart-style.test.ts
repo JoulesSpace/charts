@@ -3,7 +3,9 @@ import { describe, test } from "node:test"
 
 import {
   axisProps,
+  charsThatFit,
   chartMinHeight,
+  rowsPlotHeight,
   MIN_PLOT_HEIGHT,
   indexLabel,
   legendEntry,
@@ -143,5 +145,18 @@ describe("room for the plot next to a legend", () => {
     assert.equal(chartMinHeight(0), MIN_PLOT_HEIGHT)
     assert.equal(chartMinHeight(71.2), 72 + MIN_PLOT_HEIGHT)
     assert.ok(MIN_PLOT_HEIGHT >= 140)
+  })
+
+  test("a chart with one bar per row asks for room for every name", () => {
+    // 20 rows at 12 px: 18 px a row, so the axis labels each one
+    assert.equal(rowsPlotHeight(20, 12), 360)
+    assert.equal(chartMinHeight(40, rowsPlotHeight(20, 12)), 400)
+    // few rows: the least plot height still holds
+    assert.equal(chartMinHeight(40, rowsPlotHeight(3, 12)), 40 + MIN_PLOT_HEIGHT)
+  })
+
+  test("names are cut to the width of the axis", () => {
+    assert.equal(charsThatFit(100, 12), 13)
+    assert.equal(charsThatFit(10, 12), 4)
   })
 })

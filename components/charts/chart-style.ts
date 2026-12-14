@@ -577,4 +577,13 @@ export const MIN_PLOT_HEIGHT = 160
  * with a fixed aspect ratio keeps it while that is taller; in a narrow card, where the legend wraps onto more lines,
  * the chart grows instead of squeezing the plot flat.
  */
-export const chartMinHeight = (legendHeight: number) => Math.ceil(legendHeight) + MIN_PLOT_HEIGHT
+export const chartMinHeight = (legendHeight: number, plotHeight = 0) => Math.ceil(legendHeight) + Math.max(MIN_PLOT_HEIGHT, Math.ceil(plotHeight))
+
+/**
+ * The least height of the plot of a chart with one bar per row (horizontal bars, pyramid, diverging): every row
+ * keeps room for its name, so the axis can label each one instead of every second.
+ */
+export const rowsPlotHeight = (rows: number, fontSize: number) => Math.ceil(rows * (fontSize + 6))
+
+/** How many characters of a name fit `width` px at `fontSize` (about; the label is cut with an ellipsis). */
+export const charsThatFit = (width: number, fontSize: number) => Math.max(4, Math.floor(width / (fontSize * 0.6)))

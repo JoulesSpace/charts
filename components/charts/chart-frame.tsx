@@ -214,7 +214,9 @@ function useLegendRoom() {
     const box = list?.closest<HTMLElement>("[data-slot=chart]")
     if (!list || !box) return
     const update = () => {
-      box.style.minHeight = `${chartMinHeight(list.getBoundingClientRect().height)}px`
+      // a chart that needs a taller plot (one row per name) says so in `data-min-plot`
+      const plot = Number(box.dataset.minPlot) || 0
+      box.style.minHeight = `${chartMinHeight(list.getBoundingClientRect().height, plot)}px`
     }
     update()
     const observer = new ResizeObserver(update)

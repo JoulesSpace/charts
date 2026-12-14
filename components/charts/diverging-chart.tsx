@@ -21,7 +21,18 @@ import {
 import { useChartExplanation } from "@/components/charts/chart-annotations"
 import { useChartIssues } from "@/components/charts/chart-messages"
 import { useChartSize } from "@/components/charts/chart-svg"
-import { animationProps, axisProps, chartMargin, containerProps, gridProps, styleFormatter, useChartStyle, type ChartStyleProps } from "@/components/charts/chart-style"
+import {
+  animationProps,
+  axisProps,
+  charsThatFit,
+  chartMargin,
+  containerProps,
+  gridProps,
+  rowsPlotHeight,
+  styleFormatter,
+  useChartStyle,
+  type ChartStyleProps,
+} from "@/components/charts/chart-style"
 import { divergingContract } from "@/lib/core/contracts/diverging"
 
 type Key<TData> = Extract<keyof TData, string>
@@ -211,10 +222,13 @@ export function DivergingChart<TData extends object>({
   const levels = divergingLevels(series, neutral)
   const rows = React.useMemo(() => divergingRows(data, series, { neutral, percent }), [data, series, neutral, percent])
   const label = chartLabel("Diverging bar chart", series.map((key) => config[key]?.label ?? key))
-  const formatIndex = indexFormatter ?? ((value: string) => shorten(value, 16))
+  const fullIndex = indexFormatter ?? ((value: string) => value)
   // the names take at most a third of a narrow chart
   const [measureRef, size] = useChartSize<HTMLDivElement>()
-  const indexWidth = Math.min(160, size.width ? Math.max(48, size.width * 0.34) : 160, Math.max(40, ...rows.map((row) => String(formatIndex(String(row[index] ?? ""))).length * 7 + 20)))
+  const indexWidth = Math.min(160, size.width ? Math.max(48, size.width * 0.34) : 160, Math.max(40, ...rows.map((row) => Math.min(16, String(fullIndex(String(row[index] ?? ""))).length) * 7 + 20)))
+  // every row keeps its name: cut to the room there is (the tooltip shows it whole), and the plot grows with the rows
+  const formatIndex = (value: string) => shorten(fullIndex(value), Math.min(16, charsThatFit(indexWidth - 12, style.fontSize)))
+  const minPlot = rowsPlotHeight(rows.length, style.fontSize) + (ownValueAxis ?? true ? style.fontSize + 16 : 8)
   const select = useChartSelect(onSelect, index)
   const muted = Boolean(selected?.length)
 
@@ -274,11 +288,11 @@ export function DivergingChart<TData extends object>({
       titleSize={style.titleSize}
       {...frame}
     >
-      <div ref={measureRef} className="grid w-full min-w-0 gap-1">
+      <div ref={measureRef} className="grid w-full min-w-0 grid-cols-[minmax(0,1fr)] gap-1">
         <ChartContainer
           config={shown}
           className={`${chartFocusRing} ${container.tabular} ${className ?? ""}`}
-          style={container.style}
+          style={{ width: "100%", minHeight: minPlot, ...container.style }}
           data-chart-preset={container["data-chart-preset"]}
           data-chart-tone={container["data-chart-tone"]}
           onKeyDown={select.active ? select.onKeyDown : undefined}
@@ -298,7 +312,7 @@ export function DivergingChart<TData extends object>({
             {select.active ? <ChartActiveRow rowRef={select.rowRef} /> : null}
             {showGrid ? <CartesianGrid {...gridProps(style, "x")} /> : null}
             <XAxis type="number" hide={!showValueAxis} domain={domain} ticks={ticks} {...axisProps(style, "value")} tickFormatter={valueFormatter} />
-            <YAxis dataKey={index} type="category" width={indexWidth} {...axisProps(style, "index")} tickFormatter={formatIndex} />
+            <YAxis dataKey={index} type="category" width={indexWidth} interval={0} {...axisProps(style, "index")} tickFormatter={formatIndex} />
             <ReferenceLine x={0} stroke="var(--muted-foreground)" strokeOpacity={0.7} />
             <ChartTooltip cursor={false} content={<DivergingTooltip context={{ index, config, series, single, negativeColor, colorOf, valueFormatter, indexFormatter }} />} />
             {stack.map(({ key }) => (
