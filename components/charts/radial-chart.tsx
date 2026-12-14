@@ -27,6 +27,15 @@ import {
 } from "@/components/charts/chart-frame"
 import { useChartIssues } from "@/components/charts/chart-messages"
 import { radialContract } from "@/lib/core/contracts/radial"
+import {
+  animationProps,
+  containerProps,
+  showLegendFor,
+  styledConfig,
+  styleFormatter,
+  useChartStyle,
+  type ChartStyleProps,
+} from "@/components/charts/chart-style"
 
 type Key<TData> = Extract<keyof TData, string>
 
@@ -53,7 +62,8 @@ export type RadialChartProps<TData extends object> = {
   /** Formats values in the tooltip. */
   valueFormatter?: (value: number) => string
   className?: string
-} & ChartFrameProps
+} & ChartFrameProps &
+  ChartStyleProps
 
 /** The color of a name: from the config, else one of the five chart tokens by position. */
 function colorOf(config: ChartConfig, name: string, position: number) {
@@ -73,30 +83,42 @@ export function RadialChart<TData extends object>({
   centerLabel,
   showTrack = true,
   showLabels = false,
-  showLegend = false,
-  valueFormatter = (value) => value.toLocaleString(),
+  showLegend: ownLegend,
+  valueFormatter: ownFormatter,
   className,
+  preset,
+  tone,
   ...frame
 }: RadialChartProps<TData>) {
+  const style = useChartStyle({ preset, tone })
+  const valueFormatter = ownFormatter ?? styleFormatter(style) ?? ((value: number) => value.toLocaleString())
+  const legendPosition = style.legend === "top" ? "top" : "bottom"
+  const container = containerProps(style)
+  // with a highlight palette the first ring keeps its colour and the others turn grey
+  const shown = React.useMemo(
+    () => styledConfig(config, (Array.isArray(data) ? data : []).map((row) => String(row[nameKey])), style),
+    [config, data, nameKey, style]
+  )
   // every ring takes the color of its name from the config; a ring needs a value of zero or more
   const rings = React.useMemo(
     () =>
       (Array.isArray(data) ? data : [])
         .map((row, position) => ({
           ...row,
-          fill: colorOf(config, String(row[nameKey]), position),
+          fill: colorOf(shown, String(row[nameKey]), position),
         }))
         .filter((row) => {
           const value = (row as Record<string, unknown>)[valueKey]
           return typeof value === "number" && Number.isFinite(value) && value >= 0
         }),
-    [data, config, nameKey, valueKey]
+    [data, shown, nameKey, valueKey]
   )
   const label = chartLabel(
     "Radial chart",
     rings.map((row) => config[String(row[nameKey])]?.label ?? String(row[nameKey]))
   )
   const hasCenter = centerValue !== undefined || centerLabel !== undefined
+  const showLegend = showLegendFor(style, ownLegend, rings.length)
 
   const issues = useChartIssues(radialContract, { data, config, nameKey, valueKey, max })
 
@@ -108,9 +130,16 @@ export function RadialChart<TData extends object>({
       empty={!hasValues(rings, [valueKey])}
       legend={showLegend}
       className={className}
+      titleSize={style.titleSize}
       {...frame}
     >
-      <ChartContainer config={config} className={`${chartFocusRing} ${className ?? ""}`}>
+      <ChartContainer
+        config={shown}
+        className={`${chartFocusRing} ${container.tabular} ${className ?? ""}`}
+        style={container.style}
+        data-chart-preset={container["data-chart-preset"]}
+        data-chart-tone={container["data-chart-tone"]}
+      >
         <RadialBarChart
           accessibilityLayer
           title={typeof frame.title === "string" ? frame.title : label}
@@ -137,7 +166,7 @@ export function RadialChart<TData extends object>({
                         style={{ background: item.payload?.fill }}
                       />
                       <span className="text-muted-foreground">
-                        {config[name]?.label ?? name}
+                        {shown[name]?.label ?? name}
                       </span>
                       <span className="ml-auto pl-4 font-mono font-medium tabular-nums">
                         {valueFormatter(Number(value))}
@@ -151,7 +180,12 @@ export function RadialChart<TData extends object>({
           {max !== undefined ? (
             <PolarAngleAxis type="number" domain={[0, max]} tick={false} />
           ) : null}
-          <RadialBar dataKey={valueKey} background={showTrack} cornerRadius={8}>
+          <RadialBar
+            dataKey={valueKey}
+            background={showTrack}
+            cornerRadius={style.radius + 2}
+            {...animationProps(style)}
+          >
             {showLabels ? (
               <LabelList
                 dataKey={nameKey}
@@ -183,7 +217,11 @@ export function RadialChart<TData extends object>({
             </PolarRadiusAxis>
           ) : null}
           {showLegend ? (
-            <ChartLegend itemSorter={null} content={<ChartLegendContent nameKey={nameKey} />} />
+            <ChartLegend
+              itemSorter={null}
+              verticalAlign={legendPosition}
+              content={<ChartLegendContent nameKey={nameKey} verticalAlign={legendPosition} />}
+            />
           ) : null}
         </RadialBarChart>
       </ChartContainer>

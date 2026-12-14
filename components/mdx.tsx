@@ -11,6 +11,7 @@ import { DataTableDemo } from '@/components/demos/data-table-demo';
 import { LiveGridDemo } from '@/components/demos/live-grid-demo';
 import { RechartsDemo } from '@/components/demos/recharts-demo';
 import { ShadcnDemo } from '@/components/demos/shadcn-demo';
+import { StylePresetsDemo } from '@/components/demos/style-presets-demo';
 import { ThemeColors } from '@/components/theme-colors';
 import { LinkCard, LinkCards } from '@/components/link-card';
 
@@ -40,6 +41,7 @@ export function getMDXComponents(components?: MDXComponents) {
     LiveGridDemo,
     RechartsDemo,
     ShadcnDemo,
+    StylePresetsDemo,
     LinkCard,
     LinkCards,
     Step,

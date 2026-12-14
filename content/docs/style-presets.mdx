@@ -1,0 +1,73 @@
+---
+title: Style presets
+description: One prop for research, business, marketing, editorial or dashboard charts, serious or playful.
+---
+
+A paper figure, a board slide and a social post differ in more than colour: line weight, grid, axes, numbers,
+labels and motion. Instead of fifty settings, every chart takes one `preset` for what it is for and one `tone` for
+how it should feel.
+
+<StylePresetsDemo />
+
+```tsx
+<BarChart data={data} config={config} index="month" preset="editorial" />
+<LineChart data={data} config={config} index="month" preset="research" tone="playful" />
+```
+
+## Presets
+
+| Preset | Own tone | For | What it sets |
+| --- | --- | --- | --- |
+| `research` | serious | papers, theses | thin lines, square corners, axes with tick marks, faint dashed grid, markers on lines, exact numbers, journal-style error bars, no motion |
+| `business` | neutral | reports, slides | value labels instead of a value axis, compact numbers (1.2M), small radius, legend on top, calm motion |
+| `marketing` | playful | landing pages, posts | bold lines, round corners, gradients, no grid, big type, few ticks, lively motion |
+| `editorial` | neutral | articles, stories | large takeaway title, the first series in colour and the rest in grey, light dashed grid |
+| `dashboard` | neutral | apps, live screens | dense, small type, value axis, compact numbers, quick updates |
+
+A preset never sets colours. It decides how the active palette is used, so your palette, your shadcn/ui theme and
+every theme from tweakcn keep working. `editorial` is the only one that changes palette use: the first series keeps
+its colour, the others take the grey of `--chart-muted` (or a mix of `--muted-foreground` and the background).
+
+Each preset also carries export defaults: formats, size, pixel ratio, light or current mode, source and credit
+line. Read them with `useChartStyle().export`.
+
+## Tone
+
+`tone="serious" | "neutral" | "playful"` moves any preset: each step towards playful makes lines bolder, corners
+rounder, type a little bigger and motion livelier, with gradients on areas; each step towards serious makes lines
+thinner and corners squarer, and stops all motion. Without `tone` a preset uses its own.
+
+## For a page or a whole app
+
+```tsx
+import { ChartStyleProvider } from "@/components/charts/chart-style"
+
+<ChartStyleProvider preset="dashboard" tone="serious" radius={0}>
+  {children}
+</ChartStyleProvider>
+```
+
+The provider takes a `preset`, a `tone` and any single knob of the style (`radius`, `strokeWidth`, `grid`,
+`numberFormat`, `legend`, ...). Providers nest; the inner one wins.
+
+## Which setting wins
+
+From weakest to strongest:
+
+1. the library default (the charts as they look without a preset)
+2. `ChartStyleProvider`
+3. the chart's `preset` and `tone`
+4. the chart's own props: `radius`, `strokeWidth`, `showGrid`, `showLegend`, `showValueAxis`, `showLabels`,
+   `valueFormatter`, ...
+
+Two refinements: the chart's `preset` replaces the provider's preset, but single knobs of the provider (your
+app-wide rules, say `radius={0}`) stay on top of it. And a visitor's reduced-motion setting always wins: with
+`prefers-reduced-motion: reduce` no chart animates, whatever the preset says.
+
+## Install
+
+```bash
+npx shadcn@latest add https://joulesspace.github.io/charts/r/chart-style.json
+```
+
+Every chart installs `chart-style.ts` with it; install it on its own for the provider.

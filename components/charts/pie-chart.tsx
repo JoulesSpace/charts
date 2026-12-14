@@ -21,6 +21,15 @@ import {
 } from "@/components/charts/chart-frame"
 import { useChartIssues } from "@/components/charts/chart-messages"
 import { pieContract } from "@/lib/core/contracts/pie"
+import {
+  animationProps,
+  containerProps,
+  showLegendFor,
+  styledConfig,
+  styleFormatter,
+  useChartStyle,
+  type ChartStyleProps,
+} from "@/components/charts/chart-style"
 
 type Key<TData> = Extract<keyof TData, string>
 
@@ -43,7 +52,8 @@ export type PieChartProps<TData extends object> = {
   /** Formats values in labels, in the middle and in the tooltip. */
   valueFormatter?: (value: number) => string
   className?: string
-} & ChartFrameProps
+} & ChartFrameProps &
+  ChartStyleProps
 
 /** The color of a name: from the config, else one of the five chart tokens by position. */
 function colorOf(config: ChartConfig, name: string, position: number) {
@@ -60,12 +70,25 @@ export function PieChart<TData extends object>({
   valueKey,
   donut = false,
   centerLabel,
-  showLabels = false,
-  showLegend = false,
-  valueFormatter = (value) => value.toLocaleString(),
+  showLabels: ownLabels,
+  showLegend: ownLegend,
+  valueFormatter: ownFormatter,
   className,
+  preset,
+  tone,
   ...frame
 }: PieChartProps<TData>) {
+  const style = useChartStyle({ preset, tone })
+  // a preset's value labels only where they fit
+  const showLabels = ownLabels ?? (style.valueLabels === true && (Array.isArray(data) ? data.length : 0) <= 6)
+  const valueFormatter = ownFormatter ?? styleFormatter(style) ?? ((value: number) => value.toLocaleString())
+  const legendPosition = style.legend === "top" ? "top" : "bottom"
+  const container = containerProps(style)
+  // with a highlight palette the first slice keeps its colour and the others turn grey
+  const shown = React.useMemo(
+    () => styledConfig(config, (Array.isArray(data) ? data : []).map((row) => String(row[nameKey])), style),
+    [config, data, nameKey, style]
+  )
   // every slice takes the color of its name from the config; names without one get a chart token.
   // A slice needs a size above zero: negative, zero and missing values are left out.
   const slices = React.useMemo(
@@ -73,19 +96,20 @@ export function PieChart<TData extends object>({
       (Array.isArray(data) ? data : [])
         .map((row, position) => ({
           ...row,
-          fill: colorOf(config, String(row[nameKey]), position),
+          fill: colorOf(shown, String(row[nameKey]), position),
         }))
         .filter((row) => {
           const value = (row as Record<string, unknown>)[valueKey]
           return typeof value === "number" && Number.isFinite(value) && value > 0
         }),
-    [data, config, nameKey, valueKey]
+    [data, shown, nameKey, valueKey]
   )
   const total = React.useMemo(
     () => slices.reduce((sum, row) => sum + Number(row[valueKey]), 0),
     [slices, valueKey]
   )
   const { keyboard, tooltip } = useKeyboardTooltip(slices.length)
+  const showLegend = showLegendFor(style, ownLegend, slices.length)
   const label = chartLabel(
     "Pie chart",
     slices.map((row) => config[String(row[nameKey])]?.label ?? String(row[nameKey]))
@@ -101,9 +125,17 @@ export function PieChart<TData extends object>({
       empty={!hasValues(slices, [valueKey])}
       legend={showLegend}
       className={className}
+      titleSize={style.titleSize}
       {...frame}
     >
-      <ChartContainer config={config} className={`${chartFocusRing} ${className ?? ""}`} {...keyboard}>
+      <ChartContainer
+        config={shown}
+        className={`${chartFocusRing} ${container.tabular} ${className ?? ""}`}
+        style={container.style}
+        data-chart-preset={container["data-chart-preset"]}
+        data-chart-tone={container["data-chart-tone"]}
+        {...keyboard}
+      >
         <RechartsPieChart
           accessibilityLayer
           title={typeof frame.title === "string" ? frame.title : label}
@@ -123,7 +155,7 @@ export function PieChart<TData extends object>({
                       style={{ background: item.payload?.fill }}
                     />
                     <span className="text-muted-foreground">
-                      {config[String(name)]?.label ?? String(name)}
+                      {shown[String(name)]?.label ?? String(name)}
                     </span>
                     <span className="ml-auto pl-4 font-mono font-medium tabular-nums">
                       {valueFormatter(Number(value))}
@@ -142,6 +174,8 @@ export function PieChart<TData extends object>({
             innerRadius={donut ? "60%" : 0}
             stroke="var(--background)"
             strokeWidth={2}
+            cornerRadius={style.sliceRadius}
+            {...animationProps(style)}
             label={
               showLabels
                 ? ({ value }: { value?: unknown }) => valueFormatter(Number(value))
@@ -170,7 +204,11 @@ export function PieChart<TData extends object>({
             ) : null}
           </Pie>
           {showLegend ? (
-            <ChartLegend itemSorter={null} content={<ChartLegendContent nameKey={nameKey} />} />
+            <ChartLegend
+              itemSorter={null}
+              verticalAlign={legendPosition}
+              content={<ChartLegendContent nameKey={nameKey} verticalAlign={legendPosition} />}
+            />
           ) : null}
         </RechartsPieChart>
       </ChartContainer>

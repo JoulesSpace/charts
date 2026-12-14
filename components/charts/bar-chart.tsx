@@ -33,6 +33,19 @@ import {
 } from "@/components/charts/chart-frame"
 import { useChartIssues } from "@/components/charts/chart-messages"
 import { barContract } from "@/lib/core/contracts/bar"
+import {
+  animationProps,
+  axisProps,
+  chartMargin,
+  containerProps,
+  errorBarProps,
+  gridProps,
+  showLegendFor,
+  styledConfig,
+  styleFormatter,
+  useChartStyle,
+  type ChartStyleProps,
+} from "@/components/charts/chart-style"
 
 type Key<TData> = Extract<keyof TData, string>
 
@@ -56,7 +69,7 @@ export type BarChartProps<TData extends object> = {
    * (plus and minus the same amount) or a `[below, above]` pair. Ignored when `stacked`.
    */
   errors?: Partial<Record<Key<TData>, Key<TData>>>
-  /** Corner radius of the bars. */
+  /** Corner radius of the bars. Defaults to the style preset's. */
   radius?: number
   showGrid?: boolean
   showLegend?: boolean
@@ -69,7 +82,8 @@ export type BarChartProps<TData extends object> = {
   /** Formats the ticks of the index axis. */
   indexFormatter?: (value: string) => string
   className?: string
-} & ChartFrameProps
+} & ChartFrameProps &
+  ChartStyleProps
 
 /** One tooltip row with a formatted value, in the look of the default row. */
 function tooltipRow(
@@ -105,18 +119,32 @@ export function BarChart<TData extends object>({
   series = Object.keys(config) as Key<TData>[],
   orientation = "vertical",
   stacked = false,
-  showLabels = false,
+  showLabels: ownLabels,
   errors,
-  radius = 6,
-  showGrid = true,
-  showLegend = false,
+  radius: ownRadius,
+  showGrid: ownGrid,
+  showLegend: ownLegend,
   showIndexAxis = true,
-  showValueAxis = false,
-  valueFormatter,
+  showValueAxis: ownValueAxis,
+  valueFormatter: ownFormatter,
   indexFormatter,
   className,
+  preset,
+  tone,
   ...frame
 }: BarChartProps<TData>) {
+  const style = useChartStyle({ preset, tone })
+  // a preset's value labels only where they fit (few bars); where they do not, the value axis takes over
+  const labelsFit = (Array.isArray(data) ? data.length : 0) * (stacked ? 1 : series.length) <= 8
+  const showLabels = ownLabels ?? (style.valueLabels === true && labelsFit)
+  const radius = ownRadius ?? style.radius
+  const showGrid = ownGrid ?? style.grid !== "none"
+  const showLegend = showLegendFor(style, ownLegend, series.length)
+  const showValueAxis = ownValueAxis ?? (style.valueAxis || (style.valueLabels === true && !showLabels))
+  const valueFormatter = ownFormatter ?? styleFormatter(style)
+  const legendPosition = style.legend === "top" ? "top" : "bottom"
+  const shown = styledConfig(config, series, style)
+  const container = containerProps(style)
   const horizontal = orientation === "horizontal"
   const rows = React.useMemo(() => cleanRows(data, series), [data, series])
   const label = chartLabel("Bar chart", series.map((key) => config[key]?.label ?? key))
@@ -131,17 +159,13 @@ export function BarChart<TData extends object>({
     dataKey: index,
     type: "category" as const,
     hide: !showIndexAxis,
-    tickLine: false,
-    axisLine: false,
-    tickMargin: 8,
+    ...axisProps(style, "index"),
     tickFormatter: formatIndex,
   }
   const valueAxis = {
     type: "number" as const,
     hide: !showValueAxis,
-    tickLine: false,
-    axisLine: false,
-    tickMargin: 8,
+    ...axisProps(style, "value"),
     tickFormatter: valueFormatter,
   }
 
@@ -155,9 +179,16 @@ export function BarChart<TData extends object>({
       empty={!hasValues(rows, series)}
       legend={showLegend}
       className={className}
+      titleSize={style.titleSize}
       {...frame}
     >
-      <ChartContainer config={config} className={`${chartFocusRing} ${className ?? ""}`}>
+      <ChartContainer
+        config={shown}
+        className={`${chartFocusRing} ${container.tabular} ${className ?? ""}`}
+        style={container.style}
+        data-chart-preset={container["data-chart-preset"]}
+        data-chart-tone={container["data-chart-tone"]}
+      >
         <RechartsBarChart
           accessibilityLayer
           title={typeof frame.title === "string" ? frame.title : label}
@@ -165,14 +196,13 @@ export function BarChart<TData extends object>({
           data={rows}
           // Recharts names the layout after the direction of the index axis
           layout={horizontal ? "vertical" : "horizontal"}
-          margin={{
-            top: showLabels && !horizontal ? 20 : 8,
-            right: showLabels && horizontal ? 40 : 12,
-            left: 12,
-          }}
+          margin={chartMargin(style, {
+            top: showLabels && !horizontal ? 20 : 0,
+            right: showLabels && horizontal ? 40 : 0,
+          })}
         >
           {showGrid ? (
-            <CartesianGrid vertical={horizontal} horizontal={!horizontal} />
+            <CartesianGrid {...gridProps(style, horizontal ? "x" : "y")} />
           ) : null}
           {horizontal ? (
             <>
@@ -198,12 +228,18 @@ export function BarChart<TData extends object>({
             content={
               <ChartTooltipContent
                 formatter={
-                  valueFormatter ? tooltipRow(config, valueFormatter) : undefined
+                  valueFormatter ? tooltipRow(shown, valueFormatter) : undefined
                 }
               />
             }
           />
-          {showLegend ? <ChartLegend itemSorter={null} content={<ChartLegendContent />} /> : null}
+          {showLegend ? (
+            <ChartLegend
+              itemSorter={null}
+              verticalAlign={legendPosition}
+              content={<ChartLegendContent verticalAlign={legendPosition} />}
+            />
+          ) : null}
           {series.map((key, position) => {
             const last = position === series.length - 1
             const errorKey = stacked ? undefined : errors?.[key]
@@ -214,6 +250,7 @@ export function BarChart<TData extends object>({
                 dataKey={key}
                 stackId={stacked ? "stack" : undefined}
                 fill={`var(--color-${key})`}
+                {...animationProps(style)}
                 // in a stack only the outer end of the last bar is rounded
                 radius={
                   !stacked
@@ -231,7 +268,7 @@ export function BarChart<TData extends object>({
                     position={horizontal ? "right" : "top"}
                     offset={errorKey ? 14 : 8}
                     className="fill-foreground"
-                    fontSize={12}
+                    fontSize={style.fontSize}
                     formatter={
                       valueFormatter
                         ? (value: unknown) => valueFormatter(Number(value))
@@ -243,9 +280,7 @@ export function BarChart<TData extends object>({
                   <ErrorBar
                     dataKey={errorKey}
                     direction={horizontal ? "x" : "y"}
-                    width={6}
-                    strokeWidth={1.5}
-                    stroke="var(--foreground)"
+                    {...errorBarProps(style, "var(--foreground)")}
                   />
                 ) : null}
               </Bar>

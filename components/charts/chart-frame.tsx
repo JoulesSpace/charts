@@ -41,6 +41,8 @@ type FrameProps = ChartFrameProps & {
   issues?: readonly Issue[]
   /** Whether the chart shows a legend, so the placeholder can leave room for it. */
   legend?: boolean
+  /** Size of the title, from the style preset. */
+  titleSize?: "sm" | "md" | "lg"
   /** Size classes of the chart; the placeholder and the empty state take them too. */
   className?: string
   children: React.ReactNode
@@ -69,6 +71,7 @@ export function ChartFrame({
   emptyMessage,
   messages,
   issues = noIssues,
+  titleSize = "md",
   className,
   children,
 }: FrameProps) {
@@ -135,7 +138,14 @@ export function ChartFrame({
       {title || subtitle ? (
         <div className="grid gap-1">
           {title ? (
-            <div id={titleId} data-slot="chart-title" className="text-base leading-snug font-semibold text-foreground">
+            <div
+              id={titleId}
+              data-slot="chart-title"
+              className={cn(
+                "leading-snug font-semibold text-foreground",
+                titleSize === "sm" ? "text-sm" : titleSize === "lg" ? "text-lg tracking-tight" : "text-base"
+              )}
+            >
               {title}
             </div>
           ) : null}

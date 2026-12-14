@@ -28,6 +28,15 @@ import {
 } from "@/components/charts/chart-frame"
 import { useChartIssues } from "@/components/charts/chart-messages"
 import { radarContract } from "@/lib/core/contracts/radar"
+import {
+  animationProps,
+  containerProps,
+  showLegendFor,
+  styledConfig,
+  styleFormatter,
+  useChartStyle,
+  type ChartStyleProps,
+} from "@/components/charts/chart-style"
 
 type Key<TData> = Extract<keyof TData, string>
 
@@ -55,7 +64,8 @@ export type RadarChartProps<TData extends object> = {
   /** Formats the axis names. */
   indexFormatter?: (value: string) => string
   className?: string
-} & ChartFrameProps
+} & ChartFrameProps &
+  ChartStyleProps
 
 /** One tooltip row with a formatted value, in the look of the default row. */
 function tooltipRow(
@@ -91,15 +101,26 @@ export function RadarChart<TData extends object>({
   series = Object.keys(config) as Key<TData>[],
   grid = "polygon",
   filled = true,
-  showDots = false,
-  strokeWidth = 2,
-  fillOpacity = 0.4,
-  showLegend = false,
-  valueFormatter,
+  showDots: ownDots,
+  strokeWidth: ownStrokeWidth,
+  fillOpacity: ownFillOpacity,
+  showLegend: ownLegend,
+  valueFormatter: ownFormatter,
   indexFormatter,
   className,
+  preset,
+  tone,
   ...frame
 }: RadarChartProps<TData>) {
+  const style = useChartStyle({ preset, tone })
+  const showDots = ownDots ?? style.dots
+  const strokeWidth = ownStrokeWidth ?? style.strokeWidth
+  const fillOpacity = ownFillOpacity ?? style.areaOpacity ?? 0.4
+  const showLegend = showLegendFor(style, ownLegend, series.length)
+  const valueFormatter = ownFormatter ?? styleFormatter(style)
+  const legendPosition = style.legend === "top" ? "top" : "bottom"
+  const shown = styledConfig(config, series, style)
+  const container = containerProps(style)
   const rows = React.useMemo(() => cleanRows(data, series), [data, series])
   const label = chartLabel("Radar chart", series.map((key) => config[key]?.label ?? key))
 
@@ -113,9 +134,16 @@ export function RadarChart<TData extends object>({
       empty={!hasValues(rows, series)}
       legend={showLegend}
       className={className}
+      titleSize={style.titleSize}
       {...frame}
     >
-      <ChartContainer config={config} className={`${chartFocusRing} ${className ?? ""}`}>
+      <ChartContainer
+        config={shown}
+        className={`${chartFocusRing} ${container.tabular} ${className ?? ""}`}
+        style={container.style}
+        data-chart-preset={container["data-chart-preset"]}
+        data-chart-tone={container["data-chart-tone"]}
+      >
         <RechartsRadarChart
           accessibilityLayer
           title={typeof frame.title === "string" ? frame.title : label}
@@ -130,7 +158,7 @@ export function RadarChart<TData extends object>({
               <ChartTooltipContent
                 indicator="line"
                 formatter={
-                  valueFormatter ? tooltipRow(config, valueFormatter) : undefined
+                  valueFormatter ? tooltipRow(shown, valueFormatter) : undefined
                 }
               />
             }
@@ -139,7 +167,13 @@ export function RadarChart<TData extends object>({
             dataKey={index}
             tickFormatter={indexFormatter ?? ((value: string) => shorten(value, 10))}
           />
-          {grid === "none" ? null : <PolarGrid gridType={grid} />}
+          {grid === "none" ? null : (
+            <PolarGrid
+              gridType={grid}
+              strokeDasharray={style.gridDashed ? "3 3" : undefined}
+              strokeOpacity={style.gridOpacity}
+            />
+          )}
           {series.map((key) => (
             <Radar
               key={key}
@@ -148,10 +182,17 @@ export function RadarChart<TData extends object>({
               strokeWidth={strokeWidth}
               fill={`var(--color-${key})`}
               fillOpacity={filled ? fillOpacity : 0}
-              dot={showDots ? { r: 3, fillOpacity: 1 } : false}
+              dot={showDots ? { r: strokeWidth + 1, fillOpacity: 1 } : false}
+              {...animationProps(style)}
             />
           ))}
-          {showLegend ? <ChartLegend itemSorter={null} content={<ChartLegendContent />} /> : null}
+          {showLegend ? (
+            <ChartLegend
+              itemSorter={null}
+              verticalAlign={legendPosition}
+              content={<ChartLegendContent verticalAlign={legendPosition} />}
+            />
+          ) : null}
         </RechartsRadarChart>
       </ChartContainer>
     </ChartFrame>

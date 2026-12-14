@@ -1,0 +1,75 @@
+---
+title: Stilvorlagen
+description: Ein Prop für Diagramme in Forschung, Business, Marketing, Redaktion oder Dashboard, seriös oder verspielt.
+---
+
+Eine Abbildung im Paper, eine Folie für den Vorstand und ein Social-Media-Post unterscheiden sich in mehr als der
+Farbe: Linienstärke, Raster, Achsen, Zahlen, Beschriftungen und Bewegung. Statt fünfzig Einstellungen nimmt jedes
+Diagramm ein `preset` dafür, wofür es gedacht ist, und einen `tone` dafür, wie es wirken soll.
+
+<StylePresetsDemo />
+
+```tsx
+<BarChart data={data} config={config} index="month" preset="editorial" />
+<LineChart data={data} config={config} index="month" preset="research" tone="playful" />
+```
+
+## Vorlagen
+
+| Vorlage | Eigener Ton | Für | Was sie setzt |
+| --- | --- | --- | --- |
+| `research` | serious | Paper, Abschlussarbeiten | dünne Linien, eckige Ecken, Achsen mit Teilstrichen, schwaches gestricheltes Raster, Marker auf Linien, genaue Zahlen, Fehlerbalken wie in Fachzeitschriften, keine Bewegung |
+| `business` | neutral | Berichte, Folien | Wertebeschriftungen statt Werteachse, kompakte Zahlen (1,2 Mio.), kleiner Radius, Legende oben, ruhige Bewegung |
+| `marketing` | playful | Landingpages, Posts | kräftige Linien, runde Ecken, Verläufe, kein Raster, große Schrift, wenige Teilstriche, lebhafte Bewegung |
+| `editorial` | neutral | Artikel, Geschichten | großer Aussage-Titel, die erste Reihe farbig und die übrigen grau, leichtes gestricheltes Raster |
+| `dashboard` | neutral | Apps, Live-Ansichten | dicht, kleine Schrift, Werteachse, kompakte Zahlen, schnelle Aktualisierung |
+
+Eine Vorlage setzt nie Farben. Sie entscheidet, wie die aktive Palette genutzt wird, damit deine Palette, dein
+shadcn/ui-Theme und jedes Theme aus tweakcn weiter funktionieren. Nur `editorial` ändert die Nutzung der Palette:
+Die erste Reihe behält ihre Farbe, die übrigen nehmen das Grau von `--chart-muted` (oder eine Mischung aus
+`--muted-foreground` und dem Hintergrund).
+
+Jede Vorlage bringt auch Vorgaben für den Export mit: Formate, Größe, Pixeldichte, helles oder aktuelles Design,
+Quellen- und Hinweiszeile. Du liest sie mit `useChartStyle().export`.
+
+## Ton
+
+`tone="serious" | "neutral" | "playful"` verschiebt jede Vorlage: Jeder Schritt Richtung verspielt macht Linien
+kräftiger, Ecken runder, die Schrift etwas größer und die Bewegung lebhafter, mit Verläufen in Flächen; jeder
+Schritt Richtung seriös macht Linien dünner und Ecken eckiger und stoppt jede Bewegung. Ohne `tone` nutzt eine
+Vorlage ihren eigenen.
+
+## Für eine Seite oder die ganze App
+
+```tsx
+import { ChartStyleProvider } from "@/components/charts/chart-style"
+
+<ChartStyleProvider preset="dashboard" tone="serious" radius={0}>
+  {children}
+</ChartStyleProvider>
+```
+
+Der Provider nimmt ein `preset`, einen `tone` und jede einzelne Einstellung des Stils (`radius`, `strokeWidth`,
+`grid`, `numberFormat`, `legend`, ...). Provider lassen sich verschachteln; der innere gewinnt.
+
+## Welche Einstellung gewinnt
+
+Von schwach nach stark:
+
+1. die Vorgabe der Bibliothek (die Diagramme, wie sie ohne Vorlage aussehen)
+2. `ChartStyleProvider`
+3. `preset` und `tone` des Diagramms
+4. die eigenen Props des Diagramms: `radius`, `strokeWidth`, `showGrid`, `showLegend`, `showValueAxis`,
+   `showLabels`, `valueFormatter`, ...
+
+Zwei Feinheiten: Das `preset` des Diagramms ersetzt das des Providers, einzelne Einstellungen des Providers (deine
+Regeln für die ganze App, etwa `radius={0}`) bleiben aber darüber. Und die Einstellung für weniger Bewegung gewinnt
+immer: Mit `prefers-reduced-motion: reduce` bewegt sich kein Diagramm, egal was die Vorlage sagt.
+
+## Installieren
+
+```bash
+npx shadcn@latest add https://joulesspace.github.io/charts/r/chart-style.json
+```
+
+Jedes Diagramm installiert `chart-style.ts` mit; einzeln installierst du es für den Provider.

@@ -26,6 +26,16 @@ All notable changes to this project are documented here. The format loosely foll
 - CI on pushes and pull requests: lint, type check, build and a registry check (`pnpm registry:check`).
 - CI installs every registry item with `shadcn add` into a fresh Next.js app, then type-checks and builds it
   (`pnpm registry:install-check`).
+- Style presets on every chart: `preset="research" | "business" | "marketing" | "editorial" | "dashboard"` and
+  `tone="serious" | "neutral" | "playful"` set line weights, radius, grid and axes, density, type size, number
+  format, value labels, legend, motion and export defaults, never colours. `ChartStyleProvider` sets them for a
+  page or an app; the chart's own props still win, and reduced motion always wins. Registry item `chart-style`;
+  docs page "Style presets" with all five side by side, a tone switch and copy as code.
+- Palette tools (registry item `chart-palette`): import from shadcn/tweakcn CSS, Tailwind colour names or
+  `@theme`, design tokens JSON (W3C, Figma variables, Tokens Studio) and hex/OKLCH lists; a generator from one brand
+  colour; contrast checks against page and card background in light and dark; colour-vision checks (protanopia,
+  deuteranopia, tritanopia) with suggested fixes. A stable colour per series name (registry item `series-colors`).
+- Unit tests with `node --test` (`pnpm test`), also in CI.
 
 ### Changed
 - Default chart palette "Vivid" for the docs, checked for lightness, chroma, color-vision deficiency and contrast

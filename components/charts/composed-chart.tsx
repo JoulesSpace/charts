@@ -33,6 +33,18 @@ import {
 } from "@/components/charts/chart-frame"
 import { useChartIssues } from "@/components/charts/chart-messages"
 import { composedContract } from "@/lib/core/contracts/composed"
+import {
+  animationProps,
+  axisProps,
+  chartMargin,
+  containerProps,
+  gridProps,
+  showLegendFor,
+  styledConfig,
+  styleFormatter,
+  useChartStyle,
+  type ChartStyleProps,
+} from "@/components/charts/chart-style"
 
 type Key<TData> = Extract<keyof TData, string>
 
@@ -67,7 +79,8 @@ export type ComposedChartProps<TData extends object> = {
   rightValueFormatter?: (value: number) => string
   indexFormatter?: (value: string) => string
   className?: string
-} & ChartFrameProps
+} & ChartFrameProps &
+  ChartStyleProps
 
 export function ComposedChart<TData extends object>({
   data,
@@ -75,17 +88,30 @@ export function ComposedChart<TData extends object>({
   index,
   series,
   curve = "monotone",
-  strokeWidth = 2,
-  showGrid = true,
-  showLegend = false,
+  strokeWidth: ownStrokeWidth,
+  showGrid: ownGrid,
+  showLegend: ownLegend,
   showIndexAxis = true,
-  showValueAxis = true,
-  valueFormatter,
-  rightValueFormatter = valueFormatter,
+  showValueAxis: ownValueAxis,
+  valueFormatter: ownFormatter,
+  rightValueFormatter: ownRightFormatter,
   indexFormatter,
   className,
+  preset,
+  tone,
   ...frame
 }: ComposedChartProps<TData>) {
+  const style = useChartStyle({ preset, tone })
+  const strokeWidth = ownStrokeWidth ?? style.strokeWidth
+  const showGrid = ownGrid ?? style.grid !== "none"
+  const showLegend = showLegendFor(style, ownLegend, series.length)
+  // two measures in one chart need their scales: the value axes stay unless the chart turns them off
+  const showValueAxis = ownValueAxis ?? true
+  const valueFormatter = ownFormatter ?? styleFormatter(style)
+  const rightValueFormatter = ownRightFormatter ?? valueFormatter
+  const legendPosition = style.legend === "top" ? "top" : "bottom"
+  const shown = styledConfig(config, series.map((item) => item.key), style)
+  const container = containerProps(style)
   const keys = React.useMemo(() => series.map((item) => item.key), [series])
   const rows = React.useMemo(() => cleanRows(data, keys), [data, keys])
   const label = chartLabel("Composed chart", keys.map((key) => config[key]?.label ?? key))
@@ -106,31 +132,34 @@ export function ComposedChart<TData extends object>({
       empty={!hasValues(rows, keys)}
       legend={showLegend}
       className={className}
+      titleSize={style.titleSize}
       {...frame}
     >
-      <ChartContainer config={config} className={`${chartFocusRing} ${className ?? ""}`}>
+      <ChartContainer
+        config={shown}
+        className={`${chartFocusRing} ${container.tabular} ${className ?? ""}`}
+        style={container.style}
+        data-chart-preset={container["data-chart-preset"]}
+        data-chart-tone={container["data-chart-tone"]}
+      >
         <RechartsComposedChart
           accessibilityLayer
           title={typeof frame.title === "string" ? frame.title : label}
           desc={frame.description}
           data={rows}
-          margin={{ top: 8, right: 12, left: 12 }}
+          margin={chartMargin(style)}
         >
-          {showGrid ? <CartesianGrid vertical={false} /> : null}
+          {showGrid ? <CartesianGrid {...gridProps(style)} /> : null}
           <XAxis
             dataKey={index}
             hide={!showIndexAxis}
-            tickLine={false}
-            axisLine={false}
-            tickMargin={8}
+            {...axisProps(style, "index")}
             tickFormatter={indexFormatter ?? ((value: string) => shorten(value, 12))}
           />
           <YAxis
             yAxisId="left"
             hide={!showValueAxis}
-            tickLine={false}
-            axisLine={false}
-            tickMargin={8}
+            {...axisProps(style, "value")}
             width={48}
             tickFormatter={valueFormatter}
           />
@@ -139,9 +168,7 @@ export function ComposedChart<TData extends object>({
               yAxisId="right"
               orientation="right"
               hide={!showValueAxis}
-              tickLine={false}
-              axisLine={false}
-              tickMargin={8}
+              {...axisProps(style, "value")}
               width={48}
               tickFormatter={rightValueFormatter}
             />
@@ -159,7 +186,7 @@ export function ComposedChart<TData extends object>({
                       style={{ background: item.color }}
                     />
                     <span className="text-muted-foreground">
-                      {config[String(name)]?.label ?? String(name)}
+                      {shown[String(name)]?.label ?? String(name)}
                     </span>
                     <span className="ml-auto pl-4 font-mono font-medium tabular-nums">
                       {format(String(name))?.(Number(value)) ??
@@ -170,22 +197,28 @@ export function ComposedChart<TData extends object>({
               />
             }
           />
-          {showLegend ? <ChartLegend itemSorter={null} content={<ChartLegendContent />} /> : null}
+          {showLegend ? (
+            <ChartLegend
+              itemSorter={null}
+              verticalAlign={legendPosition}
+              content={<ChartLegendContent verticalAlign={legendPosition} />}
+            />
+          ) : null}
           {series.map(({ key, type, axis = "left", stack }) => {
             const color = `var(--color-${key})`
 
             if (type === "bar") {
               return (
-                <Bar key={key} dataKey={key} yAxisId={axis} stackId={stack} fill={color} radius={stack ? 0 : 6} />
+                <Bar key={key} dataKey={key} yAxisId={axis} stackId={stack} fill={color} radius={stack ? 0 : style.radius} {...animationProps(style)} />
               )
             }
             if (type === "area") {
               return (
-                <Area key={key} dataKey={key} yAxisId={axis} stackId={stack} type={curve} stroke={color} strokeWidth={strokeWidth} fill={color} fillOpacity={0.3} />
+                <Area key={key} dataKey={key} yAxisId={axis} stackId={stack} type={curve} stroke={color} strokeWidth={strokeWidth} fill={color} fillOpacity={style.areaOpacity ?? 0.3} {...animationProps(style)} />
               )
             }
             return (
-              <Line key={key} dataKey={key} yAxisId={axis} type={curve} stroke={color} strokeWidth={strokeWidth} dot={rows.length === 1 ? { r: 3, fill: color } : false} />
+              <Line key={key} dataKey={key} yAxisId={axis} type={curve} stroke={color} strokeWidth={strokeWidth} dot={rows.length === 1 || style.dots ? { r: strokeWidth + 1, fill: color } : false} {...animationProps(style)} />
             )
           })}
         </RechartsComposedChart>

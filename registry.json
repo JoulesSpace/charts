@@ -27,6 +27,11 @@
           "target": "components/charts/chart-frame.tsx"
         },
         {
+          "path": "components/charts/chart-style.ts",
+          "type": "registry:component",
+          "target": "components/charts/chart-style.ts"
+        },
+        {
           "path": "components/charts/chart-skeleton.tsx",
           "type": "registry:component",
           "target": "components/charts/chart-skeleton.tsx"
@@ -93,6 +98,11 @@
           "path": "components/charts/chart-frame.tsx",
           "type": "registry:component",
           "target": "components/charts/chart-frame.tsx"
+        },
+        {
+          "path": "components/charts/chart-style.ts",
+          "type": "registry:component",
+          "target": "components/charts/chart-style.ts"
         },
         {
           "path": "components/charts/chart-skeleton.tsx",
@@ -163,6 +173,11 @@
           "target": "components/charts/chart-frame.tsx"
         },
         {
+          "path": "components/charts/chart-style.ts",
+          "type": "registry:component",
+          "target": "components/charts/chart-style.ts"
+        },
+        {
           "path": "components/charts/chart-skeleton.tsx",
           "type": "registry:component",
           "target": "components/charts/chart-skeleton.tsx"
@@ -229,6 +244,11 @@
           "path": "components/charts/chart-frame.tsx",
           "type": "registry:component",
           "target": "components/charts/chart-frame.tsx"
+        },
+        {
+          "path": "components/charts/chart-style.ts",
+          "type": "registry:component",
+          "target": "components/charts/chart-style.ts"
         },
         {
           "path": "components/charts/chart-skeleton.tsx",
@@ -299,6 +319,11 @@
           "target": "components/charts/chart-frame.tsx"
         },
         {
+          "path": "components/charts/chart-style.ts",
+          "type": "registry:component",
+          "target": "components/charts/chart-style.ts"
+        },
+        {
           "path": "components/charts/chart-skeleton.tsx",
           "type": "registry:component",
           "target": "components/charts/chart-skeleton.tsx"
@@ -365,6 +390,11 @@
           "path": "components/charts/chart-frame.tsx",
           "type": "registry:component",
           "target": "components/charts/chart-frame.tsx"
+        },
+        {
+          "path": "components/charts/chart-style.ts",
+          "type": "registry:component",
+          "target": "components/charts/chart-style.ts"
         },
         {
           "path": "components/charts/chart-skeleton.tsx",
@@ -435,6 +465,11 @@
           "target": "components/charts/chart-frame.tsx"
         },
         {
+          "path": "components/charts/chart-style.ts",
+          "type": "registry:component",
+          "target": "components/charts/chart-style.ts"
+        },
+        {
           "path": "components/charts/chart-skeleton.tsx",
           "type": "registry:component",
           "target": "components/charts/chart-skeleton.tsx"
@@ -501,6 +536,11 @@
           "path": "components/charts/chart-frame.tsx",
           "type": "registry:component",
           "target": "components/charts/chart-frame.tsx"
+        },
+        {
+          "path": "components/charts/chart-style.ts",
+          "type": "registry:component",
+          "target": "components/charts/chart-style.ts"
         },
         {
           "path": "components/charts/chart-skeleton.tsx",
@@ -705,6 +745,11 @@
           "target": "components/charts/chart-frame.tsx"
         },
         {
+          "path": "components/charts/chart-style.ts",
+          "type": "registry:component",
+          "target": "components/charts/chart-style.ts"
+        },
+        {
           "path": "components/charts/chart-skeleton.tsx",
           "type": "registry:component",
           "target": "components/charts/chart-skeleton.tsx"
@@ -782,6 +827,22 @@
       ],
       "categories": [
         "charts"
+      ]
+    },
+    {
+      "name": "chart-style",
+      "type": "registry:component",
+      "title": "Chart Style",
+      "description": "Style presets for every chart: research, business, marketing, editorial and dashboard, each serious, neutral or playful. ChartStyleProvider sets them for a page or an app.",
+      "files": [
+        {
+          "path": "components/charts/chart-style.ts",
+          "type": "registry:component",
+          "target": "components/charts/chart-style.ts"
+        }
+      ],
+      "categories": [
+        "theming"
       ]
     },
     {

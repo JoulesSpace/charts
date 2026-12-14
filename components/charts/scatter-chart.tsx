@@ -27,6 +27,19 @@ import {
 } from "@/components/charts/chart-frame"
 import { useChartIssues } from "@/components/charts/chart-messages"
 import { scatterContract } from "@/lib/core/contracts/scatter"
+import {
+  animationProps,
+  axisProps,
+  chartMargin,
+  containerProps,
+  errorBarProps,
+  gridProps,
+  showLegendFor,
+  styledConfig,
+  styleFormatter,
+  useChartStyle,
+  type ChartStyleProps,
+} from "@/components/charts/chart-style"
 
 type Key<TData> = Extract<keyof TData, string>
 
@@ -54,7 +67,8 @@ export type ScatterChartProps<TData extends object> = {
   xFormatter?: (value: number) => string
   yFormatter?: (value: number) => string
   className?: string
-} & ChartFrameProps
+} & ChartFrameProps &
+  ChartStyleProps
 
 /** The color of a name: from the config, else one of the five chart tokens by position. */
 function colorOf(config: ChartConfig, name: string, position: number) {
@@ -73,13 +87,21 @@ export function ScatterChart<TData extends object>({
   group,
   xError,
   yError,
-  showGrid = true,
-  showLegend = false,
-  xFormatter = (value) => value.toLocaleString(),
-  yFormatter = (value) => value.toLocaleString(),
+  showGrid: ownGrid,
+  showLegend: ownLegend,
+  xFormatter: ownXFormatter,
+  yFormatter: ownYFormatter,
   className,
+  preset,
+  tone,
   ...frame
 }: ScatterChartProps<TData>) {
+  const style = useChartStyle({ preset, tone })
+  const plain = styleFormatter(style) ?? ((value: number) => value.toLocaleString())
+  const xFormatter = ownXFormatter ?? plain
+  const yFormatter = ownYFormatter ?? plain
+  const showGrid = ownGrid ?? style.grid !== "none"
+  const container = containerProps(style)
   // a point needs a finite x and y; rows without them are left out
   const points = React.useMemo(
     () =>
@@ -103,9 +125,12 @@ export function ScatterChart<TData extends object>({
     return [...byKey].map(([key, points]) => ({ key, points }))
   }, [points, group, y])
 
-  const label = (key: string) => config[key]?.label ?? key
+  const shown = styledConfig(config, groups.map((item) => item.key), style)
+  const showLegend = showLegendFor(style, ownLegend, groups.length)
+  const legendPosition = style.legend === "top" ? "top" : "bottom"
+  const label = (key: string) => shown[key]?.label ?? key
   const color = (key: string) =>
-    colorOf(config, key, Math.max(0, groups.findIndex((item) => item.key === key)))
+    colorOf(shown, key, Math.max(0, groups.findIndex((item) => item.key === key)))
 
   // arrow keys step through the points of the first group
   const { keyboard, tooltip } = useKeyboardTooltip(groups[0]?.points.length ?? 0)
@@ -124,31 +149,35 @@ export function ScatterChart<TData extends object>({
       empty={points.length === 0}
       legend={showLegend}
       className={className}
+      titleSize={style.titleSize}
       {...frame}
     >
-      <ChartContainer config={config} className={`${chartFocusRing} ${className ?? ""}`} {...keyboard}>
+      <ChartContainer
+        config={shown}
+        className={`${chartFocusRing} ${container.tabular} ${className ?? ""}`}
+        style={container.style}
+        data-chart-preset={container["data-chart-preset"]}
+        data-chart-tone={container["data-chart-tone"]}
+        {...keyboard}
+      >
         <RechartsScatterChart
           accessibilityLayer
           title={typeof frame.title === "string" ? frame.title : name}
           desc={frame.description}
-          margin={{ top: 8, right: 12, left: 12 }}
+          margin={chartMargin(style)}
         >
-          {showGrid ? <CartesianGrid /> : null}
+          {showGrid ? <CartesianGrid {...gridProps(style)} horizontal vertical /> : null}
           <XAxis
             type="number"
             dataKey={x}
-            tickLine={false}
-            axisLine={false}
-            tickMargin={8}
+            {...axisProps(style, "index")}
             tickFormatter={xFormatter}
             domain={["auto", "auto"]}
           />
           <YAxis
             type="number"
             dataKey={y}
-            tickLine={false}
-            axisLine={false}
-            tickMargin={8}
+            {...axisProps(style, "value")}
             width={48}
             tickFormatter={yFormatter}
             domain={["auto", "auto"]}
@@ -189,7 +218,13 @@ export function ScatterChart<TData extends object>({
               )
             }}
           />
-          {showLegend ? <ChartLegend itemSorter={null} content={<ChartLegendContent />} /> : null}
+          {showLegend ? (
+            <ChartLegend
+              itemSorter={null}
+              verticalAlign={legendPosition}
+              content={<ChartLegendContent verticalAlign={legendPosition} />}
+            />
+          ) : null}
           {groups.map(({ key, points }) => (
             <Scatter
               key={key}
@@ -198,12 +233,13 @@ export function ScatterChart<TData extends object>({
               data={points}
               fill={color(key)}
               fillOpacity={size ? 0.6 : 1}
+              {...animationProps(style)}
             >
               {xError ? (
-                <ErrorBar dataKey={xError} direction="x" width={4} strokeWidth={1.5} stroke={color(key)} />
+                <ErrorBar dataKey={xError} direction="x" {...errorBarProps(style, color(key))} />
               ) : null}
               {yError ? (
-                <ErrorBar dataKey={yError} direction="y" width={4} strokeWidth={1.5} stroke={color(key)} />
+                <ErrorBar dataKey={yError} direction="y" {...errorBarProps(style, color(key))} />
               ) : null}
             </Scatter>
           ))}

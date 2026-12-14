@@ -32,6 +32,18 @@ import {
 } from "@/components/charts/chart-frame"
 import { useChartIssues } from "@/components/charts/chart-messages"
 import { areaContract } from "@/lib/core/contracts/area"
+import {
+  animationProps,
+  axisProps,
+  chartMargin,
+  containerProps,
+  gridProps,
+  showLegendFor,
+  styledConfig,
+  styleFormatter,
+  useChartStyle,
+  type ChartStyleProps,
+} from "@/components/charts/chart-style"
 
 type Key<TData> = Extract<keyof TData, string>
 
@@ -65,7 +77,8 @@ export type AreaChartProps<TData extends object> = {
   /** Formats the ticks of the index axis. */
   indexFormatter?: (value: string) => string
   className?: string
-} & ChartFrameProps
+} & ChartFrameProps &
+  ChartStyleProps
 
 /** One tooltip row with a formatted value, in the look of the default row. */
 function tooltipRow(
@@ -101,19 +114,34 @@ export function AreaChart<TData extends object>({
   series = Object.keys(config) as Key<TData>[],
   stack = "none",
   curve = "monotone",
-  gradient = false,
-  showDots = false,
-  strokeWidth = 2,
-  fillOpacity = 0.4,
-  showGrid = true,
-  showLegend = false,
+  gradient: ownGradient,
+  showDots: ownDots,
+  strokeWidth: ownStrokeWidth,
+  fillOpacity: ownFillOpacity,
+  showGrid: ownGrid,
+  showLegend: ownLegend,
   showIndexAxis = true,
-  showValueAxis = false,
-  valueFormatter,
+  showValueAxis: ownValueAxis,
+  valueFormatter: ownFormatter,
   indexFormatter,
   className,
+  preset,
+  tone,
   ...frame
 }: AreaChartProps<TData>) {
+  const style = useChartStyle({ preset, tone })
+  const gradient = ownGradient ?? style.areaFill === "gradient"
+  const showDots = ownDots ?? style.dots
+  const strokeWidth = ownStrokeWidth ?? style.strokeWidth
+  const fillOpacity = ownFillOpacity ?? style.areaOpacity ?? 0.4
+  const showGrid = ownGrid ?? style.grid !== "none"
+  const showLegend = showLegendFor(style, ownLegend, series.length)
+  // a preset that labels values instead of an axis cannot label every point: the axis stays
+  const showValueAxis = ownValueAxis ?? (style.valueAxis || style.valueLabels === true)
+  const valueFormatter = ownFormatter ?? styleFormatter(style)
+  const legendPosition = style.legend === "top" ? "top" : "bottom"
+  const shown = styledConfig(config, series, style)
+  const container = containerProps(style)
   const rows = React.useMemo(() => cleanRows(data, series), [data, series])
   const label = chartLabel("Area chart", series.map((key) => config[key]?.label ?? key))
   // a single point, or one between two gaps, draws no area, so the points get dots
@@ -132,16 +160,23 @@ export function AreaChart<TData extends object>({
       empty={!hasValues(rows, series)}
       legend={showLegend}
       className={className}
+      titleSize={style.titleSize}
       {...frame}
     >
-      <ChartContainer config={config} className={`${chartFocusRing} ${className ?? ""}`}>
+      <ChartContainer
+        config={shown}
+        className={`${chartFocusRing} ${container.tabular} ${className ?? ""}`}
+        style={container.style}
+        data-chart-preset={container["data-chart-preset"]}
+        data-chart-tone={container["data-chart-tone"]}
+      >
         <RechartsAreaChart
           accessibilityLayer
           title={typeof frame.title === "string" ? frame.title : label}
           desc={frame.description}
           data={rows}
           stackOffset={percent ? "expand" : undefined}
-          margin={{ top: 8, right: 12, left: 12 }}
+          margin={chartMargin(style)}
         >
           {gradient ? (
             <defs>
@@ -153,20 +188,16 @@ export function AreaChart<TData extends object>({
               ))}
             </defs>
           ) : null}
-          {showGrid ? <CartesianGrid vertical={false} /> : null}
+          {showGrid ? <CartesianGrid {...gridProps(style)} /> : null}
           <XAxis
             dataKey={index}
             hide={!showIndexAxis}
-            tickLine={false}
-            axisLine={false}
-            tickMargin={8}
+            {...axisProps(style, "index")}
             tickFormatter={indexFormatter ?? ((value: string) => shorten(value, 12))}
           />
           <YAxis
             hide={!showValueAxis}
-            tickLine={false}
-            axisLine={false}
-            tickMargin={8}
+            {...axisProps(style, "value")}
             width={48}
             tickFormatter={
               percent
@@ -182,12 +213,18 @@ export function AreaChart<TData extends object>({
               <ChartTooltipContent
                 indicator="line"
                 formatter={
-                  valueFormatter ? tooltipRow(config, valueFormatter) : undefined
+                  valueFormatter ? tooltipRow(shown, valueFormatter) : undefined
                 }
               />
             }
           />
-          {showLegend ? <ChartLegend itemSorter={null} content={<ChartLegendContent />} /> : null}
+          {showLegend ? (
+            <ChartLegend
+              itemSorter={null}
+              verticalAlign={legendPosition}
+              content={<ChartLegendContent verticalAlign={legendPosition} />}
+            />
+          ) : null}
           {series.map((key) => (
             <Area
               key={key}
@@ -198,7 +235,8 @@ export function AreaChart<TData extends object>({
               strokeWidth={strokeWidth}
               fill={gradient ? `url(#${id}-${key})` : `var(--color-${key})`}
               fillOpacity={gradient ? 1 : fillOpacity}
-              dot={dots ? { r: 3, fillOpacity: 1 } : false}
+              dot={dots ? { r: strokeWidth + 1, fillOpacity: 1 } : false}
+              {...animationProps(style)}
             />
           ))}
         </RechartsAreaChart>
