@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { useActiveTooltipDataPoints } from "recharts"
 
 import { useChartProblem, useEmptyMessage } from "@/components/charts/chart-messages"
 import { ChartSkeleton, type ChartSkeletonKind } from "@/components/charts/chart-skeleton"
@@ -247,4 +248,42 @@ export function shorten(value: unknown, max = 14) {
 export function chartLabel(type: string, labels: readonly React.ReactNode[]) {
   const names = labels.filter((label): label is string | number => typeof label === "string" || typeof label === "number")
   return names.length ? `${type}: ${names.join(", ")}` : type
+}
+
+/**
+ * Select a category of a chart with a click, or with Enter or Space on the one the arrow keys point at, for linked
+ * charts (one filter for several charts). `selected` mutes every other category; empty or missing mutes nothing.
+ */
+export type ChartSelectProps = {
+  /** Called with the category (bar chart) or slice name (pie chart) that was clicked or chosen with the keyboard. */
+  onSelect?: (value: string) => void
+  /** The selected categories or slices: the rest is drawn faint. */
+  selected?: readonly string[]
+}
+
+/** Remembers the data row the tooltip points at, so Enter can select it. Renders nothing; place it inside the chart. */
+export function ChartActiveRow({ rowRef }: { rowRef: React.RefObject<object | undefined> }) {
+  const points = useActiveTooltipDataPoints<object>()
+  React.useEffect(() => {
+    rowRef.current = points?.[0]
+  }, [points, rowRef])
+  return null
+}
+
+/** Opacity of a category under a selection: full when selected or when nothing is. */
+export function selectOpacity(selected: readonly string[] | undefined, value: unknown) {
+  return !selected?.length || selected.includes(String(value)) ? 1 : 0.25
+}
+
+/** The keyboard part of `onSelect`: Enter or Space selects the row the tooltip points at. */
+export function useChartSelect(onSelect: ((value: string) => void) | undefined, key: string) {
+  const rowRef = React.useRef<object | undefined>(undefined)
+  const onKeyDown = (event: React.KeyboardEvent) => {
+    if (!onSelect || (event.key !== "Enter" && event.key !== " ")) return
+    const value = (rowRef.current as Record<string, unknown> | undefined)?.[key]
+    if (value === undefined || value === null) return
+    event.preventDefault()
+    onSelect(String(value))
+  }
+  return { rowRef, onKeyDown, active: Boolean(onSelect) }
 }

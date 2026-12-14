@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { Label, Pie, PieChart as RechartsPieChart } from "recharts"
+import { Cell, Label, Pie, PieChart as RechartsPieChart } from "recharts"
 
 import {
   ChartContainer,
@@ -12,12 +12,16 @@ import {
   type ChartConfig,
 } from "@/components/ui/chart"
 import {
+  ChartActiveRow,
   ChartFrame,
   chartFocusRing,
   chartLabel,
   hasValues,
+  selectOpacity,
+  useChartSelect,
   useKeyboardTooltip,
   type ChartFrameProps,
+  type ChartSelectProps,
 } from "@/components/charts/chart-frame"
 import { useChartIssues } from "@/components/charts/chart-messages"
 import { pieContract } from "@/lib/core/contracts/pie"
@@ -53,6 +57,7 @@ export type PieChartProps<TData extends object> = {
   valueFormatter?: (value: number) => string
   className?: string
 } & ChartFrameProps &
+  ChartSelectProps &
   ChartStyleProps
 
 /** The color of a name: from the config, else one of the five chart tokens by position. */
@@ -76,6 +81,8 @@ export function PieChart<TData extends object>({
   className,
   preset,
   tone,
+  onSelect,
+  selected,
   ...frame
 }: PieChartProps<TData>) {
   const style = useChartStyle({ preset, tone })
@@ -115,6 +122,12 @@ export function PieChart<TData extends object>({
     slices.map((row) => config[String(row[nameKey])]?.label ?? String(row[nameKey]))
   )
 
+  const select = useChartSelect(onSelect, nameKey)
+  const onKeyDown = (event: React.KeyboardEvent) => {
+    select.onKeyDown(event)
+    if (!event.defaultPrevented) keyboard.onKeyDown(event)
+  }
+
   const issues = useChartIssues(pieContract, { data, config, nameKey, valueKey })
 
   return (
@@ -135,12 +148,14 @@ export function PieChart<TData extends object>({
         data-chart-preset={container["data-chart-preset"]}
         data-chart-tone={container["data-chart-tone"]}
         {...keyboard}
+        onKeyDown={onKeyDown}
       >
         <RechartsPieChart
           accessibilityLayer
           title={typeof frame.title === "string" ? frame.title : label}
           desc={frame.description}
         >
+          {select.active ? <ChartActiveRow rowRef={select.rowRef} /> : null}
           <ChartTooltip
             {...tooltip}
             cursor={false}
@@ -182,7 +197,19 @@ export function PieChart<TData extends object>({
                 : false
             }
             labelLine={false}
+            onClick={
+              onSelect
+                ? (entry: { payload?: Record<string, unknown>; name?: unknown }) =>
+                    onSelect(String(entry.payload?.[nameKey] ?? entry.name))
+                : undefined
+            }
+            style={onSelect ? { cursor: "pointer" } : undefined}
           >
+            {selected?.length
+              ? slices.map((row, position) => (
+                  <Cell key={position} fill={row.fill} fillOpacity={selectOpacity(selected, row[nameKey])} />
+                ))
+              : null}
             {donut && centerLabel ? (
               <Label
                 content={({ viewBox }) => {

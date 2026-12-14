@@ -6,6 +6,7 @@ import {
   Bar,
   BarChart as RechartsBarChart,
   CartesianGrid,
+  Cell,
   ErrorBar,
   LabelList,
   ReferenceLine,
@@ -22,14 +23,18 @@ import {
   type ChartConfig,
 } from "@/components/ui/chart"
 import {
+  ChartActiveRow,
   ChartFrame,
   chartFocusRing,
   chartLabel,
   cleanRows,
   hasNegatives,
   hasValues,
+  selectOpacity,
   shorten,
+  useChartSelect,
   type ChartFrameProps,
+  type ChartSelectProps,
 } from "@/components/charts/chart-frame"
 import { useChartIssues } from "@/components/charts/chart-messages"
 import { barContract } from "@/lib/core/contracts/bar"
@@ -83,6 +88,7 @@ export type BarChartProps<TData extends object> = {
   indexFormatter?: (value: string) => string
   className?: string
 } & ChartFrameProps &
+  ChartSelectProps &
   ChartStyleProps
 
 /** One tooltip row with a formatted value, in the look of the default row. */
@@ -131,6 +137,8 @@ export function BarChart<TData extends object>({
   className,
   preset,
   tone,
+  onSelect,
+  selected,
   ...frame
 }: BarChartProps<TData>) {
   const style = useChartStyle({ preset, tone })
@@ -169,6 +177,9 @@ export function BarChart<TData extends object>({
     tickFormatter: valueFormatter,
   }
 
+  const select = useChartSelect(onSelect, index)
+  const muted = Boolean(selected?.length)
+
   const issues = useChartIssues(barContract, { data, config, index, series, errors, orientation, radius })
 
   return (
@@ -188,6 +199,7 @@ export function BarChart<TData extends object>({
         style={container.style}
         data-chart-preset={container["data-chart-preset"]}
         data-chart-tone={container["data-chart-tone"]}
+        onKeyDown={select.active ? select.onKeyDown : undefined}
       >
         <RechartsBarChart
           accessibilityLayer
@@ -200,7 +212,11 @@ export function BarChart<TData extends object>({
             top: showLabels && !horizontal ? 20 : 0,
             right: showLabels && horizontal ? 40 : 0,
           })}
+          // a click anywhere in a category's band selects it: a big target, also for a thumb
+          onClick={onSelect ? (state) => state?.activeLabel != null && onSelect(String(state.activeLabel)) : undefined}
+          style={onSelect ? { cursor: "pointer" } : undefined}
         >
+          {select.active ? <ChartActiveRow rowRef={select.rowRef} /> : null}
           {showGrid ? (
             <CartesianGrid {...gridProps(style, horizontal ? "x" : "y")} />
           ) : null}
@@ -262,6 +278,11 @@ export function BarChart<TData extends object>({
                         : [radius, radius, 0, 0]
                 }
               >
+                {muted
+                  ? rows.map((row, position) => (
+                      <Cell key={position} fillOpacity={selectOpacity(selected, row[index])} />
+                    ))
+                  : null}
                 {showLabels && (!stacked || last) ? (
                   <LabelList
                     dataKey={key}
