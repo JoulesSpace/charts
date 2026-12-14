@@ -891,6 +891,306 @@
       "categories": [
         "theming"
       ]
+    },
+    {
+      "name": "chart-core",
+      "type": "registry:lib",
+      "title": "Chart data core",
+      "description": "Data types, chart contracts, type detection, CSV reader, validation, error catalogue and auto-select, without React.",
+      "files": [
+        {
+          "path": "lib/core/data-types.ts",
+          "type": "registry:lib",
+          "target": "lib/core/data-types.ts"
+        },
+        {
+          "path": "lib/core/define.ts",
+          "type": "registry:lib",
+          "target": "lib/core/define.ts"
+        },
+        {
+          "path": "lib/core/catalogue.ts",
+          "type": "registry:lib",
+          "target": "lib/core/catalogue.ts"
+        },
+        {
+          "path": "lib/core/validate.ts",
+          "type": "registry:lib",
+          "target": "lib/core/validate.ts"
+        },
+        {
+          "path": "lib/core/csv.ts",
+          "type": "registry:lib",
+          "target": "lib/core/csv.ts"
+        },
+        {
+          "path": "lib/core/reasons.ts",
+          "type": "registry:lib",
+          "target": "lib/core/reasons.ts"
+        },
+        {
+          "path": "lib/core/geo-names.ts",
+          "type": "registry:lib",
+          "target": "lib/core/geo-names.ts"
+        },
+        {
+          "path": "lib/core/detect.ts",
+          "type": "registry:lib",
+          "target": "lib/core/detect.ts"
+        },
+        {
+          "path": "lib/core/rank.ts",
+          "type": "registry:lib",
+          "target": "lib/core/rank.ts"
+        },
+        {
+          "path": "lib/core/schema.ts",
+          "type": "registry:lib",
+          "target": "lib/core/schema.ts"
+        },
+        {
+          "path": "lib/core/all-contracts.ts",
+          "type": "registry:lib",
+          "target": "lib/core/all-contracts.ts"
+        },
+        {
+          "path": "lib/core/index.ts",
+          "type": "registry:lib",
+          "target": "lib/core/index.ts"
+        },
+        {
+          "path": "lib/core/contracts/shared.ts",
+          "type": "registry:lib",
+          "target": "lib/core/contracts/shared.ts"
+        },
+        {
+          "path": "lib/core/contracts/area.ts",
+          "type": "registry:lib",
+          "target": "lib/core/contracts/area.ts"
+        },
+        {
+          "path": "lib/core/contracts/bar.ts",
+          "type": "registry:lib",
+          "target": "lib/core/contracts/bar.ts"
+        },
+        {
+          "path": "lib/core/contracts/line.ts",
+          "type": "registry:lib",
+          "target": "lib/core/contracts/line.ts"
+        },
+        {
+          "path": "lib/core/contracts/pie.ts",
+          "type": "registry:lib",
+          "target": "lib/core/contracts/pie.ts"
+        },
+        {
+          "path": "lib/core/contracts/radar.ts",
+          "type": "registry:lib",
+          "target": "lib/core/contracts/radar.ts"
+        },
+        {
+          "path": "lib/core/contracts/radial.ts",
+          "type": "registry:lib",
+          "target": "lib/core/contracts/radial.ts"
+        },
+        {
+          "path": "lib/core/contracts/composed.ts",
+          "type": "registry:lib",
+          "target": "lib/core/contracts/composed.ts"
+        },
+        {
+          "path": "lib/core/contracts/scatter.ts",
+          "type": "registry:lib",
+          "target": "lib/core/contracts/scatter.ts"
+        }
+      ],
+      "categories": [
+        "data"
+      ]
+    },
+    {
+      "name": "auto-chart",
+      "type": "registry:component",
+      "title": "Auto Chart",
+      "description": "Data in, the best chart out, with the reason shown.",
+      "dependencies": [
+        "recharts"
+      ],
+      "registryDependencies": [
+        "chart",
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "components/charts/auto-chart.tsx",
+          "type": "registry:component",
+          "target": "components/charts/auto-chart.tsx"
+        },
+        {
+          "path": "components/charts/area-chart.tsx",
+          "type": "registry:component",
+          "target": "components/charts/area-chart.tsx"
+        },
+        {
+          "path": "components/charts/bar-chart.tsx",
+          "type": "registry:component",
+          "target": "components/charts/bar-chart.tsx"
+        },
+        {
+          "path": "components/charts/line-chart.tsx",
+          "type": "registry:component",
+          "target": "components/charts/line-chart.tsx"
+        },
+        {
+          "path": "components/charts/pie-chart.tsx",
+          "type": "registry:component",
+          "target": "components/charts/pie-chart.tsx"
+        },
+        {
+          "path": "components/charts/radar-chart.tsx",
+          "type": "registry:component",
+          "target": "components/charts/radar-chart.tsx"
+        },
+        {
+          "path": "components/charts/radial-chart.tsx",
+          "type": "registry:component",
+          "target": "components/charts/radial-chart.tsx"
+        },
+        {
+          "path": "components/charts/composed-chart.tsx",
+          "type": "registry:component",
+          "target": "components/charts/composed-chart.tsx"
+        },
+        {
+          "path": "components/charts/scatter-chart.tsx",
+          "type": "registry:component",
+          "target": "components/charts/scatter-chart.tsx"
+        },
+        {
+          "path": "components/charts/chart-frame.tsx",
+          "type": "registry:component",
+          "target": "components/charts/chart-frame.tsx"
+        },
+        {
+          "path": "components/charts/chart-skeleton.tsx",
+          "type": "registry:component",
+          "target": "components/charts/chart-skeleton.tsx"
+        },
+        {
+          "path": "components/charts/chart-messages.tsx",
+          "type": "registry:component",
+          "target": "components/charts/chart-messages.tsx"
+        },
+        {
+          "path": "lib/core/data-types.ts",
+          "type": "registry:lib",
+          "target": "lib/core/data-types.ts"
+        },
+        {
+          "path": "lib/core/define.ts",
+          "type": "registry:lib",
+          "target": "lib/core/define.ts"
+        },
+        {
+          "path": "lib/core/catalogue.ts",
+          "type": "registry:lib",
+          "target": "lib/core/catalogue.ts"
+        },
+        {
+          "path": "lib/core/validate.ts",
+          "type": "registry:lib",
+          "target": "lib/core/validate.ts"
+        },
+        {
+          "path": "lib/core/csv.ts",
+          "type": "registry:lib",
+          "target": "lib/core/csv.ts"
+        },
+        {
+          "path": "lib/core/reasons.ts",
+          "type": "registry:lib",
+          "target": "lib/core/reasons.ts"
+        },
+        {
+          "path": "lib/core/geo-names.ts",
+          "type": "registry:lib",
+          "target": "lib/core/geo-names.ts"
+        },
+        {
+          "path": "lib/core/detect.ts",
+          "type": "registry:lib",
+          "target": "lib/core/detect.ts"
+        },
+        {
+          "path": "lib/core/rank.ts",
+          "type": "registry:lib",
+          "target": "lib/core/rank.ts"
+        },
+        {
+          "path": "lib/core/schema.ts",
+          "type": "registry:lib",
+          "target": "lib/core/schema.ts"
+        },
+        {
+          "path": "lib/core/all-contracts.ts",
+          "type": "registry:lib",
+          "target": "lib/core/all-contracts.ts"
+        },
+        {
+          "path": "lib/core/index.ts",
+          "type": "registry:lib",
+          "target": "lib/core/index.ts"
+        },
+        {
+          "path": "lib/core/contracts/shared.ts",
+          "type": "registry:lib",
+          "target": "lib/core/contracts/shared.ts"
+        },
+        {
+          "path": "lib/core/contracts/area.ts",
+          "type": "registry:lib",
+          "target": "lib/core/contracts/area.ts"
+        },
+        {
+          "path": "lib/core/contracts/bar.ts",
+          "type": "registry:lib",
+          "target": "lib/core/contracts/bar.ts"
+        },
+        {
+          "path": "lib/core/contracts/line.ts",
+          "type": "registry:lib",
+          "target": "lib/core/contracts/line.ts"
+        },
+        {
+          "path": "lib/core/contracts/pie.ts",
+          "type": "registry:lib",
+          "target": "lib/core/contracts/pie.ts"
+        },
+        {
+          "path": "lib/core/contracts/radar.ts",
+          "type": "registry:lib",
+          "target": "lib/core/contracts/radar.ts"
+        },
+        {
+          "path": "lib/core/contracts/radial.ts",
+          "type": "registry:lib",
+          "target": "lib/core/contracts/radial.ts"
+        },
+        {
+          "path": "lib/core/contracts/composed.ts",
+          "type": "registry:lib",
+          "target": "lib/core/contracts/composed.ts"
+        },
+        {
+          "path": "lib/core/contracts/scatter.ts",
+          "type": "registry:lib",
+          "target": "lib/core/contracts/scatter.ts"
+        }
+      ],
+      "categories": [
+        "charts",
+        "data"
+      ]
     }
   ]
 }
