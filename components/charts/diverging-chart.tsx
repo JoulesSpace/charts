@@ -342,7 +342,7 @@ export function DivergingChart<TData extends object>({
                 stackId={single ? undefined : "diverging"}
                 fill={shown[key]?.color}
                 {...animationProps(style)}
-                radius={single ? radius : key === outerLeft ? [radius, 0, 0, radius] : key === outerRight ? [0, radius, radius, 0] : 0}
+                radius={single ? radius : key === outerLeft || key === outerRight ? [0, radius, radius, 0] : 0}
               >
                 {single || muted || highlighted.size
                   ? rows.map((row, position) => (

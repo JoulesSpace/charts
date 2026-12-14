@@ -246,14 +246,15 @@ export function PyramidChart<TData extends object>({
           {showLegend ? (
             <ChartLegend itemSorter={null} verticalAlign={legendPosition} content={<ChartLegendList config={config} verticalAlign={legendPosition} />} />
           ) : null}
-          {[left, right].filter(Boolean).map((key, side) => (
+          {[left, right].filter(Boolean).map((key) => (
             <Bar
               key={key}
               dataKey={key}
               stackId="pyramid"
               fill={`var(--color-${key})`}
               {...animationProps(style)}
-              radius={side === 0 ? [radius, 0, 0, radius] : [0, radius, radius, 0]}
+              // Recharts draws a negative bar mirrored, so the left side rounds the same corners as the right: its outer end
+              radius={[0, radius, radius, 0]}
             >
               {muted ? rows.map((row, position) => <Cell key={position} fillOpacity={selectOpacity(selected, row[index])} />) : null}
               {showLabels ? <LabelList dataKey={key} content={<OuterLabel formatter={valueFormatter} fontSize={style.fontSize} />} /> : null}
