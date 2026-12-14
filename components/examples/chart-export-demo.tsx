@@ -29,7 +29,18 @@ type Row = (typeof sample)[number]
 const sizes: ChartExportSize[] = ["1:1", "4:5", "9:16", "16:9"]
 const title = "Solar passed wind in 2023"
 
-function ExportSizes({ data, ...props }: Partial<Omit<ChartCardProps, "data">> & { data: Row[] }) {
+type DemoProps = Partial<Omit<ChartCardProps, "data">> & {
+  data?: Row[]
+  /** The config of the chart inside the card. */
+  chartConfig?: ChartConfig
+  /** The texts of the buttons below the card; `{size}` stands for the shape. */
+  buttons?: { preview: string; drawing: string; download: string }
+}
+
+const englishButtons = { preview: "Preview all four sizes", drawing: "Drawing...", download: "Download {size} as PNG" }
+
+function ExportSizes({ data = sample, chartConfig = config, buttons = englishButtons, ...props }: DemoProps) {
+  const name = typeof props.title === "string" ? props.title : title
   const card = React.useRef<ChartCardExport>(null)
   const [previews, setPreviews] = React.useState<{ size: ChartExportSize; src: string }[]>([])
   const [busy, setBusy] = React.useState(false)
@@ -49,7 +60,7 @@ function ExportSizes({ data, ...props }: Partial<Omit<ChartCardProps, "data">> &
 
   async function download(size: ChartExportSize) {
     const picture = await card.current?.picture({ size, credit: true })
-    if (picture) await downloadPicture(picture, "png", `${fileNameFor(title)}-${size.replace(":", "x")}`)
+    if (picture) await downloadPicture(picture, "png", `${fileNameFor(name)}-${size.replace(":", "x")}`)
   }
 
   return (
@@ -61,10 +72,10 @@ function ExportSizes({ data, ...props }: Partial<Omit<ChartCardProps, "data">> &
         source="Source: sample data, made up for this example"
         {...props}
       >
-        <AreaChart data={data} config={config} index="year" showLegend showValueAxis />
+        <AreaChart data={data} config={chartConfig} index="year" showLegend showValueAxis />
       </ChartCard>
       <Button variant="outline" className="self-start" disabled={busy} onClick={preview}>
-        {busy ? "Drawing..." : "Preview all four sizes"}
+        {busy ? buttons.drawing : buttons.preview}
       </Button>
       {previews.length ? (
         <div className="grid grid-cols-2 items-end gap-3 sm:grid-cols-4">
@@ -74,10 +85,10 @@ function ExportSizes({ data, ...props }: Partial<Omit<ChartCardProps, "data">> &
               type="button"
               onClick={() => download(size)}
               className="flex flex-col items-center gap-1 rounded-md text-xs text-muted-foreground"
-              title={`Download ${size} as PNG`}
+              title={buttons.download.replace("{size}", size)}
             >
               {/* eslint-disable-next-line @next/next/no-img-element -- a generated picture, not a page asset */}
-              <img src={src} alt={`${title}, ${size}`} className="w-full rounded border shadow-xs" />
+              <img src={src} alt={`${name}, ${size}`} className="w-full rounded border shadow-xs" />
               {size}
             </button>
           ))}
@@ -88,6 +99,6 @@ function ExportSizes({ data, ...props }: Partial<Omit<ChartCardProps, "data">> &
 }
 
 /** Pictures in four shapes from your own buttons, through the card's `exportRef`. */
-export function ChartExportDemo({ data = sample, ...props }: Partial<Omit<ChartCardProps, "data">> & { data?: Row[] }) {
-  return <ExportSizes data={data} {...props} />
+export function ChartExportDemo(props: DemoProps) {
+  return <ExportSizes {...props} />
 }

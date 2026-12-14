@@ -3,7 +3,7 @@
 import * as React from "react"
 
 import { MotionChart } from "@/components/charts/motion-chart"
-import { TimelinePlayer } from "@/components/charts/timeline-player"
+import { TimelinePlayer, type TimelinePlayerLabels } from "@/components/charts/timeline-player"
 import { useTimeline } from "@/components/charts/use-timeline"
 import type { Frame, Mark } from "@/lib/core/motion/frame"
 import { timelineFrame } from "@/lib/core/motion/frame"
@@ -34,23 +34,31 @@ function stateFrame(rows: Row[], state: (typeof states)[number], width: number, 
 
 const timeline = buildTimeline({ count: states.length, hold: 1, transition: 0.9 })
 
-function Morph({ data }: { data: Row[] }) {
+type DemoProps = {
+  data?: Row[]
+  /** What the drawing shows, for screen readers. */
+  label?: string
+  /** The texts of the player's buttons. */
+  labels?: Partial<TimelinePlayerLabels>
+}
+
+function Morph({ data = sample, label = "Four items changing rank over three states", labels }: DemoProps) {
   const player = useTimeline({ duration: timeline.duration, loop: true })
   return (
     <div className="grid w-full gap-2">
       <MotionChart
-        label="Four items changing rank over three states"
+        label={label}
         className="aspect-[2/1]"
         frame={({ width, height }) =>
           timelineFrame(states.map((state) => stateFrame(data, state, width, height)), timeline, player.time, { easing: "back-out" })
         }
       />
-      <TimelinePlayer player={player} />
+      <TimelinePlayer player={player} labels={labels} />
     </div>
   )
 }
 
 /** The building blocks: keyed marks per state, a timeline, a frame for any time, a player. */
-export function MotionChartDemo({ data = sample }: { data?: Row[] }) {
-  return <Morph data={data} />
+export function MotionChartDemo(props: DemoProps) {
+  return <Morph {...props} />
 }

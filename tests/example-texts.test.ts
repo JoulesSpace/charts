@@ -97,6 +97,63 @@ describe("German texts of the motion examples", () => {
   })
 })
 
+describe("German texts of the chart examples", () => {
+  const charts = readdirSync("components/examples")
+    .filter((file) => !/^(bar-race|line-race|tile-map)/.test(file))
+    .map((file) => file.replace(/\.tsx$/, ""))
+  // labels that read the same in German
+  const same = /^(\d{4}|Desktop|Wind|Solar|Chrome|Safari|Firefox|Edge|Anna|Ben|Neutral|Support|Design|Chat|Remote|Plan|Change|Score|Response)$/
+
+  test("every chart example has German texts for its text props and its English config labels", () => {
+    assert.ok(charts.length >= 60)
+    for (const name of charts) {
+      const code = read(`components/examples/${name}.tsx`)
+      const texts = examplesGerman[name]
+      const labels = configKeys(code).flatMap((key) => {
+        const label = new RegExp(`^\\s+(?:"${key}"|${key}): \\{ label: "([^"]*)"`, "m").exec(code)?.[1]
+        return label && !same.test(label) ? [[key, label]] : []
+      })
+      if (!labels.length && !textProps(code).length) continue
+      assert.ok(texts, `${name}: no German texts in lib/examples-german-charts.ts`)
+      for (const prop of textProps(code)) assert.ok(texts[prop as keyof ExampleTexts], `${name}: German ${prop} missing`)
+      for (const [key, label] of labels) {
+        const chartConfig = texts.props?.chartConfig as Record<string, { label?: string }> | undefined
+        assert.ok(texts.labels?.[key] ?? chartConfig?.[key]?.label, `${name}: German label of "${key}" (${label}) missing`)
+      }
+    }
+  })
+
+  test("labels name keys of the config, names cover their whole column, and no English is left", () => {
+    for (const name of charts) {
+      const texts = examplesGerman[name]
+      if (!texts) continue
+      const code = read(`components/examples/${name}.tsx`)
+      const keys = configKeys(code)
+      for (const key of Object.keys(texts.labels ?? {})) assert.ok(keys.includes(key), `${name}: no config key "${key}"`)
+      for (const [column, names] of Object.entries(texts.values ?? {})) {
+        const values = columnTexts(code, column)
+        assert.ok(values.length, `${name}: no column "${column}"`)
+        for (const value of values) assert.ok(value in names, `${name}: no German name for ${column} "${value}"`)
+      }
+      for (const text of allTexts(texts)) {
+        assert.doesNotMatch(text, /\b(the|and|of|from|Source|made-up)\b/, `${name}: ${text}`)
+        assert.doesNotMatch(text, /[\u2013\u2014]/, `${name}: long dash in ${text}`)
+      }
+    }
+  })
+
+  test("a highlighted or annotated row that is renamed in German is named in German too", () => {
+    for (const [name, texts] of Object.entries(examplesGerman)) {
+      const renamed = Object.values(texts.values ?? {}).flatMap((names) => Object.entries(names).filter(([en, de]) => en !== de).map(([en]) => en))
+      const highlight = texts.props?.highlight
+      for (const value of [highlight].flat().filter((item): item is string => typeof item === "string")) assert.ok(!renamed.includes(value), `${name}: highlight "${value}"`)
+      for (const note of (texts.props?.annotations as { x?: unknown; from?: unknown; to?: unknown; value?: unknown }[] | undefined) ?? []) {
+        for (const value of [note.x, note.from, note.to, note.value]) assert.ok(typeof value !== "string" || !renamed.includes(value), `${name}: annotation at "${value}"`)
+      }
+    }
+  })
+})
+
 describe("laying texts over an example", () => {
   const own = {
     title: "Planets",

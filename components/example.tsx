@@ -51,7 +51,7 @@ type Props = Record<string, unknown>;
  * The props an example passes to its chart. An example is a plain function that returns one chart element,
  * so calling it gives that element and its props without rendering anything.
  */
-function propsOf(example: ExampleEntry): Props {
+export function propsOf(example: ExampleEntry): Props {
   try {
     const element = (example.component as (props: Props) => ReactNode)({});
     return isValidElement<Props>(element) ? element.props : {};
@@ -481,7 +481,8 @@ export function Example({
   // the props the example sets itself, and the ones changed in the controls
   const own = useMemo(() => propsOf(example), [example]);
   // the example files are English; a German page lays German texts, labels and names over them (not into the code)
-  const texts = useLanguage() === 'de' ? examplesGerman[name] : undefined;
+  const language = useLanguage();
+  const texts = language === 'de' ? examplesGerman[name] : undefined;
   const local = useMemo(() => localizedProps(own, texts), [own, texts]);
   const [changes, setChanges] = useState<Props>({});
   const [config, setConfig] = useState<ChartConfig | null>(null);
@@ -650,4 +651,19 @@ export function Example({
       </div>
     </div>
   );
+}
+
+/**
+ * An example's chart alone, without code or panels, with its German texts on German pages (the site's provider
+ * sets the language of the chart messages). `props` are passed on, for example `showExplanation`.
+ */
+export function LocalizedExample({ name, ...props }: { name: string } & Props) {
+  const example = examples[name];
+  if (!example) throw new Error(`Unknown example: ${name}`);
+  const Component = example.component;
+  const language = useLanguage();
+  const texts = language === 'de' ? examplesGerman[name] : undefined;
+  const own = useMemo(() => propsOf(example), [example]);
+  const local = useMemo(() => localizedProps(own, texts), [own, texts]);
+  return <Component data={localizedRows(example.sample, texts)} {...local} {...props} />;
 }

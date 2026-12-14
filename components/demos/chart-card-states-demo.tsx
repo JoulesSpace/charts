@@ -3,9 +3,9 @@
 import * as React from 'react';
 
 import { BarChart } from '@/components/charts/bar-chart';
-import { ChartCard, type ChartCardLabels } from '@/components/charts/chart-card';
-import type { ChartToolbarLabels } from '@/components/charts/chart-toolbar';
+import { ChartCard } from '@/components/charts/chart-card';
 import { type ChartConfig } from '@/components/ui/chart';
+import { germanCardLabels, germanToolbarLabels } from '@/lib/chart-labels-german';
 import { useL, useLanguage } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 
@@ -17,43 +17,15 @@ const rows = [
   { team: 'West', tickets: 28 },
 ];
 
+const germanTeams: Record<string, string> = { North: 'Nord', East: 'Ost', South: 'Süd', West: 'West' };
+const germanRows = rows.map((row) => ({ ...row, team: germanTeams[row.team] ?? row.team }));
+
 const config = { tickets: { label: 'Tickets', color: 'var(--chart-3)' } } satisfies ChartConfig;
 
 type State = 'data' | 'loading' | 'empty' | 'error';
 
-/** The card and toolbar in German: every text can be replaced. */
-export const germanToolbarLabels: ChartToolbarLabels = {
-  toolbar: 'Diagrammaktionen',
-  download: 'Herunterladen',
-  png: 'PNG-Bild',
-  svg: 'SVG-Vektor',
-  csv: 'CSV-Daten',
-  copyData: 'Daten als CSV kopieren',
-  size: 'Größe',
-  sizeAuto: 'Wie angezeigt',
-  theme: 'Design',
-  themeAuto: 'Wie angezeigt',
-  themeLight: 'Hell',
-  themeDark: 'Dunkel',
-  credit: 'Kleinen Hinweis hinzufügen',
-  copy: 'Bild kopieren',
-  copied: 'Bild kopiert',
-  copiedData: 'Daten kopiert',
-  downloaded: 'Heruntergeladen',
-  failed: 'Das hat nicht geklappt',
-  dataView: 'Daten anzeigen',
-  fullScreen: 'Vollbild',
-  exitFullScreen: 'Vollbild beenden',
-  reset: 'Zurücksetzen',
-  more: 'Weitere Aktionen',
-};
-
-export const germanCardLabels: ChartCardLabels = {
-  more: 'Weitere Aktionen',
-  error: 'Das Diagramm konnte nicht geladen werden.',
-  retry: 'Erneut versuchen',
-  table: 'Daten des Diagramms',
-};
+// the German texts live in lib/chart-labels-german.ts; other demos import them from here
+export { germanCardLabels, germanToolbarLabels };
 
 /** One card in each of its states: with data, loading, empty and failed. */
 export function ChartCardStatesDemo() {
@@ -96,7 +68,7 @@ export function ChartCardStatesDemo() {
         labels={german ? germanCardLabels : undefined}
         toolbar={{ labels: german ? germanToolbarLabels : undefined }}
       >
-        <BarChart data={state === 'empty' ? [] : rows} config={config} index="team" showValueAxis />
+        <BarChart data={state === 'empty' ? [] : german ? germanRows : rows} config={config} index="team" showValueAxis />
       </ChartCard>
     </div>
   );

@@ -4,6 +4,7 @@ import { RootProvider } from 'fumadocs-ui/provider/next';
 import { NuqsAdapter } from 'nuqs/adapters/next/app';
 import { type ReactNode, useEffect } from 'react';
 import { Toaster } from 'sonner';
+import { ChartMessagesProvider } from '@/components/charts/chart-messages';
 import { ChartColorsStyle } from '@/components/theme-colors';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import {
@@ -62,7 +63,10 @@ export function Provider({ children }: { children: ReactNode }) {
     >
       {/* the data table keeps its sorting, filters and page in the URL */}
       <NuqsAdapter>
-        <TooltipProvider>{children}</TooltipProvider>
+        {/* every chart on the site speaks the language of the page: explanations, insight labels, screen-reader texts */}
+        <ChartMessagesProvider locale={language === 'de' ? 'de' : 'en'}>
+          <TooltipProvider>{children}</TooltipProvider>
+        </ChartMessagesProvider>
       </NuqsAdapter>
       {/* messages of the data grid (copied, pasted, ...) */}
       <Toasts />

@@ -1,8 +1,9 @@
 /**
- * The motion examples of the docs in German, laid over the English example files on German pages (see
+ * The examples of the docs in German, laid over the English example files on German pages (see
  * lib/example-texts.ts). By file name in components/examples/. Made-up names (cities, teams) stay.
  */
 import type { ExampleTexts } from "@/lib/example-texts"
+import { chartExamplesGerman } from "@/lib/examples-german-charts"
 
 /** The buttons of the timeline player. */
 export const germanPlayerLabels = { play: "Abspielen", pause: "Pause", replay: "Noch einmal", time: "Zeit", speed: "Tempo" }
@@ -11,8 +12,10 @@ const madeUpCities = "Quelle: erfundene Städte und Zahlen für dieses Beispiel"
 const madeUpTeams = "Quelle: erfundene Mannschaften und Ergebnisse für dieses Beispiel"
 const player = { labels: germanPlayerLabels }
 
-/** German texts of the examples, by file name in components/examples/. */
+/** German texts of the examples, by file name in components/examples/: the chart examples and the motion ones. */
 export const examplesGerman: Record<string, ExampleTexts> = {
+  ...chartExamplesGerman,
+  "motion-chart-demo": { props: { label: "Vier Elemente wechseln über drei Zustände den Rang", labels: germanPlayerLabels } },
   "bar-race-demo": {
     title: "Riverton wuchs in 25 Jahren von der kleinsten zur größten Stadt",
     subtitle: "Einwohner in Tausend",

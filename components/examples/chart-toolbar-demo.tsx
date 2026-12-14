@@ -24,15 +24,32 @@ const config = {
 
 type Row = (typeof sample)[number]
 
-function OrdersChart({ data, ...props }: Partial<ChartToolbarProps> & { data: Row[] }) {
+type DemoProps = Partial<ChartToolbarProps> & {
+  data?: Row[]
+  title?: string
+  source?: string
+  /** The config of the chart. */
+  chartConfig?: ChartConfig
+  /** The label of the action of our own. */
+  copyLink?: string
+}
+
+function OrdersChart({
+  data = sample,
+  title = "Orders grow every second week",
+  source = "Source: sample data",
+  chartConfig = config,
+  copyLink = "Copy link to this chart",
+  ...props
+}: DemoProps) {
   const chart = React.useRef<HTMLDivElement>(null)
 
   return (
     <div ref={chart} className="flex flex-col gap-2 bg-background">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <p data-slot="chart-title" className="font-semibold">Orders grow every second week</p>
-          <p data-slot="chart-source" className="text-xs text-muted-foreground">Source: sample data</p>
+          <p data-slot="chart-title" className="font-semibold">{title}</p>
+          <p data-slot="chart-source" className="text-xs text-muted-foreground">{source}</p>
         </div>
         <ChartToolbar
           target={chart}
@@ -42,7 +59,7 @@ function OrdersChart({ data, ...props }: Partial<ChartToolbarProps> & { data: Ro
             ...actions.filter((action) => action.id !== "fullscreen"),
             {
               id: "link",
-              label: "Copy link to this chart",
+              label: copyLink,
               icon: <Link />,
               onSelect: () => navigator.clipboard.writeText(window.location.href),
             },
@@ -50,12 +67,12 @@ function OrdersChart({ data, ...props }: Partial<ChartToolbarProps> & { data: Ro
           {...props}
         />
       </div>
-      <LineChart data={data} config={config} index="week" showValueAxis />
+      <LineChart data={data} config={chartConfig} index="week" showValueAxis />
     </div>
   )
 }
 
 /** The toolbar on its own, next to any chart: one built-in action removed, one added. */
-export function ChartToolbarDemo({ data = sample, ...props }: Partial<ChartToolbarProps> & { data?: Row[] }) {
-  return <OrdersChart data={data} {...props} />
+export function ChartToolbarDemo(props: DemoProps) {
+  return <OrdersChart {...props} />
 }

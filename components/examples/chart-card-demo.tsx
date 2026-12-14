@@ -22,22 +22,27 @@ const config = {
 
 type Row = (typeof sample)[number]
 
+type DemoProps = Partial<Omit<ChartCardProps, "data">> & {
+  data?: Row[]
+  /** The config of the chart inside the card. */
+  chartConfig?: ChartConfig
+  /** The items of the actions menu. */
+  actions?: string[]
+}
+
 /** A chart in a card: title, source, toolbar (download, copy, data, full screen) and an actions menu. */
-export function ChartCardDemo({ data = sample, ...props }: Partial<Omit<ChartCardProps, "data">> & { data?: Row[] }) {
+export function ChartCardDemo({ data = sample, chartConfig = config, actions = ["Open report", "Add to dashboard"], ...props }: DemoProps) {
   return (
     <ChartCard
       title="Mobile overtook desktop in April"
       subtitle="Visitors per month, in thousands"
       source="Source: sample data, made up for this example"
-      menu={
-        <>
-          <DropdownMenuItem>Open report</DropdownMenuItem>
-          <DropdownMenuItem>Add to dashboard</DropdownMenuItem>
-        </>
-      }
+      menu={actions.map((action) => (
+        <DropdownMenuItem key={action}>{action}</DropdownMenuItem>
+      ))}
       {...props}
     >
-      <BarChart data={data} config={config} index="month" showLegend showValueAxis />
+      <BarChart data={data} config={chartConfig} index="month" showLegend showValueAxis />
     </ChartCard>
   )
 }
