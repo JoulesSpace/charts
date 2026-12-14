@@ -17,7 +17,7 @@ import { formatIssue, severityOf } from "@/lib/core/catalogue"
 import type { Locale } from "@/lib/core/data-types"
 import type { ChartName, Intent } from "@/lib/core/define"
 import { coerceRows, detectColumns, type ColumnSchema, type DetectionResult } from "@/lib/core/detect"
-import { suggestCharts, type Suggestion, type SuggestResult } from "@/lib/core/rank"
+import { isNoFitCode, suggestCharts, type Suggestion, type SuggestResult } from "@/lib/core/rank"
 import { cn } from "@/lib/utils"
 
 export type AutoChartProps = {
@@ -126,11 +126,11 @@ export function AutoChart({
   const notes = [
     ...csvIssues.map((issue) => formatIssue({ code: issue.code, severity: severityOf(issue.code), params: issue.params }, { locale }).user),
     ...detection.schemaErrors.map((issue) => issue.text),
-    ...ranking.issues.filter((issue) => issue.code !== "DATA_E_NO_CHART_FITS").map((issue) => formatIssue(issue, { locale }).user),
+    ...ranking.issues.filter((issue) => !isNoFitCode(issue.code)).map((issue) => formatIssue(issue, { locale }).user),
   ]
 
   const reason = best ? `${best.title}: ${best.reasons.join(" · ")}` : undefined
-  const noFit = ranking.issues.find((issue) => issue.code === "DATA_E_NO_CHART_FITS")
+  const noFit = ranking.issues.find((issue) => isNoFitCode(issue.code))
 
   return (
     <div data-slot="auto-chart" data-chart={best?.chart} className="flex w-full min-w-0 flex-col gap-3">

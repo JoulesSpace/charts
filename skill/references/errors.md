@@ -288,6 +288,15 @@ error, auto, outside a chart (CSV, schema, auto-select).
 - Fix: Add a column with numbers, or override a column type with the `schema` option if one was misread.
 - Docs: https://joulesspace.github.io/charts/docs/data/errors#data-e-no-chart-fits
 
+## DATA_E_TOO_FEW_ROWS
+
+error, auto, outside a chart (CSV, schema, auto-select).
+
+- Developer: The data has numbers but only {rows} row; every chart compares at least {min} rows or categories ({columns}).
+- User sees: One row is not enough for a chart: it needs at least {min} rows to compare.
+- Fix: Add more rows, or show a single value as a number (a stat tile) instead of a chart.
+- Docs: https://joulesspace.github.io/charts/docs/data/errors#data-e-too-few-rows
+
 ## DATA_E_UNKNOWN_CHART
 
 error, auto, outside a chart (CSV, schema, auto-select).

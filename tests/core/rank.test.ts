@@ -1,8 +1,9 @@
 import assert from "node:assert/strict"
 import { describe, test as it } from "node:test"
 
+import { formatIssue } from "@/lib/core/catalogue"
 import { detectColumns } from "@/lib/core/detect"
-import { suggestCharts } from "@/lib/core/rank"
+import { isNoFitCode, suggestCharts } from "@/lib/core/rank"
 
 const top = (input: Parameters<typeof detectColumns>[0], options = {}) => suggestCharts(detectColumns(input), options)
 
@@ -58,6 +59,15 @@ describe("suggestCharts", () => {
     const r = top({ name: ["Ada", "Bo"], city: ["Rome", "Oslo"] })
     assert.deepEqual(r.suggestions, [])
     assert.equal(r.issues[0].code, "DATA_E_NO_CHART_FITS")
+  })
+
+  it("says too few rows when there are numbers but only one row (en, de)", () => {
+    const r = top({ region: ["North"], sales: [12] })
+    assert.deepEqual(r.suggestions, [])
+    assert.equal(r.issues[0].code, "DATA_E_TOO_FEW_ROWS")
+    assert.match(formatIssue(r.issues[0], { locale: "en" }).user, /at least 2 rows/)
+    assert.match(formatIssue(r.issues[0], { locale: "de" }).user, /mindestens 2 Zeilen/)
+    assert.ok(isNoFitCode(r.issues[0].code))
   })
 
   it("writes reasons in German", () => {

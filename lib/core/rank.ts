@@ -74,6 +74,10 @@ function amountScore(c: DetectedColumn): number {
 }
 
 /** The measures, the most plottable first (stable for equal scores, so the file order breaks ties). */
+/** The codes that mean "no chart can be drawn from this data". */
+export const NO_FIT_CODES = ["DATA_E_NO_CHART_FITS", "DATA_E_TOO_FEW_ROWS"] as const
+export const isNoFitCode = (code: string) => (NO_FIT_CODES as readonly string[]).includes(code)
+
 const measuresOf = (columns: DetectedColumn[]) =>
   columns
     .filter((c) => isMeasure(c.type) && c.cardinality > 0)
@@ -294,7 +298,9 @@ export function suggestCharts(detection: DetectionResult, options: SuggestOption
 
   if (!ranked.length) {
     const columns = detection.columns.map((c) => `${c.key}: ${c.type}`).join(", ") || "-"
-    addIssue({ code: "DATA_E_NO_CHART_FITS", severity: "error", params: { columns } })
+    // numbers but a single row: say so, instead of asking for a column with numbers
+    if (detection.rows === 1 && detection.columns.some((c) => isMeasure(c.type))) addIssue({ code: "DATA_E_TOO_FEW_ROWS", severity: "error", params: { rows: 1, min: 2, columns } })
+    else addIssue({ code: "DATA_E_NO_CHART_FITS", severity: "error", params: { columns } })
   }
 
   const suggestions = ranked.slice(0, limit).map((d) => ({

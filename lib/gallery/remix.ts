@@ -8,7 +8,7 @@ import { formatIssue, type Issue } from "@/lib/core/catalogue"
 import { isMeasure, type Locale } from "@/lib/core/data-types"
 import type { ChartName } from "@/lib/core/define"
 import { coerceRows, detectColumns, type DetectionResult } from "@/lib/core/detect"
-import { suggestCharts, type Suggestion } from "@/lib/core/rank"
+import { isNoFitCode, suggestCharts, type Suggestion } from "@/lib/core/rank"
 import { blockingIssue, validateChart } from "@/lib/core/validate"
 
 type Props = Record<string, unknown>
@@ -137,13 +137,13 @@ export function remix(input: string | Row[], chart: ChartName, own: Props = {}, 
     const value = detection.columns.find((column) => isMeasure(column.type))
     if (name && value) {
       ranking.suggestions.unshift({ chart, title: CHART_CONTRACTS[chart].title[locale], score: 0.5, props: { nameKey: name.key, valueKey: value.key }, fields: [name.key, value.key], reasons: [], summary: "" })
-      ranking.issues = ranking.issues.filter((issue) => issue.code !== "DATA_W_CHART_UNFIT" && issue.code !== "DATA_E_NO_CHART_FITS")
+      ranking.issues = ranking.issues.filter((issue) => issue.code !== "DATA_W_CHART_UNFIT" && !isNoFitCode(issue.code))
     }
   }
   const first = ranking.suggestions[0]
   const other = ranking.suggestions.find((suggestion) => suggestion.chart !== chart)
   // "no chart fits at all" says more than "this chart does not fit"
-  const unfit = ranking.issues.find((issue) => issue.code === "DATA_E_NO_CHART_FITS") ?? ranking.issues.find((issue) => issue.code === "DATA_W_CHART_UNFIT")
+  const unfit = ranking.issues.find((issue) => isNoFitCode(issue.code)) ?? ranking.issues.find((issue) => issue.code === "DATA_W_CHART_UNFIT")
 
   if (unfit || !first || first.chart !== chart) {
     const issue = unfit ?? { code: "DATA_W_CHART_UNFIT" as const, severity: "warning" as const, params: { chart, best: other?.chart ?? "-" } }

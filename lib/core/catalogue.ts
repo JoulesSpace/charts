@@ -300,6 +300,15 @@ export const CATALOGUE = {
     dev: { en: "No contract matches the detected columns ({columns}).", de: "Kein Vertrag passt zu den erkannten Spalten ({columns})." },
     fix: { en: "Add a column with numbers, or override a column type with the `schema` option if one was misread.", de: "Eine Spalte mit Zahlen ergänzen, oder einen falsch erkannten Spaltentyp mit der Option `schema` überschreiben." },
   },
+  DATA_E_TOO_FEW_ROWS: {
+    severity: "error",
+    area: "auto",
+    charts: [],
+    params: ["rows", "min", "columns"],
+    user: { en: "One row is not enough for a chart: it needs at least {min} rows to compare.", de: "Eine Zeile reicht für kein Diagramm: es braucht mindestens {min} Zeilen zum Vergleichen." },
+    dev: { en: "The data has numbers but only {rows} row; every chart compares at least {min} rows or categories ({columns}).", de: "Die Daten haben Zahlen, aber nur {rows} Zeile; jedes Diagramm vergleicht mindestens {min} Zeilen oder Kategorien ({columns})." },
+    fix: { en: "Add more rows, or show a single value as a number (a stat tile) instead of a chart.", de: "Weitere Zeilen ergänzen, oder einen einzelnen Wert als Zahl (Kennzahl-Kachel) statt als Diagramm zeigen." },
+  },
   DATA_E_UNKNOWN_CHART: {
     severity: "error",
     area: "auto",
