@@ -155,3 +155,19 @@ All notable changes to this project are documented here. The format loosely foll
 - Auto-select: the series are the amounts, not codes, sort keys or date parts written as numbers; a table with one
   column per year or quarter gets bars of the latest instead of a scatter of two years; no line over a single date;
   bars plus a line only for two different units, and lower for repeated points in time.
+- Type detection: German thousands with two or more dots (`3.685.265`) are numbers, not version numbers; decades
+  (`1880s`, `1990er`, `1990er Jahre`) are ordered levels, not durations in seconds.
+- Auto-select: data with numbers but a single row says so with its own code `DATA_E_TOO_FEW_ROWS` (en, de), instead
+  of asking for a column with numbers.
+- `AutoChart` and the gallery remix rename column names with spaces, dots or umlauts to safe config keys
+  (`safeFields` in `lib/core/keys.ts`) and keep the names as labels, so those series no longer draw black.
+- Legends wrap onto more lines in a narrow card and cut a long label with an ellipsis, with the full text in its
+  title (`ChartLegendList`).
+- A mouse click on a chart no longer leaves a focus outline around the plot; the keyboard focus ring stays.
+- Tooltip titles show the category label from the config or from `indexFormatter` (for example a translation),
+  not the raw category.
+- The total in the middle of a donut is rounded (100, not 99.99999999999999).
+- `AutoChart` labels a time axis by its granularity (2026, 2026 Q1, Mar 2026) instead of ISO dates.
+- Docs at 320 px: the previous/next buttons, long German titles and long inline code no longer push the page
+  sideways.
+- Tile map: a long note wraps onto two lines instead of running past a narrow chart.
