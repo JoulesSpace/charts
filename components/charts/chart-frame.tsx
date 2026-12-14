@@ -103,11 +103,15 @@ export function ChartFrame({
       {title || subtitle ? (
         <div className="grid gap-1">
           {title ? (
-            <div id={titleId} className="text-base leading-snug font-semibold text-foreground">
+            <div id={titleId} data-slot="chart-title" className="text-base leading-snug font-semibold text-foreground">
               {title}
             </div>
           ) : null}
-          {subtitle ? <div className="text-sm text-muted-foreground">{subtitle}</div> : null}
+          {subtitle ? (
+            <div data-slot="chart-subtitle" className="text-sm text-muted-foreground">
+              {subtitle}
+            </div>
+          ) : null}
         </div>
       ) : null}
       {description ? (
@@ -118,8 +122,8 @@ export function ChartFrame({
       {body}
       {source || note ? (
         <figcaption className="grid gap-0.5 text-xs leading-relaxed text-muted-foreground">
-          {note ? <span>{note}</span> : null}
-          {source ? <span>{source}</span> : null}
+          {note ? <span data-slot="chart-note">{note}</span> : null}
+          {source ? <span data-slot="chart-source">{source}</span> : null}
         </figcaption>
       ) : null}
     </figure>
