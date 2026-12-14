@@ -5,7 +5,8 @@ import Link from 'next/link';
 import { ArrowRight, Search, Shuffle, X } from 'lucide-react';
 import { cn } from 'cn';
 import { beforeCharts } from '@/components/gallery-before';
-import { chartOf, chartTitle, CopyText, GalleryChartCard, galleryItems, presetNames } from '@/components/gallery-shared';
+import { chartOf, chartTitle, CopyText, GalleryChartCard, galleryItems, presetNames, useLocalized } from '@/components/gallery-shared';
+import { beforeGerman, galleryGerman } from '@/lib/gallery/german';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -95,13 +96,15 @@ function GalleryCard({ item, code }: { item: GalleryItem; code: string }) {
   const { meta } = item;
   const { component: Chart, sample } = chartOf(meta);
   const Before = meta.makeover ? beforeCharts[meta.slug] : undefined;
+  const local = useLocalized(Chart, galleryGerman[meta.file]);
+  const localBefore = useLocalized(Before, beforeGerman[meta.slug]);
   const [showBefore, setShowBefore] = useState(false);
   const href = `/gallery/${meta.slug}`;
 
   return (
     <article data-slot="gallery-card" data-slug={meta.slug} className="flex min-w-0 flex-col gap-3">
       <GalleryChartCard rows={sample} className="h-full">
-        {showBefore && Before ? <Before /> : <Chart />}
+        {showBefore && Before ? <Before {...localBefore} /> : <Chart {...local} />}
       </GalleryChartCard>
       <div className="flex flex-col gap-2 px-1">
         {Before ? (

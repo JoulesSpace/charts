@@ -2,9 +2,9 @@
 
 import type { ComponentType } from "react"
 
-import { ComposedChart } from "@/components/charts/composed-chart"
-import { LineChart } from "@/components/charts/line-chart"
-import { PieChart } from "@/components/charts/pie-chart"
+import { ComposedChart, type ComposedChartProps } from "@/components/charts/composed-chart"
+import { LineChart, type LineChartProps } from "@/components/charts/line-chart"
+import { PieChart, type PieChartProps } from "@/components/charts/pie-chart"
 import { type ChartConfig } from "@/components/ui/chart"
 import { sample as planetMass } from "@/components/gallery/bar-chart-planet-mass"
 import { sample as lifeExpectancyRegions } from "@/components/gallery/bar-chart-life-expectancy-regions"
@@ -25,15 +25,15 @@ const lifeConfig = {
   oceania: { label: "Oceania", color: "var(--muted-foreground)" },
 } satisfies ChartConfig
 
-function LifeExpectancySpaghetti() {
-  return <LineChart data={lifeExpectancy} config={lifeConfig} index="year" showLegend showDots title="Life expectancy by region" />
+function LifeExpectancySpaghetti(props: Partial<LineChartProps<(typeof lifeExpectancy)[number]>>) {
+  return <LineChart data={lifeExpectancy} config={lifeConfig} index="year" showLegend showDots title="Life expectancy by region" {...props} />
 }
 
 const massConfig = Object.fromEntries(
   planetMass.map((row, index) => [row.planet, { label: row.planet, color: `var(--chart-${(index % 5) + 1})` }])
 ) satisfies ChartConfig
 
-function PlanetMassPie() {
+function PlanetMassPie(props: Partial<PieChartProps<(typeof planetMass)[number]>>) {
   return (
     <PieChart
       data={planetMass}
@@ -42,6 +42,7 @@ function PlanetMassPie() {
       valueKey="share"
       className="mx-auto aspect-square max-h-80 w-full"
       title="Mass of the planets"
+      {...props}
     />
   )
 }
@@ -51,7 +52,7 @@ const dualConfig = {
   temperature: { label: "Temperature (°C)", color: "var(--chart-5)" },
 } satisfies ChartConfig
 
-function Co2TemperatureDualAxis() {
+function Co2TemperatureDualAxis(props: Partial<ComposedChartProps<(typeof co2AndTemperature)[number]>>) {
   return (
     <ComposedChart
       data={co2AndTemperature}
@@ -63,13 +64,14 @@ function Co2TemperatureDualAxis() {
       ]}
       showLegend
       title="CO₂ and temperature"
+      {...props}
     />
   )
 }
 
 const regions = [...lifeExpectancyRegions].sort((a, b) => a.region.localeCompare(b.region))
 
-function LifeExpectancyLine() {
+function LifeExpectancyLine(props: Partial<LineChartProps<(typeof regions)[number]>>) {
   return (
     <LineChart
       data={regions}
@@ -77,14 +79,15 @@ function LifeExpectancyLine() {
       index="region"
       showDots
       title="Life expectancy by region, 2023"
+      {...props}
     />
   )
 }
 
-/** The "before" chart of each makeover, by gallery slug. */
-export const beforeCharts: Record<string, ComponentType> = {
+/** The "before" chart of each makeover, by gallery slug; props replace its own (texts in the page language). */
+export const beforeCharts = {
   "life-expectancy": LifeExpectancySpaghetti,
   "planet-mass": PlanetMassPie,
   "co2-and-temperature": Co2TemperatureDualAxis,
   "life-expectancy-regions": LifeExpectancyLine,
-}
+} as unknown as Record<string, ComponentType<Record<string, unknown>>>

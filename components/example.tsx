@@ -13,8 +13,10 @@ import { useDataGrid } from '@/hooks/use-data-grid';
 import type { DataGridFeatures } from '@/lib/data-grid-features';
 import { type Control, controls } from '@/lib/controls';
 import type { ExampleEntry, ExampleRow } from '@/lib/examples';
+import { localizedProps, localizedRows } from '@/lib/example-texts';
 import { examples } from '@/lib/examples.generated';
-import { useL } from '@/lib/i18n';
+import { examplesGerman } from '@/lib/examples-german';
+import { useL, useLanguage } from '@/lib/i18n';
 
 type Tab = 'preview' | 'code';
 
@@ -475,9 +477,12 @@ export function Example({
   const [showProps, setShowProps] = useState(open);
   // the props the example sets itself, and the ones changed in the controls
   const own = useMemo(() => propsOf(example), [example]);
+  // the example files are English; a German page lays German texts, labels and names over them (not into the code)
+  const texts = useLanguage() === 'de' ? examplesGerman[name] : undefined;
+  const local = useMemo(() => localizedProps(own, texts), [own, texts]);
   const [changes, setChanges] = useState<Props>({});
   const [config, setConfig] = useState<ChartConfig | null>(null);
-  const ownConfig = own.config as ChartConfig | undefined;
+  const ownConfig = (local.config ?? own.config) as ChartConfig | undefined;
   const list = controls[example.chart] ?? [];
   const [draft, setDraft] = useState<Draft | null>(null);
   // what the chart draws: the rows plus the value that is being typed right now
@@ -563,7 +568,7 @@ export function Example({
       <div role="tabpanel" hidden={tab !== 'preview'} className="flex flex-col gap-3">
         <div className="rounded-xl border p-4 md:p-8">
           <div className="mx-auto w-full max-w-lg">
-            <Component data={shown} {...changes} {...(config ? { config } : {})} />
+            <Component data={localizedRows(shown, texts)} {...local} {...changes} {...(config ? { config } : {})} />
           </div>
         </div>
         {/* an example that starts open keeps its panels: no buttons to hide them, only Reset */}
@@ -598,11 +603,11 @@ export function Example({
             list={list}
             config={ownConfig ? (config ?? ownConfig) : undefined}
             onConfigChange={setConfig}
-            values={{ ...own, ...changes }}
+            values={{ ...own, ...local, ...changes }}
             onChange={(prop, value) => {
               // back at the example's own value, the prop is no longer a change
               const { [prop]: _removed, ...rest } = changes;
-              const original = own[prop] ?? list.find((control) => control.prop === prop)?.default;
+              const original = local[prop] ?? own[prop] ?? list.find((control) => control.prop === prop)?.default;
               setChanges(value === original || (value === undefined && original === undefined) ? rest : { ...rest, [prop]: value });
             }}
           />

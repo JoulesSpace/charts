@@ -5,7 +5,8 @@ import Link from 'next/link';
 import { ArrowLeft, ArrowRight, ExternalLink } from 'lucide-react';
 import { beforeCharts } from '@/components/gallery-before';
 import { GalleryRemix } from '@/components/gallery-remix';
-import { chartOf, chartTitle, CopyText, GalleryChartCard, galleryItems, InlineCode, presetNames, presetNotes } from '@/components/gallery-shared';
+import { chartOf, chartTitle, CopyText, GalleryChartCard, galleryItems, InlineCode, presetNames, presetNotes, useLocalized } from '@/components/gallery-shared';
+import { beforeGerman, galleryGerman } from '@/lib/gallery/german';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import type { ChartPreset } from '@/components/charts/chart-style';
@@ -75,6 +76,8 @@ export function GalleryItemView({ slug, code, codeBlock }: { slug: string; code:
   const item = galleryItems[index];
   const { component: Chart, sample, own } = chartOf(meta);
   const Before = beforeCharts[meta.slug];
+  const local = useLocalized(Chart, galleryGerman[meta.file]);
+  const localBefore = useLocalized(Before, beforeGerman[meta.slug]);
   const source = sourceOf(meta);
   const previous = gallery[(index - 1 + gallery.length) % gallery.length];
   const next = gallery[(index + 1) % gallery.length];
@@ -131,7 +134,7 @@ export function GalleryItemView({ slug, code, codeBlock }: { slug: string; code:
               {l(meta.makeover.crime)}
             </p>
             <GalleryChartCard rows={sample}>
-              <Before />
+              <Before {...localBefore} />
             </GalleryChartCard>
           </div>
           <div className="flex min-w-0 flex-col gap-2">
@@ -140,13 +143,13 @@ export function GalleryItemView({ slug, code, codeBlock }: { slug: string; code:
               {l(meta.makeover.fix)}
             </p>
             <GalleryChartCard rows={sample}>
-              <Chart />
+              <Chart {...local} />
             </GalleryChartCard>
           </div>
         </div>
       ) : (
         <GalleryChartCard rows={sample}>
-          <Chart />
+          <Chart {...local} />
         </GalleryChartCard>
       )}
 

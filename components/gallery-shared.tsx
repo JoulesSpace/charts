@@ -1,6 +1,6 @@
 'use client';
 
-import { isValidElement, type ComponentType, type ReactNode, useState } from 'react';
+import { isValidElement, type ComponentType, type ReactNode, useMemo, useState } from 'react';
 import { Check, Copy } from 'lucide-react';
 import { germanCardLabels, germanToolbarLabels } from '@/components/demos/chart-card-states-demo';
 import { ChartCard } from '@/components/charts/chart-card';
@@ -8,6 +8,7 @@ import { ChartMessagesProvider } from '@/components/charts/chart-messages';
 import { Button } from '@/components/ui/button';
 import { CHART_CONTRACTS } from '@/lib/core/all-contracts';
 import type { ChartPreset } from '@/components/charts/chart-style';
+import { localizedProps, localizedRows, type ExampleTexts } from '@/lib/example-texts';
 import { dataTypesOf, type GalleryItem } from '@/lib/gallery/filter';
 import { galleryCharts } from '@/lib/gallery/charts';
 import { gallery, type GalleryMeta } from '@/lib/gallery/meta';
@@ -32,6 +33,21 @@ export function propsOf(component: ComponentType<Props>): Props {
 export function chartOf(meta: GalleryMeta) {
   const { component, sample } = galleryCharts[meta.file];
   return { component, sample, own: propsOf(component) };
+}
+
+/**
+ * The props that show a gallery chart in the page language: the example files are written in English, so a German
+ * page lays the German texts, labels and names over them. Empty in English or without texts.
+ */
+export function useLocalized(chart: ComponentType<Props> | undefined, texts: ExampleTexts | undefined): Props {
+  const german = useLanguage() === 'de';
+  return useMemo(() => {
+    if (!german || !chart || !texts) return {};
+    const own = propsOf(chart);
+    const props = localizedProps(own, texts);
+    if (texts.values && Array.isArray(own.data)) props.data = localizedRows(own.data as object[], texts);
+    return props;
+  }, [german, chart, texts]);
 }
 
 /** Every entry with the data types of its rows (from the detection) and its preset (from its props). */
