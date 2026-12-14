@@ -57,6 +57,18 @@ const measuresOf = (columns: DetectedColumn[]) => columns.filter((c) => isMeasur
 const groupsOf = (columns: DetectedColumn[], max = 50) =>
   columns.filter((c) => (isCategory(c.type) || (c.type === "geo" && (c.facets.geo === "country" || c.facets.geo === "region"))) && c.cardinality >= 2 && c.cardinality <= max)
 
+/** Columns measured in the same unit can share one value axis. */
+const unitOf = (c: DetectedColumn) => `${c.type}:${c.facets.currency ?? c.facets.unit ?? c.facets.percentScale ?? ""}`
+const size = (c: DetectedColumn) => Math.max(Math.abs(typeof c.max === "number" ? c.max : 0), Math.abs(typeof c.min === "number" ? c.min : 0))
+/** Same unit and roughly the same size (within ten times): otherwise the smaller series looks flat. */
+const sameUnit = (columns: DetectedColumn[]) =>
+  columns.filter((c) => {
+    const first = columns[0]
+    if (unitOf(c) !== unitOf(first)) return false
+    const [a, b] = [size(c), size(first)]
+    return !a || !b || Math.max(a, b) / Math.min(a, b) <= 10
+  })
+
 /** The values add up to about 1 or 100: shares of a whole. */
 const isShareLike = (c: DetectedColumn) => (c.negatives ?? 0) === 0 && c.sum !== undefined && (Math.abs(c.sum - 1) < 0.02 || Math.abs(c.sum - 100) < 2)
 
@@ -86,10 +98,15 @@ function drafts(d: DetectionResult, locale: Locale): { drafts: Draft[]; rejected
   const time = temporal.find((c) => c.isUnique) ?? temporal[0]
   const ordered = time ?? columns.find((c) => c.type === "ordinal" && c.isUnique)
   if (ordered && measures.length) {
-    const series = measures.filter((m) => m.key !== ordered.key).slice(0, 8)
+    const series = sameUnit(measures.filter((m) => m.key !== ordered.key)).slice(0, 8)
     if (series.length) {
       const isTime = ordered.type === "temporal"
       const reasons = [line(locale, "index", ordered), seriesLine(locale, series), rule("line", isTime ? 0 : 2)]
+      const smaller = measures.filter((m) => m.key !== ordered.key && unitOf(m) === unitOf(series[0]) && !series.includes(m))
+      if (smaller.length) {
+        const names = smaller.map((m) => m.key).join(", ")
+        reasons.push(T(locale, `Left out: ${names}, at a very different size it would look flat on the same axis; add it with series, or use the composed chart.`, `Weggelassen: ${names}, bei ganz anderer Größe läge es flach auf derselben Achse; mit series hinzufügen, oder das kombinierte Diagramm nehmen.`))
+      }
       if (!ordered.isUnique) reasons.push(T(locale, "Points in time repeat; sum them per period first.", "Zeitpunkte wiederholen sich; vorher je Zeitraum summieren."))
       const many = d.rows > 24
       out.push({ chart: "line", score: (isTime ? 0.9 : 0.7) + (many ? 0.06 : 0) - (series.length > 5 ? 0.15 : 0), props: { index: ordered.key, series: series.map((s) => s.key) }, fields: [ordered.key, ...series.map((s) => s.key)], reasons })
@@ -108,7 +125,7 @@ function drafts(d: DetectionResult, locale: Locale): { drafts: Draft[]; rejected
   // categories: bar, pie, radial, radar
   const group = groups.find((g) => g.isUnique) ?? groups[0]
   if (group && measures.length) {
-    const series = measures.slice(0, 6)
+    const series = sameUnit(measures).slice(0, 6)
     const avgLength = group.samples.reduce((sum, s) => sum + s.length, 0) / Math.max(1, group.samples.length)
     const horizontal = avgLength > 12 || group.cardinality > 10
     const reasons = [line(locale, "index", group), seriesLine(locale, series), rule("bar", horizontal ? 1 : 0)]
@@ -143,7 +160,7 @@ function drafts(d: DetectionResult, locale: Locale): { drafts: Draft[]; rejected
 
   // a few points in time, each counting on its own: bars too
   if (!group && time && measures.length && time.cardinality <= 24) {
-    const series = measures.filter((m) => m.key !== time.key).slice(0, 6)
+    const series = sameUnit(measures.filter((m) => m.key !== time.key)).slice(0, 6)
     if (series.length) {
       out.push({ chart: "bar", score: 0.66, props: { index: time.key, series: series.map((s) => s.key) }, fields: [time.key, ...series.map((s) => s.key)], reasons: [line(locale, "index", time), seriesLine(locale, series), rule("bar", 3)] })
     }
@@ -153,11 +170,12 @@ function drafts(d: DetectionResult, locale: Locale): { drafts: Draft[]; rejected
   const axis = ordered ?? group
   if (axis && measures.length >= 2) {
     const [first, second] = measures.filter((m) => m.key !== axis.key)
-    const unit = (c?: DetectedColumn) => (c ? `${c.type}:${c.facets.currency ?? c.facets.unit ?? c.facets.percentScale ?? ""}` : "")
-    if (first && second && unit(first) !== unit(second)) {
+    if (first && second && !sameUnit([first, second]).includes(second)) {
+      const units = unitOf(first) !== unitOf(second)
       out.push({
         chart: "composed",
-        score: 0.8,
+        // two units over time read best as bars plus a line on its own axis
+        score: axis.type === "temporal" ? (units ? 0.93 : 0.86) : 0.7,
         props: { index: axis.key, series: [{ key: first.key, type: "bar" }, { key: second.key, type: "line", axis: "right" }] },
         fields: [axis.key, first.key, second.key],
         reasons: [line(locale, "index", axis), line(locale, T(locale, "bars", "Balken"), first), line(locale, T(locale, "line, right axis", "Linie, rechte Achse"), second), rule("composed", 2)],

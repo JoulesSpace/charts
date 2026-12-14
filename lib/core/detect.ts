@@ -895,7 +895,8 @@ function guessNumeric(key: string, name: NameInfo, values: unknown[], scans: (Nu
     }
   }
   const textual = texts.length / Math.max(1, ok.length) >= 0.5
-  if (textual) reasons.push(["numbersAsText", { decimal }])
+  // CSV is always text; say so only when it matters (a decimal comma)
+  if (textual && !(opts.csvDecimal && decimal === ".")) reasons.push(["numbersAsText", { decimal }])
   if (texts.some((s) => s.grouped || (s.ambiguous && s.ambiguous.sep !== decimal))) reasons.push(["thousands"])
   const allInt = nums.every((x) => Number.isInteger(x)) && ok.every((s) => !s.decSep || s.isInteger)
   const min = Math.min(...nums)
