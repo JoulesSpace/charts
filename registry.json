@@ -687,6 +687,101 @@
       ]
     },
     {
+      "name": "scrollytelling",
+      "type": "registry:component",
+      "title": "Scrollytelling",
+      "description": "A story in steps around a sticky chart: vertical stepper, slide-like steps, cards on phones, a stepper with buttons for reduced motion, deep links.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "button",
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "components/charts/scrollytelling.tsx",
+          "type": "registry:component",
+          "target": "components/charts/scrollytelling.tsx"
+        },
+        {
+          "path": "lib/scrolly.ts",
+          "type": "registry:lib",
+          "target": "lib/scrolly.ts"
+        }
+      ],
+      "categories": [
+        "charts"
+      ]
+    },
+    {
+      "name": "chart-filter",
+      "type": "registry:component",
+      "title": "Chart Filter",
+      "description": "One filter for several charts: a click on a bar or slice filters the others, with filter chips and the state in the URL.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "button",
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "components/charts/chart-filter.tsx",
+          "type": "registry:component",
+          "target": "components/charts/chart-filter.tsx"
+        },
+        {
+          "path": "lib/chart-filter.ts",
+          "type": "registry:lib",
+          "target": "lib/chart-filter.ts"
+        }
+      ],
+      "categories": [
+        "charts"
+      ]
+    },
+    {
+      "name": "chart-dashboard",
+      "type": "registry:component",
+      "title": "Chart Dashboard",
+      "description": "Chart cards on a grid: drag and resize with pointer or keyboard, saved layout as JSON, stacked on phones, presentation mode, linked filters.",
+      "dependencies": [
+        "lucide-react"
+      ],
+      "registryDependencies": [
+        "button",
+        "dialog",
+        "utils"
+      ],
+      "files": [
+        {
+          "path": "components/charts/chart-dashboard.tsx",
+          "type": "registry:component",
+          "target": "components/charts/chart-dashboard.tsx"
+        },
+        {
+          "path": "lib/dashboard-layout.ts",
+          "type": "registry:lib",
+          "target": "lib/dashboard-layout.ts"
+        },
+        {
+          "path": "components/charts/chart-filter.tsx",
+          "type": "registry:component",
+          "target": "components/charts/chart-filter.tsx"
+        },
+        {
+          "path": "lib/chart-filter.ts",
+          "type": "registry:lib",
+          "target": "lib/chart-filter.ts"
+        }
+      ],
+      "categories": [
+        "charts"
+      ]
+    },
+    {
       "name": "all",
       "type": "registry:component",
       "title": "All Charts",
