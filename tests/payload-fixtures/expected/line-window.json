@@ -1,0 +1,86 @@
+{
+  "$schema": "https://joulesspace.github.io/charts/schema/payload.v1.schema.json",
+  "version": 1,
+  "chart": "line",
+  "encoding": {
+    "index": "time",
+    "series": [
+      "value"
+    ]
+  },
+  "data": {
+    "columns": {
+      "time": [
+        "2026-01-01T00:59",
+        "2026-01-01T01:02",
+        "2026-01-01T01:06",
+        "2026-01-01T01:08",
+        "2026-01-01T01:11",
+        "2026-01-01T01:16",
+        "2026-01-01T01:22",
+        "2026-01-01T01:25",
+        "2026-01-01T01:27",
+        "2026-01-01T01:31"
+      ],
+      "value": [
+        25.251,
+        40.867,
+        56.575,
+        101.39,
+        64.17,
+        56.734,
+        31.827,
+        56.017,
+        5.423,
+        -13.485
+      ]
+    }
+  },
+  "meta": {
+    "fields": {
+      "time": {
+        "type": "temporal",
+        "granularity": "minute"
+      },
+      "value": {
+        "type": "quantitative"
+      }
+    },
+    "rows": 10,
+    "sourceRows": 240,
+    "transforms": [
+      {
+        "op": "window",
+        "field": "time",
+        "from": "2026-01-01T01:00",
+        "to": "2026-01-01T01:30",
+        "rows": 33
+      },
+      {
+        "op": "downsample",
+        "field": "time",
+        "method": "lttb",
+        "from": 33,
+        "to": 10
+      }
+    ],
+    "generator": "charts-ts 0.1.0",
+    "extent": [
+      "2026-01-01T00:00",
+      "2026-01-01T03:59"
+    ],
+    "window": [
+      "2026-01-01T01:00",
+      "2026-01-01T01:30"
+    ]
+  },
+  "aggregates": {
+    "value": {
+      "count": 33,
+      "sum": 1346.5990000000006,
+      "min": -13.485,
+      "max": 101.39,
+      "mean": 40.80603030303032
+    }
+  }
+}

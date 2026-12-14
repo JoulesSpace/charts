@@ -1,0 +1,63 @@
+{
+ "description": "Daily points, two series and a gap: passed through, dates written at day step.",
+ "input": [
+  {
+   "date": "2026-01-01",
+   "visitors": 100,
+   "signups": 10
+  },
+  {
+   "date": "2026-01-02",
+   "visitors": 107,
+   "signups": 11
+  },
+  {
+   "date": "2026-01-03",
+   "visitors": 114,
+   "signups": 12
+  },
+  {
+   "date": "2026-01-04",
+   "visitors": 121,
+   "signups": 10
+  },
+  {
+   "date": "2026-01-05",
+   "visitors": 128,
+   "signups": null
+  },
+  {
+   "date": "2026-01-06",
+   "visitors": 135,
+   "signups": 12
+  },
+  {
+   "date": "2026-01-07",
+   "visitors": 142,
+   "signups": 10
+  },
+  {
+   "date": "2026-01-08",
+   "visitors": 149,
+   "signups": 11
+  },
+  {
+   "date": "2026-01-09",
+   "visitors": 156,
+   "signups": 12
+  },
+  {
+   "date": "2026-01-10",
+   "visitors": 163,
+   "signups": 10
+  }
+ ],
+ "options": {
+  "chart": "line",
+  "index": "date",
+  "series": [
+   "visitors",
+   "signups"
+  ]
+ }
+}

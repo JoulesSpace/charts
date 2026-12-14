@@ -1,0 +1,61 @@
+{
+ "description": "Twelve categories, the five largest and the rest as Others.",
+ "input": [
+  {
+   "fruit": "Apples",
+   "tons": 5
+  },
+  {
+   "fruit": "Pears",
+   "tons": 19
+  },
+  {
+   "fruit": "Plums",
+   "tons": 10
+  },
+  {
+   "fruit": "Cherries",
+   "tons": 24
+  },
+  {
+   "fruit": "Grapes",
+   "tons": 15
+  },
+  {
+   "fruit": "Kiwis",
+   "tons": 6
+  },
+  {
+   "fruit": "Lemons",
+   "tons": 20
+  },
+  {
+   "fruit": "Limes",
+   "tons": 11
+  },
+  {
+   "fruit": "Mangos",
+   "tons": 25
+  },
+  {
+   "fruit": "Melons",
+   "tons": 16
+  },
+  {
+   "fruit": "Figs",
+   "tons": 7
+  },
+  {
+   "fruit": "Dates",
+   "tons": 21
+  }
+ ],
+ "options": {
+  "chart": "bar",
+  "index": "fruit",
+  "series": [
+   "tons"
+  ],
+  "topN": 5
+ }
+}

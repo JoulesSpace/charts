@@ -1,0 +1,104 @@
+{
+  "$schema": "https://joulesspace.github.io/charts/schema/payload.v1.schema.json",
+  "version": 1,
+  "chart": "line",
+  "encoding": {
+    "index": "date",
+    "series": [
+      "visitors",
+      "signups"
+    ]
+  },
+  "data": {
+    "rows": [
+      {
+        "date": "2026-01-01",
+        "visitors": 100,
+        "signups": 10
+      },
+      {
+        "date": "2026-01-02",
+        "visitors": 107,
+        "signups": 11
+      },
+      {
+        "date": "2026-01-03",
+        "visitors": 114,
+        "signups": 12
+      },
+      {
+        "date": "2026-01-04",
+        "visitors": 121,
+        "signups": 10
+      },
+      {
+        "date": "2026-01-05",
+        "visitors": 128,
+        "signups": null
+      },
+      {
+        "date": "2026-01-06",
+        "visitors": 135,
+        "signups": 12
+      },
+      {
+        "date": "2026-01-07",
+        "visitors": 142,
+        "signups": 10
+      },
+      {
+        "date": "2026-01-08",
+        "visitors": 149,
+        "signups": 11
+      },
+      {
+        "date": "2026-01-09",
+        "visitors": 156,
+        "signups": 12
+      },
+      {
+        "date": "2026-01-10",
+        "visitors": 163,
+        "signups": 10
+      }
+    ]
+  },
+  "meta": {
+    "fields": {
+      "date": {
+        "type": "temporal",
+        "granularity": "day"
+      },
+      "visitors": {
+        "type": "quantitative"
+      },
+      "signups": {
+        "type": "quantitative"
+      }
+    },
+    "rows": 10,
+    "sourceRows": 10,
+    "transforms": [],
+    "generator": "charts-ts 0.1.0",
+    "extent": [
+      "2026-01-01",
+      "2026-01-10"
+    ]
+  },
+  "aggregates": {
+    "visitors": {
+      "count": 10,
+      "sum": 1315,
+      "min": 100,
+      "max": 163,
+      "mean": 131.5
+    },
+    "signups": {
+      "count": 9,
+      "sum": 98,
+      "min": 10,
+      "max": 12,
+      "mean": 10.88888888888889
+    }
+  }
+}

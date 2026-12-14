@@ -345,6 +345,42 @@ export const CATALOGUE = {
     dev: { en: "The {chart} chart was asked for, but no field fits all of its required channels; showing the closest setup. Best fit: {best}.", de: "Das Diagramm {chart} wurde verlangt, aber nicht für alle nötigen Kanäle passt ein Feld; gezeigt wird die nächstbeste Belegung. Beste Wahl: {best}." },
     fix: { en: "Let the auto-select choose, or set the fields yourself.", de: "Die automatische Wahl entscheiden lassen, oder die Felder selbst setzen." },
   },
+  DATA_E_PAYLOAD_INVALID: {
+    severity: "error",
+    area: "data",
+    charts: [],
+    params: ["problem"],
+    user: { en: "This chart got data it cannot read.", de: "Dieses Diagramm hat Daten bekommen, die es nicht lesen kann." },
+    dev: { en: "The chart payload is not valid: {problem}.", de: "Die Diagramm-Payload ist nicht gültig: {problem}." },
+    fix: { en: "Build the payload with `buildPayload` (TypeScript) or `charts.build_payload` (Python), or check it against `/schema/payload.v1.schema.json`.", de: "Die Payload mit `buildPayload` (TypeScript) oder `charts.build_payload` (Python) bauen, oder gegen `/schema/payload.v1.schema.json` prüfen." },
+  },
+  DATA_E_PAYLOAD_VERSION: {
+    severity: "error",
+    area: "data",
+    charts: [],
+    params: ["found", "supported"],
+    user: { en: "This chart got data in a format it does not know.", de: "Dieses Diagramm hat Daten in einem Format bekommen, das es nicht kennt." },
+    dev: { en: "The chart payload has version {found}; this library reads version {supported}.", de: "Die Diagramm-Payload hat Version {found}; diese Bibliothek liest Version {supported}." },
+    fix: { en: "Update the library on the side that is older, so server and browser speak the same payload version.", de: "Die Bibliothek auf der älteren Seite aktualisieren, damit Server und Browser dieselbe Version sprechen." },
+  },
+  DATA_E_PAYLOAD_FETCH: {
+    severity: "error",
+    area: "data",
+    charts: [],
+    params: ["status", "url"],
+    user: { en: "The data for this chart could not be loaded.", de: "Die Daten für dieses Diagramm konnten nicht geladen werden." },
+    dev: { en: "Loading the chart payload failed ({status}) for {url}.", de: "Das Laden der Diagramm-Payload ist fehlgeschlagen ({status}) für {url}." },
+    fix: { en: "Check that the endpoint answers with the payload as JSON, and that the browser may reach it (CORS, credentials).", de: "Prüfen, dass der Endpunkt die Payload als JSON liefert und der Browser ihn erreichen darf (CORS, Anmeldung)." },
+  },
+  DATA_E_PAYLOAD_OPTION: {
+    severity: "error",
+    area: "data",
+    charts: [],
+    params: ["option", "problem"],
+    user: { en: "This chart is not set up completely yet.", de: "Dieses Diagramm ist noch nicht vollständig eingerichtet." },
+    dev: { en: "The payload builder cannot use `{option}`: {problem}.", de: "Der Payload-Builder kann `{option}` nicht verwenden: {problem}." },
+    fix: { en: "Change the option as the message says; every option is listed on the docs page \"Backend data\".", de: "Die Option wie in der Meldung beschrieben ändern; alle Optionen stehen auf der Doku-Seite „Daten aus dem Backend“." },
+  },
 } as const satisfies Record<string, ErrorEntry>
 
 export type ErrorCode = keyof typeof CATALOGUE

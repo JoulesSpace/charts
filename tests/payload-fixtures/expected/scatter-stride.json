@@ -1,0 +1,102 @@
+{
+  "$schema": "https://joulesspace.github.io/charts/schema/payload.v1.schema.json",
+  "version": 1,
+  "chart": "scatter",
+  "encoding": {
+    "x": "height",
+    "y": "weight",
+    "group": "sex"
+  },
+  "data": {
+    "rows": [
+      {
+        "height": 150,
+        "weight": 45,
+        "sex": "m"
+      },
+      {
+        "height": 155,
+        "weight": 48,
+        "sex": "f"
+      },
+      {
+        "height": 160,
+        "weight": 51,
+        "sex": "m"
+      },
+      {
+        "height": 165,
+        "weight": 54,
+        "sex": "f"
+      },
+      {
+        "height": 170,
+        "weight": 57,
+        "sex": "m"
+      },
+      {
+        "height": 175,
+        "weight": 60,
+        "sex": "f"
+      },
+      {
+        "height": 180,
+        "weight": 63,
+        "sex": "m"
+      },
+      {
+        "height": 185,
+        "weight": 66,
+        "sex": "f"
+      },
+      {
+        "height": 190,
+        "weight": 69,
+        "sex": "m"
+      },
+      {
+        "height": 195,
+        "weight": 72,
+        "sex": "f"
+      }
+    ]
+  },
+  "meta": {
+    "fields": {
+      "height": {
+        "type": "quantitative"
+      },
+      "weight": {
+        "type": "quantitative"
+      },
+      "sex": {
+        "type": "nominal"
+      }
+    },
+    "rows": 10,
+    "sourceRows": 50,
+    "transforms": [
+      {
+        "op": "downsample",
+        "field": "height",
+        "method": "stride",
+        "from": 50,
+        "to": 10
+      }
+    ],
+    "generator": "charts-ts 0.1.0",
+    "extent": [
+      150,
+      199
+    ]
+  },
+  "aggregates": {
+    "weight": {
+      "count": 50,
+      "sum": 3085,
+      "min": 45,
+      "max": 78.4,
+      "mean": 61.7
+    }
+  }
+}

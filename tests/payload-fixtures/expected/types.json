@@ -1,0 +1,55 @@
+{
+  "$schema": "https://joulesspace.github.io/charts/schema/payload.v1.schema.json",
+  "version": 1,
+  "chart": "line",
+  "encoding": {
+    "index": "when",
+    "series": [
+      "n"
+    ]
+  },
+  "data": {
+    "rows": [
+      {
+        "when": "2026-03-01T10:15:00",
+        "n": 1
+      },
+      {
+        "when": "2026-03-01T10:15:30",
+        "n": 2.5
+      },
+      {
+        "when": "2026-03-01T10:16:00",
+        "n": null
+      }
+    ]
+  },
+  "meta": {
+    "fields": {
+      "when": {
+        "type": "temporal",
+        "granularity": "second"
+      },
+      "n": {
+        "type": "quantitative"
+      }
+    },
+    "rows": 3,
+    "sourceRows": 3,
+    "transforms": [],
+    "generator": "charts-ts 0.1.0",
+    "extent": [
+      "2026-03-01T10:15:00",
+      "2026-03-01T10:16:00"
+    ]
+  },
+  "aggregates": {
+    "n": {
+      "count": 2,
+      "sum": 3.5,
+      "min": 1,
+      "max": 2.5,
+      "mean": 1.75
+    }
+  }
+}

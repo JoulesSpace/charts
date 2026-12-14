@@ -13,8 +13,10 @@
     "registry:install-check": "node scripts/check-install.mjs",
     "types:check": "node scripts/generate-examples.mjs && next typegen && tsc --noEmit",
     "lint": "eslint",
-    "agent:generate": "node scripts/generate-agent-docs.mjs",
-    "agent:check": "node scripts/generate-agent-docs.mjs --check",
+    "agent:generate": "node scripts/generate-agent-docs.mjs && node scripts/generate-payload.mjs",
+    "agent:check": "node scripts/generate-agent-docs.mjs --check && node scripts/generate-payload.mjs --check",
+    "payload:generate": "node scripts/generate-payload.mjs",
+    "payload:check": "node scripts/generate-payload.mjs --check",
     "chart": "node scripts/chart.mjs",
     "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./scripts/test-alias.mjs --test \"tests/**/*.test.ts\""
   },

@@ -1,0 +1,83 @@
+{
+  "bar-mean-sorted": {
+    "team": "nominal",
+    "score": "quantitative"
+  },
+  "bar-median": {
+    "team": "nominal",
+    "score": "quantitative"
+  },
+  "bar-topn-others": {
+    "fruit": "nominal",
+    "tons": "quantitative"
+  },
+  "fields-meta": {
+    "quarter": "temporal",
+    "revenue": "quantitative",
+    "margin": "quantitative"
+  },
+  "first-last-year": {
+    "month": "temporal",
+    "price": "quantitative"
+  },
+  "histogram-bin": {
+    "age": "quantitative"
+  },
+  "line-lttb": {
+    "time": "temporal",
+    "value": "quantitative",
+    "load": "quantitative"
+  },
+  "line-mean-envelope": {
+    "time": "temporal",
+    "value": "quantitative",
+    "load": "quantitative"
+  },
+  "line-minmax": {
+    "time": "temporal",
+    "value": "quantitative",
+    "load": "quantitative"
+  },
+  "line-raw-daily": {
+    "date": "temporal",
+    "visitors": "quantitative",
+    "signups": "quantitative"
+  },
+  "line-window": {
+    "time": "temporal",
+    "value": "quantitative",
+    "load": "quantitative"
+  },
+  "pie-count": {
+    "team": "nominal",
+    "score": "quantitative"
+  },
+  "safe-keys": {
+    "Monat": "temporal",
+    "Umsatz €": "quantitative",
+    "Gebiet": "nominal"
+  },
+  "scatter-stride": {
+    "height": "quantitative",
+    "weight": "quantitative",
+    "sex": "nominal"
+  },
+  "timeunit-month-pivot": {
+    "day": "temporal",
+    "region": "nominal",
+    "sales": "quantitative"
+  },
+  "timeunit-week-mean": {
+    "day": "temporal",
+    "region": "nominal",
+    "sales": "quantitative"
+  },
+  "types": {
+    "when": "temporal",
+    "ok": "boolean",
+    "n": "quantitative",
+    "label": "nominal",
+    "empty": "unknown",
+    "mixed": "nominal"
+  }
+}

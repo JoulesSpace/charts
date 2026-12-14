@@ -1,0 +1,70 @@
+{
+  "$schema": "https://joulesspace.github.io/charts/schema/payload.v1.schema.json",
+  "version": 1,
+  "chart": "bar",
+  "encoding": {
+    "index": "team",
+    "series": [
+      "score"
+    ]
+  },
+  "data": {
+    "rows": [
+      {
+        "team": "Green",
+        "score": 30.07
+      },
+      {
+        "team": "Red",
+        "score": 28.53
+      },
+      {
+        "team": "Blue",
+        "score": 27.13
+      },
+      {
+        "team": "Gold",
+        "score": 22.13
+      }
+    ]
+  },
+  "meta": {
+    "fields": {
+      "team": {
+        "type": "nominal"
+      },
+      "score": {
+        "type": "quantitative"
+      }
+    },
+    "rows": 4,
+    "sourceRows": 60,
+    "transforms": [
+      {
+        "op": "aggregate",
+        "groupBy": [
+          "team"
+        ],
+        "fn": "mean",
+        "fields": [
+          "score"
+        ]
+      },
+      {
+        "op": "sort",
+        "by": "score",
+        "order": "value-desc"
+      }
+    ],
+    "generator": "charts-ts 0.1.0"
+  },
+  "aggregates": {
+    "score": {
+      "count": 60,
+      "sum": 1618,
+      "min": 0,
+      "max": 49,
+      "mean": 26.97
+    }
+  }
+}

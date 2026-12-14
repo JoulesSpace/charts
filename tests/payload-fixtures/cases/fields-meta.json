@@ -1,0 +1,53 @@
+{
+ "description": "Labels, units and formats from the options; aggregates switched off.",
+ "input": [
+  {
+   "quarter": "2026-01-01",
+   "revenue": 1200.456,
+   "margin": 0.21
+  },
+  {
+   "quarter": "2026-04-01",
+   "revenue": 1350.5,
+   "margin": 0.235
+  },
+  {
+   "quarter": "2026-07-01",
+   "revenue": 990.125,
+   "margin": 0.18
+  }
+ ],
+ "options": {
+  "chart": "bar",
+  "index": "quarter",
+  "series": [
+   "revenue",
+   "margin"
+  ],
+  "timeUnit": "quarter",
+  "aggregate": "sum",
+  "digits": 2,
+  "aggregates": false,
+  "fields": {
+   "revenue": {
+    "label": "Revenue",
+    "format": {
+     "style": "currency",
+     "currency": "EUR",
+     "decimals": 0
+    }
+   },
+   "margin": {
+    "label": "Margin",
+    "format": {
+     "style": "percent",
+     "decimals": 1
+    }
+   }
+  },
+  "props": {
+   "title": "Revenue per quarter",
+   "source": "Made-up numbers"
+  }
+ }
+}

@@ -1,0 +1,665 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://joulesspace.github.io/charts/schema/payload.v1.schema.json",
+  "title": "ChartPayload",
+  "description": "A prepared chart: which chart, which field feeds which channel, the data as rows or columns, what every field holds and what was done to the source rows. Built by the TypeScript builder (buildPayload) or the Python package (charts.build_payload).",
+  "type": "object",
+  "required": [
+    "version",
+    "chart",
+    "encoding",
+    "data",
+    "meta"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "type": "string",
+      "description": "The URL of this schema."
+    },
+    "version": {
+      "const": 1,
+      "description": "Format version."
+    },
+    "chart": {
+      "$ref": "#/$defs/ChartName"
+    },
+    "encoding": {
+      "$ref": "#/$defs/Encoding"
+    },
+    "data": {
+      "$ref": "#/$defs/Data"
+    },
+    "meta": {
+      "$ref": "#/$defs/Meta"
+    },
+    "aggregates": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/Aggregate"
+      },
+      "description": "Count, sum, min, max and mean per measure over every source row in the window."
+    },
+    "props": {
+      "type": "object",
+      "description": "Chart settings that travel with the data (title, source, curve, ...)."
+    }
+  },
+  "$defs": {
+    "ChartName": {
+      "enum": [
+        "area",
+        "bar",
+        "line",
+        "pie",
+        "radar",
+        "radial",
+        "composed",
+        "scatter",
+        "pictogram",
+        "slope",
+        "dumbbell",
+        "pyramid",
+        "diverging"
+      ],
+      "description": "A chart of the library."
+    },
+    "DataType": {
+      "enum": [
+        "quantitative",
+        "currency",
+        "percent",
+        "duration",
+        "temporal",
+        "ordinal",
+        "nominal",
+        "boolean",
+        "geo",
+        "id",
+        "text",
+        "unknown"
+      ],
+      "description": "The semantic type of a field."
+    },
+    "Granularity": {
+      "enum": [
+        "year",
+        "quarter",
+        "month",
+        "week",
+        "day",
+        "hour",
+        "minute",
+        "second"
+      ],
+      "description": "The step of points in time."
+    },
+    "AggregateFn": {
+      "enum": [
+        "sum",
+        "mean",
+        "median",
+        "min",
+        "max",
+        "count",
+        "first",
+        "last"
+      ]
+    },
+    "DownsampleMethod": {
+      "enum": [
+        "lttb",
+        "minmax",
+        "mean",
+        "stride"
+      ]
+    },
+    "SortOrder": {
+      "enum": [
+        "index",
+        "value-desc",
+        "value-asc"
+      ]
+    },
+    "Channel": {
+      "enum": [
+        "errors",
+        "group",
+        "index",
+        "nameKey",
+        "series",
+        "size",
+        "valueKey",
+        "x",
+        "xError",
+        "y",
+        "yError"
+      ],
+      "description": "A channel prop of a chart contract."
+    },
+    "Value": {
+      "description": "Text, a number, yes/no, missing, or a [below, above] pair.",
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "minItems": 2,
+          "maxItems": 2
+        }
+      ]
+    },
+    "IndexValue": {
+      "description": "A position on the index axis: a number, or ISO 8601 text for points in time.",
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "string"
+        }
+      ]
+    },
+    "IndexPair": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/IndexValue"
+      },
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "Encoding": {
+      "type": "object",
+      "description": "Channel prop of the chart -> field name, list of field names, or map of field names (errors).",
+      "propertyNames": {
+        "$ref": "#/$defs/Channel"
+      },
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    },
+    "Data": {
+      "description": "Rows (one object per row) or columns (one array per field, all of the same length).",
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "rows"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "rows": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": {
+                  "$ref": "#/$defs/Value"
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "columns"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "columns": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/Value"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "NumberFormat": {
+      "type": "object",
+      "description": "How numbers are written; maps onto Intl.NumberFormat.",
+      "additionalProperties": false,
+      "properties": {
+        "style": {
+          "enum": [
+            "number",
+            "percent",
+            "currency"
+          ]
+        },
+        "currency": {
+          "type": "string",
+          "description": "ISO 4217 code."
+        },
+        "decimals": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 20
+        },
+        "compact": {
+          "type": "boolean"
+        }
+      }
+    },
+    "FieldMeta": {
+      "type": "object",
+      "required": [
+        "type"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "type": {
+          "$ref": "#/$defs/DataType"
+        },
+        "label": {
+          "type": "string"
+        },
+        "unit": {
+          "type": "string"
+        },
+        "format": {
+          "$ref": "#/$defs/NumberFormat"
+        },
+        "granularity": {
+          "$ref": "#/$defs/Granularity"
+        },
+        "color": {
+          "type": "string"
+        }
+      }
+    },
+    "Aggregate": {
+      "type": "object",
+      "required": [
+        "count",
+        "sum",
+        "min",
+        "max",
+        "mean"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "sum": {
+          "type": "number"
+        },
+        "min": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "max": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "mean": {
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      }
+    },
+    "Transform": {
+      "description": "One step of the preparation, in the order it ran.",
+      "oneOf": [
+        {
+          "type": "object",
+          "description": "Rows inside a window of the index, plus one beyond each edge.",
+          "properties": {
+            "op": {
+              "const": "window"
+            },
+            "field": {
+              "type": "string"
+            },
+            "from": {
+              "$ref": "#/$defs/IndexValue"
+            },
+            "to": {
+              "$ref": "#/$defs/IndexValue"
+            },
+            "rows": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "op",
+            "field",
+            "from",
+            "to",
+            "rows"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "description": "Points in time rounded down to a calendar unit.",
+          "properties": {
+            "op": {
+              "const": "timeUnit"
+            },
+            "field": {
+              "type": "string"
+            },
+            "unit": {
+              "$ref": "#/$defs/Granularity"
+            }
+          },
+          "required": [
+            "op",
+            "field",
+            "unit"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "description": "Numbers cut into bins of equal width.",
+          "properties": {
+            "op": {
+              "const": "bin"
+            },
+            "field": {
+              "type": "string"
+            },
+            "step": {
+              "type": "number"
+            },
+            "bins": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "op",
+            "field",
+            "step",
+            "bins"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "description": "Values aggregated per group.",
+          "properties": {
+            "op": {
+              "const": "aggregate"
+            },
+            "groupBy": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "fn": {
+              "$ref": "#/$defs/AggregateFn"
+            },
+            "fields": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "op",
+            "groupBy",
+            "fn",
+            "fields"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "description": "One series per value of a field.",
+          "properties": {
+            "op": {
+              "const": "pivot"
+            },
+            "field": {
+              "type": "string"
+            },
+            "value": {
+              "type": "string"
+            },
+            "series": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "op",
+            "field",
+            "value",
+            "series"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "description": "The largest categories, the rest merged.",
+          "properties": {
+            "op": {
+              "const": "topN"
+            },
+            "field": {
+              "type": "string"
+            },
+            "n": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "by": {
+              "type": "string"
+            },
+            "others": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "op",
+            "field",
+            "n",
+            "by"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "description": "Rows sorted.",
+          "properties": {
+            "op": {
+              "const": "sort"
+            },
+            "by": {
+              "type": "string"
+            },
+            "order": {
+              "$ref": "#/$defs/SortOrder"
+            }
+          },
+          "required": [
+            "op",
+            "by",
+            "order"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "description": "A long series thinned out.",
+          "properties": {
+            "op": {
+              "const": "downsample"
+            },
+            "field": {
+              "type": "string"
+            },
+            "method": {
+              "$ref": "#/$defs/DownsampleMethod"
+            },
+            "from": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "to": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "op",
+            "field",
+            "method",
+            "from",
+            "to"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "description": "Reduced inside the database first: first, last, lowest and highest point per bucket.",
+          "properties": {
+            "op": {
+              "const": "prereduce"
+            },
+            "field": {
+              "type": "string"
+            },
+            "method": {
+              "const": "m4"
+            },
+            "buckets": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "from": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "to": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "op",
+            "field",
+            "method",
+            "buckets",
+            "from",
+            "to"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    },
+    "Meta": {
+      "type": "object",
+      "required": [
+        "fields",
+        "rows",
+        "sourceRows",
+        "transforms"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "fields": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/FieldMeta"
+          }
+        },
+        "rows": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "sourceRows": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "transforms": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Transform"
+          }
+        },
+        "extent": {
+          "$ref": "#/$defs/IndexPair",
+          "description": "First and last position of the whole index axis."
+        },
+        "window": {
+          "$ref": "#/$defs/IndexPair",
+          "description": "The part of the index axis this payload covers."
+        },
+        "generator": {
+          "type": "string"
+        }
+      }
+    },
+    "Request": {
+      "type": "object",
+      "description": "What a client asks a payload endpoint for (as JSON, or as the query ?from=&to=&points=).",
+      "additionalProperties": false,
+      "properties": {
+        "window": {
+          "$ref": "#/$defs/IndexPair"
+        },
+        "width": {
+          "type": "number"
+        },
+        "points": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "seq": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    }
+  }
+}

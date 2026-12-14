@@ -1,0 +1,254 @@
+{
+ "description": "Median per team, categories sorted by name.",
+ "input": [
+  {
+   "team": "Red",
+   "score": 33
+  },
+  {
+   "team": "Blue",
+   "score": 31
+  },
+  {
+   "team": "Green",
+   "score": 36
+  },
+  {
+   "team": "Gold",
+   "score": 44
+  },
+  {
+   "team": "Red",
+   "score": 42
+  },
+  {
+   "team": "Blue",
+   "score": 49
+  },
+  {
+   "team": "Green",
+   "score": 21
+  },
+  {
+   "team": "Gold",
+   "score": 24
+  },
+  {
+   "team": "Red",
+   "score": 47
+  },
+  {
+   "team": "Blue",
+   "score": 48
+  },
+  {
+   "team": "Green",
+   "score": 17
+  },
+  {
+   "team": "Gold",
+   "score": 3
+  },
+  {
+   "team": "Red",
+   "score": 17
+  },
+  {
+   "team": "Blue",
+   "score": 44
+  },
+  {
+   "team": "Green",
+   "score": 35
+  },
+  {
+   "team": "Gold",
+   "score": 36
+  },
+  {
+   "team": "Red",
+   "score": 47
+  },
+  {
+   "team": "Blue",
+   "score": 39
+  },
+  {
+   "team": "Green",
+   "score": 10
+  },
+  {
+   "team": "Gold",
+   "score": 11
+  },
+  {
+   "team": "Red",
+   "score": 39
+  },
+  {
+   "team": "Blue",
+   "score": 5
+  },
+  {
+   "team": "Green",
+   "score": 45
+  },
+  {
+   "team": "Gold",
+   "score": 40
+  },
+  {
+   "team": "Red",
+   "score": 31
+  },
+  {
+   "team": "Blue",
+   "score": 35
+  },
+  {
+   "team": "Green",
+   "score": 26
+  },
+  {
+   "team": "Gold",
+   "score": 22
+  },
+  {
+   "team": "Red",
+   "score": 43
+  },
+  {
+   "team": "Blue",
+   "score": 28
+  },
+  {
+   "team": "Green",
+   "score": 43
+  },
+  {
+   "team": "Gold",
+   "score": 13
+  },
+  {
+   "team": "Red",
+   "score": 34
+  },
+  {
+   "team": "Blue",
+   "score": 21
+  },
+  {
+   "team": "Green",
+   "score": 19
+  },
+  {
+   "team": "Gold",
+   "score": 9
+  },
+  {
+   "team": "Red",
+   "score": 29
+  },
+  {
+   "team": "Blue",
+   "score": 11
+  },
+  {
+   "team": "Green",
+   "score": 44
+  },
+  {
+   "team": "Gold",
+   "score": 41
+  },
+  {
+   "team": "Red",
+   "score": 16
+  },
+  {
+   "team": "Blue",
+   "score": 34
+  },
+  {
+   "team": "Green",
+   "score": 43
+  },
+  {
+   "team": "Gold",
+   "score": 5
+  },
+  {
+   "team": "Red",
+   "score": 15
+  },
+  {
+   "team": "Blue",
+   "score": 46
+  },
+  {
+   "team": "Green",
+   "score": 0
+  },
+  {
+   "team": "Gold",
+   "score": 6
+  },
+  {
+   "team": "Red",
+   "score": 19
+  },
+  {
+   "team": "Blue",
+   "score": 1
+  },
+  {
+   "team": "Green",
+   "score": 34
+  },
+  {
+   "team": "Gold",
+   "score": 44
+  },
+  {
+   "team": "Red",
+   "score": 8
+  },
+  {
+   "team": "Blue",
+   "score": 10
+  },
+  {
+   "team": "Green",
+   "score": 47
+  },
+  {
+   "team": "Gold",
+   "score": 34
+  },
+  {
+   "team": "Red",
+   "score": 8
+  },
+  {
+   "team": "Blue",
+   "score": 5
+  },
+  {
+   "team": "Green",
+   "score": 31
+  },
+  {
+   "team": "Gold",
+   "score": 0
+  }
+ ],
+ "options": {
+  "chart": "bar",
+  "index": "team",
+  "series": [
+   "score"
+  ],
+  "aggregate": "median",
+  "sort": "index"
+ }
+}

@@ -1,0 +1,99 @@
+{
+  "$schema": "https://joulesspace.github.io/charts/schema/payload.v1.schema.json",
+  "version": 1,
+  "chart": "bar",
+  "encoding": {
+    "index": "day",
+    "series": [
+      "East",
+      "South",
+      "North"
+    ]
+  },
+  "data": {
+    "rows": [
+      {
+        "day": "2026-01",
+        "East": 2959,
+        "South": 2134,
+        "North": 1488
+      },
+      {
+        "day": "2026-02",
+        "East": 2454,
+        "South": 2281,
+        "North": 1436
+      },
+      {
+        "day": "2026-03",
+        "East": 2861,
+        "South": 2067,
+        "North": 1354
+      }
+    ]
+  },
+  "meta": {
+    "fields": {
+      "day": {
+        "type": "temporal",
+        "granularity": "month"
+      },
+      "East": {
+        "type": "quantitative",
+        "label": "East"
+      },
+      "South": {
+        "type": "quantitative",
+        "label": "South"
+      },
+      "North": {
+        "type": "quantitative",
+        "label": "North"
+      }
+    },
+    "rows": 3,
+    "sourceRows": 270,
+    "transforms": [
+      {
+        "op": "timeUnit",
+        "field": "day",
+        "unit": "month"
+      },
+      {
+        "op": "aggregate",
+        "groupBy": [
+          "day",
+          "region"
+        ],
+        "fn": "sum",
+        "fields": [
+          "sales"
+        ]
+      },
+      {
+        "op": "pivot",
+        "field": "region",
+        "value": "sales",
+        "series": [
+          "East",
+          "South",
+          "North"
+        ]
+      }
+    ],
+    "generator": "charts-ts 0.1.0",
+    "extent": [
+      "2026-01",
+      "2026-03"
+    ]
+  },
+  "aggregates": {
+    "sales": {
+      "count": 270,
+      "sum": 19034,
+      "min": 0,
+      "max": 139,
+      "mean": 70.4962962962963
+    }
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "$schema": "https://joulesspace.github.io/charts/schema/payload.v1.schema.json",
+  "version": 1,
+  "chart": "line",
+  "encoding": {
+    "index": "month",
+    "series": [
+      "price"
+    ]
+  },
+  "data": {
+    "rows": [
+      {
+        "month": "2024",
+        "price": 21
+      },
+      {
+        "month": "2025",
+        "price": 33
+      },
+      {
+        "month": "2026",
+        "price": 45
+      }
+    ]
+  },
+  "meta": {
+    "fields": {
+      "month": {
+        "type": "temporal",
+        "granularity": "year"
+      },
+      "price": {
+        "type": "quantitative"
+      }
+    },
+    "rows": 3,
+    "sourceRows": 36,
+    "transforms": [
+      {
+        "op": "timeUnit",
+        "field": "month",
+        "unit": "year"
+      },
+      {
+        "op": "aggregate",
+        "groupBy": [
+          "month"
+        ],
+        "fn": "last",
+        "fields": [
+          "price"
+        ]
+      }
+    ],
+    "generator": "charts-ts 0.1.0",
+    "extent": [
+      "2024",
+      "2026"
+    ]
+  },
+  "aggregates": {
+    "price": {
+      "count": 36,
+      "sum": 990,
+      "min": 10,
+      "max": 45,
+      "mean": 27.5
+    }
+  }
+}

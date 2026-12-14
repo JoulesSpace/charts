@@ -1,0 +1,1362 @@
+{
+ "description": "Daily sales of three regions: summed per month, one series per region.",
+ "input": [
+  {
+   "day": "2026-01-01",
+   "region": "North",
+   "sales": 0
+  },
+  {
+   "day": "2026-01-01",
+   "region": "South",
+   "sales": 112
+  },
+  {
+   "day": "2026-01-01",
+   "region": "East",
+   "sales": 68
+  },
+  {
+   "day": "2026-01-02",
+   "region": "North",
+   "sales": 21
+  },
+  {
+   "day": "2026-01-02",
+   "region": "South",
+   "sales": 92
+  },
+  {
+   "day": "2026-01-02",
+   "region": "East",
+   "sales": 93
+  },
+  {
+   "day": "2026-01-03",
+   "region": "North",
+   "sales": 32
+  },
+  {
+   "day": "2026-01-03",
+   "region": "South",
+   "sales": 95
+  },
+  {
+   "day": "2026-01-03",
+   "region": "East",
+   "sales": 115
+  },
+  {
+   "day": "2026-01-04",
+   "region": "North",
+   "sales": 54
+  },
+  {
+   "day": "2026-01-04",
+   "region": "South",
+   "sales": 88
+  },
+  {
+   "day": "2026-01-04",
+   "region": "East",
+   "sales": 103
+  },
+  {
+   "day": "2026-01-05",
+   "region": "North",
+   "sales": 81
+  },
+  {
+   "day": "2026-01-05",
+   "region": "South",
+   "sales": 44
+  },
+  {
+   "day": "2026-01-05",
+   "region": "East",
+   "sales": 77
+  },
+  {
+   "day": "2026-01-06",
+   "region": "North",
+   "sales": 70
+  },
+  {
+   "day": "2026-01-06",
+   "region": "South",
+   "sales": 89
+  },
+  {
+   "day": "2026-01-06",
+   "region": "East",
+   "sales": 45
+  },
+  {
+   "day": "2026-01-07",
+   "region": "North",
+   "sales": 68
+  },
+  {
+   "day": "2026-01-07",
+   "region": "South",
+   "sales": 66
+  },
+  {
+   "day": "2026-01-07",
+   "region": "East",
+   "sales": 132
+  },
+  {
+   "day": "2026-01-08",
+   "region": "North",
+   "sales": 80
+  },
+  {
+   "day": "2026-01-08",
+   "region": "South",
+   "sales": 32
+  },
+  {
+   "day": "2026-01-08",
+   "region": "East",
+   "sales": 91
+  },
+  {
+   "day": "2026-01-09",
+   "region": "North",
+   "sales": 92
+  },
+  {
+   "day": "2026-01-09",
+   "region": "South",
+   "sales": 88
+  },
+  {
+   "day": "2026-01-09",
+   "region": "East",
+   "sales": 104
+  },
+  {
+   "day": "2026-01-10",
+   "region": "North",
+   "sales": 57
+  },
+  {
+   "day": "2026-01-10",
+   "region": "South",
+   "sales": 111
+  },
+  {
+   "day": "2026-01-10",
+   "region": "East",
+   "sales": 130
+  },
+  {
+   "day": "2026-01-11",
+   "region": "North",
+   "sales": 37
+  },
+  {
+   "day": "2026-01-11",
+   "region": "South",
+   "sales": 53
+  },
+  {
+   "day": "2026-01-11",
+   "region": "East",
+   "sales": 123
+  },
+  {
+   "day": "2026-01-12",
+   "region": "North",
+   "sales": 33
+  },
+  {
+   "day": "2026-01-12",
+   "region": "South",
+   "sales": 35
+  },
+  {
+   "day": "2026-01-12",
+   "region": "East",
+   "sales": 69
+  },
+  {
+   "day": "2026-01-13",
+   "region": "North",
+   "sales": 42
+  },
+  {
+   "day": "2026-01-13",
+   "region": "South",
+   "sales": 49
+  },
+  {
+   "day": "2026-01-13",
+   "region": "East",
+   "sales": 133
+  },
+  {
+   "day": "2026-01-14",
+   "region": "North",
+   "sales": 55
+  },
+  {
+   "day": "2026-01-14",
+   "region": "South",
+   "sales": 92
+  },
+  {
+   "day": "2026-01-14",
+   "region": "East",
+   "sales": 127
+  },
+  {
+   "day": "2026-01-15",
+   "region": "North",
+   "sales": 5
+  },
+  {
+   "day": "2026-01-15",
+   "region": "South",
+   "sales": 47
+  },
+  {
+   "day": "2026-01-15",
+   "region": "East",
+   "sales": 96
+  },
+  {
+   "day": "2026-01-16",
+   "region": "North",
+   "sales": 50
+  },
+  {
+   "day": "2026-01-16",
+   "region": "South",
+   "sales": 62
+  },
+  {
+   "day": "2026-01-16",
+   "region": "East",
+   "sales": 59
+  },
+  {
+   "day": "2026-01-17",
+   "region": "North",
+   "sales": 90
+  },
+  {
+   "day": "2026-01-17",
+   "region": "South",
+   "sales": 25
+  },
+  {
+   "day": "2026-01-17",
+   "region": "East",
+   "sales": 76
+  },
+  {
+   "day": "2026-01-18",
+   "region": "North",
+   "sales": 34
+  },
+  {
+   "day": "2026-01-18",
+   "region": "South",
+   "sales": 86
+  },
+  {
+   "day": "2026-01-18",
+   "region": "East",
+   "sales": 132
+  },
+  {
+   "day": "2026-01-19",
+   "region": "North",
+   "sales": 51
+  },
+  {
+   "day": "2026-01-19",
+   "region": "South",
+   "sales": 36
+  },
+  {
+   "day": "2026-01-19",
+   "region": "East",
+   "sales": 80
+  },
+  {
+   "day": "2026-01-20",
+   "region": "North",
+   "sales": 28
+  },
+  {
+   "day": "2026-01-20",
+   "region": "South",
+   "sales": 56
+  },
+  {
+   "day": "2026-01-20",
+   "region": "East",
+   "sales": 82
+  },
+  {
+   "day": "2026-01-21",
+   "region": "North",
+   "sales": 33
+  },
+  {
+   "day": "2026-01-21",
+   "region": "South",
+   "sales": 73
+  },
+  {
+   "day": "2026-01-21",
+   "region": "East",
+   "sales": 101
+  },
+  {
+   "day": "2026-01-22",
+   "region": "North",
+   "sales": 23
+  },
+  {
+   "day": "2026-01-22",
+   "region": "South",
+   "sales": 110
+  },
+  {
+   "day": "2026-01-22",
+   "region": "East",
+   "sales": 85
+  },
+  {
+   "day": "2026-01-23",
+   "region": "North",
+   "sales": 86
+  },
+  {
+   "day": "2026-01-23",
+   "region": "South",
+   "sales": 83
+  },
+  {
+   "day": "2026-01-23",
+   "region": "East",
+   "sales": 103
+  },
+  {
+   "day": "2026-01-24",
+   "region": "North",
+   "sales": 51
+  },
+  {
+   "day": "2026-01-24",
+   "region": "South",
+   "sales": 70
+  },
+  {
+   "day": "2026-01-24",
+   "region": "East",
+   "sales": 108
+  },
+  {
+   "day": "2026-01-25",
+   "region": "North",
+   "sales": 93
+  },
+  {
+   "day": "2026-01-25",
+   "region": "South",
+   "sales": 59
+  },
+  {
+   "day": "2026-01-25",
+   "region": "East",
+   "sales": 110
+  },
+  {
+   "day": "2026-01-26",
+   "region": "North",
+   "sales": 25
+  },
+  {
+   "day": "2026-01-26",
+   "region": "South",
+   "sales": 78
+  },
+  {
+   "day": "2026-01-26",
+   "region": "East",
+   "sales": 75
+  },
+  {
+   "day": "2026-01-27",
+   "region": "North",
+   "sales": 33
+  },
+  {
+   "day": "2026-01-27",
+   "region": "South",
+   "sales": 59
+  },
+  {
+   "day": "2026-01-27",
+   "region": "East",
+   "sales": 119
+  },
+  {
+   "day": "2026-01-28",
+   "region": "North",
+   "sales": 87
+  },
+  {
+   "day": "2026-01-28",
+   "region": "South",
+   "sales": 31
+  },
+  {
+   "day": "2026-01-28",
+   "region": "East",
+   "sales": 121
+  },
+  {
+   "day": "2026-01-29",
+   "region": "North",
+   "sales": 7
+  },
+  {
+   "day": "2026-01-29",
+   "region": "South",
+   "sales": 60
+  },
+  {
+   "day": "2026-01-29",
+   "region": "East",
+   "sales": 55
+  },
+  {
+   "day": "2026-01-30",
+   "region": "North",
+   "sales": 7
+  },
+  {
+   "day": "2026-01-30",
+   "region": "South",
+   "sales": 119
+  },
+  {
+   "day": "2026-01-30",
+   "region": "East",
+   "sales": 62
+  },
+  {
+   "day": "2026-01-31",
+   "region": "North",
+   "sales": 63
+  },
+  {
+   "day": "2026-01-31",
+   "region": "South",
+   "sales": 34
+  },
+  {
+   "day": "2026-01-31",
+   "region": "East",
+   "sales": 85
+  },
+  {
+   "day": "2026-02-01",
+   "region": "North",
+   "sales": 59
+  },
+  {
+   "day": "2026-02-01",
+   "region": "South",
+   "sales": 33
+  },
+  {
+   "day": "2026-02-01",
+   "region": "East",
+   "sales": 132
+  },
+  {
+   "day": "2026-02-02",
+   "region": "North",
+   "sales": 88
+  },
+  {
+   "day": "2026-02-02",
+   "region": "South",
+   "sales": 109
+  },
+  {
+   "day": "2026-02-02",
+   "region": "East",
+   "sales": 128
+  },
+  {
+   "day": "2026-02-03",
+   "region": "North",
+   "sales": 90
+  },
+  {
+   "day": "2026-02-03",
+   "region": "South",
+   "sales": 96
+  },
+  {
+   "day": "2026-02-03",
+   "region": "East",
+   "sales": 67
+  },
+  {
+   "day": "2026-02-04",
+   "region": "North",
+   "sales": 1
+  },
+  {
+   "day": "2026-02-04",
+   "region": "South",
+   "sales": 44
+  },
+  {
+   "day": "2026-02-04",
+   "region": "East",
+   "sales": 47
+  },
+  {
+   "day": "2026-02-05",
+   "region": "North",
+   "sales": 0
+  },
+  {
+   "day": "2026-02-05",
+   "region": "South",
+   "sales": 81
+  },
+  {
+   "day": "2026-02-05",
+   "region": "East",
+   "sales": 63
+  },
+  {
+   "day": "2026-02-06",
+   "region": "North",
+   "sales": 74
+  },
+  {
+   "day": "2026-02-06",
+   "region": "South",
+   "sales": 68
+  },
+  {
+   "day": "2026-02-06",
+   "region": "East",
+   "sales": 108
+  },
+  {
+   "day": "2026-02-07",
+   "region": "North",
+   "sales": 23
+  },
+  {
+   "day": "2026-02-07",
+   "region": "South",
+   "sales": 108
+  },
+  {
+   "day": "2026-02-07",
+   "region": "East",
+   "sales": 63
+  },
+  {
+   "day": "2026-02-08",
+   "region": "North",
+   "sales": 37
+  },
+  {
+   "day": "2026-02-08",
+   "region": "South",
+   "sales": 109
+  },
+  {
+   "day": "2026-02-08",
+   "region": "East",
+   "sales": 51
+  },
+  {
+   "day": "2026-02-09",
+   "region": "North",
+   "sales": 48
+  },
+  {
+   "day": "2026-02-09",
+   "region": "South",
+   "sales": 20
+  },
+  {
+   "day": "2026-02-09",
+   "region": "East",
+   "sales": 131
+  },
+  {
+   "day": "2026-02-10",
+   "region": "North",
+   "sales": 63
+  },
+  {
+   "day": "2026-02-10",
+   "region": "South",
+   "sales": 112
+  },
+  {
+   "day": "2026-02-10",
+   "region": "East",
+   "sales": 42
+  },
+  {
+   "day": "2026-02-11",
+   "region": "North",
+   "sales": 90
+  },
+  {
+   "day": "2026-02-11",
+   "region": "South",
+   "sales": 38
+  },
+  {
+   "day": "2026-02-11",
+   "region": "East",
+   "sales": 136
+  },
+  {
+   "day": "2026-02-12",
+   "region": "North",
+   "sales": 56
+  },
+  {
+   "day": "2026-02-12",
+   "region": "South",
+   "sales": 87
+  },
+  {
+   "day": "2026-02-12",
+   "region": "East",
+   "sales": 66
+  },
+  {
+   "day": "2026-02-13",
+   "region": "North",
+   "sales": 22
+  },
+  {
+   "day": "2026-02-13",
+   "region": "South",
+   "sales": 40
+  },
+  {
+   "day": "2026-02-13",
+   "region": "East",
+   "sales": 96
+  },
+  {
+   "day": "2026-02-14",
+   "region": "North",
+   "sales": 5
+  },
+  {
+   "day": "2026-02-14",
+   "region": "South",
+   "sales": 96
+  },
+  {
+   "day": "2026-02-14",
+   "region": "East",
+   "sales": 110
+  },
+  {
+   "day": "2026-02-15",
+   "region": "North",
+   "sales": 71
+  },
+  {
+   "day": "2026-02-15",
+   "region": "South",
+   "sales": 69
+  },
+  {
+   "day": "2026-02-15",
+   "region": "East",
+   "sales": 43
+  },
+  {
+   "day": "2026-02-16",
+   "region": "North",
+   "sales": 11
+  },
+  {
+   "day": "2026-02-16",
+   "region": "South",
+   "sales": 111
+  },
+  {
+   "day": "2026-02-16",
+   "region": "East",
+   "sales": 53
+  },
+  {
+   "day": "2026-02-17",
+   "region": "North",
+   "sales": 68
+  },
+  {
+   "day": "2026-02-17",
+   "region": "South",
+   "sales": 109
+  },
+  {
+   "day": "2026-02-17",
+   "region": "East",
+   "sales": 43
+  },
+  {
+   "day": "2026-02-18",
+   "region": "North",
+   "sales": 88
+  },
+  {
+   "day": "2026-02-18",
+   "region": "South",
+   "sales": 106
+  },
+  {
+   "day": "2026-02-18",
+   "region": "East",
+   "sales": 139
+  },
+  {
+   "day": "2026-02-19",
+   "region": "North",
+   "sales": 95
+  },
+  {
+   "day": "2026-02-19",
+   "region": "South",
+   "sales": 96
+  },
+  {
+   "day": "2026-02-19",
+   "region": "East",
+   "sales": 81
+  },
+  {
+   "day": "2026-02-20",
+   "region": "North",
+   "sales": 24
+  },
+  {
+   "day": "2026-02-20",
+   "region": "South",
+   "sales": 92
+  },
+  {
+   "day": "2026-02-20",
+   "region": "East",
+   "sales": 128
+  },
+  {
+   "day": "2026-02-21",
+   "region": "North",
+   "sales": 39
+  },
+  {
+   "day": "2026-02-21",
+   "region": "South",
+   "sales": 43
+  },
+  {
+   "day": "2026-02-21",
+   "region": "East",
+   "sales": 80
+  },
+  {
+   "day": "2026-02-22",
+   "region": "North",
+   "sales": 88
+  },
+  {
+   "day": "2026-02-22",
+   "region": "South",
+   "sales": 75
+  },
+  {
+   "day": "2026-02-22",
+   "region": "East",
+   "sales": 75
+  },
+  {
+   "day": "2026-02-23",
+   "region": "North",
+   "sales": 62
+  },
+  {
+   "day": "2026-02-23",
+   "region": "South",
+   "sales": 93
+  },
+  {
+   "day": "2026-02-23",
+   "region": "East",
+   "sales": 73
+  },
+  {
+   "day": "2026-02-24",
+   "region": "North",
+   "sales": 72
+  },
+  {
+   "day": "2026-02-24",
+   "region": "South",
+   "sales": 62
+  },
+  {
+   "day": "2026-02-24",
+   "region": "East",
+   "sales": 59
+  },
+  {
+   "day": "2026-02-25",
+   "region": "North",
+   "sales": 31
+  },
+  {
+   "day": "2026-02-25",
+   "region": "South",
+   "sales": 118
+  },
+  {
+   "day": "2026-02-25",
+   "region": "East",
+   "sales": 139
+  },
+  {
+   "day": "2026-02-26",
+   "region": "North",
+   "sales": 63
+  },
+  {
+   "day": "2026-02-26",
+   "region": "South",
+   "sales": 107
+  },
+  {
+   "day": "2026-02-26",
+   "region": "East",
+   "sales": 131
+  },
+  {
+   "day": "2026-02-27",
+   "region": "North",
+   "sales": 19
+  },
+  {
+   "day": "2026-02-27",
+   "region": "South",
+   "sales": 84
+  },
+  {
+   "day": "2026-02-27",
+   "region": "East",
+   "sales": 53
+  },
+  {
+   "day": "2026-02-28",
+   "region": "North",
+   "sales": 49
+  },
+  {
+   "day": "2026-02-28",
+   "region": "South",
+   "sales": 75
+  },
+  {
+   "day": "2026-02-28",
+   "region": "East",
+   "sales": 117
+  },
+  {
+   "day": "2026-03-01",
+   "region": "North",
+   "sales": 94
+  },
+  {
+   "day": "2026-03-01",
+   "region": "South",
+   "sales": 68
+  },
+  {
+   "day": "2026-03-01",
+   "region": "East",
+   "sales": 58
+  },
+  {
+   "day": "2026-03-02",
+   "region": "North",
+   "sales": 44
+  },
+  {
+   "day": "2026-03-02",
+   "region": "South",
+   "sales": 36
+  },
+  {
+   "day": "2026-03-02",
+   "region": "East",
+   "sales": 106
+  },
+  {
+   "day": "2026-03-03",
+   "region": "North",
+   "sales": 52
+  },
+  {
+   "day": "2026-03-03",
+   "region": "South",
+   "sales": 76
+  },
+  {
+   "day": "2026-03-03",
+   "region": "East",
+   "sales": 90
+  },
+  {
+   "day": "2026-03-04",
+   "region": "North",
+   "sales": 75
+  },
+  {
+   "day": "2026-03-04",
+   "region": "South",
+   "sales": 56
+  },
+  {
+   "day": "2026-03-04",
+   "region": "East",
+   "sales": 115
+  },
+  {
+   "day": "2026-03-05",
+   "region": "North",
+   "sales": 2
+  },
+  {
+   "day": "2026-03-05",
+   "region": "South",
+   "sales": 49
+  },
+  {
+   "day": "2026-03-05",
+   "region": "East",
+   "sales": 94
+  },
+  {
+   "day": "2026-03-06",
+   "region": "North",
+   "sales": 20
+  },
+  {
+   "day": "2026-03-06",
+   "region": "South",
+   "sales": 92
+  },
+  {
+   "day": "2026-03-06",
+   "region": "East",
+   "sales": 69
+  },
+  {
+   "day": "2026-03-07",
+   "region": "North",
+   "sales": 23
+  },
+  {
+   "day": "2026-03-07",
+   "region": "South",
+   "sales": 85
+  },
+  {
+   "day": "2026-03-07",
+   "region": "East",
+   "sales": 82
+  },
+  {
+   "day": "2026-03-08",
+   "region": "North",
+   "sales": 7
+  },
+  {
+   "day": "2026-03-08",
+   "region": "South",
+   "sales": 97
+  },
+  {
+   "day": "2026-03-08",
+   "region": "East",
+   "sales": 122
+  },
+  {
+   "day": "2026-03-09",
+   "region": "North",
+   "sales": 91
+  },
+  {
+   "day": "2026-03-09",
+   "region": "South",
+   "sales": 111
+  },
+  {
+   "day": "2026-03-09",
+   "region": "East",
+   "sales": 108
+  },
+  {
+   "day": "2026-03-10",
+   "region": "North",
+   "sales": 95
+  },
+  {
+   "day": "2026-03-10",
+   "region": "South",
+   "sales": 22
+  },
+  {
+   "day": "2026-03-10",
+   "region": "East",
+   "sales": 116
+  },
+  {
+   "day": "2026-03-11",
+   "region": "North",
+   "sales": 60
+  },
+  {
+   "day": "2026-03-11",
+   "region": "South",
+   "sales": 92
+  },
+  {
+   "day": "2026-03-11",
+   "region": "East",
+   "sales": 129
+  },
+  {
+   "day": "2026-03-12",
+   "region": "North",
+   "sales": 3
+  },
+  {
+   "day": "2026-03-12",
+   "region": "South",
+   "sales": 33
+  },
+  {
+   "day": "2026-03-12",
+   "region": "East",
+   "sales": 48
+  },
+  {
+   "day": "2026-03-13",
+   "region": "North",
+   "sales": 10
+  },
+  {
+   "day": "2026-03-13",
+   "region": "South",
+   "sales": 28
+  },
+  {
+   "day": "2026-03-13",
+   "region": "East",
+   "sales": 40
+  },
+  {
+   "day": "2026-03-14",
+   "region": "North",
+   "sales": 60
+  },
+  {
+   "day": "2026-03-14",
+   "region": "South",
+   "sales": 114
+  },
+  {
+   "day": "2026-03-14",
+   "region": "East",
+   "sales": 59
+  },
+  {
+   "day": "2026-03-15",
+   "region": "North",
+   "sales": 13
+  },
+  {
+   "day": "2026-03-15",
+   "region": "South",
+   "sales": 40
+  },
+  {
+   "day": "2026-03-15",
+   "region": "East",
+   "sales": 107
+  },
+  {
+   "day": "2026-03-16",
+   "region": "North",
+   "sales": 24
+  },
+  {
+   "day": "2026-03-16",
+   "region": "South",
+   "sales": 65
+  },
+  {
+   "day": "2026-03-16",
+   "region": "East",
+   "sales": 139
+  },
+  {
+   "day": "2026-03-17",
+   "region": "North",
+   "sales": 42
+  },
+  {
+   "day": "2026-03-17",
+   "region": "South",
+   "sales": 87
+  },
+  {
+   "day": "2026-03-17",
+   "region": "East",
+   "sales": 117
+  },
+  {
+   "day": "2026-03-18",
+   "region": "North",
+   "sales": 39
+  },
+  {
+   "day": "2026-03-18",
+   "region": "South",
+   "sales": 61
+  },
+  {
+   "day": "2026-03-18",
+   "region": "East",
+   "sales": 46
+  },
+  {
+   "day": "2026-03-19",
+   "region": "North",
+   "sales": 23
+  },
+  {
+   "day": "2026-03-19",
+   "region": "South",
+   "sales": 100
+  },
+  {
+   "day": "2026-03-19",
+   "region": "East",
+   "sales": 137
+  },
+  {
+   "day": "2026-03-20",
+   "region": "North",
+   "sales": 15
+  },
+  {
+   "day": "2026-03-20",
+   "region": "South",
+   "sales": 112
+  },
+  {
+   "day": "2026-03-20",
+   "region": "East",
+   "sales": 90
+  },
+  {
+   "day": "2026-03-21",
+   "region": "North",
+   "sales": 12
+  },
+  {
+   "day": "2026-03-21",
+   "region": "South",
+   "sales": 41
+  },
+  {
+   "day": "2026-03-21",
+   "region": "East",
+   "sales": 100
+  },
+  {
+   "day": "2026-03-22",
+   "region": "North",
+   "sales": 17
+  },
+  {
+   "day": "2026-03-22",
+   "region": "South",
+   "sales": 27
+  },
+  {
+   "day": "2026-03-22",
+   "region": "East",
+   "sales": 67
+  },
+  {
+   "day": "2026-03-23",
+   "region": "North",
+   "sales": 64
+  },
+  {
+   "day": "2026-03-23",
+   "region": "South",
+   "sales": 75
+  },
+  {
+   "day": "2026-03-23",
+   "region": "East",
+   "sales": 88
+  },
+  {
+   "day": "2026-03-24",
+   "region": "North",
+   "sales": 99
+  },
+  {
+   "day": "2026-03-24",
+   "region": "South",
+   "sales": 27
+  },
+  {
+   "day": "2026-03-24",
+   "region": "East",
+   "sales": 81
+  },
+  {
+   "day": "2026-03-25",
+   "region": "North",
+   "sales": 31
+  },
+  {
+   "day": "2026-03-25",
+   "region": "South",
+   "sales": 20
+  },
+  {
+   "day": "2026-03-25",
+   "region": "East",
+   "sales": 40
+  },
+  {
+   "day": "2026-03-26",
+   "region": "North",
+   "sales": 41
+  },
+  {
+   "day": "2026-03-26",
+   "region": "South",
+   "sales": 29
+  },
+  {
+   "day": "2026-03-26",
+   "region": "East",
+   "sales": 63
+  },
+  {
+   "day": "2026-03-27",
+   "region": "North",
+   "sales": 92
+  },
+  {
+   "day": "2026-03-27",
+   "region": "South",
+   "sales": 97
+  },
+  {
+   "day": "2026-03-27",
+   "region": "East",
+   "sales": 116
+  },
+  {
+   "day": "2026-03-28",
+   "region": "North",
+   "sales": 43
+  },
+  {
+   "day": "2026-03-28",
+   "region": "South",
+   "sales": 105
+  },
+  {
+   "day": "2026-03-28",
+   "region": "East",
+   "sales": 136
+  },
+  {
+   "day": "2026-03-29",
+   "region": "North",
+   "sales": 80
+  },
+  {
+   "day": "2026-03-29",
+   "region": "South",
+   "sales": 86
+  },
+  {
+   "day": "2026-03-29",
+   "region": "East",
+   "sales": 97
+  },
+  {
+   "day": "2026-03-30",
+   "region": "North",
+   "sales": 34
+  },
+  {
+   "day": "2026-03-30",
+   "region": "South",
+   "sales": 60
+  },
+  {
+   "day": "2026-03-30",
+   "region": "East",
+   "sales": 89
+  },
+  {
+   "day": "2026-03-31",
+   "region": "North",
+   "sales": 49
+  },
+  {
+   "day": "2026-03-31",
+   "region": "South",
+   "sales": 76
+  },
+  {
+   "day": "2026-03-31",
+   "region": "East",
+   "sales": 112
+  }
+ ],
+ "options": {
+  "chart": "bar",
+  "index": "day",
+  "series": "sales",
+  "groupBy": "region",
+  "timeUnit": "month"
+ }
+}

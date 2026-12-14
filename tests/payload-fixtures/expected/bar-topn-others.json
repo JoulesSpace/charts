@@ -1,0 +1,85 @@
+{
+  "$schema": "https://joulesspace.github.io/charts/schema/payload.v1.schema.json",
+  "version": 1,
+  "chart": "bar",
+  "encoding": {
+    "index": "fruit",
+    "series": [
+      "tons"
+    ]
+  },
+  "data": {
+    "rows": [
+      {
+        "fruit": "Mangos",
+        "tons": 25
+      },
+      {
+        "fruit": "Cherries",
+        "tons": 24
+      },
+      {
+        "fruit": "Dates",
+        "tons": 21
+      },
+      {
+        "fruit": "Lemons",
+        "tons": 20
+      },
+      {
+        "fruit": "Pears",
+        "tons": 19
+      },
+      {
+        "fruit": "Others",
+        "tons": 70
+      }
+    ]
+  },
+  "meta": {
+    "fields": {
+      "fruit": {
+        "type": "nominal"
+      },
+      "tons": {
+        "type": "quantitative"
+      }
+    },
+    "rows": 6,
+    "sourceRows": 12,
+    "transforms": [
+      {
+        "op": "aggregate",
+        "groupBy": [
+          "fruit"
+        ],
+        "fn": "sum",
+        "fields": [
+          "tons"
+        ]
+      },
+      {
+        "op": "topN",
+        "field": "fruit",
+        "n": 5,
+        "by": "tons",
+        "others": "Others"
+      },
+      {
+        "op": "sort",
+        "by": "tons",
+        "order": "value-desc"
+      }
+    ],
+    "generator": "charts-ts 0.1.0"
+  },
+  "aggregates": {
+    "tons": {
+      "count": 12,
+      "sum": 179,
+      "min": 5,
+      "max": 25,
+      "mean": 14.916666666666666
+    }
+  }
+}

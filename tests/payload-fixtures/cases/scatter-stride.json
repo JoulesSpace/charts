@@ -1,0 +1,262 @@
+{
+ "description": "Fifty points with a group, every k-th kept.",
+ "input": [
+  {
+   "height": 150,
+   "weight": 45,
+   "sex": "m"
+  },
+  {
+   "height": 151,
+   "weight": 46.6,
+   "sex": "f"
+  },
+  {
+   "height": 152,
+   "weight": 48.2,
+   "sex": "m"
+  },
+  {
+   "height": 153,
+   "weight": 49.8,
+   "sex": "f"
+  },
+  {
+   "height": 154,
+   "weight": 51.4,
+   "sex": "m"
+  },
+  {
+   "height": 155,
+   "weight": 48,
+   "sex": "f"
+  },
+  {
+   "height": 156,
+   "weight": 49.6,
+   "sex": "m"
+  },
+  {
+   "height": 157,
+   "weight": 51.2,
+   "sex": "f"
+  },
+  {
+   "height": 158,
+   "weight": 52.8,
+   "sex": "m"
+  },
+  {
+   "height": 159,
+   "weight": 54.4,
+   "sex": "f"
+  },
+  {
+   "height": 160,
+   "weight": 51,
+   "sex": "m"
+  },
+  {
+   "height": 161,
+   "weight": 52.6,
+   "sex": "f"
+  },
+  {
+   "height": 162,
+   "weight": 54.2,
+   "sex": "m"
+  },
+  {
+   "height": 163,
+   "weight": 55.8,
+   "sex": "f"
+  },
+  {
+   "height": 164,
+   "weight": 57.4,
+   "sex": "m"
+  },
+  {
+   "height": 165,
+   "weight": 54,
+   "sex": "f"
+  },
+  {
+   "height": 166,
+   "weight": 55.6,
+   "sex": "m"
+  },
+  {
+   "height": 167,
+   "weight": 57.2,
+   "sex": "f"
+  },
+  {
+   "height": 168,
+   "weight": 58.8,
+   "sex": "m"
+  },
+  {
+   "height": 169,
+   "weight": 60.4,
+   "sex": "f"
+  },
+  {
+   "height": 170,
+   "weight": 57,
+   "sex": "m"
+  },
+  {
+   "height": 171,
+   "weight": 58.6,
+   "sex": "f"
+  },
+  {
+   "height": 172,
+   "weight": 60.2,
+   "sex": "m"
+  },
+  {
+   "height": 173,
+   "weight": 61.8,
+   "sex": "f"
+  },
+  {
+   "height": 174,
+   "weight": 63.4,
+   "sex": "m"
+  },
+  {
+   "height": 175,
+   "weight": 60,
+   "sex": "f"
+  },
+  {
+   "height": 176,
+   "weight": 61.6,
+   "sex": "m"
+  },
+  {
+   "height": 177,
+   "weight": 63.2,
+   "sex": "f"
+  },
+  {
+   "height": 178,
+   "weight": 64.8,
+   "sex": "m"
+  },
+  {
+   "height": 179,
+   "weight": 66.4,
+   "sex": "f"
+  },
+  {
+   "height": 180,
+   "weight": 63,
+   "sex": "m"
+  },
+  {
+   "height": 181,
+   "weight": 64.6,
+   "sex": "f"
+  },
+  {
+   "height": 182,
+   "weight": 66.2,
+   "sex": "m"
+  },
+  {
+   "height": 183,
+   "weight": 67.8,
+   "sex": "f"
+  },
+  {
+   "height": 184,
+   "weight": 69.4,
+   "sex": "m"
+  },
+  {
+   "height": 185,
+   "weight": 66,
+   "sex": "f"
+  },
+  {
+   "height": 186,
+   "weight": 67.6,
+   "sex": "m"
+  },
+  {
+   "height": 187,
+   "weight": 69.2,
+   "sex": "f"
+  },
+  {
+   "height": 188,
+   "weight": 70.8,
+   "sex": "m"
+  },
+  {
+   "height": 189,
+   "weight": 72.4,
+   "sex": "f"
+  },
+  {
+   "height": 190,
+   "weight": 69,
+   "sex": "m"
+  },
+  {
+   "height": 191,
+   "weight": 70.6,
+   "sex": "f"
+  },
+  {
+   "height": 192,
+   "weight": 72.2,
+   "sex": "m"
+  },
+  {
+   "height": 193,
+   "weight": 73.8,
+   "sex": "f"
+  },
+  {
+   "height": 194,
+   "weight": 75.4,
+   "sex": "m"
+  },
+  {
+   "height": 195,
+   "weight": 72,
+   "sex": "f"
+  },
+  {
+   "height": 196,
+   "weight": 73.6,
+   "sex": "m"
+  },
+  {
+   "height": 197,
+   "weight": 75.2,
+   "sex": "f"
+  },
+  {
+   "height": 198,
+   "weight": 76.8,
+   "sex": "m"
+  },
+  {
+   "height": 199,
+   "weight": 78.4,
+   "sex": "f"
+  }
+ ],
+ "options": {
+  "chart": "scatter",
+  "x": "height",
+  "y": "weight",
+  "group": "sex",
+  "points": 10
+ }
+}

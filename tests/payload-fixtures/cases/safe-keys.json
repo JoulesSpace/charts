@@ -1,0 +1,31 @@
+{
+ "description": "Column and group names that are no CSS variable names become safe keys with labels.",
+ "input": [
+  {
+   "Monat": "2026-01",
+   "Umsatz €": 12,
+   "Gebiet": "Nord-Ost"
+  },
+  {
+   "Monat": "2026-01",
+   "Umsatz €": 7,
+   "Gebiet": "Süd"
+  },
+  {
+   "Monat": "2026-02",
+   "Umsatz €": 15,
+   "Gebiet": "Nord-Ost"
+  },
+  {
+   "Monat": "2026-02",
+   "Umsatz €": 9,
+   "Gebiet": "Süd"
+  }
+ ],
+ "options": {
+  "chart": "line",
+  "index": "Monat",
+  "series": "Umsatz €",
+  "groupBy": "Gebiet"
+ }
+}

@@ -1,0 +1,98 @@
+{
+ "description": "Rows counted per category for a pie.",
+ "input": [
+  {
+   "team": "Red",
+   "score": 33
+  },
+  {
+   "team": "Blue",
+   "score": 31
+  },
+  {
+   "team": "Green",
+   "score": 36
+  },
+  {
+   "team": "Gold",
+   "score": 44
+  },
+  {
+   "team": "Red",
+   "score": 42
+  },
+  {
+   "team": "Blue",
+   "score": 49
+  },
+  {
+   "team": "Green",
+   "score": 21
+  },
+  {
+   "team": "Gold",
+   "score": 24
+  },
+  {
+   "team": "Red",
+   "score": 47
+  },
+  {
+   "team": "Blue",
+   "score": 48
+  },
+  {
+   "team": "Green",
+   "score": 17
+  },
+  {
+   "team": "Gold",
+   "score": 3
+  },
+  {
+   "team": "Red",
+   "score": 17
+  },
+  {
+   "team": "Blue",
+   "score": 44
+  },
+  {
+   "team": "Green",
+   "score": 35
+  },
+  {
+   "team": "Gold",
+   "score": 36
+  },
+  {
+   "team": "Red",
+   "score": 47
+  },
+  {
+   "team": "Blue",
+   "score": 39
+  },
+  {
+   "team": "Green",
+   "score": 10
+  },
+  {
+   "team": "Gold",
+   "score": 11
+  },
+  {
+   "team": "Red",
+   "score": 39
+  },
+  {
+   "team": "Blue",
+   "score": 5
+  }
+ ],
+ "options": {
+  "chart": "pie",
+  "nameKey": "team",
+  "aggregate": "count"
+ }
+}

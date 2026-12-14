@@ -1,0 +1,147 @@
+{
+  "$schema": "https://joulesspace.github.io/charts/schema/payload.v1.schema.json",
+  "version": 1,
+  "chart": "line",
+  "encoding": {
+    "index": "time",
+    "series": [
+      "value"
+    ]
+  },
+  "data": {
+    "rows": [
+      {
+        "time": "2026-01-01T00:00",
+        "value": 40
+      },
+      {
+        "time": "2026-01-01T00:01",
+        "value": 5.744
+      },
+      {
+        "time": "2026-01-01T00:17",
+        "value": 90.892
+      },
+      {
+        "time": "2026-01-01T00:22",
+        "value": 36.502
+      },
+      {
+        "time": "2026-01-01T00:42",
+        "value": -41.548
+      },
+      {
+        "time": "2026-01-01T00:44",
+        "value": -40.423
+      },
+      {
+        "time": "2026-01-01T01:05",
+        "value": 53.349
+      },
+      {
+        "time": "2026-01-01T01:08",
+        "value": 101.39
+      },
+      {
+        "time": "2026-01-01T01:26",
+        "value": 10.68
+      },
+      {
+        "time": "2026-01-01T01:39",
+        "value": -30.2
+      },
+      {
+        "time": "2026-01-01T01:42",
+        "value": 13.225
+      },
+      {
+        "time": "2026-01-01T01:49",
+        "value": -0.185
+      },
+      {
+        "time": "2026-01-01T01:59",
+        "value": 94.292
+      },
+      {
+        "time": "2026-01-01T02:16",
+        "value": 95.302
+      },
+      {
+        "time": "2026-01-01T02:32",
+        "value": -15.848
+      },
+      {
+        "time": "2026-01-01T02:35",
+        "value": -18.92
+      },
+      {
+        "time": "2026-01-01T02:50",
+        "value": 75.966
+      },
+      {
+        "time": "2026-01-01T03:07",
+        "value": 124.24
+      },
+      {
+        "time": "2026-01-01T03:15",
+        "value": 54.941
+      },
+      {
+        "time": "2026-01-01T03:16",
+        "value": 49.788
+      },
+      {
+        "time": "2026-01-01T03:32",
+        "value": -7.599
+      },
+      {
+        "time": "2026-01-01T03:38",
+        "value": 4.109
+      },
+      {
+        "time": "2026-01-01T03:58",
+        "value": 135.931
+      },
+      {
+        "time": "2026-01-01T03:59",
+        "value": 97.254
+      }
+    ]
+  },
+  "meta": {
+    "fields": {
+      "time": {
+        "type": "temporal",
+        "granularity": "minute"
+      },
+      "value": {
+        "type": "quantitative"
+      }
+    },
+    "rows": 24,
+    "sourceRows": 240,
+    "transforms": [
+      {
+        "op": "downsample",
+        "field": "time",
+        "method": "minmax",
+        "from": 240,
+        "to": 24
+      }
+    ],
+    "generator": "charts-ts 0.1.0",
+    "extent": [
+      "2026-01-01T00:00",
+      "2026-01-01T03:59"
+    ]
+  },
+  "aggregates": {
+    "value": {
+      "count": 240,
+      "sum": 6743.981999999999,
+      "min": -41.548,
+      "max": 135.931,
+      "mean": 28.099924999999995
+    }
+  }
+}

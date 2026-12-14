@@ -1,0 +1,80 @@
+{
+  "$schema": "https://joulesspace.github.io/charts/schema/payload.v1.schema.json",
+  "version": 1,
+  "chart": "line",
+  "encoding": {
+    "index": "Monat",
+    "series": [
+      "nord_ost",
+      "sud"
+    ]
+  },
+  "data": {
+    "rows": [
+      {
+        "Monat": "2026-01",
+        "nord_ost": 12,
+        "sud": 7
+      },
+      {
+        "Monat": "2026-02",
+        "nord_ost": 15,
+        "sud": 9
+      }
+    ]
+  },
+  "meta": {
+    "fields": {
+      "Monat": {
+        "type": "temporal",
+        "granularity": "month"
+      },
+      "nord_ost": {
+        "type": "quantitative",
+        "label": "Nord-Ost"
+      },
+      "sud": {
+        "type": "quantitative",
+        "label": "Süd"
+      }
+    },
+    "rows": 2,
+    "sourceRows": 4,
+    "transforms": [
+      {
+        "op": "aggregate",
+        "groupBy": [
+          "Monat",
+          "Gebiet"
+        ],
+        "fn": "sum",
+        "fields": [
+          "Umsatz €"
+        ]
+      },
+      {
+        "op": "pivot",
+        "field": "Gebiet",
+        "value": "Umsatz €",
+        "series": [
+          "Nord-Ost",
+          "Süd"
+        ]
+      }
+    ],
+    "generator": "charts-ts 0.1.0",
+    "extent": [
+      "2026-01",
+      "2026-02"
+    ]
+  },
+  "aggregates": {
+    "umsatz": {
+      "count": 4,
+      "sum": 43,
+      "min": 7,
+      "max": 15,
+      "mean": 10.75
+    }
+  }
+}
