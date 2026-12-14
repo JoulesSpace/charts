@@ -15,6 +15,11 @@ export type ChartSkeletonKind =
   | "donut"
   | "radial"
   | "radar"
+  | "pictogram"
+  | "slope"
+  | "dumbbell"
+  | "pyramid"
+  | "diverging"
 
 export type ChartSkeletonProps = {
   /** The kind of chart that will appear, so the placeholder has its shape. */
@@ -137,6 +142,69 @@ function hexagon(radius: number, scale: number[] = [1, 1, 1, 1, 1, 1]) {
     .join(" ")
 }
 
+/** Rows of icons, as many per row as `counts` says. */
+function Icons() {
+  const counts = [9, 6, 4]
+  return (
+    <svg className="absolute inset-0 size-full" viewBox="0 0 100 60" preserveAspectRatio="xMinYMid meet" aria-hidden>
+      {counts.flatMap((count, row) =>
+        Array.from({ length: count }, (_, column) => (
+          <circle key={`${row}-${column}`} cx={6 + column * 10} cy={10 + row * 20} r="4" {...mark} fillOpacity={0.2} />
+        ))
+      )}
+    </svg>
+  )
+}
+
+/** Lines between two axes, rising and falling. */
+function Slopes() {
+  const pairs = [[20, 30], [35, 22], [50, 62], [65, 48], [80, 74]]
+  return (
+    <svg className="absolute inset-0 size-full" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
+      <line x1="25" x2="25" y1="5" y2="95" {...grid} />
+      <line x1="75" x2="75" y1="5" y2="95" {...grid} />
+      {pairs.map(([from, to]) => (
+        <line key={from} x1="25" x2="75" y1={from} y2={to} {...line} />
+      ))}
+    </svg>
+  )
+}
+
+/** Rows of two dots joined by a line. */
+function Dumbbells() {
+  const pairs = [[30, 70], [22, 58], [40, 86], [18, 46], [52, 78]]
+  return (
+    <svg className="absolute inset-0 size-full" aria-hidden>
+      {pairs.map(([from, to], row) => {
+        const y = `${12 + row * 19}%`
+        return (
+          <g key={row}>
+            <line x1={`${from}%`} x2={`${to}%`} y1={y} y2={y} {...line} strokeWidth={2} />
+            <circle cx={`${from}%`} cy={y} r="6" {...mark} fillOpacity={0.24} />
+            <circle cx={`${to}%`} cy={y} r="6" {...mark} fillOpacity={0.24} />
+          </g>
+        )
+      })}
+    </svg>
+  )
+}
+
+/** Bars both ways from a centre line: `left` and `right` in percent of half the width. */
+function Mirrored({ rows }: { rows: [number, number][] }) {
+  const step = 100 / rows.length
+  return (
+    <svg className="absolute inset-0 size-full" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
+      {rows.map(([left, right], row) => (
+        <g key={row}>
+          <rect x={50 - left / 2} y={row * step + step * 0.15} width={left / 2} height={step * 0.7} {...mark} />
+          <rect x={50} y={row * step + step * 0.15} width={right / 2} height={step * 0.7} {...mark} fillOpacity={0.24} />
+        </g>
+      ))}
+      <line x1="50" x2="50" y1="0" y2="100" {...grid} strokeOpacity={0.2} />
+    </svg>
+  )
+}
+
 /**
  * The shape of every kind of chart, in one place. A chart picks its entry by `kind`; a new chart type adds a
  * line here instead of drawing its own placeholder.
@@ -171,6 +239,11 @@ const shapes: Record<ChartSkeletonKind, { round?: boolean; draw: () => React.Rea
       </Round>
     ),
   },
+  pictogram: { draw: () => <Icons /> },
+  slope: { draw: () => <Slopes /> },
+  dumbbell: { draw: () => <Dumbbells /> },
+  pyramid: { draw: () => <Mirrored rows={[[22, 26], [38, 40], [52, 50], [66, 62], [80, 78], [92, 90]]} /> },
+  diverging: { draw: () => <Mirrored rows={[[30, 70], [62, 38], [20, 84], [48, 50], [74, 22]]} /> },
 }
 
 // The shimmer is a mask on the marks themselves: soft bands where they fade, moving across without a pause.

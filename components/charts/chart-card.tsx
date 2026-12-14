@@ -275,7 +275,7 @@ export function ChartCard({
     const visible = element && view === "chart" ? chartSvg(element) : null
     if ((!options.size || options.size === "auto") && visible && element) return chartPicture(element, options)
 
-    const legend = Boolean(element?.querySelector(".recharts-legend-wrapper"))
+    const legend = Boolean(element?.querySelector('.recharts-legend-wrapper, [data-slot="chart-legend"]'))
     const area =
       options.size && options.size !== "auto"
         ? chartArea(options.size, options.text ?? {}, { credit: options.credit, legend })

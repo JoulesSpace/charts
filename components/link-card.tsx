@@ -312,6 +312,50 @@ function StackPreview() {
   )
 }
 
+/** Small static drawings for the chart types drawn without Recharts or with mirrored bars. */
+function ShapePreview({ kind }: { kind: "pictogram" | "slope" | "dumbbell" | "pyramid" | "diverging" }) {
+  const one = "var(--chart-1)"
+  const two = "var(--chart-2)"
+  return (
+    <svg viewBox="0 0 100 60" className="size-full" aria-hidden>
+      {kind === "pictogram"
+        ? [8, 5, 3].flatMap((count, row) =>
+            Array.from({ length: count }, (_, column) => <circle key={`${row}-${column}`} cx={10 + column * 10} cy={12 + row * 18} r="3.6" fill={colors[row]} />)
+          )
+        : null}
+      {kind === "slope"
+        ? [[14, 30], [26, 12], [38, 46], [48, 40]].map(([from, to], line) => (
+            <g key={line} stroke={to < from ? one : two} strokeWidth="2">
+              <line x1="25" x2="75" y1={from} y2={to} />
+              <circle cx="25" cy={from} r="2.5" fill={to < from ? one : two} stroke="none" />
+              <circle cx="75" cy={to} r="2.5" fill={to < from ? one : two} stroke="none" />
+            </g>
+          ))
+        : null}
+      {kind === "dumbbell"
+        ? [[20, 70], [34, 58], [26, 84], [48, 64]].map(([from, to], row) => (
+            <g key={row}>
+              <line x1={from} x2={to} y1={10 + row * 13} y2={10 + row * 13} stroke="var(--muted-foreground)" strokeOpacity="0.5" strokeWidth="2" />
+              <circle cx={from} cy={10 + row * 13} r="3.5" fill={two} />
+              <circle cx={to} cy={10 + row * 13} r="3.5" fill={one} />
+            </g>
+          ))
+        : null}
+      {kind === "pyramid" || kind === "diverging"
+        ? (kind === "pyramid" ? [[10, 11], [18, 19], [26, 25], [32, 30], [38, 37]] : [[12, 30], [28, 16], [8, 38], [20, 22]]).map(([left, right], row, rows) => {
+            const step = 56 / rows.length
+            return (
+              <g key={row}>
+                <rect x={50 - left} y={2 + row * step} width={left} height={step * 0.75} rx="1" fill={kind === "pyramid" ? one : two} />
+                <rect x={50} y={2 + row * step} width={right} height={step * 0.75} rx="1" fill={kind === "pyramid" ? two : one} />
+              </g>
+            )
+          })
+        : null}
+    </svg>
+  )
+}
+
 const previews = {
   grid: <GridPreview />,
   table: <GridPreview toolbar />,
@@ -329,6 +373,11 @@ const previews = {
   radial: <MiniChart type="radial" />,
   composed: <MiniChart type="composed" />,
   scatter: <MiniChart type="scatter" />,
+  pictogram: <ShapePreview kind="pictogram" />,
+  slope: <ShapePreview kind="slope" />,
+  dumbbell: <ShapePreview kind="dumbbell" />,
+  pyramid: <ShapePreview kind="pyramid" />,
+  diverging: <ShapePreview kind="diverging" />,
 } satisfies Record<string, ReactNode>
 
 export function LinkCards({ children }: { children: ReactNode }) {

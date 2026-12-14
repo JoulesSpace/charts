@@ -223,7 +223,8 @@ export function chartText(root: Element): ChartExportText {
 
 /** The drawing of the chart: the largest SVG inside the shadcn chart container. */
 export function chartSvg(root: Element): SVGSVGElement | null {
-  const svgs = Array.from(root.querySelectorAll<SVGSVGElement>('[data-slot="chart"] svg.recharts-surface, svg.recharts-surface'))
+  // charts drawn without Recharts mark their drawing with `data-chart-surface`
+  const svgs = Array.from(root.querySelectorAll<SVGSVGElement>('[data-slot="chart"] svg.recharts-surface, svg.recharts-surface, svg[data-chart-surface]'))
   let best: SVGSVGElement | null = null
   let area = 0
   for (const svg of svgs) {
@@ -240,7 +241,7 @@ type LegendItem = { label: string; color: string }
 
 /** The legend entries the chart shows as HTML next to its drawing (shadcn's legend is not part of the SVG). */
 function chartLegend(root: Element): LegendItem[] {
-  const wrapper = root.querySelector(".recharts-legend-wrapper")
+  const wrapper = root.querySelector(".recharts-legend-wrapper") ?? root.querySelector('[data-slot="chart-legend"]')
   if (!wrapper) return []
   const items: LegendItem[] = []
   // an entry is the parent of a small coloured swatch; its text is the label
