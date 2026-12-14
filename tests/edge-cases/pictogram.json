@@ -1,0 +1,443 @@
+{
+  "chart": "pictogram",
+  "cases": [
+    {
+      "name": "regular data",
+      "description": "Three categories, one icon per ten answers.",
+      "props": {
+        "data": [
+          {
+            "role": "Engineers",
+            "answers": 120
+          },
+          {
+            "role": "Designers",
+            "answers": 70
+          },
+          {
+            "role": "Managers",
+            "answers": 45
+          }
+        ],
+        "config": {
+          "Engineers": {
+            "label": "Engineers",
+            "color": "var(--chart-1)"
+          },
+          "Designers": {
+            "label": "Designers",
+            "color": "var(--chart-2)"
+          },
+          "Managers": {
+            "label": "Managers",
+            "color": "var(--chart-3)"
+          }
+        },
+        "nameKey": "role",
+        "valueKey": "answers",
+        "unit": 10
+      },
+      "expect": {
+        "codes": [],
+        "blocks": null
+      }
+    },
+    {
+      "name": "empty data",
+      "description": "No rows.",
+      "props": {
+        "data": [],
+        "config": {},
+        "nameKey": "role",
+        "valueKey": "answers"
+      },
+      "expect": {
+        "codes": [
+          "CHART_I_NO_ROWS"
+        ],
+        "blocks": null
+      }
+    },
+    {
+      "name": "valueKey missing",
+      "description": "Both keys are required.",
+      "props": {
+        "data": [
+          {
+            "role": "Engineers",
+            "answers": 120
+          },
+          {
+            "role": "Designers",
+            "answers": 70
+          },
+          {
+            "role": "Managers",
+            "answers": 45
+          }
+        ],
+        "config": {
+          "Engineers": {
+            "label": "Engineers",
+            "color": "var(--chart-1)"
+          },
+          "Designers": {
+            "label": "Designers",
+            "color": "var(--chart-2)"
+          },
+          "Managers": {
+            "label": "Managers",
+            "color": "var(--chart-3)"
+          }
+        },
+        "nameKey": "role"
+      },
+      "expect": {
+        "codes": [
+          "CHART_E_PROP_MISSING"
+        ],
+        "blocks": "CHART_E_PROP_MISSING"
+      }
+    },
+    {
+      "name": "negative count",
+      "description": "A count of icons cannot be below zero.",
+      "props": {
+        "data": [
+          {
+            "role": "A",
+            "answers": 40
+          },
+          {
+            "role": "B",
+            "answers": -10
+          }
+        ],
+        "config": {
+          "Engineers": {
+            "label": "Engineers",
+            "color": "var(--chart-1)"
+          },
+          "Designers": {
+            "label": "Designers",
+            "color": "var(--chart-2)"
+          },
+          "Managers": {
+            "label": "Managers",
+            "color": "var(--chart-3)"
+          }
+        },
+        "nameKey": "role",
+        "valueKey": "answers",
+        "unit": 10
+      },
+      "expect": {
+        "codes": [
+          "CHART_W_NEGATIVE_SHARE"
+        ],
+        "blocks": null
+      }
+    },
+    {
+      "name": "too many icons",
+      "description": "900 icons at one per answer cannot be counted.",
+      "props": {
+        "data": [
+          {
+            "role": "A",
+            "answers": 600
+          },
+          {
+            "role": "B",
+            "answers": 300
+          }
+        ],
+        "config": {
+          "Engineers": {
+            "label": "Engineers",
+            "color": "var(--chart-1)"
+          },
+          "Designers": {
+            "label": "Designers",
+            "color": "var(--chart-2)"
+          },
+          "Managers": {
+            "label": "Managers",
+            "color": "var(--chart-3)"
+          }
+        },
+        "nameKey": "role",
+        "valueKey": "answers",
+        "unit": 1
+      },
+      "expect": {
+        "codes": [
+          "CHART_W_TOO_MANY_ICONS"
+        ],
+        "blocks": null
+      }
+    },
+    {
+      "name": "unit of zero",
+      "description": "One icon must stand for more than nothing.",
+      "props": {
+        "data": [
+          {
+            "role": "Engineers",
+            "answers": 120
+          },
+          {
+            "role": "Designers",
+            "answers": 70
+          },
+          {
+            "role": "Managers",
+            "answers": 45
+          }
+        ],
+        "config": {
+          "Engineers": {
+            "label": "Engineers",
+            "color": "var(--chart-1)"
+          },
+          "Designers": {
+            "label": "Designers",
+            "color": "var(--chart-2)"
+          },
+          "Managers": {
+            "label": "Managers",
+            "color": "var(--chart-3)"
+          }
+        },
+        "nameKey": "role",
+        "valueKey": "answers",
+        "unit": 0
+      },
+      "expect": {
+        "codes": [
+          "CHART_E_SETTING_VALUE"
+        ],
+        "blocks": "CHART_E_SETTING_VALUE"
+      }
+    },
+    {
+      "name": "unknown icon",
+      "description": "Only person, circle and square are built in; other icons go into config.",
+      "props": {
+        "data": [
+          {
+            "role": "Engineers",
+            "answers": 120
+          },
+          {
+            "role": "Designers",
+            "answers": 70
+          },
+          {
+            "role": "Managers",
+            "answers": 45
+          }
+        ],
+        "config": {
+          "Engineers": {
+            "label": "Engineers",
+            "color": "var(--chart-1)"
+          },
+          "Designers": {
+            "label": "Designers",
+            "color": "var(--chart-2)"
+          },
+          "Managers": {
+            "label": "Managers",
+            "color": "var(--chart-3)"
+          }
+        },
+        "nameKey": "role",
+        "valueKey": "answers",
+        "unit": 10,
+        "icon": "star"
+      },
+      "expect": {
+        "codes": [
+          "CHART_E_SETTING_VALUE"
+        ],
+        "blocks": "CHART_E_SETTING_VALUE"
+      }
+    },
+    {
+      "name": "nine categories",
+      "description": "More rows of icons than read well.",
+      "props": {
+        "data": [
+          {
+            "role": "Role 0",
+            "answers": 10
+          },
+          {
+            "role": "Role 1",
+            "answers": 11
+          },
+          {
+            "role": "Role 2",
+            "answers": 12
+          },
+          {
+            "role": "Role 3",
+            "answers": 13
+          },
+          {
+            "role": "Role 4",
+            "answers": 14
+          },
+          {
+            "role": "Role 5",
+            "answers": 15
+          },
+          {
+            "role": "Role 6",
+            "answers": 16
+          },
+          {
+            "role": "Role 7",
+            "answers": 17
+          },
+          {
+            "role": "Role 8",
+            "answers": 18
+          }
+        ],
+        "config": {},
+        "nameKey": "role",
+        "valueKey": "answers",
+        "unit": 10
+      },
+      "expect": {
+        "codes": [
+          "CHART_W_TOO_MANY_CATEGORIES"
+        ],
+        "blocks": null
+      }
+    },
+    {
+      "name": "duplicate category",
+      "description": "The same category twice draws two rows with one label.",
+      "props": {
+        "data": [
+          {
+            "role": "A",
+            "answers": 20
+          },
+          {
+            "role": "A",
+            "answers": 30
+          }
+        ],
+        "config": {
+          "Engineers": {
+            "label": "Engineers",
+            "color": "var(--chart-1)"
+          },
+          "Designers": {
+            "label": "Designers",
+            "color": "var(--chart-2)"
+          },
+          "Managers": {
+            "label": "Managers",
+            "color": "var(--chart-3)"
+          }
+        },
+        "nameKey": "role",
+        "valueKey": "answers",
+        "unit": 10
+      },
+      "expect": {
+        "codes": [
+          "CHART_W_DUPLICATE_INDEX"
+        ],
+        "blocks": null
+      }
+    },
+    {
+      "name": "counts as text",
+      "description": "Numbers written with thousands points as text.",
+      "props": {
+        "data": [
+          {
+            "role": "A",
+            "answers": "1.200"
+          },
+          {
+            "role": "B",
+            "answers": "800"
+          }
+        ],
+        "config": {
+          "Engineers": {
+            "label": "Engineers",
+            "color": "var(--chart-1)"
+          },
+          "Designers": {
+            "label": "Designers",
+            "color": "var(--chart-2)"
+          },
+          "Managers": {
+            "label": "Managers",
+            "color": "var(--chart-3)"
+          }
+        },
+        "nameKey": "role",
+        "valueKey": "answers",
+        "unit": 10
+      },
+      "expect": {
+        "codes": [
+          "CHART_E_NUMBERS_AS_TEXT"
+        ],
+        "blocks": "CHART_E_NUMBERS_AS_TEXT"
+      }
+    },
+    {
+      "name": "missing values",
+      "description": "A row without a value draws no icons.",
+      "props": {
+        "data": [
+          {
+            "role": "A",
+            "answers": 30
+          },
+          {
+            "role": "B",
+            "answers": null
+          },
+          {
+            "role": "C",
+            "answers": {
+              "$number": "NaN"
+            }
+          }
+        ],
+        "config": {
+          "Engineers": {
+            "label": "Engineers",
+            "color": "var(--chart-1)"
+          },
+          "Designers": {
+            "label": "Designers",
+            "color": "var(--chart-2)"
+          },
+          "Managers": {
+            "label": "Managers",
+            "color": "var(--chart-3)"
+          }
+        },
+        "nameKey": "role",
+        "valueKey": "answers",
+        "unit": 10
+      },
+      "expect": {
+        "codes": [],
+        "blocks": null
+      }
+    }
+  ]
+}

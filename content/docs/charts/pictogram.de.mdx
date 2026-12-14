@@ -1,0 +1,108 @@
+---
+title: Piktogrammdiagramm
+description: Anzahlen als Reihen von Symbolen, ein Symbol je Einheit.
+---
+
+<Example name="pictogram-chart-demo" open />
+
+## Wann verwenden
+
+<UseFor chart="pictogram" lang="de" />
+
+## Wann nicht
+
+<AvoidFor chart="pictogram" lang="de" />
+
+## Installation
+
+<Tabs items={['CLI', 'Manuell']}>
+<Tab value="CLI">
+
+```npm
+npx shadcn@latest add https://joulesspace.github.io/charts/r/pictogram-chart.json
+```
+
+</Tab>
+<Tab value="Manuell">
+<Steps>
+<Step>
+
+Füge die Komponente `chart` hinzu, auf der das Diagramm aufbaut. Das installiert auch `recharts`.
+
+```npm
+npx shadcn@latest add chart
+```
+
+</Step>
+<Step>
+
+Kopiere das Diagramm und die gemeinsamen Dateien, die es nutzt, in dein Projekt: `chart-svg.tsx` (Größe, Tooltip, Tastatur), `chart-frame.tsx` (Titel, Quelle, leere Daten) und `chart-skeleton.tsx` (Ladezustand).
+
+<include lang="tsx" meta='title="components/charts/pictogram-chart.tsx"'>../../../components/charts/pictogram-chart.tsx</include>
+
+<include lang="tsx" meta='title="components/charts/chart-svg.tsx"'>../../../components/charts/chart-svg.tsx</include>
+
+<include lang="tsx" meta='title="components/charts/chart-frame.tsx"'>../../../components/charts/chart-frame.tsx</include>
+
+<include lang="tsx" meta='title="components/charts/chart-skeleton.tsx"'>../../../components/charts/chart-skeleton.tsx</include>
+
+Dazu kommen `components/charts/chart-style.ts`, `chart-messages.tsx` und aus dem Datenkern `lib/core/catalogue.ts`, `data-types.ts`, `define.ts`, `validate.ts`, `contracts/shared.ts` und `contracts/pictogram.ts`. Kopiere sie aus dem [Repository](https://github.com/JoulesSpace/charts/tree/main/lib/core); die CLI erledigt das für dich.
+
+</Step>
+<Step>
+
+Passe die Importpfade an dein Projekt an.
+
+</Step>
+</Steps>
+</Tab>
+</Tabs>
+
+## Verwendung
+
+```tsx
+import { PictogramChart, type PictogramChartProps } from "@/components/charts/pictogram-chart"
+```
+
+Gib eine Zeile je Kategorie mit `nameKey` und die Anzahl mit `valueKey` an. `unit` sagt, wofür ein Symbol steht; das letzte Symbol einer Reihe wird auf den verbleibenden Bruchteil gekürzt, so bleiben die Reihen genau. Was ein Symbol bedeutet, steht in `unitLabel`: es erscheint im Schlüssel unter dem Diagramm.
+
+Das Diagramm zeichnet reines SVG, ohne Recharts: es misst seinen Kasten und wächst in der Höhe mit den Reihen. Fahre über eine Reihe oder gehe mit den Pfeiltasten durch die Reihen; der Screenreader liest die Anzahl der Reihe im Fokus vor.
+
+## Beispiele
+
+### Ein Block für „von 100“
+
+`layout="stack"` legt alle Kategorien in einen Block aus Symbolen, in der Reihenfolge der Zeilen: 45 von 100 Pendelnden fahren Auto. Die Summe bei 10 oder 100 halten.
+
+<Example name="pictogram-chart-stack" />
+
+### Eigene Symbole
+
+Jedes Lucide-Symbol kommt als `icon` einer Kategorie in die `config`. Eingebaut sind `person` (Standard), `circle` und `square`.
+
+<Example name="pictogram-chart-icons" />
+
+## Welche Daten es nimmt
+
+<Accepts chart="pictogram" lang="de" />
+
+## Props
+
+| Prop | Typ | Standard | Beschreibung |
+| --- | --- | --- | --- |
+| `data` | `TData[]` |  | Ein Objekt je Kategorie. |
+| `config` | `ChartConfig` |  | Beschriftung, Farbe und optional ein `icon` je Kategorie; die Schlüssel sind die Werte von `nameKey`. |
+| `nameKey` | `keyof TData` |  | Das Feld mit den Kategorien. |
+| `valueKey` | `keyof TData` |  | Das Feld mit den Anzahlen. |
+| `unit` | `number` | `1` | Wofür ein Symbol steht. |
+| `icon` | `"person" \| "circle" \| "square"` | `"person"` | Das eingebaute Symbol. |
+| `layout` | `"rows" \| "stack"` | `"rows"` | Eine Reihe je Kategorie, oder ein Block. |
+| `columns` | `number` | `10` | Symbole je Zeile, bevor sie umbrechen. |
+| `unitLabel` | `string` | die Einheit | Wofür ein Symbol steht, im Schlüssel. |
+| `showLabels` | `boolean` | `true` | Der Wert am Ende jeder Reihe. |
+| `showLegend` | `boolean` | `true` | Der Schlüssel und, wenn gestapelt, die Kategorien. |
+| `valueFormatter` | `(value: number) => string` |  | Formatiert die Werte. |
+| `title`, `subtitle`, `source`, `note`, `description`, `loading`, `emptyMessage` | |  | Titel, Untertitel, Quelle, Anmerkung, Alternativtext, Ladezustand und der Text bei leeren Daten. Siehe [Titel und Quellen](/docs/chart-text) und [Laden](/docs/loading). |
+| `preset`, `tone` | |  | Stilvorlage und Ton. Siehe [Stilvorlagen](/docs/style-presets). |
+| `onSelect`, `selected` | |  | Eine Zeile per Klick oder mit Enter auswählen, für verknüpfte Diagramme. Siehe [Dashboard](/docs/dashboard). |
+| `className` | `string` |  | Klassen für den Diagrammkasten, etwa eine Höhe. |

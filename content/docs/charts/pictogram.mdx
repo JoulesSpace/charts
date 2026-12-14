@@ -1,0 +1,108 @@
+---
+title: Pictogram Chart
+description: Counts as rows of icons, one icon per unit.
+---
+
+<Example name="pictogram-chart-demo" open />
+
+## When to use
+
+<UseFor chart="pictogram" />
+
+## When to avoid
+
+<AvoidFor chart="pictogram" />
+
+## Installation
+
+<Tabs items={['CLI', 'Manual']}>
+<Tab value="CLI">
+
+```npm
+npx shadcn@latest add https://joulesspace.github.io/charts/r/pictogram-chart.json
+```
+
+</Tab>
+<Tab value="Manual">
+<Steps>
+<Step>
+
+Add the `chart` component the chart builds on. This also installs `recharts`.
+
+```npm
+npx shadcn@latest add chart
+```
+
+</Step>
+<Step>
+
+Copy the chart and the shared files it uses into your project: `chart-svg.tsx` (size, tooltip, keyboard), `chart-frame.tsx` (title, source, empty data) and `chart-skeleton.tsx` (loading state).
+
+<include lang="tsx" meta='title="components/charts/pictogram-chart.tsx"'>../../../components/charts/pictogram-chart.tsx</include>
+
+<include lang="tsx" meta='title="components/charts/chart-svg.tsx"'>../../../components/charts/chart-svg.tsx</include>
+
+<include lang="tsx" meta='title="components/charts/chart-frame.tsx"'>../../../components/charts/chart-frame.tsx</include>
+
+<include lang="tsx" meta='title="components/charts/chart-skeleton.tsx"'>../../../components/charts/chart-skeleton.tsx</include>
+
+It also needs `components/charts/chart-style.ts`, `chart-messages.tsx` and, from the data core, `lib/core/catalogue.ts`, `data-types.ts`, `define.ts`, `validate.ts`, `contracts/shared.ts` and `contracts/pictogram.ts`. Copy them from the [repository](https://github.com/JoulesSpace/charts/tree/main/lib/core); the CLI does this for you.
+
+</Step>
+<Step>
+
+Update the import paths to match your project.
+
+</Step>
+</Steps>
+</Tab>
+</Tabs>
+
+## Usage
+
+```tsx
+import { PictogramChart, type PictogramChartProps } from "@/components/charts/pictogram-chart"
+```
+
+Give it one row per category with `nameKey` and the count with `valueKey`. `unit` says how much one icon stands for; the last icon of a row is cut to the fraction that is left, so the rows stay exact. Say what one icon means in `unitLabel`: it appears in the key below the chart.
+
+The chart draws plain SVG, no Recharts: it measures its box and grows in height with the rows. Hover a row or step through the rows with the arrow keys; the screen reader reads the count of the row in focus.
+
+## Examples
+
+### One block for "out of 100"
+
+`layout="stack"` puts every category into one block of icons, in the order of the rows: 45 of 100 commuters drive. Keep the total at 10 or 100.
+
+<Example name="pictogram-chart-stack" />
+
+### Your own icons
+
+Any lucide icon goes into the `icon` of a category in `config`. Built in are `person` (default), `circle` and `square`.
+
+<Example name="pictogram-chart-icons" />
+
+## Data it accepts
+
+<Accepts chart="pictogram" />
+
+## Props
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `data` | `TData[]` |  | One object per category. |
+| `config` | `ChartConfig` |  | Label, color and optionally an `icon` per category; the keys are the values of `nameKey`. |
+| `nameKey` | `keyof TData` |  | The category field. |
+| `valueKey` | `keyof TData` |  | The count field. |
+| `unit` | `number` | `1` | How much one icon stands for. |
+| `icon` | `"person" \| "circle" \| "square"` | `"person"` | The built-in icon. |
+| `layout` | `"rows" \| "stack"` | `"rows"` | One row per category, or one block. |
+| `columns` | `number` | `10` | Icons per line before they wrap. |
+| `unitLabel` | `string` | the unit | What one icon stands for, in the key. |
+| `showLabels` | `boolean` | `true` | The value at the end of every row. |
+| `showLegend` | `boolean` | `true` | The key and, when stacked, the categories. |
+| `valueFormatter` | `(value: number) => string` |  | Formats the values. |
+| `title`, `subtitle`, `source`, `note`, `description`, `loading`, `emptyMessage` | |  | Title, subtitle, source, note, text alternative, loading state and the text for empty data. See [Titles and sources](/docs/chart-text) and [Loading](/docs/loading). |
+| `preset`, `tone` | |  | Style preset and tone. See [Style presets](/docs/style-presets). |
+| `onSelect`, `selected` | |  | Select a row with a click or with Enter, for linked charts. See [Dashboard](/docs/dashboard). |
+| `className` | `string` |  | Classes for the chart box, for example a height. |
