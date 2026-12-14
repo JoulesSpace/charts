@@ -5,6 +5,8 @@ import { useActiveTooltipDataPoints } from "recharts"
 
 import { useChartProblem, useEmptyMessage } from "@/components/charts/chart-messages"
 import { ChartSkeleton, type ChartSkeletonKind } from "@/components/charts/chart-skeleton"
+import { legendEntry, type LegendEntry } from "@/components/charts/chart-style"
+import type { ChartConfig } from "@/components/ui/chart"
 import type { ErrorOverrides, Issue } from "@/lib/core/catalogue"
 import { cn } from "@/lib/utils"
 
@@ -170,6 +172,56 @@ export function ChartFrame({
         </figcaption>
       ) : null}
     </figure>
+  )
+}
+
+/**
+ * The legend of every chart: entries wrap onto more lines instead of overflowing a narrow card, and a long label
+ * is cut with an ellipsis, with the full text in its title. Pass it as `content` of the Recharts `Legend`; Recharts
+ * fills in `payload`. `nameKey` names the field whose value labels an entry (slices of a pie, rings of a radial).
+ */
+export function ChartLegendList({
+  config,
+  payload,
+  nameKey,
+  verticalAlign = "bottom",
+  className,
+}: {
+  config: ChartConfig
+  payload?: readonly LegendEntry[]
+  nameKey?: string
+  verticalAlign?: "top" | "middle" | "bottom"
+  className?: string
+}) {
+  const entries = (payload ?? []).filter((entry) => entry.type !== "none")
+  if (!entries.length) return null
+
+  return (
+    <ul
+      data-slot="chart-legend"
+      className={cn(
+        "flex w-full min-w-0 flex-wrap items-center justify-center gap-x-4 gap-y-1 px-1",
+        verticalAlign === "top" ? "pb-3" : "pt-3",
+        className
+      )}
+    >
+      {entries.map((entry, index) => {
+        const { key, label, item } = legendEntry(config, entry, nameKey)
+        const Icon = item?.icon
+        const text = typeof label === "string" || typeof label === "number" ? String(label) : undefined
+
+        return (
+          <li key={`${key}-${index}`} title={text} className="flex min-w-0 max-w-full items-center gap-1.5">
+            {Icon ? (
+              <Icon />
+            ) : (
+              <span aria-hidden className="size-2 shrink-0 rounded-[2px]" style={{ backgroundColor: entry.color }} />
+            )}
+            <span className="min-w-0 max-w-48 truncate">{label}</span>
+          </li>
+        )
+      })}
+    </ul>
   )
 }
 

@@ -13,7 +13,6 @@ import {
 import {
   ChartContainer,
   ChartLegend,
-  ChartLegendContent,
   ChartTooltip,
   ChartTooltipContent,
   type ChartConfig,
@@ -22,6 +21,7 @@ import {
   ChartFrame,
   chartFocusRing,
   chartLabel,
+  ChartLegendList,
   hasValues,
   type ChartFrameProps,
 } from "@/components/charts/chart-frame"
@@ -220,7 +220,7 @@ export function RadialChart<TData extends object>({
             <ChartLegend
               itemSorter={null}
               verticalAlign={legendPosition}
-              content={<ChartLegendContent nameKey={nameKey} verticalAlign={legendPosition} />}
+              content={<ChartLegendList config={config} nameKey={nameKey} verticalAlign={legendPosition} />}
             />
           ) : null}
         </RadialBarChart>

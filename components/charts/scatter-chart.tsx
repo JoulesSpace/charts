@@ -14,7 +14,6 @@ import {
 import {
   ChartContainer,
   ChartLegend,
-  ChartLegendContent,
   ChartTooltip,
   type ChartConfig,
 } from "@/components/ui/chart"
@@ -22,6 +21,7 @@ import {
   ChartFrame,
   chartFocusRing,
   chartLabel,
+  ChartLegendList,
   useKeyboardTooltip,
   type ChartFrameProps,
 } from "@/components/charts/chart-frame"
@@ -222,7 +222,7 @@ export function ScatterChart<TData extends object>({
             <ChartLegend
               itemSorter={null}
               verticalAlign={legendPosition}
-              content={<ChartLegendContent verticalAlign={legendPosition} />}
+              content={<ChartLegendList config={config} verticalAlign={legendPosition} />}
             />
           ) : null}
           {groups.map(({ key, points }) => (

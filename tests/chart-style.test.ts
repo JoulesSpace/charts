@@ -3,6 +3,8 @@ import { describe, test } from "node:test"
 
 import {
   axisProps,
+  indexLabel,
+  legendEntry,
   chartPresets,
   chartStyleCode,
   defaultChartStyle,
@@ -115,5 +117,21 @@ describe("helpers", () => {
 
   test("copy as code", () => {
     assert.equal(chartStyleCode({ preset: "editorial", tone: "playful" }), '<ChartStyleProvider preset="editorial" tone="playful">\n  …\n</ChartStyleProvider>')
+  })
+})
+
+describe("tooltip titles and legend labels", () => {
+  const payload = [{ payload: { region: "South", sales: 12 } }]
+  test("a tooltip title takes the config label, else the index formatter, else the category", () => {
+    assert.equal(indexLabel({ South: { label: "Süd" } }, "region")("South", payload), "Süd")
+    assert.equal(indexLabel({}, "region", (value) => (value === "South" ? "Süd" : value))("South", payload), "Süd")
+    assert.equal(indexLabel({}, "region")("South", payload), "South")
+    assert.equal(indexLabel({}, "region")("x", []), "x")
+  })
+  test("a legend entry takes the series label, the slice label or the name", () => {
+    assert.equal(legendEntry({ sales: { label: "Umsatz" } }, { dataKey: "sales", value: "sales" }).label, "Umsatz")
+    assert.equal(legendEntry({ chrome: { label: "Chrome" } }, { value: "chrome", payload: { browser: "chrome" } }, "browser").label, "Chrome")
+    assert.equal(legendEntry({}, { value: "Hydro, oil, other", payload: { name: "Hydro, oil, other" } }, "name").label, "Hydro, oil, other")
+    assert.equal(legendEntry({}, { dataKey: "a" }).label, "a")
   })
 })

@@ -6,7 +6,6 @@ import { Cell, Label, Pie, PieChart as RechartsPieChart } from "recharts"
 import {
   ChartContainer,
   ChartLegend,
-  ChartLegendContent,
   ChartTooltip,
   ChartTooltipContent,
   type ChartConfig,
@@ -16,6 +15,7 @@ import {
   ChartFrame,
   chartFocusRing,
   chartLabel,
+  ChartLegendList,
   hasValues,
   selectOpacity,
   useChartSelect,
@@ -234,7 +234,7 @@ export function PieChart<TData extends object>({
             <ChartLegend
               itemSorter={null}
               verticalAlign={legendPosition}
-              content={<ChartLegendContent nameKey={nameKey} verticalAlign={legendPosition} />}
+              content={<ChartLegendList config={config} nameKey={nameKey} verticalAlign={legendPosition} />}
             />
           ) : null}
         </RechartsPieChart>

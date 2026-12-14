@@ -17,7 +17,6 @@ import {
 import {
   ChartContainer,
   ChartLegend,
-  ChartLegendContent,
   ChartTooltip,
   ChartTooltipContent,
   type ChartConfig,
@@ -26,6 +25,7 @@ import {
   ChartFrame,
   chartFocusRing,
   chartLabel,
+  ChartLegendList,
   cleanRows,
   hasGaps,
   hasNegatives,
@@ -222,7 +222,7 @@ export function LineChart<TData extends object>({
             <ChartLegend
               itemSorter={null}
               verticalAlign={legendPosition}
-              content={<ChartLegendContent verticalAlign={legendPosition} />}
+              content={<ChartLegendList config={config} verticalAlign={legendPosition} />}
             />
           ) : null}
           {errorStyle === "band"

@@ -535,3 +535,36 @@ export function chartStyleCode(input: ChartStyleInput) {
     .map(([key, value]) => (typeof value === "string" ? `${key}="${value}"` : `${key}={${JSON.stringify(value)}}`))
   return props.length ? `<ChartStyleProvider ${props.join(" ")}>\n  …\n</ChartStyleProvider>` : "<ChartStyleProvider>\n  …\n</ChartStyleProvider>"
 }
+
+type LabelConfig = Record<string, { label?: React.ReactNode; icon?: React.ComponentType } | undefined>
+
+/**
+ * The tooltip title of a category (pass as `labelFormatter`): its label in the config, else `indexFormatter` (for
+ * example a translation of the category), else the category as it is in the data.
+ */
+export function indexLabel(config: LabelConfig, index: string, indexFormatter?: (value: string) => string) {
+  return function label(value: React.ReactNode, payload: readonly { payload?: unknown }[]) {
+    const row = payload?.[0]?.payload
+    const raw = row && typeof row === "object" ? (row as Record<string, unknown>)[index] : undefined
+    if (raw === undefined || raw === null) return value
+    const text = String(raw)
+    const own = config[text]?.label
+    if (own !== undefined) return own
+    return indexFormatter ? indexFormatter(text) : value
+  }
+}
+
+/** One entry of the legend payload Recharts passes to a legend's `content`. */
+export type LegendEntry = { value?: unknown; color?: string; dataKey?: unknown; type?: string; payload?: unknown }
+
+/**
+ * The label of a legend entry: the config label of its series, or of its slice when `nameKey` names the field
+ * that holds the slice name (pie, radial); else the name itself, so an entry is never blank.
+ */
+export function legendEntry(config: LabelConfig, entry: LegendEntry, nameKey?: string) {
+  const key = String(nameKey ?? entry.dataKey ?? "value")
+  const row = entry.payload && typeof entry.payload === "object" ? (entry.payload as Record<string, unknown>) : undefined
+  const named = typeof row?.[key] === "string" ? (row[key] as string) : undefined
+  const item = config[named ?? key] ?? config[key]
+  return { key, item, label: item?.label ?? named ?? String(entry.value ?? key) }
+}

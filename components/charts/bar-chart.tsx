@@ -17,7 +17,6 @@ import {
 import {
   ChartContainer,
   ChartLegend,
-  ChartLegendContent,
   ChartTooltip,
   ChartTooltipContent,
   type ChartConfig,
@@ -27,6 +26,7 @@ import {
   ChartFrame,
   chartFocusRing,
   chartLabel,
+  ChartLegendList,
   cleanRows,
   hasNegatives,
   hasValues,
@@ -253,7 +253,7 @@ export function BarChart<TData extends object>({
             <ChartLegend
               itemSorter={null}
               verticalAlign={legendPosition}
-              content={<ChartLegendContent verticalAlign={legendPosition} />}
+              content={<ChartLegendList config={config} verticalAlign={legendPosition} />}
             />
           ) : null}
           {series.map((key, position) => {
