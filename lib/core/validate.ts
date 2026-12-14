@@ -114,6 +114,8 @@ export function validateChart(contract: ChartContract, props: ChartProps): Issue
         issues.push(issue("CHART_E_SETTING_VALUE", { chart, prop, value: show(value), allowed: "true, false" }))
       } else if (setting.type === "number" && (typeof value !== "number" || !Number.isFinite(value))) {
         issues.push(issue("CHART_E_SETTING_VALUE", { chart, prop, value: show(value), allowed: "a finite number" }))
+      } else if (setting.type === "number" && setting.positive && (value as number) <= 0) {
+        issues.push(issue("CHART_E_SETTING_VALUE", { chart, prop, value: show(value), allowed: "a number above 0" }))
       }
     }
   }
@@ -139,6 +141,9 @@ export function validateChart(contract: ChartContract, props: ChartProps): Issue
       }
       continue
     }
+    if (channel.multiple && channel.minFields && keys.length < channel.minFields) {
+      issues.push(issue("CHART_E_TOO_FEW_SERIES", { chart, count: keys.length, min: channel.minFields }))
+    }
     if (!rows.length) continue
 
     if (channel.multiple && channel.maxFields && keys.length > channel.maxFields) {
@@ -153,6 +158,19 @@ export function validateChart(contract: ChartContract, props: ChartProps): Issue
       }
       if (channel.needsConfig && !isRecord(config[field])) issues.push(issue("CHART_W_CONFIG_MISSING", { chart, field }))
       checkValues(contract, channel, field, rows, props, issues)
+    }
+  }
+
+  if (contract.maxUnits && rows.length) {
+    const { value, unit, max } = contract.maxUnits
+    const field = props[contract.channels[value]?.prop ?? value]
+    const per = props[unit] ?? contract.settings[unit]?.default
+    if (typeof field === "string" && typeof per === "number" && per > 0) {
+      const total = rows.reduce((sum, row) => {
+        const amount = row[field]
+        return typeof amount === "number" && Number.isFinite(amount) && amount > 0 ? sum + Math.ceil(amount / per) : sum
+      }, 0)
+      if (total > max) issues.push(issue("CHART_W_TOO_MANY_ICONS", { chart, count: total, max, unit: per }))
     }
   }
 

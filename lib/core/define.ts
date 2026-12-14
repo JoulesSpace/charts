@@ -6,7 +6,7 @@
 import type { DataType, Localized } from "@/lib/core/data-types"
 
 /** The charts of the library. */
-export const CHART_NAMES = ["area", "bar", "line", "pie", "radar", "radial", "composed", "scatter"] as const
+export const CHART_NAMES = ["area", "bar", "line", "pie", "radar", "radial", "composed", "scatter", "pictogram", "slope", "dumbbell", "pyramid", "diverging"] as const
 export type ChartName = (typeof CHART_NAMES)[number]
 
 /** What a chart is meant to show; auto-select ranks by it. */
@@ -40,6 +40,8 @@ export type ChannelContract = {
   needsConfig?: boolean
   /** More fields than this still draw, but get hard to read. */
   maxFields?: number
+  /** Fewer fields than this cannot be drawn (a slope needs a start and an end). */
+  minFields?: number
   /** Distinct values that still read well, and the minimum that makes sense. */
   maxCategories?: number
   minCategories?: number
@@ -68,6 +70,8 @@ export type SettingContract = {
   shape?: string
   /** The JSON Schema of the value when `type` alone cannot say it (lists, either-or). */
   json?: Record<string, unknown>
+  /** A number setting that must be above zero. */
+  positive?: boolean
 }
 
 /** A situation the chart is wrong for, and what to use instead. */
@@ -93,6 +97,11 @@ export type ChartContract = {
   settings: Record<string, SettingContract>
   /** Fewest rows that make the chart meaningful. */
   minRows?: number
+  /**
+   * The chart draws one mark per `unit` of the values in the channel `value` (a pictogram: one icon per 10 people);
+   * more marks than `max` in total are hard to count.
+   */
+  maxUnits?: { value: string; unit: string; max: number }
 }
 
 /** Declares a chart contract; the identity function keeps the literal types. */

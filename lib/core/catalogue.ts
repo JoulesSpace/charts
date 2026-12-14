@@ -27,7 +27,7 @@ export type ErrorEntry = {
   fix: Localized
 }
 
-const SERIES_CHARTS = ["area", "bar", "line", "radar", "composed"] as const
+const SERIES_CHARTS = ["area", "bar", "line", "radar", "composed", "slope", "dumbbell", "pyramid", "diverging"] as const
 
 export const CATALOGUE = {
   CHART_E_DATA_NOT_ARRAY: {
@@ -120,10 +120,28 @@ export const CATALOGUE = {
     dev: { en: "The {chart} chart draws {count} series; it reads well up to {max}.", de: "Das Diagramm {chart} zeichnet {count} Reihen; gut lesbar ist es bis {max}." },
     fix: { en: "Show the most important series and group the rest, or split them into several small charts.", de: "Die wichtigsten Reihen zeigen und den Rest zusammenfassen, oder auf mehrere kleine Diagramme verteilen." },
   },
+  CHART_E_TOO_FEW_SERIES: {
+    severity: "error",
+    area: "props",
+    charts: ["slope", "dumbbell", "pyramid"],
+    params: ["chart", "count", "min"],
+    user: { en: "This chart needs one more column of values.", de: "Diesem Diagramm fehlt noch eine Spalte mit Werten." },
+    dev: { en: "The {chart} chart needs {min} series (such as a start and an end), but it got {count}.", de: "Das Diagramm {chart} braucht {min} Reihen (etwa einen Anfang und ein Ende), hat aber {count}." },
+    fix: { en: "Name {min} number fields in `series`, or give `config` one key per field; for a single series use a bar chart.", de: "In `series` {min} Zahlenfelder nennen, oder `config` einen Schlüssel je Feld geben; für eine einzelne Reihe ein Balkendiagramm nehmen." },
+  },
+  CHART_W_TOO_MANY_ICONS: {
+    severity: "warning",
+    area: "data",
+    charts: ["pictogram"],
+    params: ["chart", "count", "max", "unit"],
+    user: { en: "This chart has too many symbols to count.", de: "Dieses Diagramm hat zu viele Symbole zum Zählen." },
+    dev: { en: "The {chart} chart draws {count} icons at one icon per {unit}; it reads well up to {max}.", de: "Das Diagramm {chart} zeichnet {count} Symbole bei einem Symbol je {unit}; gut lesbar ist es bis {max}." },
+    fix: { en: "Raise `unit`, so one icon stands for more, and say so in the subtitle (\"1 icon = 1 million people\").", de: "`unit` erhöhen, damit ein Symbol für mehr steht, und das im Untertitel sagen („1 Symbol = 1 Million Menschen“)." },
+  },
   CHART_W_TOO_MANY_CATEGORIES: {
     severity: "warning",
     area: "data",
-    charts: ["bar", "pie", "radar", "radial", "scatter"],
+    charts: ["bar", "pie", "radar", "radial", "scatter", "pictogram", "slope", "dumbbell", "pyramid", "diverging"],
     params: ["chart", "prop", "field", "count", "max", "instead"],
     user: { en: "This chart has many parts and may be hard to read.", de: "Dieses Diagramm hat viele Teile und ist womöglich schwer zu lesen." },
     dev: { en: "\"{field}\" (`{prop}` of the {chart} chart) has {count} different values; the chart reads well up to {max}.", de: "„{field}“ (`{prop}` des Diagramms {chart}) hat {count} verschiedene Werte; gut lesbar ist das Diagramm bis {max}." },
@@ -141,10 +159,10 @@ export const CATALOGUE = {
   CHART_W_NEGATIVE_SHARE: {
     severity: "warning",
     area: "data",
-    charts: ["pie", "radial", "scatter"],
+    charts: ["pie", "radial", "scatter", "pictogram"],
     params: ["chart", "prop", "field", "count", "example"],
     user: { en: "Values below zero are left out of this chart.", de: "Werte unter null fehlen in diesem Diagramm." },
-    dev: { en: "\"{field}\" (`{prop}` of the {chart} chart) has {count} values below zero, such as {example}. They are left out: a part of a whole, a ring or a point size cannot be negative.", de: "„{field}“ (`{prop}` des Diagramms {chart}) hat {count} Werte unter null, etwa {example}. Sie fehlen: ein Anteil, ein Ring oder eine Punktgröße kann nicht negativ sein." },
+    dev: { en: "\"{field}\" (`{prop}` of the {chart} chart) has {count} values below zero, such as {example}. They are left out: a part of a whole, a ring, a point size or a count of icons cannot be negative.", de: "„{field}“ (`{prop}` des Diagramms {chart}) hat {count} Werte unter null, etwa {example}. Sie fehlen: ein Anteil, ein Ring, eine Punktgröße oder eine Zahl von Symbolen kann nicht negativ sein." },
     fix: { en: "Use a bar chart, which has a zero line for negative values; for point sizes, use the absolute value or another field.", de: "Ein Balkendiagramm nehmen, es hat eine Nulllinie für negative Werte; für Punktgrößen den Betrag oder ein anderes Feld nehmen." },
   },
   CHART_W_ABOVE_MAX: {
@@ -168,7 +186,7 @@ export const CATALOGUE = {
   CHART_W_DUPLICATE_INDEX: {
     severity: "warning",
     area: "data",
-    charts: ["area", "bar", "line", "radar", "composed", "pie", "radial"],
+    charts: ["area", "bar", "line", "radar", "composed", "pie", "radial", "pictogram", "slope", "dumbbell", "pyramid", "diverging"],
     params: ["chart", "prop", "field", "value", "count"],
     user: { en: "Some labels appear more than once.", de: "Einige Beschriftungen kommen mehrfach vor." },
     dev: { en: "\"{value}\" occurs {count} times in \"{field}\" (`{prop}` of the {chart} chart); each one gets its own mark with the same label.", de: "„{value}“ kommt {count}-mal in „{field}“ vor (`{prop}` des Diagramms {chart}); jedes Vorkommen bekommt eine eigene Markierung mit derselben Beschriftung." },
