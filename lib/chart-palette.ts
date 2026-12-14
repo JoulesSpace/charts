@@ -256,9 +256,18 @@ export function completeTheme(
     const categorical = found.categorical?.slice() ?? []
     if (categorical.length < minCategorical) {
       derived.push(`${mode}.categorical`)
-      for (const color of generated.categorical) {
-        if (categorical.length >= minCategorical) break
-        if (!categorical.includes(color)) categorical.push(color)
+      // generated colours that are not close to one already there first, the rest only if still short
+      const candidates = generateTheme(seed, {
+        count: 12,
+        background: { [mode]: base.background },
+        foreground: { [mode]: base.foreground },
+      })[mode].categorical
+      const apart = (color: string) => categorical.every((other) => distance(color, other) >= checkLimits.neighbour)
+      for (const pass of [apart, (color: string) => !categorical.includes(color)]) {
+        for (const color of candidates) {
+          if (categorical.length >= minCategorical) break
+          if (pass(color)) categorical.push(color)
+        }
       }
     }
     if (!found.sequential?.length) derived.push(`${mode}.sequential`)

@@ -150,3 +150,11 @@ describe("themeToCss", () => {
     assert.equal(css.match(/--chart-\d: #[0-9a-f]{6};/g)?.length, 10)
   })
 })
+
+test("completion adds colours that stay apart from the given ones", () => {
+  const { theme } = completeTheme({ light: { categorical: ["#2563eb", "#ea580c"] } })
+  const [a, b, ...added] = theme.light.categorical
+  for (const color of added) {
+    assert.ok(distance(color, a) >= 0.1 && distance(color, b) >= 0.1, color)
+  }
+})

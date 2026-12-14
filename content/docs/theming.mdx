@@ -1,6 +1,6 @@
 ---
 title: Theming
-description: Colors and dark mode.
+description: Colors, your own palette and dark mode.
 ---
 
 The charts use the shadcn/ui theme tokens. There is nothing to configure: change your theme and the charts
@@ -39,6 +39,50 @@ Vivid was checked with a palette validator in both modes:
 
 The colors are meant to be used in their order: `--chart-1` for the first series, `--chart-2` for the second,
 and so on. Give a series the same token in every chart, so it keeps its color across a page.
+
+## Bring your own palette
+
+Paste the palette your design system already has: a shadcn/ui or tweakcn theme, Tailwind colour names or a
+`@theme` block, a design tokens file (W3C format, Figma variables, Tokens Studio) or a plain list of hex or OKLCH
+values. Or start from one brand colour. The importer fills what is missing (dark mode, more colours), checks the
+result and gives you the CSS variables to paste into your global CSS.
+
+<PaletteImporter />
+
+The checks, in both modes:
+
+- **Contrast:** every series colour needs 3:1 against the page background and against the card background, the
+  minimum for lines and shapes in WCAG 2.2. A colour below gets a suggestion with the same hue at a readable
+  lightness.
+- **Colour vision:** colours are simulated for protanopia, deuteranopia and tritanopia (Machado et al. 2009).
+  Two colours that look the same, or neighbours that are too close, get a suggestion, or a better order.
+- **Full colour vision:** two colours that are nearly the same are an error.
+
+The same tools work in your code, with the `chart-palette` item:
+
+```bash
+npx shadcn@latest add https://joulesspace.github.io/charts/r/chart-palette.json
+```
+
+```ts
+import { generatePalette, themeToCss } from "@/lib/chart-palette"
+import { importPalette } from "@/lib/chart-palette-import"
+
+const { theme, warnings } = importPalette(fileContents) // format detected
+const css = themeToCss(generatePalette("#2a78d6").theme)
+```
+
+## The same colour for the same series
+
+Give a series the same colour in every chart without keeping a list: `series-colors` picks a stable token per
+series name, and series of one chart never share a colour.
+
+```ts
+import { createSeriesColors } from "@/lib/series-colors"
+
+const colors = createSeriesColors({ overrides: { costs: "muted" } })
+const config = colors.config({ revenue: "Revenue", costs: "Costs" })
+```
 
 ## Make your own theme
 

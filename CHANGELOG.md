@@ -35,6 +35,7 @@ All notable changes to this project are documented here. The format loosely foll
   `@theme`, design tokens JSON (W3C, Figma variables, Tokens Studio) and hex/OKLCH lists; a generator from one brand
   colour; contrast checks against page and card background in light and dark; colour-vision checks (protanopia,
   deuteranopia, tritanopia) with suggested fixes. A stable colour per series name (registry item `series-colors`).
+  Docs section "Bring your own palette" (Theming) with an interactive importer that outputs the CSS variables.
 - Unit tests with `node --test` (`pnpm test`), also in CI.
 
 ### Changed

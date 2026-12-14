@@ -12,6 +12,7 @@ import { LiveGridDemo } from '@/components/demos/live-grid-demo';
 import { RechartsDemo } from '@/components/demos/recharts-demo';
 import { ShadcnDemo } from '@/components/demos/shadcn-demo';
 import { StylePresetsDemo } from '@/components/demos/style-presets-demo';
+import { PaletteImporter } from '@/components/palette-importer';
 import { ThemeColors } from '@/components/theme-colors';
 import { LinkCard, LinkCards } from '@/components/link-card';
 
@@ -48,6 +49,7 @@ export function getMDXComponents(components?: MDXComponents) {
     Steps,
     Tab,
     Tabs,
+    PaletteImporter,
     ThemeColors,
     ...components,
   } satisfies MDXComponents;

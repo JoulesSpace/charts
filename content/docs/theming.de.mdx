@@ -1,6 +1,6 @@
 ---
 title: Design
-description: Farben und dunkles Design.
+description: Farben, deine eigene Palette und dunkles Design.
 ---
 
 Die Diagramme nutzen die Theme-Tokens von shadcn/ui. Es gibt nichts zu konfigurieren: Ändere dein Theme, und die
@@ -42,6 +42,51 @@ Vivid wurde in beiden Designs mit einem Paletten-Validator geprüft:
 Die Farben sind für ihre Reihenfolge gedacht: `--chart-1` für die erste Datenreihe, `--chart-2` für die zweite
 und so weiter. Gib einer Datenreihe in jedem Diagramm denselben Token, damit sie auf einer Seite ihre Farbe
 behält.
+
+## Deine eigene Palette
+
+Füge die Palette ein, die dein Designsystem schon hat: ein Theme aus shadcn/ui oder tweakcn, Tailwind-Farbnamen
+oder einen `@theme`-Block, eine Design-Token-Datei (W3C-Format, Figma-Variablen, Tokens Studio) oder eine einfache
+Liste mit Hex- oder OKLCH-Werten. Oder starte mit einer Markenfarbe. Der Import ergänzt, was fehlt (dunkles Design,
+weitere Farben), prüft das Ergebnis und gibt dir die CSS-Variablen für dein globales CSS.
+
+<PaletteImporter />
+
+Die Prüfungen, in beiden Designs:
+
+- **Kontrast:** Jede Reihenfarbe braucht 3:1 zum Seitenhintergrund und zum Kartenhintergrund, das Minimum für
+  Linien und Flächen nach WCAG 2.2. Eine Farbe darunter bekommt einen Vorschlag mit demselben Farbton in einer
+  lesbaren Helligkeit.
+- **Farbsehen:** Die Farben werden für Protanopie, Deuteranopie und Tritanopie simuliert (Machado et al. 2009).
+  Zwei Farben, die gleich aussehen, oder Nachbarn, die zu nah beieinander liegen, bekommen einen Vorschlag oder
+  eine bessere Reihenfolge.
+- **Normales Farbsehen:** Zwei fast gleiche Farben sind ein Fehler.
+
+Dieselben Werkzeuge gibt es für deinen Code, mit dem Eintrag `chart-palette`:
+
+```bash
+npx shadcn@latest add https://joulesspace.github.io/charts/r/chart-palette.json
+```
+
+```ts
+import { generatePalette, themeToCss } from "@/lib/chart-palette"
+import { importPalette } from "@/lib/chart-palette-import"
+
+const { theme, warnings } = importPalette(fileContents) // Format wird erkannt
+const css = themeToCss(generatePalette("#2a78d6").theme)
+```
+
+## Dieselbe Farbe für dieselbe Reihe
+
+Gib einer Reihe in jedem Diagramm dieselbe Farbe, ohne eine Liste zu pflegen: `series-colors` wählt pro
+Reihenname ein festes Token, und Reihen in einem Diagramm teilen sich nie eine Farbe.
+
+```ts
+import { createSeriesColors } from "@/lib/series-colors"
+
+const colors = createSeriesColors({ overrides: { costs: "muted" } })
+const config = colors.config({ revenue: "Revenue", costs: "Costs" })
+```
 
 ## Eigenes Design erstellen
 
