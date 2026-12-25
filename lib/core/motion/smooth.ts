@@ -5,7 +5,7 @@
  * - Monotone cubic curves through data points (no overshoot between points, no kinks at them).
  * - Moving averages, and keyframes computed up front at a frame rate.
  */
-import { clamp01, lerp } from "@/lib/core/motion/ease"
+import { lerp } from "@/lib/core/motion/ease"
 import { frameTimes } from "@/lib/core/motion/timeline"
 
 // ---- signals on a grid ---------------------------------------------------------------------------------------------

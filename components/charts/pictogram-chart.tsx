@@ -173,7 +173,7 @@ export function PictogramChart<TData extends object>({
   const categories: Category[] = []
   let y = 4
   let slot = 0
-  rows.forEach((row, position) => {
+  rows.forEach((_, position) => {
     const name = names[position]
     const shares = iconShares(values[position], perIcon)
     const spots: IconSpot[] = []

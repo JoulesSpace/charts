@@ -126,7 +126,7 @@ export function validateChart(contract: ChartContract, props: ChartProps): Issue
   const used = new Set<string>()
 
   for (const channel of Object.values(contract.channels)) {
-    const { fields: keys, set } = channelFields(channel, props, config)
+    const { fields: keys } = channelFields(channel, props, config)
     for (const key of keys) used.add(key)
 
     if (!keys.length) {

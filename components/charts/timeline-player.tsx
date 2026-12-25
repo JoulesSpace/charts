@@ -102,7 +102,7 @@ export function TimelinePlayer({ player, label, speeds = [0.5, 1, 2], labels: ow
           player.seek(Number(event.currentTarget.value))
         }}
         onKeyDown={onKeyDown}
-        className="h-1.5 min-w-0 flex-1 cursor-pointer accent-primary"
+        className="h-1.5 min-w-0 flex-1 cursor-pointer accent-primary dark:[color-scheme:dark]"
       />
       {markers?.length && player.duration > 0 ? (
         // ticks under the track; the inset matches the thumb's half width, so a tick sits where the thumb would
